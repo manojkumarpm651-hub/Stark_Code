@@ -1,0 +1,16 @@
+# Core scientific + classic ML stack.
+# Foundation for every other layer -- install this first.
+
+numpy>=2.1
+scipy>=1.14
+pandas>=2.2
+pyarrow>=17.0            # fast parquet/feather IO, pandas backend
+
+scikit-learn>=1.5        # regression, classification, clustering, pipelines, metrics
+joblib>=1.4              # model persistence + parallel loops
+statsmodels>=0.14        # statistical tests, GLM, time series
+
+matplotlib>=3.9
+seaborn>=0.13
+
+tqdm>=4.66               # progress bars

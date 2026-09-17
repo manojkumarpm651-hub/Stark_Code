@@ -1,0 +1,10 @@
+# Developer tooling -- tests, linting, formatting, notebooks.
+pytest>=8.3
+pytest-cov>=5.0
+ruff>=0.6                # linter + import sorter
+black>=24.8              # formatter
+mypy>=1.11               # static type checking
+
+jupyterlab>=4.2
+ipykernel>=6.29
+ipython>=8.27

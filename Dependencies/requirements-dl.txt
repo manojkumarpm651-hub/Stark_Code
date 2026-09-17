@@ -1,0 +1,6 @@
+# Deep learning (CPU builds -- no NVIDIA GPU on this machine).
+# Installed from the PyTorch CPU index; see install.ps1.
+-r requirements-core.txt
+
+torch>=2.4
+torchvision>=0.19

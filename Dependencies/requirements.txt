@@ -1,0 +1,5 @@
+# Everything. Aggregates all layers.
+#   python -m pip install -r Dependencies/requirements.txt
+-r requirements-nlp.txt
+-r requirements-boosting.txt
+-r requirements-dev.txt

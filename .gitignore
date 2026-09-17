@@ -1,0 +1,39 @@
+# The virtualenv lives inside Dependencies/ -- never commit it.
+Dependencies/.venv/
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+.ipynb_checkpoints/
+
+.env
+.venv/
+.DS_Store
+
+# CatBoost training logs
+catboost_info/
+
+# Project Shironeko generated artifacts
+Project Shironeko/data/raw/*
+!Project Shironeko/data/raw/.gitkeep
+Project Shironeko/data/interim/*
+!Project Shironeko/data/interim/.gitkeep
+Project Shironeko/data/processed/*
+!Project Shironeko/data/processed/.gitkeep
+Project Shironeko/data/external/*
+!Project Shironeko/data/external/.gitkeep
+Project Shironeko/models/*
+!Project Shironeko/models/.gitkeep
+Project Shironeko/logs/*
+!Project Shironeko/logs/.gitkeep
+Project Shironeko/reports/figures/*
+!Project Shironeko/reports/figures/.gitkeep

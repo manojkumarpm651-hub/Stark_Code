@@ -1,0 +1,35 @@
+# Language + toolchain lock for this project.
+# Topic and industry are still undecided -- rename [project].name once chosen.
+
+[project]
+name = "stark"
+version = "0.1.0"
+description = "TODO: set once the topic and industry are chosen."
+requires-python = ">=3.13,<3.14"
+dependencies = []   # runtime deps are managed in Dependencies/requirements*.txt
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+exclude = ["Dependencies/.venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.black]
+line-length = 100
+target-version = ["py313"]
+extend-exclude = 'Dependencies/\.venv'
+
+[tool.mypy]
+python_version = "3.13"
+ignore_missing_imports = true      # most ML libs ship partial stubs
+exclude = ['Dependencies/\.venv']
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

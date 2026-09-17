@@ -1,0 +1,6 @@
+# Gradient boosting -- the workhorses for tabular/structured data.
+-r requirements-core.txt
+
+xgboost>=2.1
+lightgbm>=4.5
+catboost>=1.2

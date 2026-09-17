@@ -1,0 +1,16 @@
+# Package config for Shironeko. The language pin and tooling config live in the
+# workspace root pyproject.toml; this file only makes `import shironeko` resolve.
+
+[project]
+name = "shironeko"
+version = "0.1.0"
+description = "TODO: set once the topic and industry are chosen."
+requires-python = ">=3.13,<3.14"
+dependencies = []   # managed centrally in ../Dependencies/requirements*.txt
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
