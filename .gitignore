@@ -42,3 +42,5 @@ Project Shironeko/logs/*
 !Project Shironeko/logs/.gitkeep
 Project Shironeko/reports/figures/*
 !Project Shironeko/reports/figures/.gitkeep
+# figures embedded in the versioned documents are versioned too (small PNGs)
+!Project Shironeko/reports/figures/b2b7/
