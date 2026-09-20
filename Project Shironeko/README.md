@@ -22,12 +22,33 @@ One command runs every stage in order and stops at the first failure (about 2.5 
 ```
 
 Stages: `b2b7_data_manifest` (data README + checksums) -> `b2b7_feasibility` (results.json, fig*.png)
--> `b2b7_behaviour` (behaviour.json, beh*.png) -> `b2b7_hardening` (hardening.json, hard*.png)
--> the six document builders. Each stage can also be run on its own.
+-> `b2b7_behaviour` (behaviour.json, beh*.png) -> `b2b7_au` (au.json) -> `b2b7_hardening`
+(hardening.json, hard*.png) -> `solution_run` (solution.json, work list, model) -> the six
+document builders. Each stage can also be run on its own.
 
-Raw data (481 MB) is git-ignored; `data/raw/b2b7/README.md` lists every source, licence and
+Raw data (505 MB) is git-ignored; `data/raw/b2b7/README.md` lists every source, licence and
 checksum so it can be re-acquired. Loaders in `src/shironeko/data/` validate every frame
 against a pandera schema and record what they drop; `data/interim/` holds their caches.
+
+## The solution (v0.1)
+
+`scripts/solution_run.py` runs the first end-to-end version in about ten seconds:
+
+1. `shironeko.synth.ledger` generates a B2B invoice ledger calibrated to the measured
+   distributions (UK/AU persistence and lateness quartiles, terms mix, dispute effect, size
+   effect, weekly payment runs, credit notes, write-offs); `calibration_report` measures the
+   ledger against every target.
+2. `shironeko.features.ledger` builds known-at-time features for due-date ledgers
+   (expanding and 90-day trailing customer history, trend, open exposure, invoice-level
+   signals), proven leak-free by property tests.
+3. `shironeko.models.late_payment` fits a calibrated late-payment classifier and a days-late
+   regressor, and explains each score from LightGBM's own per-feature contributions.
+4. `shironeko.models.worklist` produces the ranked collections list: giants by amount, the
+   rest by expected late value, each row with status, payer segment, recommended action and
+   a one-line reason.
+
+Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.csv`,
+`models/late_payment_v0.1.joblib`, `reports/figures/b2b7/sol1_*.png`.
 
 ## Tests
 
@@ -35,9 +56,9 @@ against a pandera schema and record what they drop; `data/interim/` holds their 
 ../Dependencies/.venv/Scripts/python.exe -m pytest -q
 ```
 
-17 tests: canonical paths (3), leakage property tests on the feature builders (5), data
-contracts on the real files (3, skipped without the data), and a smoke build of every
-document (6, skipped without the reports). The root `tests/` folder holds the environment
+28 tests: canonical paths (3), leakage property tests on the feature builders (10), data
+contracts on the real files (4, skipped without the data), model and work-list invariants
+(5), and a smoke build of every document (6, skipped without the reports). The root `tests/` folder holds the environment
 guardrails. `.github/workflows/ci.yml` runs lint and both suites on Ubuntu and Windows.
 
 ## Layout
@@ -55,8 +76,9 @@ Project Shironeko/
 ├── src/shironeko/
 │   ├── paths.py      canonical paths -- import these, never hardcode
 │   ├── data/         loaders.py (validated, cached) and schemas.py (pandera)
-│   ├── features/     history.py: known-at-time payer/payee history (expanding, trailing, shrunk)
-│   ├── models/       training, prediction, persistence
+│   ├── features/     history.py (Oklahoma-style) and ledger.py (due-date ledgers): known-at-time features
+│   ├── models/       late_payment.py (calibrated classifier + days-late regressor + explanations), worklist.py
+│   ├── synth/        ledger.py: calibrated synthetic B2B ledger
 │   ├── evaluation/   metrics, validation, error analysis
 │   └── visualization/ plots
 ├── models/           serialized trained models

@@ -50,7 +50,9 @@ Generated 2026-09-20 by `scripts/b2b7_data_manifest.py`. Raw files are git-ignor
 - **Source:** https://register.paymenttimes.gov.au/files/downloads/19082026-Payment-Times-Reports-Register.xlsx
 - **Licence:** Creative Commons Attribution 4.0 International (per paymenttimes.gov.au copyright notice).
 - **Grain:** One row per reporting entity per period: payment times to small-business suppliers (share paid within 30 days etc.).
-- **Role in the study:** Second national payer-behaviour register; would corroborate the UK persistence finding in a different jurisdiction.
-- **Caveats:** NOT DOWNLOADED: the register sits behind a Terms of Use checkbox that the project owner must accept. 23.7 MB, last updated 19 August 2026.
+- **Role in the study:** Second national payer-behaviour register, and the only source that reports payment times to small businesses specifically. Corroborates UK persistence (0.87 vs 0.86), the terms effect and the transparency trend; tests the small-supplier question.
+- **Caveats:** Downloaded 21 Sep 2026 after the owner accepted the register's Terms of Use. Two report formats (historical 2021-2024 with six payment-time bins; standard 2024- with within-terms share and average/median days) harmonised by the loader. 18,424 reports with empty payment-time bins (no small-business invoices that period) are excluded from payment-time statistics; one reported payment term of 611 days and 202 longest-terms over 365 days are nulled.
 
-_No files downloaded._
+| File | Size | Rows | Downloaded | SHA-256 |
+|---|---|---|---|---|
+| 19082026-Payment-Times-Reports-Register.xlsx | 23.7 MB | | 2026-09-20 | `cbe3957ca3527f2d...` |

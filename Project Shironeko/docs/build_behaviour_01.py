@@ -26,6 +26,8 @@ B = json.loads((REPORTS / "b2b7" / "behaviour.json").read_text(encoding="utf-8")
 R = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
 FIG = FIGURES / "b2b7"
 OK, IBM, UK = B["ok"], B["ibm"], B["uk"]
+AU_PATH = REPORTS / "b2b7" / "au.json"
+AU = json.loads(AU_PATH.read_text(encoding="utf-8")) if AU_PATH.exists() else None
 
 
 def pct(x, d=0):
@@ -312,6 +314,11 @@ def build() -> None:
     doc.p(
         "A caution on the supplier result. An invoice-weighted version of the same test gave the opposite answer, because three payees receive 34.5% of all invoices and are paid in days; measured per supplier the effect reverses. And this is a government payer bound by statute. The place to test power asymmetry properly is the Australian register, which reports large companies' payment times to small businesses specifically."
     )
+    if AU:
+        doc.callout(
+            f"Australian register, added after the owner accepted its terms ({AU['reports_used']:,} reports, {AU['entities']:,} entities, payments to small businesses only). The median large entity pays {AU['pct_30_median']:.0f}% of small-business invoices within 30 days and {AU['pct_60p_median']:.0f}% after 60 days; UK large companies pay {7:.0f}% of all invoices after 60 days. Small-business suppliers are not paid worse than suppliers in general, in the one register built to detect it. Cross-country comparison, so indicative; but it agrees with Oklahoma. Terms: entities on 30-day terms pay {AU['by_terms']['<=30']['pct_30']:.0f}% within 30 days, on >60-day terms {AU['by_terms']['>60']['pct_30']:.0f}% (M9 again). Transparency: {AU['by_report_no']['1']['med_pct_30']:.0f}% within 30 days at an entity's first report, {AU['by_report_no']['10']['med_pct_30']:.0f}% by its tenth (M11 again).",
+            label="Second jurisdiction",
+        )
     doc.h2("3.4 Disputes (M8)")
     doc.p(
         f"In the IBM invoices, a disputed invoice is late {pct(disp['Yes']['late'])} of the time against {pct(disp['No']['late'])} for an undisputed one, and settles a median {disp['Yes']['days_settle_med'] - disp['No']['days_settle_med']:.0f} days later. Customers who dispute often are also customers who pay late often (correlation {IBM['customer_dispute_late_corr']:.2f} across the 100 customers). That is consistent with disputes being used as a lever for delay; it is equally consistent with some customers genuinely receiving poor invoices. The data cannot separate the two. In the UK reports the company-level dispute rate has no relationship with lateness ({UK['dispute_corr']:.2f}), and companies that record any disputes pay slightly better (median {UK['dispute_split']['some_disputes']:.0f}% late versus {UK['dispute_split']['no_disputes']:.0f}%), which reads as better-run accounts-payable functions tracking disputes honestly."

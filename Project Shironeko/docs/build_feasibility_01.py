@@ -26,6 +26,8 @@ R = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
 M = json.loads((RAW_DATA / "b2b7" / "MANIFEST.json").read_text(encoding="utf-8"))
 FIG = FIGURES / "b2b7"
 IBM, UK, OK = R["ibm"], R["uk"], R["ok"]
+AU_PATH = REPORTS / "b2b7" / "au.json"
+AU = json.loads(AU_PATH.read_text(encoding="utf-8")) if AU_PATH.exists() else None
 
 
 def pct(x, d=0):
@@ -274,11 +276,28 @@ def build() -> None:
                 pct(OK["persistence_quartiles_vendor"][0]),
                 pct(OK["persistence_quartiles_vendor"][3]),
             ],
-        ],
+        ]
+        + (
+            [
+                [
+                    "Australian entities",
+                    "corr(previous report % paid within 30 d, this report)",
+                    f"{AU['persistence_corr_pct30']:.2f}",
+                    f"{AU['quartiles_next_pct30_by_prev'][3]:.0f}% within 30 d (median)",
+                    f"{AU['quartiles_next_pct30_by_prev'][0]:.0f}% within 30 d (median)",
+                ]
+            ]
+            if AU
+            else []
+        ),
         [3.0, 6.2, 2.2, 2.8, 2.8],
         font_pt=8.5,
         bold_first_col=True,
     )
+    if AU:
+        doc.p(
+            f"Added after the owner accepted the Australian register's terms: {AU['reports_used']:,} reports from {AU['entities']:,} large Australian entities on their payments to small-business suppliers ({AU['period_min'][:4]} to {AU['period_max'][:4]}). A company's share of small-business invoices paid within 30 days correlates {AU['persistence_corr_pct30']:.2f} with its own next report, against {UK['persistence_corr_late']:.2f} in the UK. The best quartile goes on to pay {AU['quartiles_next_pct30_by_prev'][3]:.0f}% within 30 days, the worst {AU['quartiles_next_pct30_by_prev'][0]:.0f}%. Two countries, two schemes, one number."
+        )
     doc.p(
         f"The UK result is the important one because it is real and B2B. A company's late-payment rate correlates {UK['persistence_corr_late']:.2f} with its own next report, six months later, and the median absolute change between consecutive reports is {UK['persistence_abs_change_median']:.0f} percentage points. Late payers stay late payers. That is the entire premise of the project, and it holds."
     )

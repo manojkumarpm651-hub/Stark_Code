@@ -1,4 +1,4 @@
-# Exact resolved versions -- generated 2026-09-20T14:34Z
+# Exact resolved versions -- generated 2026-09-20T15:27Z
 # Regenerate:  Dependencies/.venv/Scripts/python.exe -m pip freeze --exclude-editable
 # NOTE: torch/torchvision come from https://download.pytorch.org/whl/cpu
 
@@ -37,6 +37,7 @@ datasets==5.0.1
 debugpy==1.8.21
 defusedxml==0.7.1
 dill==0.4.1
+et_xmlfile==2.0.0
 executing==2.2.1
 fastjsonschema==2.22.2
 filelock==3.32.3
@@ -101,6 +102,7 @@ networkx==3.6.1
 nltk==3.10.3
 notebook_shim==0.2.4
 numpy==2.5.3
+openpyxl==3.1.5
 packaging==26.3
 pandas==2.3.3
 pandera==0.33.1

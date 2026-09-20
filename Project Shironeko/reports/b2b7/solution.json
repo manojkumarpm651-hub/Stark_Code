@@ -1,0 +1,301 @@
+{
+  "version": "0.1",
+  "ledger_params": {
+    "n_customers": 600,
+    "months": 24,
+    "start": "2024-01-01",
+    "seed": 42,
+    "dispute_rate": 0.06,
+    "dispute_late_multiplier": 2.6,
+    "dispute_extra_days": 14.0,
+    "credit_note_rate": 0.037,
+    "write_off_rate_long_overdue": 0.05,
+    "amount_median": 2500.0,
+    "amount_sigma": 1.7,
+    "january_slowdown_days": 4.0,
+    "long_tail_share": 0.06,
+    "long_tail_days": 60.0,
+    "segment_shares": {
+      "prompt": 0.22,
+      "steady": 0.37,
+      "chronic_consistent": 0.06,
+      "chronic_erratic": 0.06,
+      "improving": 0.2,
+      "worsening": 0.09
+    }
+  },
+  "calibration": {
+    "invoices": 31094,
+    "customers": 600,
+    "late_rate": 0.303,
+    "target_late_rate": "0.20-0.30 (UK median company 20 %, mean 26 %; AU 27 %)",
+    "written_off_share": 0.0014,
+    "disputed_late_rate": 0.543,
+    "undisputed_late_rate": 0.251,
+    "target_dispute": "IBM 0.68 vs 0.26",
+    "median_days_late_when_late": 16.0,
+    "terms_shares": {
+      "30": 0.887,
+      "60": 0.095,
+      "90": 0.017
+    },
+    "target_terms": "30: 0.87, 60: 0.11, 90: 0.02",
+    "late_rate_decile1_vs_10": [
+      0.26,
+      0.348
+    ],
+    "target_size_effect": "Oklahoma 0.094 -> 0.151 (x1.6)",
+    "top1pct_value_share": 0.295,
+    "target_top1pct": "0.30-0.40",
+    "persistence_corr": 0.878,
+    "target_persistence": "UK 0.86, AU 0.87 (company level, consecutive periods)",
+    "persistence_customers": 320,
+    "next_half_late_rate_by_prior_quartile": [
+      0.054,
+      0.211,
+      0.299,
+      0.563
+    ],
+    "target_quartiles": "UK next-period median % late: 3 / 13 / 27 / 53",
+    "segment_shares": {
+      "steady": 0.353,
+      "prompt": 0.233,
+      "improving": 0.197,
+      "worsening": 0.083,
+      "chronic_consistent": 0.068,
+      "chronic_erratic": 0.065
+    }
+  },
+  "split": "2025-07-01",
+  "n_train": 23273,
+  "features": [
+    "h_n",
+    "h_late_rate",
+    "h_dbt_mean",
+    "h_dbt_std",
+    "h_dispute_rate",
+    "h_last_late",
+    "h_days_since_last_settle",
+    "h_last_pay_weekday",
+    "t_n",
+    "t_late_rate",
+    "t_dbt_mean",
+    "trend_late",
+    "open_n",
+    "open_amt",
+    "rel_age_days",
+    "amount",
+    "log_amount",
+    "amount_rel",
+    "terms",
+    "disputed",
+    "month",
+    "due_dow",
+    "dec_jan"
+  ],
+  "model_meta": {
+    "n_fit": 19783,
+    "n_calibration": 3490,
+    "n_late_for_regressor": 7235,
+    "train_late_rate": 0.3108752631805096
+  },
+  "test": {
+    "n_test": 7821,
+    "base_rate": 0.282,
+    "auc": 0.791,
+    "pr_auc": 0.619,
+    "recall_at_20": 0.466,
+    "precision_at_20": 0.657,
+    "capture_top20_model": 0.875,
+    "capture_top20_amount": 0.844,
+    "capture_top20_model_capped": 0.802,
+    "capture_top20_amount_capped": 0.749,
+    "ece_calibrated": 0.023,
+    "ece_raw": 0.053,
+    "mean_pred": 0.282,
+    "reliability_bins": [
+      {
+        "bin": 0,
+        "n": 2275,
+        "pred": 0.055,
+        "actual": 0.076
+      },
+      {
+        "bin": 1,
+        "n": 681,
+        "pred": 0.137,
+        "actual": 0.156
+      },
+      {
+        "bin": 2,
+        "n": 2029,
+        "pred": 0.248,
+        "actual": 0.22
+      },
+      {
+        "bin": 3,
+        "n": 1367,
+        "pred": 0.352,
+        "actual": 0.364
+      },
+      {
+        "bin": 4,
+        "n": 158,
+        "pred": 0.434,
+        "actual": 0.437
+      },
+      {
+        "bin": 5,
+        "n": 642,
+        "pred": 0.566,
+        "actual": 0.531
+      },
+      {
+        "bin": 6,
+        "n": 23,
+        "pred": 0.624,
+        "actual": 0.783
+      },
+      {
+        "bin": 7,
+        "n": 227,
+        "pred": 0.727,
+        "actual": 0.758
+      },
+      {
+        "bin": 8,
+        "n": 100,
+        "pred": 0.817,
+        "actual": 0.82
+      },
+      {
+        "bin": 9,
+        "n": 319,
+        "pred": 0.957,
+        "actual": 0.928
+      }
+    ],
+    "days_late_mae_model": 12.8,
+    "days_late_mae_naive": 13.1,
+    "ci": {
+      "auc": {
+        "lo": 0.78,
+        "hi": 0.803
+      },
+      "recall20": {
+        "lo": 0.448,
+        "hi": 0.477
+      },
+      "capture_capped": {
+        "lo": 0.782,
+        "hi": 0.82
+      }
+    }
+  },
+  "baselines": {
+    "prior_late_rate": {
+      "auc": 0.758,
+      "recall_at_20": 0.424
+    },
+    "amount": {
+      "auc": 0.539,
+      "recall_at_20": 0.23
+    },
+    "disputed": {
+      "auc": 0.605,
+      "recall_at_20": 0.352
+    }
+  },
+  "rolling": [
+    {
+      "cutoff": "2025-04-01",
+      "n_train": 19386,
+      "n_test": 3887,
+      "auc": 0.805,
+      "recall_at_20": 0.468
+    },
+    {
+      "cutoff": "2025-07-01",
+      "n_train": 23273,
+      "n_test": 3895,
+      "auc": 0.798,
+      "recall_at_20": 0.48
+    },
+    {
+      "cutoff": "2025-10-01",
+      "n_train": 27168,
+      "n_test": 3926,
+      "auc": 0.79,
+      "recall_at_20": 0.457
+    }
+  ],
+  "segment_separation": {
+    "chronic_consistent": {
+      "n": 475,
+      "actual_late": 0.691,
+      "mean_p": 0.605
+    },
+    "chronic_erratic": {
+      "n": 499,
+      "actual_late": 0.651,
+      "mean_p": 0.593
+    },
+    "improving": {
+      "n": 1536,
+      "actual_late": 0.391,
+      "mean_p": 0.448
+    },
+    "prompt": {
+      "n": 1867,
+      "actual_late": 0.044,
+      "mean_p": 0.061
+    },
+    "steady": {
+      "n": 2857,
+      "actual_late": 0.252,
+      "mean_p": 0.245
+    },
+    "worsening": {
+      "n": 587,
+      "actual_late": 0.247,
+      "mean_p": 0.201
+    }
+  },
+  "feature_importance_top": {
+    "amount": 1337,
+    "amount_rel": 1292,
+    "open_amt": 1116,
+    "rel_age_days": 1101,
+    "h_dispute_rate": 1028,
+    "h_dbt_std": 999,
+    "h_late_rate": 900,
+    "trend_late": 765
+  },
+  "worklist": {
+    "as_of": "2025-11-01",
+    "open_invoices": 1587,
+    "open_value": 22487141.0,
+    "status_counts": {
+      "not yet due": 1185,
+      "overdue": 282,
+      "due this week": 120
+    },
+    "segment_counts": {
+      "occasional": 641,
+      "reliable": 411,
+      "chronic, erratic": 387,
+      "worsening": 146,
+      "chronic, consistent lag": 2
+    },
+    "giants": 16,
+    "not_yet_due_n": 1185,
+    "not_yet_due_eventually_late_rate": 0.292,
+    "top20_of_not_yet_due_precision": 0.477,
+    "top20_of_not_yet_due_late_value_captured": 0.849,
+    "top20_amount_first_late_value_captured": 0.799
+  },
+  "worklist_segment_agreement_with_truth": 0.619,
+  "worklist_path": "D:\\Stark_Code\\Project Shironeko\\reports\\b2b7\\solution\\worklist_2025-11-01.csv",
+  "model_path": "D:\\Stark_Code\\Project Shironeko\\models\\late_payment_v0.1.joblib",
+  "runtime_s": 7.0
+}

@@ -1,0 +1,221 @@
+{
+  "reports_loaded": 84456,
+  "reports_with_empty_bins_dropped": 18424,
+  "reports_used": 66032,
+  "entities": 10925,
+  "period_min": "2020-06-30",
+  "period_max": "2026-06-30",
+  "by_scheme": {
+    "historical": 56642,
+    "standard": 9390
+  },
+  "pct_30_median": 73.5,
+  "pct_30_quartiles": [
+    45.7,
+    73.5,
+    91.8
+  ],
+  "pct_60p_median": 3.1,
+  "pct_60p_mean": 7.6,
+  "pct_60p_p90": 21.0,
+  "share_reports_60p_ge10": 0.234,
+  "standard_scheme": {
+    "n": 9390,
+    "pct_within_terms_median": 72.9,
+    "pct_late_proxy_median": 27.1,
+    "avg_days_median": 25.5,
+    "median_days_median": 23.0
+  },
+  "persistence_n": 55107,
+  "persistence_corr_pct30": 0.872,
+  "persistence_corr_pct60p": 0.726,
+  "persistence_abs_change_median_pct30": 3.8,
+  "quartiles_next_pct30_by_prev": [
+    30.5,
+    62.0,
+    84.2,
+    97.1
+  ],
+  "quartiles_next_pct60p_by_prev": [
+    0.0,
+    1.6,
+    5.2,
+    15.5
+  ],
+  "by_terms": {
+    "<=30": {
+      "n": 46432,
+      "pct_30": 82.9,
+      "pct_60p": 2.2
+    },
+    "31-60": {
+      "n": 9862,
+      "pct_30": 46.8,
+      "pct_60p": 6.4
+    },
+    ">60": {
+      "n": 9737,
+      "pct_30": 40.0,
+      "pct_60p": 7.6
+    }
+  },
+  "by_scf": {
+    "0": {
+      "n": 8981,
+      "pct_30": 75.5,
+      "pct_60p": 2.8,
+      "terms": 30.0
+    },
+    "1": {
+      "n": 57051,
+      "pct_30": 73.1,
+      "pct_60p": 3.2,
+      "terms": 30.0
+    }
+  },
+  "by_year": {
+    "2020": {
+      "n": 3,
+      "med_pct_30": 40.0,
+      "mean_pct_60p": 19.5
+    },
+    "2021": {
+      "n": 14215,
+      "med_pct_30": 69.5,
+      "mean_pct_60p": 8.2
+    },
+    "2022": {
+      "n": 16552,
+      "med_pct_30": 73.7,
+      "mean_pct_60p": 7.9
+    },
+    "2023": {
+      "n": 16818,
+      "med_pct_30": 75.0,
+      "mean_pct_60p": 7.6
+    },
+    "2024": {
+      "n": 11775,
+      "med_pct_30": 75.2,
+      "mean_pct_60p": 7.1
+    },
+    "2025": {
+      "n": 6253,
+      "med_pct_30": 74.6,
+      "mean_pct_60p": 6.4
+    },
+    "2026": {
+      "n": 416,
+      "med_pct_30": 77.8,
+      "mean_pct_60p": 5.6
+    }
+  },
+  "by_report_no": {
+    "1": {
+      "n": 10925,
+      "med_pct_30": 71.0,
+      "mean_pct_60p": 8.0
+    },
+    "2": {
+      "n": 10158,
+      "med_pct_30": 72.7,
+      "mean_pct_60p": 7.7
+    },
+    "3": {
+      "n": 9508,
+      "med_pct_30": 73.1,
+      "mean_pct_60p": 7.8
+    },
+    "4": {
+      "n": 8295,
+      "med_pct_30": 74.3,
+      "mean_pct_60p": 7.6
+    },
+    "5": {
+      "n": 7655,
+      "med_pct_30": 74.0,
+      "mean_pct_60p": 7.8
+    },
+    "6": {
+      "n": 7012,
+      "med_pct_30": 74.6,
+      "mean_pct_60p": 7.4
+    },
+    "7": {
+      "n": 6229,
+      "med_pct_30": 74.5,
+      "mean_pct_60p": 7.4
+    },
+    "8": {
+      "n": 2515,
+      "med_pct_30": 75.8,
+      "mean_pct_60p": 6.9
+    },
+    "9": {
+      "n": 1685,
+      "med_pct_30": 75.3,
+      "mean_pct_60p": 6.9
+    },
+    "10": {
+      "n": 1365,
+      "med_pct_30": 77.8,
+      "mean_pct_60p": 6.1
+    }
+  },
+  "industry_slowest": {
+    "Manufacturing": {
+      "n": 8124,
+      "pct_30": 49.1,
+      "pct_60p": 7.3
+    },
+    "Construction": {
+      "n": 6388,
+      "pct_30": 56.0,
+      "pct_60p": 4.7
+    },
+    "Rental, Hiring and Real Estate Services": {
+      "n": 1830,
+      "pct_30": 80.4,
+      "pct_60p": 3.9
+    },
+    "Other Services": {
+      "n": 634,
+      "pct_30": 73.6,
+      "pct_60p": 3.7
+    },
+    "Wholesale Trade": {
+      "n": 7783,
+      "pct_30": 68.1,
+      "pct_60p": 3.7
+    }
+  },
+  "industry_fastest": {
+    "Arts and Recreation Services": {
+      "n": 698,
+      "pct_30": 86.4,
+      "pct_60p": 1.9
+    },
+    "Administrative and Support Services": {
+      "n": 1780,
+      "pct_30": 87.6,
+      "pct_60p": 1.3
+    },
+    "Financial and Insurance Services": {
+      "n": 8151,
+      "pct_30": 91.7,
+      "pct_60p": 0.9
+    }
+  },
+  "terms_median": 30.0,
+  "cleaning": {
+    "raw_rows": {
+      "historical": 75308,
+      "standard": 9413
+    },
+    "dropped_invalid": 265,
+    "nulled_terms_over_365": 1,
+    "nulled_terms_short_over_365": 1,
+    "nulled_terms_long_over_365": 202,
+    "kept": 84456
+  }
+}

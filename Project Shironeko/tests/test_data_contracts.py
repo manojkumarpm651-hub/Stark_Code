@@ -38,3 +38,16 @@ def test_ok_loads_and_validates():
     assert n_lines > 1_000_000
     assert len(inv) > 800_000
     assert (inv.pay_dt >= inv.inv_dt).all()
+
+
+HAVE_AU = (RAW / "au_ptrs" / "19082026-Payment-Times-Reports-Register.xlsx").exists()
+
+
+@pytest.mark.skipif(not HAVE_AU, reason="Australian register not downloaded")
+def test_au_loads_and_validates():
+    from shironeko.data.loaders import load_au
+
+    df = load_au()
+    assert len(df) > 80_000
+    assert df.scheme.isin(["historical", "standard"]).all()
+    assert (df.groupby("abn")["report_no"].diff().dropna() == 1).all()

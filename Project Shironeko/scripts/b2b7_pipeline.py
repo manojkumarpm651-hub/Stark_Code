@@ -6,8 +6,10 @@ Stages (each is its own script and can be run alone once its inputs exist):
   1. b2b7_data_manifest   data/raw/b2b7/README.md + MANIFEST.json
   2. b2b7_feasibility     reports/b2b7/results.json + fig*.png   (also builds interim caches)
   3. b2b7_behaviour       reports/b2b7/behaviour.json + beh*.png
-  4. b2b7_hardening       reports/b2b7/hardening.json + hard*.png
-  5. docs/build_*         the .docx documents (only with --docs)
+  4. b2b7_au              reports/b2b7/au.json + au1_register.png
+  5. b2b7_hardening       reports/b2b7/hardening.json + hard*.png
+  6. solution_run         synthetic ledger -> model -> work list (solution.json, model, csv)
+  7. docs/build_*         the .docx documents (only with --docs)
 """
 
 from __future__ import annotations
@@ -24,7 +26,9 @@ STAGES = [
     HERE / "b2b7_data_manifest.py",
     HERE / "b2b7_feasibility.py",
     HERE / "b2b7_behaviour.py",
+    HERE / "b2b7_au.py",
     HERE / "b2b7_hardening.py",
+    HERE / "solution_run.py",
 ]
 DOC_STAGES = [
     DOCS / "build_brainstorm_01.py",

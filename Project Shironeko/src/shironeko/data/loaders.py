@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from shironeko.data.schemas import IBM_SCHEMA, OK_SCHEMA, UK_SCHEMA
+from shironeko.data.schemas import AU_SCHEMA, IBM_SCHEMA, OK_SCHEMA, UK_SCHEMA
 from shironeko.paths import INTERIM_DATA, RAW_DATA
 
 RAW = RAW_DATA / "b2b7"
@@ -210,4 +210,110 @@ def load_ok(validate: bool = True, use_cache: bool = True) -> tuple[int, pd.Data
     return n_lines, (OK_SCHEMA.validate(inv) if validate else inv)
 
 
-__all__ = ["load_ibm", "load_uk", "load_ok", "UK_RENAME", "OK_RENAME"]
+AU_XLSX = "19082026-Payment-Times-Reports-Register.xlsx"
+
+
+def load_au(validate: bool = True, use_cache: bool = True) -> pd.DataFrame:
+    """Australian Payment Times Reports Register, harmonised across the two report formats.
+
+    One row per reporting entity per period, with payment times to SMALL-BUSINESS suppliers:
+    pct_30 (share of small-business invoices paid within 30 days), pct_31_60, pct_60p, the
+    entity's standard/common payment terms, supply-chain-finance flag, industry division and
+    a 'scheme' column ('historical' 2021-2024, 'standard' 2024-). The standard scheme also
+    carries pct_within_terms, avg_days and median_days. Cached as data/interim/au_ptrs.parquet.
+    """
+    cache = INTERIM_DATA / "au_ptrs.parquet"
+    if use_cache and cache.exists():
+        df = pd.read_parquet(cache)
+        if {"abn", "end", "pct_30", "pct_60p", "scheme", "terms"}.issubset(df.columns):
+            return AU_SCHEMA.validate(df) if validate else df
+    xlsx = RAW / "au_ptrs" / AU_XLSX
+    hist = pd.read_excel(xlsx, sheet_name="Historical Reports", header=1)
+    std = pd.read_excel(xlsx, sheet_name="Standard report", header=1)
+    raw_rows = {"historical": int(len(hist)), "standard": int(len(std))}
+
+    def num(x):
+        return pd.to_numeric(x, errors="coerce")
+
+    h = pd.DataFrame(
+        {
+            "report_id": hist["ReportId"].astype(str),
+            "entity": hist["Business Name"].astype(str).str.strip(),
+            "abn": hist["ABN"].astype(str).str.strip(),
+            "start": pd.to_datetime(hist["Reporting Period Start Date"], errors="coerce"),
+            "end": pd.to_datetime(hist["Reporting Period End Date"], errors="coerce"),
+            "terms": num(hist["Standard Payment Terms"]),
+            "terms_short": num(hist["Shortest Standard Payment Terms"]),
+            "terms_long": num(hist["Longest Standard Payment Terms"]),
+            "pct_20": num(hist.iloc[:, 23]),
+            "pct_21_30": num(hist.iloc[:, 24]),
+            "pct_31_60": num(hist.iloc[:, 25]),
+            "pct_61_90": num(hist.iloc[:, 26]),
+            "pct_91_120": num(hist.iloc[:, 27]),
+            "pct_120p": num(hist.iloc[:, 28]),
+            "val_pct_20": num(hist.iloc[:, 29]),
+            "val_pct_21_30": num(hist.iloc[:, 30]),
+            "scf": hist["Supply Chain Finance Arrangements"]
+            .astype(str)
+            .str.strip()
+            .ne("")
+            .astype(int),
+            "industry": hist["Industry Division"].astype(str).str.strip(),
+            "scheme": "historical",
+        }
+    )
+    h["pct_30"] = h.pct_20 + h.pct_21_30
+    h["pct_60p"] = h.pct_61_90 + h.pct_91_120 + h.pct_120p
+    h["pct_within_terms"] = float("nan")
+    h["avg_days"] = float("nan")
+    h["median_days"] = float("nan")
+
+    st = pd.DataFrame(
+        {
+            "report_id": std["ReportId"].astype(str),
+            "entity": std["Business Name"].astype(str).str.strip(),
+            "abn": std["ABN"].astype(str).str.strip(),
+            "start": pd.to_datetime(std["Reporting Period Start Date"], errors="coerce"),
+            "end": pd.to_datetime(std["Reporting Period End Date"], errors="coerce"),
+            "terms": num(std["Common Payment Terms (days)"]),
+            "terms_short": num(std["Common Payment Term (minimum)"]),
+            "terms_long": num(std["Common Payment Term (maximum)"]),
+            "pct_30": num(std["Payments 30 days or less"]),
+            "pct_31_60": num(std["Payments 31 - 60 days"]),
+            "pct_60p": num(std["Payments more than 60 days"]),
+            "pct_within_terms": num(std.iloc[:, 19]),
+            "avg_days": num(std["Average Payment Time (days)"]),
+            "median_days": num(std["Median Payment Time (days)"]),
+            "scf": std["Supply Chain Finance offered"]
+            .astype(str)
+            .str.strip()
+            .str.lower()
+            .eq("yes")
+            .astype(int),
+            "industry": std["Industry Division"].astype(str).str.strip(),
+            "scheme": "standard",
+        }
+    )
+    df = pd.concat([h, st], ignore_index=True)
+    ok = df.pct_30.between(0, 100) & df.pct_60p.between(0, 100) & df.end.notna() & df.abn.ne("nan")
+    cleaning = {"raw_rows": raw_rows, "dropped_invalid": int((~ok).sum())}
+    df = df[ok].copy().sort_values(["abn", "end"])
+    # implausible payment terms (data entry): keep the row, null the term, count it
+    for c in ("terms", "terms_short", "terms_long"):
+        bad = df[c] > 365
+        cleaning[f"nulled_{c}_over_365"] = int(bad.sum())
+        df.loc[bad, c] = float("nan")
+    df["pct_late60_proxy"] = df.pct_60p
+    df["prev_pct_30"] = df.groupby("abn")["pct_30"].shift()
+    df["prev_pct_60p"] = df.groupby("abn")["pct_60p"].shift()
+    df["report_no"] = df.groupby("abn").cumcount() + 1
+    cleaning["kept"] = int(len(df))
+    df.attrs["cleaning"] = cleaning
+    if validate:
+        df = AU_SCHEMA.validate(df)  # validate BEFORE caching so a bad frame is never cached
+    INTERIM_DATA.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(cache, index=False)
+    return df
+
+
+__all__ = ["load_ibm", "load_uk", "load_ok", "load_au", "UK_RENAME", "OK_RENAME"]

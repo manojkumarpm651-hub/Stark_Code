@@ -79,4 +79,25 @@ OK_SCHEMA = DataFrameSchema(
     coerce=True,
 )
 
-__all__ = ["IBM_SCHEMA", "UK_SCHEMA", "OK_SCHEMA", "pa"]
+AU_SCHEMA = DataFrameSchema(
+    {
+        "abn": Column(str, nullable=False),
+        "end": Column("datetime64[ns]", nullable=False),
+        "pct_30": Column(float, Check.in_range(0, 100)),
+        "pct_31_60": Column(float, Check.in_range(0, 100), nullable=True),
+        "pct_60p": Column(float, Check.in_range(0, 100)),
+        "terms": Column(float, Check.in_range(0, 400), nullable=True),
+        "scf": Column(int, Check.isin([0, 1])),
+        "scheme": Column(str, Check.isin(["historical", "standard"])),
+    },
+    checks=[
+        Check(
+            lambda df: df.end.between("2020-01-01", "2027-12-31").all(),
+            error="period end outside 2020-2027",
+        ),
+    ],
+    strict=False,
+    coerce=True,
+)
+
+__all__ = ["IBM_SCHEMA", "UK_SCHEMA", "OK_SCHEMA", "AU_SCHEMA", "pa"]

@@ -115,15 +115,15 @@ def build() -> None:
                 "L-1",
                 "All work since the first commit was uncommitted: eleven changed or new paths, three sessions of analysis, 481 MB of data and five documents on one disk.",
                 "A single disk or accidental overwrite loses everything; no history to diff against.",
-                "Commit is the owner's call and has not been taken. This audit leaves the tree ready to commit in one piece.",
-                "OPEN (owner)",
+                "Committed and pushed on 20 September (8f86d32 and two CI fixes); CI green on Ubuntu and Windows.",
+                "FIXED",
             ],
             [
                 "L-2",
                 "Australian Payment Times register not downloaded (23.7 MB, CC BY 4.0).",
                 "It is the only source that reports large companies' payment times to small businesses specifically: the direct test of the power-asymmetry mechanism (Behaviour 01, M7).",
-                "Waiting on the owner's acceptance of the site's Terms of Use.",
-                "OPEN (owner)",
+                "Owner accepted the terms on 21 September; downloaded, validated (schema caught a 611-day payment term) and analysed in scripts/b2b7_au.py. Persistence 0.87, terms and transparency effects replicate.",
+                "FIXED",
             ],
             [
                 "L-3",
@@ -352,7 +352,44 @@ def build() -> None:
         font_pt=7.5,
         bold_first_col=True,
     )
-    doc.h2("2.4 Cross-cutting")
+    doc.h2("2.4 Australian Payment Times register (D): real, large, payments to small businesses")
+    doc.table(
+        ["#", "Issue", "Explanation", "Impact", "Action and status"],
+        [
+            [
+                "D-1",
+                "18,424 of 84,456 reports have empty payment-time bins.",
+                "Periods in which the entity paid no small-business invoices; the bins sum to zero.",
+                "Left in, they put 25% of reports at '0% paid within 30 days' and halve the median.",
+                "FIXED. Excluded from payment-time statistics; counted.",
+            ],
+            [
+                "D-2",
+                "Two report formats with different bins (six historical bins; three plus within-terms and average days from 2024).",
+                "Not directly comparable field by field.",
+                "Harmonised to within-30 / 31-60 / over-60; within-terms only exists from 2024.",
+                "MITIGATED. Scheme column kept; the 2024 within-terms figure (27% late) is the closest analogue to the UK measure.",
+            ],
+            [
+                "D-3",
+                "One reported payment term of 611 days; 202 'longest terms' over a year.",
+                "Data entry.",
+                "Would distort the terms analysis.",
+                "FIXED. Nulled, counted, rows kept. Caught by the schema on first load.",
+            ],
+            [
+                "D-4",
+                "Reports only cover payments to small businesses; no large-supplier comparison inside the register.",
+                "The small-supplier question becomes a cross-country comparison with the UK all-supplier figures.",
+                "Indicative, not conclusive.",
+                "QUANTIFIED. Stated wherever used.",
+            ],
+        ],
+        [0.9, 3.2, 4.2, 3.4, 5.3],
+        font_pt=7.5,
+        bold_first_col=True,
+    )
+    doc.h2("2.5 Cross-cutting")
     doc.table(
         ["#", "Issue", "Explanation", "Action and status"],
         [

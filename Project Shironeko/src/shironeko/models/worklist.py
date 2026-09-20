@@ -1,0 +1,92 @@
+# ruff: noqa: E501
+"""The collections work list (Milestone 3).
+
+Turns scores into an ordered list a collections team can work top-down. Design follows the
+evidence: giants by amount (a few huge invoices hold most of the value; Behaviour 01, C-10),
+everything else by expected late value (probability x amount), with the payer's behavioural
+segment and the action that fits it (Behaviour 01, Section 4) and the model's reason.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from shironeko.models.late_payment import LatePaymentModel
+
+SEGMENT_ACTIONS = {
+    "new customer": "No history yet: standard reminder at due date; set a credit limit until three invoices have settled.",
+    "reliable": "Do nothing unless the score is high; a late invoice here usually means a lost or disputed invoice, so check it was received.",
+    "occasional": "Reminder timed to land before the customer's payment run; confirm PO number and invoice accuracy.",
+    "chronic, consistent lag": "Expect payment at terms plus the habitual lag; chase on that day, not before. Commercial fix: shorter terms or interest actually charged.",
+    "chronic, erratic": "Highest non-payment risk: chase early, escalate at due date, review credit limit and consider deposits.",
+    "worsening": "Trend is the signal: treat as early warning of distress; call before due date and review exposure.",
+}
+
+
+def segment_of(row: pd.Series) -> str:
+    if pd.isna(row.h_n) or row.h_n < 3:
+        return "new customer"
+    if not pd.isna(row.trend_late) and row.trend_late > 0.15 and row.h_late_rate >= 0.15:
+        return "worsening"
+    if row.h_late_rate < 0.15:
+        return "reliable"
+    if row.h_late_rate < 0.5:
+        return "occasional"
+    return (
+        "chronic, consistent lag"
+        if (not pd.isna(row.h_dbt_std) and row.h_dbt_std <= 8)
+        else "chronic, erratic"
+    )
+
+
+def build_worklist(
+    open_inv: pd.DataFrame,
+    model: LatePaymentModel,
+    as_of: pd.Timestamp,
+    giant_quantile: float = 0.99,
+) -> pd.DataFrame:
+    """Rank open invoices as of ``as_of``.
+
+    ``open_inv`` must carry the ledger features. Returns one row per invoice with rank,
+    status, scores, segment, action and reason; giants (amount above ``giant_quantile`` of
+    open amounts) come first by amount, then the rest by expected late value.
+    """
+    w = open_inv.copy()
+    w["p_late"] = model.predict_proba(w)
+    w["expected_days_late"] = model.predict_days_late(w)
+    w["expected_late_value"] = w.p_late * w.amount
+    w["days_to_due"] = (w.due_dt - as_of).dt.days
+    w["status"] = np.where(
+        w.days_to_due < 0, "overdue", np.where(w.days_to_due <= 7, "due this week", "not yet due")
+    )
+    w["segment"] = w.apply(segment_of, axis=1)
+    w["action"] = w.segment.map(SEGMENT_ACTIONS)
+    w["reason"] = model.explain(w)
+    cut = w.amount.quantile(giant_quantile) if len(w) > 20 else np.inf
+    w["giant"] = w.amount >= cut
+    w = w.sort_values(["giant", "amount", "expected_late_value"], ascending=[False, False, False])
+    # within non-giants, order by expected late value, overdue first
+    non = w[~w.giant].sort_values(["expected_late_value"], ascending=False)
+    w = pd.concat([w[w.giant], non])
+    w.insert(0, "rank", np.arange(1, len(w) + 1))
+    cols = [
+        "rank",
+        "invoice_id",
+        "customer_id",
+        "amount",
+        "due_dt",
+        "days_to_due",
+        "status",
+        "p_late",
+        "expected_days_late",
+        "expected_late_value",
+        "segment",
+        "giant",
+        "action",
+        "reason",
+    ]
+    return w[cols].reset_index(drop=True)
+
+
+__all__ = ["build_worklist", "segment_of", "SEGMENT_ACTIONS"]
