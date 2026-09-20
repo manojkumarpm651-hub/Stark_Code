@@ -1,0 +1,62 @@
+"""Run the whole B2B-7 pipeline in the right order, stopping at the first failure.
+
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_pipeline.py" [--docs]
+
+Stages (each is its own script and can be run alone once its inputs exist):
+  1. b2b7_data_manifest   data/raw/b2b7/README.md + MANIFEST.json
+  2. b2b7_feasibility     reports/b2b7/results.json + fig*.png   (also builds interim caches)
+  3. b2b7_behaviour       reports/b2b7/behaviour.json + beh*.png
+  4. b2b7_hardening       reports/b2b7/hardening.json + hard*.png
+  5. docs/build_*         the .docx documents (only with --docs)
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+DOCS = HERE.parent / "docs"
+
+STAGES = [
+    HERE / "b2b7_data_manifest.py",
+    HERE / "b2b7_feasibility.py",
+    HERE / "b2b7_behaviour.py",
+    HERE / "b2b7_hardening.py",
+]
+DOC_STAGES = [
+    DOCS / "build_brainstorm_01.py",
+    DOCS / "build_analysis_01.py",
+    DOCS / "build_feasibility_01.py",
+    DOCS / "build_behaviour_01.py",
+    DOCS / "build_summary_01.py",
+    DOCS / "build_audit_01.py",
+]
+
+
+def run(script: Path) -> None:
+    t0 = time.time()
+    print(f"--- {script.name}")
+    proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+    tail = "\n".join(proc.stdout.strip().splitlines()[-3:])
+    if proc.returncode != 0:
+        print(proc.stdout[-2000:])
+        print(proc.stderr[-4000:])
+        raise SystemExit(f"{script.name} failed with exit code {proc.returncode}")
+    print(f"{tail}\n    ok in {time.time() - t0:.0f}s")
+
+
+def main() -> None:
+    stages = STAGES + (DOC_STAGES if "--docs" in sys.argv else [])
+    for s in stages:
+        if s.exists():
+            run(s)
+        else:
+            print(f"--- {s.name}: not present, skipped")
+    print("pipeline complete")
+
+
+if __name__ == "__main__":
+    main()

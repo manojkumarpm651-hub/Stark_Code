@@ -1,0 +1,94 @@
+{
+  "generated": "2026-09-20",
+  "datasets": {
+    "ibm_ar": {
+      "name": "IBM Watson Analytics sample: Accounts Receivable (late payment histories)",
+      "publisher": "IBM (sample dataset), mirrored on GitHub",
+      "url": "https://raw.githubusercontent.com/pthiagu2/DataMining/master/WA_Fn-UseC_-Accounts-Receivable.csv",
+      "landing": "https://github.com/pthiagu2/DataMining",
+      "licence": "IBM sample data distributed for demonstration and learning; no explicit licence on the mirror. Treat as demo data: fine for feasibility, not for redistribution or commercial claims.",
+      "grain": "One row per invoice: customer, invoice/due/settled dates, amount, disputed flag, paperless flag, days to settle, days late.",
+      "role": "Only labelled invoice-level dataset with due dates. Used for the invoice-level baseline and collections work-list evaluation.",
+      "caveats": "Small (2,466 invoices, 100 customers), all 30-day terms, amounts around USD 60; almost certainly generated for demos. Proves the modelling pattern, not effect sizes.",
+      "files": [
+        {
+          "file": "WA_Fn-UseC_-Accounts-Receivable.csv",
+          "bytes": 220450,
+          "rows": 2466,
+          "sha256": "f5d488eaa4c1cc843b478b6f1068c553c5394aab4b64d587e4b9ad811d845c19",
+          "downloaded": "2026-09-18"
+        }
+      ]
+    },
+    "uk_ppr": {
+      "name": "UK Payment Practices and Performance Reporting (statutory reports, all published)",
+      "publisher": "UK Department for Business and Trade",
+      "url": "https://check-payment-practices.service.gov.uk/export/csv/",
+      "landing": "https://check-payment-practices.service.gov.uk/",
+      "licence": "Open Government Licence v3.0 (UK public sector information).",
+      "grain": "One row per company per six-month reporting period: average time to pay, % invoices paid within 30 / 31-60 / 60+ days, % not paid within agreed terms, % disputed, standard and maximum payment terms, practices (e-invoicing, supply-chain finance, payment codes).",
+      "role": "Real, large-scale payer-behaviour data. Tests whether late payment is persistent at company level and quantifies the distribution and trend.",
+      "caveats": "Company-level aggregates, not invoices. Large companies only (statutory threshold). Self-reported.",
+      "files": [
+        {
+          "file": "uk-payment-practices-reports.csv",
+          "bytes": 102679245,
+          "rows": 114986,
+          "sha256": "a294f0209db09cc3730071fea700e73c33618dc78d4ce4736ea80e6f5097ef6f",
+          "downloaded": "2026-09-18"
+        }
+      ]
+    },
+    "us_ap": {
+      "name": "State of Oklahoma Vendor Payments, Fiscal Year 2019 (four quarterly files)",
+      "publisher": "State of Oklahoma, Office of Management and Enterprise Services, via data.ok.gov",
+      "url": "https://data.ok.gov/dataset/state-of-oklahoma-vendor-payments-fy2019",
+      "landing": "https://data.ok.gov/dataset/state-of-oklahoma-vendor-payments-fy2019",
+      "licence": "Creative Commons Attribution (as stated on data.ok.gov).",
+      "grain": "One row per payment line: agency (payer), vendor (payee), invoice date, payment date, amount, voucher, account description, fund.",
+      "role": "Real invoice-level payment timing at scale (~1.1M lines, ~853k vouchers). Used for the large-sample invoice-level model with leak-free agency and vendor history.",
+      "caveats": "Business-to-government, not business-to-business: the payer is a state agency under prompt-payment rules, so lateness is lower and differently motivated than in B2B. No due dates; lateness defined as days from invoice to payment. Files are organised by payment quarter, so invoices unpaid by 30 June 2019 are absent (right-censoring); the model window is restricted to invoices with 3.5+ months of observed follow-up.",
+      "files": [
+        {
+          "file": "ok-vendor-payments-fy2019-q1.csv",
+          "bytes": 98266326,
+          "rows": 286185,
+          "sha256": "caade1a9025e24315359261f27b64b95ecd473f10417f15ed59009b0495014a6",
+          "downloaded": "2026-09-18"
+        },
+        {
+          "file": "ok-vendor-payments-fy2019-q2.csv",
+          "bytes": 100926942,
+          "rows": 295407,
+          "sha256": "c292825d4bb093077919403764a33e4908ce6fc3207f93d33aa5ca079cf6c2c7",
+          "downloaded": "2026-09-18"
+        },
+        {
+          "file": "ok-vendor-payments-fy2019-q3.csv",
+          "bytes": 98315413,
+          "rows": 284847,
+          "sha256": "05d44c36b885300f5c9aa8c34504320defddc87578fd4b9a6bb6446396d2a44d",
+          "downloaded": "2026-09-18"
+        },
+        {
+          "file": "ok-vendor-payments-fy2019-q4.csv",
+          "bytes": 104431101,
+          "rows": 305653,
+          "sha256": "6d785bab32d78339457fdf0957b1c54d793c3b92f627d60279b23d74a3037a5b",
+          "downloaded": "2026-09-18"
+        }
+      ]
+    },
+    "au_ptrs": {
+      "name": "Australian Payment Times Reports Register",
+      "publisher": "Commonwealth of Australia, Department of the Treasury",
+      "url": "https://register.paymenttimes.gov.au/files/downloads/19082026-Payment-Times-Reports-Register.xlsx",
+      "landing": "https://register.paymenttimes.gov.au/data.html",
+      "licence": "Creative Commons Attribution 4.0 International (per paymenttimes.gov.au copyright notice).",
+      "grain": "One row per reporting entity per period: payment times to small-business suppliers (share paid within 30 days etc.).",
+      "role": "Second national payer-behaviour register; would corroborate the UK persistence finding in a different jurisdiction.",
+      "caveats": "NOT DOWNLOADED: the register sits behind a Terms of Use checkbox that the project owner must accept. 23.7 MB, last updated 19 August 2026.",
+      "files": []
+    }
+  }
+}

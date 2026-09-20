@@ -1,0 +1,681 @@
+{
+  "ok": {
+    "invoices": 852604,
+    "days_hist_1d": [
+      42113,
+      70516,
+      19940,
+      31984,
+      20782,
+      21816,
+      28605,
+      35399,
+      28443,
+      22070,
+      20208,
+      20146,
+      21072,
+      26206,
+      27158,
+      21176,
+      16260,
+      15058,
+      15267,
+      14513,
+      16854,
+      17231,
+      13498,
+      10693,
+      9901,
+      9890,
+      9672,
+      11484,
+      12652,
+      9641,
+      7231,
+      7100,
+      6800,
+      7083,
+      7879,
+      8967,
+      7521,
+      5936,
+      5495,
+      5414,
+      5142,
+      6733,
+      7072,
+      5689,
+      4548,
+      3710,
+      3804,
+      3443,
+      3829,
+      4064,
+      3135,
+      2608,
+      2315,
+      2257,
+      2040,
+      2759,
+      2787,
+      2360,
+      1842,
+      1810,
+      1616,
+      1748,
+      1997,
+      2122,
+      1688,
+      1356,
+      1465,
+      1385,
+      1350,
+      1610,
+      1721,
+      1492,
+      1222,
+      1232,
+      1157,
+      1251,
+      1357,
+      1452,
+      1304,
+      1026,
+      1080,
+      891,
+      784,
+      1010,
+      1133,
+      886,
+      781,
+      722,
+      723,
+      758,
+      999
+    ],
+    "bunching_index_45": 0.93,
+    "weekly_periodicity": 1.18,
+    "bunching_index_30": 1.13,
+    "drop_ratio_after_45": 0.79,
+    "share_43_45": 0.016,
+    "share_46_48": 0.013,
+    "share_0_7": 0.318,
+    "pay_dow": [
+      148160,
+      176410,
+      175312,
+      190449,
+      162262,
+      6,
+      5
+    ],
+    "pay_dow_top2_share": 0.43,
+    "pay_dom": [
+      21249,
+      19841,
+      22731,
+      24080,
+      31154,
+      30091,
+      32930,
+      28947,
+      25620,
+      33156,
+      32645,
+      29284,
+      34641,
+      36299,
+      27798,
+      25780,
+      32732,
+      29437,
+      31386,
+      32491,
+      24635,
+      22577,
+      19103,
+      28339,
+      27445,
+      30378,
+      25279,
+      28004,
+      23225,
+      25076,
+      16251
+    ],
+    "share_last5_days": 0.164,
+    "share_first5_days": 0.14,
+    "expected_5day_share": 0.164,
+    "by_month": {
+      "2018-07": {
+        "n": 62857.0,
+        "value": 528161480.76,
+        "mean_days": 24.165,
+        "late45": 0.124
+      },
+      "2018-08": {
+        "n": 78912.0,
+        "value": 682534541.63,
+        "mean_days": 23.259,
+        "late45": 0.119
+      },
+      "2018-09": {
+        "n": 66597.0,
+        "value": 706916654.77,
+        "mean_days": 24.083,
+        "late45": 0.142
+      },
+      "2018-10": {
+        "n": 77064.0,
+        "value": 738391976.79,
+        "mean_days": 23.027,
+        "late45": 0.129
+      },
+      "2018-11": {
+        "n": 71202.0,
+        "value": 703915561.32,
+        "mean_days": 23.261,
+        "late45": 0.124
+      },
+      "2018-12": {
+        "n": 65023.0,
+        "value": 584616175.77,
+        "mean_days": 24.528,
+        "late45": 0.141
+      },
+      "2019-01": {
+        "n": 72522.0,
+        "value": 636675637.29,
+        "mean_days": 26.133,
+        "late45": 0.15
+      },
+      "2019-02": {
+        "n": 65667.0,
+        "value": 683760636.45,
+        "mean_days": 23.592,
+        "late45": 0.134
+      },
+      "2019-03": {
+        "n": 71419.0,
+        "value": 548641193.92,
+        "mean_days": 23.81,
+        "late45": 0.124
+      },
+      "2019-04": {
+        "n": 76859.0,
+        "value": 593282535.36,
+        "mean_days": 21.967,
+        "late45": 0.11
+      },
+      "2019-05": {
+        "n": 74300.0,
+        "value": 642878816.34,
+        "mean_days": 22.372,
+        "late45": 0.119
+      },
+      "2019-06": {
+        "n": 70182.0,
+        "value": 749466503.82,
+        "mean_days": 24.065,
+        "late45": 0.135
+      }
+    },
+    "june_share_of_value": 0.096,
+    "june_share_of_count": 0.082,
+    "top3_vendors_share_of_invoices": 0.345,
+    "small_vs_large_suppliers": {
+      "decile1_late45": 0.109,
+      "decile10_late45": 0.164,
+      "vendors_with_10plus": 9643
+    },
+    "by_amount_decile": {
+      "1": {
+        "n": 85261,
+        "med_amt": 18.7,
+        "med_days": 11.0,
+        "late45": 0.094
+      },
+      "2": {
+        "n": 85260,
+        "med_amt": 48.47,
+        "med_days": 13.0,
+        "late45": 0.106
+      },
+      "3": {
+        "n": 85260,
+        "med_amt": 89.745,
+        "med_days": 14.0,
+        "late45": 0.117
+      },
+      "4": {
+        "n": 85261,
+        "med_amt": 143.72,
+        "med_days": 14.0,
+        "late45": 0.121
+      },
+      "5": {
+        "n": 85260,
+        "med_amt": 226.265,
+        "med_days": 14.0,
+        "late45": 0.128
+      },
+      "6": {
+        "n": 85260,
+        "med_amt": 371.715,
+        "med_days": 15.0,
+        "late45": 0.135
+      },
+      "7": {
+        "n": 85261,
+        "med_amt": 650.0,
+        "med_days": 15.0,
+        "late45": 0.141
+      },
+      "8": {
+        "n": 85260,
+        "med_amt": 1350.0,
+        "med_days": 15.0,
+        "late45": 0.147
+      },
+      "9": {
+        "n": 85260,
+        "med_amt": 3420.0,
+        "med_days": 16.0,
+        "late45": 0.152
+      },
+      "10": {
+        "n": 85261,
+        "med_amt": 18276.73,
+        "med_days": 15.0,
+        "late45": 0.151
+      }
+    },
+    "by_vendor_decile": {
+      "1": {
+        "vendors": 965,
+        "med_value": 790.75,
+        "late45": 0.109,
+        "med_days": 14.0
+      },
+      "2": {
+        "vendors": 964,
+        "med_value": 1772.14,
+        "late45": 0.134,
+        "med_days": 17.0
+      },
+      "3": {
+        "vendors": 964,
+        "med_value": 2791.14,
+        "late45": 0.144,
+        "med_days": 17.5
+      },
+      "4": {
+        "vendors": 964,
+        "med_value": 4180.31,
+        "late45": 0.127,
+        "med_days": 16.0
+      },
+      "5": {
+        "vendors": 965,
+        "med_value": 6700.0,
+        "late45": 0.137,
+        "med_days": 15.0
+      },
+      "6": {
+        "vendors": 964,
+        "med_value": 12227.725,
+        "late45": 0.147,
+        "med_days": 17.0
+      },
+      "7": {
+        "vendors": 964,
+        "med_value": 25505.115,
+        "late45": 0.146,
+        "med_days": 17.0
+      },
+      "8": {
+        "vendors": 964,
+        "med_value": 64555.665,
+        "late45": 0.139,
+        "med_days": 18.0
+      },
+      "9": {
+        "vendors": 964,
+        "med_value": 197587.095,
+        "late45": 0.165,
+        "med_days": 19.0
+      },
+      "10": {
+        "vendors": 965,
+        "med_value": 1136756.95,
+        "late45": 0.164,
+        "med_days": 17.0
+      }
+    },
+    "concentration": {
+      "agencies": 162,
+      "top10pct_agencies_share_of_late_invoices": 0.76,
+      "top10pct_agencies_share_of_all_invoices": 0.638
+    },
+    "variance": {
+      "agency_r2": 0.066,
+      "vendor_r2": 0.149,
+      "pair_r2": 0.222,
+      "days_agency_r2": 0.089,
+      "days_vendor_r2": 0.173
+    },
+    "median_late_amount": 393.0,
+    "median_days_over_45": 24.0,
+    "statutory_interest_on_median_late_invoice_usd": 0.95,
+    "interest_rate_fy2027": 0.0368
+  },
+  "ibm": {
+    "settle_hist": [
+      4,
+      15,
+      16,
+      24,
+      24,
+      36,
+      18,
+      26,
+      23,
+      29,
+      24,
+      36,
+      43,
+      43,
+      56,
+      50,
+      69,
+      67,
+      66,
+      60,
+      72,
+      78,
+      86,
+      80,
+      83,
+      77,
+      93,
+      64,
+      72,
+      71,
+      84,
+      61,
+      65,
+      51,
+      62,
+      69,
+      56,
+      55,
+      49,
+      38,
+      33,
+      46,
+      33,
+      32,
+      31,
+      22,
+      27,
+      21,
+      19,
+      16,
+      10,
+      14,
+      7,
+      13,
+      11,
+      8,
+      4,
+      6,
+      2,
+      3,
+      5,
+      1,
+      1,
+      1,
+      3,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "timing": {
+      "early_lt_30": 0.61,
+      "on_due_30": 0.034,
+      "grace_31_37": 0.17,
+      "late_38_plus": 0.186,
+      "mass_28_30_vs_25_27": 0.97
+    },
+    "disputed": {
+      "No": {
+        "n": 1905,
+        "late": 0.259,
+        "days_late_mean": 1.93,
+        "days_settle_med": 23.0
+      },
+      "Yes": {
+        "n": 561,
+        "late": 0.683,
+        "days_late_mean": 8.579,
+        "days_settle_med": 37.0
+      }
+    },
+    "customer_dispute_late_corr": 0.312,
+    "typology_counts": {
+      "Reliable": 40,
+      "Occasional": 25,
+      "Chronic, consistent lag": 18,
+      "Chronic, erratic": 17
+    },
+    "typology_stats": {
+      "Chronic, consistent lag": {
+        "customers": 18,
+        "late": 0.79,
+        "days_late": 7.37,
+        "settle_std": 6.78
+      },
+      "Chronic, erratic": {
+        "customers": 17,
+        "late": 0.75,
+        "days_late": 9.21,
+        "settle_std": 9.64
+      },
+      "Occasional": {
+        "customers": 25,
+        "late": 0.29,
+        "days_late": 2.18,
+        "settle_std": 8.24
+      },
+      "Reliable": {
+        "customers": 40,
+        "late": 0.04,
+        "days_late": 0.19,
+        "settle_std": 5.95
+      }
+    },
+    "late_by_invoice_month": {
+      "1": 0.398,
+      "2": 0.371,
+      "3": 0.408,
+      "4": 0.368,
+      "5": 0.367,
+      "6": 0.371,
+      "7": 0.343,
+      "8": 0.346,
+      "9": 0.342,
+      "10": 0.267,
+      "11": 0.318,
+      "12": 0.377
+    },
+    "paper_late": 0.432,
+    "electronic_late": 0.275
+  },
+  "uk": {
+    "by_terms": {
+      "<=30": {
+        "n": 91990,
+        "med_avg_days": 32.0,
+        "med_pct_late": 20.0,
+        "med_pct_60p": 6.0
+      },
+      "31-60": {
+        "n": 11562,
+        "med_avg_days": 44.0,
+        "med_pct_late": 20.0,
+        "med_pct_60p": 13.0
+      },
+      ">60": {
+        "n": 1893,
+        "med_avg_days": 60.0,
+        "med_pct_late": 23.0,
+        "med_pct_60p": 41.0
+      }
+    },
+    "practices_median_late": {
+      "scf": {
+        "0": 20.0,
+        "1": 17.0
+      },
+      "einv": {
+        "0": 21.0,
+        "1": 17.0
+      },
+      "code_any": {
+        "0": 21.0,
+        "1": 12.0
+      }
+    },
+    "dispute_corr": -0.016,
+    "dispute_split": {
+      "no_disputes": 20.0,
+      "some_disputes": 16.0
+    },
+    "by_report_no": {
+      "1": {
+        "n": 9546,
+        "mean_late": 30.5,
+        "med_late": 25.0
+      },
+      "2": {
+        "n": 9027,
+        "mean_late": 28.9,
+        "med_late": 23.0
+      },
+      "3": {
+        "n": 8506,
+        "mean_late": 28.1,
+        "med_late": 23.0
+      },
+      "4": {
+        "n": 7915,
+        "mean_late": 27.2,
+        "med_late": 21.0
+      },
+      "5": {
+        "n": 7369,
+        "mean_late": 28.3,
+        "med_late": 23.0
+      },
+      "6": {
+        "n": 6972,
+        "mean_late": 27.3,
+        "med_late": 21.0
+      },
+      "7": {
+        "n": 6593,
+        "mean_late": 26.6,
+        "med_late": 21.0
+      },
+      "8": {
+        "n": 6266,
+        "mean_late": 26.0,
+        "med_late": 19.0
+      },
+      "9": {
+        "n": 6000,
+        "mean_late": 25.6,
+        "med_late": 20.0
+      },
+      "10": {
+        "n": 5705,
+        "mean_late": 25.1,
+        "med_late": 19.0
+      },
+      "11": {
+        "n": 5428,
+        "mean_late": 24.9,
+        "med_late": 19.0
+      },
+      "12": {
+        "n": 5150,
+        "mean_late": 24.1,
+        "med_late": 18.0
+      }
+    },
+    "first_second": {
+      "n": 9027,
+      "mean_r1": 30.7,
+      "mean_r2": 28.9,
+      "share_improved": 0.494,
+      "share_worsened": 0.358
+    },
+    "bad_report_reaction": {
+      "n": 15893,
+      "mean_this": 68.5,
+      "mean_next": 61.3,
+      "share_improved": 0.609
+    },
+    "typology_counts": {
+      "Steady middle": 2955,
+      "Prompt": 1723,
+      "Improving": 1545,
+      "Chronic late": 958,
+      "Worsening": 734
+    },
+    "typology_stats": {
+      "Chronic late": {
+        "companies": 958,
+        "mean_late": 58.0,
+        "mean_days": 44.2,
+        "slope": -0.2
+      },
+      "Improving": {
+        "companies": 1545,
+        "mean_late": 34.4,
+        "mean_days": 38.3,
+        "slope": -4.4
+      },
+      "Prompt": {
+        "companies": 1723,
+        "mean_late": 4.5,
+        "mean_days": 28.7,
+        "slope": -0.2
+      },
+      "Steady middle": {
+        "companies": 2955,
+        "mean_late": 22.2,
+        "mean_days": 34.4,
+        "slope": -0.3
+      },
+      "Worsening": {
+        "companies": 734,
+        "mean_late": 37.9,
+        "mean_days": 40.4,
+        "slope": 4.6
+      }
+    },
+    "companies_typed": 7915,
+    "zero_late_report_share": 0.063,
+    "bad_reports_n": 17372
+  }
+}

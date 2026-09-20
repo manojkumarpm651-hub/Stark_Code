@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: Dependencies/requirements-lock.txt
+      - name: Install (core + dev, CPU torch index)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r Dependencies/requirements-core.txt -r Dependencies/requirements-dev.txt
+          python -m pip install -e "Project Shironeko"
+      - name: Lint
+        run: |
+          ruff check .
+          black --check .
+      - name: Environment tests
+        run: pytest -q tests
+      - name: Project tests (data-contract tests skip without the raw data)
+        working-directory: Project Shironeko
+        run: pytest -q

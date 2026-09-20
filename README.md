@@ -7,7 +7,7 @@ the full ML toolchain are locked in so that decision isn't blocked by setup.
 
 - **Language:** Python 3.13.9 (pinned in `pyproject.toml` and `.python-version`)
 - **Environment:** ready — 166 packages installed, 16/16 verified
-- **Topic:** undecided
+- **Topic:** chosen 2026-09-18 — B2B-7, invoice-overdue prediction and collections prioritisation (see `Project Shironeko/docs/`)
 
 ## Layout
 

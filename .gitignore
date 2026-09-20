@@ -25,6 +25,11 @@ catboost_info/
 # Project Shironeko generated artifacts
 Project Shironeko/data/raw/*
 !Project Shironeko/data/raw/.gitkeep
+# keep the dataset manifest (not the data) under version control
+!Project Shironeko/data/raw/b2b7/
+Project Shironeko/data/raw/b2b7/*
+!Project Shironeko/data/raw/b2b7/README.md
+!Project Shironeko/data/raw/b2b7/MANIFEST.json
 Project Shironeko/data/interim/*
 !Project Shironeko/data/interim/.gitkeep
 Project Shironeko/data/processed/*

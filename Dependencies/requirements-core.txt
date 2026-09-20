@@ -14,3 +14,7 @@ matplotlib>=3.9
 seaborn>=0.13
 
 tqdm>=4.66               # progress bars
+
+# Data validation and survival analysis (added in Audit 01)
+pandera>=0.20             # schema validation on every loader
+lifelines>=0.30           # Kaplan-Meier / Cox for censored payment times

@@ -8,3 +8,6 @@ mypy>=1.11               # static type checking
 jupyterlab>=4.2
 ipykernel>=6.29
 ipython>=8.27
+
+# Documentation tooling -- generates project .docx documents from Python
+python-docx>=1.1
