@@ -1,7 +1,13 @@
-"""Smoke-test the ML stack: import every layer and run a real computation in each.
+"""Smoke-test the stack: import every package the project uses and run a real computation.
 
 Run:  Dependencies/.venv/Scripts/python.exe Dependencies/verify_install.py
-Exits non-zero if any layer fails.
+Exits non-zero if any check fails.
+
+The probes for torch, torchvision, transformers, tokenizers, datasets,
+sentence-transformers, nltk, xgboost and catboost were removed on 2 October 2026 along with
+the packages themselves: no line of the project imported any of them. A verifier that
+blesses dependencies nothing uses is a verifier that will one day pass while the thing you
+actually depend on is broken.
 """
 
 from __future__ import annotations
@@ -97,18 +103,6 @@ def _matplotlib():
 
 
 # --- boosting ---------------------------------------------------------------
-@check("boosting", "xgboost")
-def _xgboost():
-    import numpy as np
-    import xgboost as xgb
-
-    X = np.random.default_rng(0).normal(size=(120, 5))
-    y = (X[:, 0] > 0).astype(int)
-    m = xgb.XGBClassifier(n_estimators=15, max_depth=3, verbosity=0).fit(X, y)
-    assert m.predict(X).shape == (120,)
-    return xgb.__version__
-
-
 @check("boosting", "lightgbm")
 def _lightgbm():
     import lightgbm as lgb
@@ -121,78 +115,91 @@ def _lightgbm():
     return lgb.__version__
 
 
-@check("boosting", "catboost")
-def _catboost():
-    import catboost as cb
+# --- the packages the project leans on that had no probe at all ------------
+@check("data", "pyarrow")
+def _pyarrow():
+    import io
+
+    import pandas as pd
+
+    df = pd.DataFrame({"a": [1, 2], "d": pd.to_datetime(["2026-01-01", "2026-06-30"])})
+    buf = io.BytesIO()
+    df.to_parquet(buf, index=False)
+    buf.seek(0)
+    assert pd.read_parquet(buf).equals(df)
+    import pyarrow
+
+    return f"{pyarrow.__version__} (parquet round-trip ok)"
+
+
+@check("data", "pandera")
+def _pandera():
+    import pandas as pd
+    import pandera.pandas as pa
+
+    schema = pa.DataFrameSchema({"n": pa.Column(int, pa.Check.ge(0))})
+    schema.validate(pd.DataFrame({"n": [0, 1]}))
+    rejected = False
+    try:
+        schema.validate(pd.DataFrame({"n": [-1]}))
+    except pa.errors.SchemaError:
+        rejected = True
+    assert rejected, "pandera accepted a frame it should have rejected"
+    import pandera
+
+    return f"{pandera.__version__} (rejects bad frames)"
+
+
+@check("stats", "lifelines")
+def _lifelines():
     import numpy as np
+    from lifelines import KaplanMeierFitter
 
-    X = np.random.default_rng(0).normal(size=(120, 5))
-    y = (X[:, 0] > 0).astype(int)
-    cb.CatBoostClassifier(iterations=15, verbose=False).fit(X, y)
-    return cb.__version__
+    t = np.random.default_rng(0).exponential(30, 300)
+    km = KaplanMeierFitter().fit(t, event_observed=np.ones(300))
+    s30 = float(km.predict(30))
+    assert 0 < s30 < 1
+    import lifelines
 
-
-# --- deep learning ----------------------------------------------------------
-@check("deep-learning", "torch")
-def _torch():
-    import torch
-
-    net = torch.nn.Linear(4, 2)
-    out = net(torch.randn(8, 4))
-    out.sum().backward()  # exercise autograd
-    assert out.shape == (8, 2)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
-    return f"{torch.__version__} (device: {dev})"
+    return f"{lifelines.__version__} (S(30)={s30:.2f})"
 
 
-@check("deep-learning", "torchvision")
-def _torchvision():
-    import torchvision
-    from torchvision import transforms
+@check("io", "openpyxl")
+def _openpyxl():
+    import openpyxl
 
-    transforms.Compose([transforms.ToTensor()])
-    return torchvision.__version__
-
-
-# --- nlp --------------------------------------------------------------------
-@check("nlp", "transformers")
-def _transformers():
-    import transformers
-
-    return transformers.__version__
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = "x"
+    return openpyxl.__version__
 
 
-@check("nlp", "tokenizers")
-def _tokenizers():
-    import tokenizers
+@check("io", "joblib")
+def _joblib():
+    import io
 
-    return tokenizers.__version__
+    import joblib
 
-
-@check("nlp", "datasets")
-def _datasets():
-    import datasets
-
-    ds = datasets.Dataset.from_dict({"text": ["a", "b"], "label": [0, 1]})
-    assert len(ds) == 2
-    return datasets.__version__
+    buf = io.BytesIO()
+    joblib.dump({"a": 1}, buf)
+    buf.seek(0)
+    assert joblib.load(buf) == {"a": 1}
+    return joblib.__version__
 
 
-@check("nlp", "sentence-transformers")
-def _sentence_transformers():
-    import sentence_transformers
+@check("docs", "python-docx")
+def _docx():
+    import io
 
-    return sentence_transformers.__version__
+    import docx
+
+    d = docx.Document()
+    d.add_heading("x", level=1)
+    buf = io.BytesIO()
+    d.save(buf)
+    assert buf.getbuffer().nbytes > 1000
+    return docx.__version__
 
 
-@check("nlp", "nltk")
-def _nltk():
-    import nltk
-
-    return nltk.__version__
-
-
-# --- report -----------------------------------------------------------------
 def main() -> int:
     print(f"Python {platform.python_version()}  ({sys.executable})")
     print("=" * 68)

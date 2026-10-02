@@ -1,5 +1,13 @@
-# Everything. Aggregates all layers.
+# Everything the project uses. Aggregates all layers.
 #   python -m pip install -r Dependencies/requirements.txt
--r requirements-nlp.txt
+#
+# Two layers were removed on 2 October 2026 after an audit of what the project imports:
+#   requirements-dl.txt   torch, torchvision          -- never imported
+#   requirements-nlp.txt  transformers, tokenizers, datasets, sentence-transformers, nltk
+#                                                     -- never imported
+# Together they were about 1.5 GiB of the 1.94 GiB environment. The problem turned out to be
+# a tabular one: gradient boosting, isotonic calibration and panel regression. If a deep
+# learning or NLP layer is ever needed, add it back as its own file and import it somewhere.
+
 -r requirements-boosting.txt
 -r requirements-dev.txt

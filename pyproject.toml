@@ -20,15 +20,9 @@ exclude = ["Dependencies/.venv"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
-[tool.black]
-line-length = 100
-target-version = ["py313"]
-extend-exclude = 'Dependencies/\.venv'
-
-[tool.mypy]
-python_version = "3.13"
-ignore_missing_imports = true      # most ML libs ship partial stubs
-exclude = ['Dependencies/\.venv']
+# black and mypy were configured here and never run: ruff does the linting, the import
+# sorting and the formatting, and it is what CI invokes. Their sections were removed with the
+# packages on 2 October 2026.
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

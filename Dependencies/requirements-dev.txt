@@ -1,13 +1,12 @@
-# Developer tooling -- tests, linting, formatting, notebooks.
+# Developer tooling -- tests, linting, and the document generator.
 pytest>=8.3
 pytest-cov>=5.0
-ruff>=0.6                # linter + import sorter
-black>=24.8              # formatter
-mypy>=1.11               # static type checking
+ruff>=0.6                # linter, import sorter AND formatter (ruff format)
 
-jupyterlab>=4.2
-ipykernel>=6.29
-ipython>=8.27
-
-# Documentation tooling -- generates project .docx documents from Python
+# Documentation tooling -- generates the project .docx documents from Python
 python-docx>=1.1
+
+# Removed 2 October 2026, all unused: black (ruff format does the job and is what the project
+# actually runs), mypy (never invoked), and jupyterlab / ipykernel / ipython (the project has
+# no notebooks -- every stage is a script that writes JSON, and the notebooks/ directory was
+# removed in the same pass).

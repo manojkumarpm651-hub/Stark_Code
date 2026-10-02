@@ -1,23 +1,23 @@
 # Core scientific + classic ML stack.
 # Foundation for every other layer -- install this first.
+#
+# Every package here is imported by the project. Audited 2 October 2026: seaborn and tqdm
+# were listed and never used, and were removed. If you add one, use it or drop it again.
 
 numpy>=2.1
 scipy>=1.14
 pandas>=2.2
-pyarrow>=17.0            # fast parquet/feather IO, pandas backend
+pyarrow>=17.0            # parquet caches for the validated loaders
 
-scikit-learn>=1.5        # regression, classification, clustering, pipelines, metrics
-joblib>=1.4              # model persistence + parallel loops
-statsmodels>=0.14        # statistical tests, GLM, time series
+scikit-learn>=1.5        # isotonic calibration, metrics, group k-fold
+joblib>=1.4              # model persistence
+statsmodels>=0.14        # fixed effects, difference-in-differences, clustered errors
 
-matplotlib>=3.9
-seaborn>=0.13
-
-tqdm>=4.66               # progress bars
+matplotlib>=3.9          # every figure; no seaborn layer on top
 
 # Data validation and survival analysis (added in Audit 01)
-pandera>=0.20             # schema validation on every loader
-lifelines>=0.30           # Kaplan-Meier / Cox for censored payment times
+pandera>=0.20            # schema validation on every loader
+lifelines>=0.30          # Kaplan-Meier / Cox for censored payment times
 
 # Excel input (Australian register)
 openpyxl>=3.1

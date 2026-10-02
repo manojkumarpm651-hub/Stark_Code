@@ -1,6 +1,9 @@
-# Gradient boosting -- the workhorses for tabular/structured data.
+# Gradient boosting -- the workhorse for tabular data, and the project's only model family.
 -r requirements-core.txt
 
-xgboost>=2.1
 lightgbm>=4.5
-catboost>=1.2
+
+# XGBoost and CatBoost were installed and never used: every model in the project is LightGBM,
+# and the comparison that would have justified keeping them was never run. Removed 2 October
+# 2026. If a comparison is wanted later, add the one being compared against, run it, and keep
+# whichever wins -- not both on the chance that one day it matters.

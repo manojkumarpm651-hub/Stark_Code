@@ -66,6 +66,14 @@
       "built": "Audit 02: fourteen falsifiable claims, each run as an experiment; the calibration repairs (recalibrate and set_prior) with a drift stress test; the audit register and experimental-feature contract tests.",
       "proved": "The feasibility verdict survives on real data. One shipped defect found and fixed. Two roadmap items built, measured and removed.",
       "cost": "4,588 lines across 15 files."
+    },
+    {
+      "commit": "d02051b",
+      "date": "2026-10-02",
+      "subject": "Roadmap 01, and the data defect that auditing the data requirement found",
+      "files_changed": 29,
+      "insertions": 2242,
+      "deletions": 416
     }
   ],
   "corrections": [
@@ -139,6 +147,7 @@
       "b2b7_hardening.py",
       "b2b7_pipeline.py",
       "b2b7_roadmap.py",
+      "b2b7_timeline.py",
       "solution_run.py"
     ],
     "document_builders": [
@@ -148,7 +157,9 @@
       "build_behaviour_01.py",
       "build_brainstorm_01.py",
       "build_feasibility_01.py",
-      "build_summary_01.py"
+      "build_roadmap_01.py",
+      "build_summary_01.py",
+      "build_timeline_01.py"
     ],
     "documents": [
       "Analysis-01-Pain-Point-Prioritisation.docx",
@@ -157,7 +168,9 @@
       "Behaviour-01-Payer-Psychology-Matrix.docx",
       "Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
-      "Summary-01-Project-Record-in-Plain-Terms.docx"
+      "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
+      "Summary-01-Project-Record-in-Plain-Terms.docx",
+      "Timeline-01-What-Happened-When.docx"
     ],
     "tests_by_file": {
       "test_audit2.py": 7,
@@ -165,12 +178,12 @@
       "test_docs_build.py": 1,
       "test_leakage.py": 5,
       "test_ledger_features.py": 5,
-      "test_paths.py": 3,
+      "test_paths.py": 4,
       "test_solution.py": 10,
-      "test_environment.py": 4
+      "test_environment.py": 11
     },
-    "test_functions": 40,
-    "tests_collected": 61,
+    "test_functions": 48,
+    "tests_collected": 75,
     "figures": 13
   },
   "state": {

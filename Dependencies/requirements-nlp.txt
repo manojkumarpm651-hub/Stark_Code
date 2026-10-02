@@ -1,8 +1,0 @@
-# NLP / transformers. Depends on the deep-learning layer.
--r requirements-dl.txt
-
-transformers>=4.44
-tokenizers>=0.19
-datasets>=3.0
-sentence-transformers>=3.0
-nltk>=3.9

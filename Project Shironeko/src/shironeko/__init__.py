@@ -1,13 +1,14 @@
-"""Shironeko -- machine learning project.
-
-Topic and industry are not yet chosen; this package is the skeleton they will fill.
+"""Shironeko -- predicting which invoices will be paid late, and ordering a collections list.
 
 Submodules follow the pipeline order:
-    data          -- loading, ingestion, splitting
-    features      -- feature engineering and transforms
-    models        -- training, prediction, persistence
-    evaluation    -- metrics, validation, error analysis
-    visualization -- plots and figures
+    data     -- validated, cached loaders and their pandera schemas
+    features -- known-at-time history features, for registers and for due-date ledgers
+    synth    -- a synthetic B2B ledger calibrated to what the registers measure
+    models   -- the calibrated late-payment model and the work list built from it
+
+Evaluation and plotting live in scripts/, one script per pipeline stage, because each stage
+writes a JSON that the documents are generated from. There is no evaluation or visualization
+package: the two that existed held nothing but docstrings and were removed.
 """
 
 __version__ = "0.1.0"

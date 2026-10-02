@@ -17,5 +17,12 @@ def test_data_dirs_exist() -> None:
 
 
 def test_output_dirs_exist() -> None:
-    for d in (paths.MODELS, paths.FIGURES, paths.CONFIGS, paths.LOGS):
+    for d in (paths.MODELS, paths.REPORTS, paths.FIGURES):
         assert d.is_dir(), f"missing: {d}"
+
+
+def test_every_exported_path_is_under_the_project_root() -> None:
+    """A canonical path that escapes the project, or that nothing uses, is a trap."""
+    for name in paths.__all__:
+        p = getattr(paths, name)
+        assert p == paths.PROJECT_ROOT or paths.PROJECT_ROOT in p.parents, name

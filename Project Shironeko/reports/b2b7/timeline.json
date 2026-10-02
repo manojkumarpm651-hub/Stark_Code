@@ -1,0 +1,269 @@
+{
+  "generated": "2026-10-02",
+  "first_day": "2026-09-17",
+  "last_day": "2026-10-02",
+  "span_days": 16,
+  "active_days": 4,
+  "events": [
+    {
+      "date": "2026-09-17",
+      "kind": "decision",
+      "title": "Work isolated to one workspace, and the language fixed",
+      "what": "All work confined to D:\\Stark_Code, leaving an older tree untouched. Python chosen and pinned to 3.13 (not 3.14, where ML wheel coverage was still patchy), with every dependency in a virtualenv inside Dependencies/.",
+      "outcome": "A layered dependency manifest and a 181-package lock. The full ML stack was installed deliberately: deep learning and NLP included, because the topic had not been chosen yet.",
+      "evidence": "Dependencies/README.md, commit 00d2fae"
+    },
+    {
+      "date": "2026-09-17",
+      "kind": "build",
+      "title": "Project Shironeko skeleton",
+      "what": "A conventional ML layout with one rule enforced from the first commit: canonical paths in shironeko.paths, imported everywhere, never relative.",
+      "outcome": "Nineteen environment guardrail tests and three path tests. The path rule held for the whole project; nothing ever broke from a working-directory change.",
+      "evidence": "src/shironeko/paths.py, tests/test_paths.py"
+    },
+    {
+      "date": "2026-09-18",
+      "kind": "decision",
+      "title": "A private repository, with the workspace as its base",
+      "what": "GitHub authorised and a private repository created, loose ends cleaned up first.",
+      "outcome": "Raw data excluded from version control from the start; only the manifest is committed. That decision held through 505 MB of acquisitions.",
+      "evidence": ".gitignore, data/raw/b2b7/MANIFEST.json"
+    },
+    {
+      "date": "2026-09-18",
+      "kind": "finding",
+      "title": "Pain points researched from primary sources, then re-ranked by effect",
+      "what": "B2B and B2C pain points gathered from primary sources rather than summaries, 22 machine-learning ideas scored, then re-ranked by the effect of solving them rather than by how interesting they were to build. A biased and an unbiased pass, and the transition between them, were written out rather than merged.",
+      "outcome": "Late payment reached the top tier on evidence. One criterion in that framework -- penalising ideas whose value can only be shown in a live test -- was applied to the consumer ideas and not to the one chosen, which Audit 02 would find fourteen days later as S-7.",
+      "evidence": "Brainstorm 01, Analysis 01"
+    },
+    {
+      "date": "2026-09-18",
+      "kind": "decision",
+      "title": "B2B-7 chosen: which invoices will be paid late",
+      "what": "The owner chose invoice-overdue prediction and collections prioritisation from the top tier.",
+      "outcome": "Everything after this point is one problem, which is why the corrections compound into a usable answer rather than scattering.",
+      "evidence": "Feasibility 01"
+    },
+    {
+      "date": "2026-09-18",
+      "kind": "data",
+      "title": "Three datasets acquired",
+      "what": "UK statutory payment-practices register (114,986 company-period reports, Open Government Licence), Oklahoma state vendor payments FY2019 (1.17 million payment lines, Creative Commons Attribution), and the IBM accounts-receivable sample (2,466 invoices, demonstration data).",
+      "outcome": "480 MB, none of it committed. The UK register gives real payer behaviour at scale; Oklahoma gives real invoices; IBM gives a real due date and a dispute flag. No source is an invoice-level commercial B2B ledger, and that gap is still open.",
+      "evidence": "MANIFEST.json with a SHA-256 per file"
+    },
+    {
+      "date": "2026-09-20",
+      "kind": "finding",
+      "title": "The core assumption holds: payers repeat themselves",
+      "what": "A payer's lateness correlated with its own lateness in the next period, across 95,899 UK company-periods.",
+      "outcome": "0.86. The worst quartile pays 53 % of invoices late next period; the best 3 %. This was the one assumption that could have ended the project, and it was never the weak link.",
+      "evidence": "Feasibility 01, Test 1"
+    },
+    {
+      "date": "2026-09-20",
+      "kind": "correction",
+      "title": "Validation caught two data defects on its first run",
+      "what": "Pandera schemas were added to every loader. The first run rejected Oklahoma voucher identifiers read as a mix of integers and strings with leading zeros, and a supplier name carrying trailing whitespace.",
+      "outcome": "Vendor count moved 61,259 to 61,258 and every headline metric by at most 0.002. Small, but it established that validation was load-bearing rather than decorative -- and the same loader would later hide a much larger defect.",
+      "evidence": "Audit 01, data issue register"
+    },
+    {
+      "date": "2026-09-20",
+      "kind": "correction",
+      "title": "A finding withdrawn: invoice-weighted deciles reversed its sign",
+      "what": "The 'small suppliers are paid later' result was computed with one row per invoice. Three payees held 34.5 % of all invoices.",
+      "outcome": "Recomputed with one row per supplier of at least ten invoices, the finding reversed and was withdrawn. Thirteen days later the masked-payee defect would explain where most of that concentration came from.",
+      "evidence": "Audit 01"
+    },
+    {
+      "date": "2026-09-20",
+      "kind": "build",
+      "title": "Feasibility, behaviour and audit, in one release",
+      "what": "Validated loaders, known-at-time features with property-based leakage tests, the feasibility analysis, the payer psychology matrix (twelve mechanisms), the audit registers, and the hardening pass that answers each methodological loophole with a standard tool.",
+      "outcome": "10,574 lines. Invoices can be ranked before they fall due on real data. The behavioural mechanisms that held were structural -- weak penalties, long terms, invoice size, being observed; the ones needing day-to-day cunning did not appear.",
+      "evidence": "commit 8f86d32"
+    },
+    {
+      "date": "2026-09-20",
+      "kind": "correction",
+      "title": "'Payment codes work' turned out to be mostly selection",
+      "what": "Code signatories pay late on a median 12 % of invoices against 21 % for others. A difference-in-differences design around the July 2021 reform asked how much of that the reform itself caused.",
+      "outcome": "-2.41 points (SE 0.53), against a raw gap of 8. Better payers sign codes. The headline overstated the causal effect roughly threefold, and the narrative in Behaviour 01 still carries the old reading -- the oldest open item in the project.",
+      "evidence": "Audit 01, H7; hardening.json"
+    },
+    {
+      "date": "2026-09-20",
+      "kind": "correction",
+      "title": "A frame that failed validation was being cached as valid",
+      "what": "Every loader wrote its parquet cache before running its schema, so a rejected frame could be served from cache on the next run.",
+      "outcome": "Validation moved before caching in every loader. The bug class is the dangerous kind: it makes a safety check pass by skipping it.",
+      "evidence": "Audit 01; data/loaders.py"
+    },
+    {
+      "date": "2026-09-20",
+      "kind": "data",
+      "title": "Australian register acquired, on the owner's acceptance of its terms",
+      "what": "The Payment Times Reports Register (84,456 reports, 12,928 entities, CC BY 4.0), after the owner accepted the publisher's terms of use. Two report formats harmonised by one loader. Validation immediately caught a reported payment term of 611 days, and 18,424 periods with empty payment-time bins were excluded.",
+      "outcome": "Persistence 0.87 in a second country and a second scheme. Terms are the lever again: 30-day terms give 83 % paid within 30 days, over-60-day terms 40 %. Being watched works again: 71 % at an entity's first report, 78 % by its tenth.",
+      "evidence": "au.json; Feasibility 01"
+    },
+    {
+      "date": "2026-09-20",
+      "kind": "build",
+      "title": "Solution v0.1, end to end",
+      "what": "A synthetic B2B ledger calibrated to what the registers measure, 23 known-at-time ledger features, a calibrated classifier with a days-late regressor and per-invoice reasons, and the ranked collections work list. About ten seconds end to end.",
+      "outcome": "On unseen months AUC 0.79 and the top fifth of the list capturing 85 % of eventually-late value against 80 % for largest-first. Two CI failures on the way: the environment tests needed the full stack, and the document builds needed the figures committed.",
+      "evidence": "commit 95537de; solution.json"
+    },
+    {
+      "date": "2026-10-02",
+      "kind": "finding",
+      "title": "Audit 02: the verdict and the plan put to the test",
+      "what": "Fourteen suspicions about the feasibility verdict and the roadmap, each written as a claim that could fail and then run as an experiment on real data wherever real data could carry it.",
+      "outcome": "Eleven confirmed, three did not. The verdict survived: the work list beats ordering by invoice size by 5.5 points of late-value capture, interval excluding zero, on real data.",
+      "evidence": "Audit 02; audit2.json"
+    },
+    {
+      "date": "2026-10-02",
+      "kind": "correction",
+      "title": "The shipped calibration step was making calibration worse",
+      "what": "On real data the top decile of the list predicted 53 % late where 41 % were. The isotonic calibrator was fitted on the tail of the training period, which still carried the old base rate, so as the real rate fell by a fifth the calibrator pushed scores further up -- to a 23-point over-statement, worse than no calibration at all.",
+      "outcome": "Fixed the same day. recalibrate() refits on a matured cohort, set_prior() corrects for a known rate with no labels, both monotone so a work list never reorders. A drift stress test now induces the shift on every run.",
+      "evidence": "Audit 02, F-1; models/late_payment.py"
+    },
+    {
+      "date": "2026-10-02",
+      "kind": "correction",
+      "title": "A cohort of settled invoices reads low, and nearly shipped that way",
+      "what": "The first recalibration cohort was 'everything that has settled', which conditions on the outcome: the slow payers are still open. It measured a late rate of 0.209 against a true 0.290.",
+      "outcome": "Caught before the commit. The cohort is now aged past a maturity horizon taken from the settlement curve -- 60 days covers 98.4 % -- and an invoice still unpaid past it counts as late.",
+      "evidence": "scripts/solution_run.py; solution.json calibration_refresh"
+    },
+    {
+      "date": "2026-10-02",
+      "kind": "finding",
+      "title": "The next step on the roadmap was built, measured, and deleted",
+      "what": "Exponentially-weighted payer history was the item recommended first. It was implemented with a leakage test, and measured against the per-segment calibration gap it was meant to close. So was a second candidate, trend-stratified calibration.",
+      "outcome": "Mean absolute segment gap 0.048 as built, 0.052 with recency weighting, 0.047 stratified. Neither works. The two segments that matter survive both, so the gap is a limit of the ledger's columns on segments that are an artefact of generated data. Both removed, with the measurement kept so neither is proposed again.",
+      "evidence": "Audit 02, S-1"
+    },
+    {
+      "date": "2026-10-02",
+      "kind": "correction",
+      "title": "A third of the Oklahoma ledger shared one payee key",
+      "what": "Found while auditing what further data the project needs, not while auditing the model. Oklahoma withholds some payee names as 'Protected Information'. Keyed on the name as published, 267,115 invoices -- 31.3 % of the ledger, 33 % of its value -- formed one pseudo-payee nineteen times the size of the largest real one, and each inherited a payer history averaged over unrelated payees.",
+      "outcome": "The ranking survived: AUC 0.813 to 0.811. Three figures published the day before did not. Known-payer share 94.6 % to 62.8 %; the cost of an unseen payer 5.1 to 2.1 AUC points; and unseen payers turned out to pay better, not twice as badly. Audit 02's F-2 flipped to not confirmed. A contract test now forbids any payer key from holding more than 5 % of invoices.",
+      "evidence": "Audit 02, D-1; data/loaders.py"
+    },
+    {
+      "date": "2026-10-02",
+      "kind": "build",
+      "title": "Roadmap 01, and the data audit behind it",
+      "what": "The change record read from git, ten remaining steps each with what finishes it, and an audit of the data requirement: what the four sources can and cannot answer, what each step needs, and six candidate sources checked against the publishers' own files.",
+      "outcome": "Oklahoma publishes FY2008-FY2027 at invoice level under the same licence and the project uses one year -- verified, and the highest-value step available without a partner. San Francisco's 8.18 million vendor payments were verified unusable: no date column but the fiscal year. Three field groups a partner would need exist nowhere public at any price: agreed terms per invoice, contact events, and credit-control state.",
+      "evidence": "Roadmap 01; roadmap.json"
+    },
+    {
+      "date": "2026-10-02",
+      "kind": "decision",
+      "title": "The repository pruned, and the stack cut to what it imports",
+      "what": "An audit of every import found that torch, torchvision, transformers, tokenizers, datasets, sentence-transformers, nltk, xgboost, catboost, seaborn, tqdm, black, mypy and the Jupyter stack were never used -- the full ML stack chosen in September for a topic not yet known, which turned out to be tabular. Removed, along with a regenerated 573 KB work list that was the largest file in the repository, a config template nothing read, two packages holding only docstrings, and four directories nothing wrote to.",
+      "outcome": "Environment 1.98 GiB and 181 packages to 0.58 GiB and 53. CI dropped its PyTorch CPU-index step. One trap found doing it: pip uninstall leaves an empty directory that Python still imports as a namespace package, so `import torch` succeeded and returned nothing -- which is why the virtualenv is rebuilt rather than uninstalled from, and why a test now asserts each pruned package does not import.",
+      "evidence": "Dependencies/README.md; tests/test_environment.py"
+    }
+  ],
+  "counts_by_kind": {
+    "decision": 4,
+    "build": 4,
+    "finding": 4,
+    "data": 2,
+    "correction": 7
+  },
+  "commits_by_date": {
+    "2026-09-17": [
+      {
+        "commit": "00d2fae",
+        "subject": "Initial workspace: Python 3.13 ML environment and Project Shironeko skeleton"
+      }
+    ],
+    "2026-09-20": [
+      {
+        "commit": "8f86d32",
+        "subject": "B2B-7: feasibility, behaviour analysis, audit and hardening for invoice-overdue prediction"
+      },
+      {
+        "commit": "c4bc500",
+        "subject": "ci: install the full ML stack so the environment tests mean the same thing as locally"
+      },
+      {
+        "commit": "a8c98b3",
+        "subject": "Version the report figures so every document builds from the repo alone"
+      },
+      {
+        "commit": "95537de",
+        "subject": "Australian register, README remake, and solution v0.1"
+      }
+    ],
+    "2026-10-02": [
+      {
+        "commit": "750af7a",
+        "subject": "Audit the feasibility verdict and the roadmap, then fix what it found"
+      },
+      {
+        "commit": "d02051b",
+        "subject": "Roadmap 01, and the data defect that auditing the data requirement found"
+      }
+    ]
+  },
+  "acquisitions_by_date": {
+    "2026-09-18": [
+      {
+        "dataset": "ibm_ar",
+        "file": "WA_Fn-UseC_-Accounts-Receivable.csv",
+        "rows": 2466,
+        "bytes": 220450
+      },
+      {
+        "dataset": "uk_ppr",
+        "file": "uk-payment-practices-reports.csv",
+        "rows": 114986,
+        "bytes": 102679245
+      },
+      {
+        "dataset": "us_ap",
+        "file": "ok-vendor-payments-fy2019-q1.csv",
+        "rows": 286185,
+        "bytes": 98266326
+      },
+      {
+        "dataset": "us_ap",
+        "file": "ok-vendor-payments-fy2019-q2.csv",
+        "rows": 295407,
+        "bytes": 100926942
+      },
+      {
+        "dataset": "us_ap",
+        "file": "ok-vendor-payments-fy2019-q3.csv",
+        "rows": 284847,
+        "bytes": 98315413
+      },
+      {
+        "dataset": "us_ap",
+        "file": "ok-vendor-payments-fy2019-q4.csv",
+        "rows": 305653,
+        "bytes": 104431101
+      }
+    ],
+    "2026-09-20": [
+      {
+        "dataset": "au_ptrs",
+        "file": "19082026-Payment-Times-Reports-Register.xlsx",
+        "rows": 0,
+        "bytes": 24866590
+      }
+    ]
+  },
+  "unanchored_event_dates": []
+}

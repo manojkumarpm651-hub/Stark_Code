@@ -16,8 +16,9 @@ environment at `../Dependencies/.venv`.
 | Audit-01-Data-Issues-and-Loopholes.docx | `docs/build_audit_01.py` | `reports/b2b7/hardening.json`; issue and loophole registers |
 | Audit-02-Feasibility-and-Further-Steps.docx | `docs/build_audit_02.py` | `reports/b2b7/audit2.json`; 15 tested claims, revised verdict and roadmap |
 | Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx | `docs/build_roadmap_01.py` | `reports/b2b7/roadmap.json`; change record from git, 10 steps, data audit |
+| Timeline-01-What-Happened-When.docx | `docs/build_timeline_01.py` | `reports/b2b7/timeline.json`; 21 dated events, dates checked against git |
 
-One command runs every stage in order and stops at the first failure (about 9 minutes):
+One command runs every stage in order and stops at the first failure (about 10 minutes):
 
 ```powershell
 ../Dependencies/.venv/Scripts/python.exe scripts/b2b7_pipeline.py --docs
@@ -49,7 +50,7 @@ against a pandera schema and record what they drop; `data/interim/` holds their 
    rest by expected late value, each row with status, payer segment, recommended action and
    a one-line reason.
 
-Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.csv`,
+Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.csv` (regenerated, not committed),
 `models/late_payment_v0.1.joblib`, `reports/figures/b2b7/sol1_*.png`.
 
 ## Tests
@@ -58,43 +59,48 @@ Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.cs
 ../Dependencies/.venv/Scripts/python.exe -m pytest -q
 ```
 
-43 test functions, 62 collected: canonical paths (3), leakage property tests on the feature
-builders (10), data contracts on the real files (5, skipped without the data — one of them
-forbids any payer key from holding over 5 % of invoices, which is how the withheld-payee
-defect is kept fixed), model, work-list and calibration invariants (10, including the
-regression test for Audit 02's F-1, which induces a base-rate shift and asserts both repairs
-reduce the over-statement), a smoke build of every document (8, skipped without the reports),
-and Audit 02's register and experimental-feature contracts (7). The root `tests/` folder holds the
-environment guardrails. `.github/workflows/ci.yml` runs lint and both suites on Ubuntu and
-Windows — but note Audit 02, S-3: none of the four real-data contract tests runs there,
-because the raw data is git-ignored.
+48 test functions, 75 collected.
+
+| Suite | Collected | What it guards |
+|---|---|---|
+| `tests/test_environment.py` (root) | 30 | Python 3.13, every package the project imports, each exercised end to end — and that each **pruned** package does *not* import, because a half-removed dependency is worse than a present one |
+| `test_paths.py` | 4 | The canonical paths resolve and none escapes the project root |
+| `test_leakage.py`, `test_ledger_features.py` | 10 | Property-based: change a future payment, assert no past feature moves |
+| `test_data_contracts.py` | 5 | The real files load and validate — including that no payer key holds over 5 % of invoices, which is how the withheld-payee defect stays fixed. Skipped without the raw data |
+| `test_solution.py` | 10 | Model, work-list and calibration invariants, including the regression test for Audit 02's F-1: induce a base-rate shift, assert both repairs shrink the over-statement |
+| `test_audit2.py` | 7 | Audit 02's register is internally consistent, and the experimental feature behind S-1 is leak-free — a negative result is only worth reporting if the thing that produced it was built correctly |
+| `test_docs_build.py` | 9 | Every document builds from the current JSON. Skipped without the reports |
+
+`.github/workflows/ci.yml` runs lint, format and both suites on Ubuntu and Windows — but note
+Audit 02, S-3: none of the five real-data contract tests runs there, because the raw data is
+git-ignored, so the green badge covers synthetic and document tests only.
 
 ## Layout
 
 ```
 Project Shironeko/
-├── configs/          config.yaml -- seed, split sizes, model params
-├── docs/             project documents (brainstorms, specs) and the scripts that generate them
+├── docs/             the documents, and the script that generates each one
 ├── data/
-│   ├── raw/          original data, IMMUTABLE -- never write here
-│   ├── interim/      partially processed, regenerable
+│   ├── raw/          original data, IMMUTABLE -- never write here; only the manifest is committed
+│   ├── interim/      validated, cached loader output, regenerable
 │   ├── processed/    model-ready, regenerable
 │   └── external/     third-party sources
-├── notebooks/        exploration -- prototype here, then move code into src/
 ├── src/shironeko/
 │   ├── paths.py      canonical paths -- import these, never hardcode
 │   ├── data/         loaders.py (validated, cached) and schemas.py (pandera)
-│   ├── features/     history.py (Oklahoma-style) and ledger.py (due-date ledgers): known-at-time features
+│   ├── features/     history.py (register-style) and ledger.py (due-date ledgers): known-at-time features
 │   ├── models/       late_payment.py (calibrated classifier + days-late regressor + explanations), worklist.py
-│   ├── synth/        ledger.py: calibrated synthetic B2B ledger
-│   ├── evaluation/   metrics, validation, error analysis
-│   └── visualization/ plots
-├── models/           serialized trained models
-├── reports/figures/  generated plots and charts
-├── scripts/          CLI entry points for pipeline stages
-├── tests/            pytest suite
-├── logs/             training and run logs
-└── references/       data dictionaries, papers, notes
+│   └── synth/        ledger.py: calibrated synthetic B2B ledger
+├── models/           serialised models, regenerable
+├── reports/
+│   ├── b2b7/         the JSON every document is built from
+│   └── figures/b2b7/ the figures the documents embed, versioned so a clean checkout builds
+├── scripts/          one CLI entry point per pipeline stage
+└── tests/            pytest suite
+
+Nothing here is scaffolding. Directories that nothing wrote to -- configs, logs, notebooks,
+references -- and the two empty packages (evaluation, visualization) were removed rather than
+left in place, along with their entries in `paths.py`.
 ```
 
 ## The idea behind the data folders
@@ -118,9 +124,9 @@ import pandas as pd
 df = pd.read_csv(RAW_DATA / "dataset.csv")
 ```
 
-This matters more than it looks: notebooks run from `notebooks/`, scripts from the project
-root, and tests from somewhere else again. Relative paths break silently between them;
-`shironeko.paths` does not.
+This matters more than it looks: a pipeline script runs from the project root, a document
+builder from `docs/`, and a test from somewhere else again. Relative paths break silently
+between them; `shironeko.paths` does not.
 
 Run the tests:
 
@@ -128,11 +134,19 @@ Run the tests:
 cd "Project Shironeko"; ..\Dependencies\.venv\Scripts\python.exe -m pytest
 ```
 
-## Suggested order of work
+## Adding a dataset
 
-1. Drop the dataset in `data/raw/` and fill in `configs/config.yaml`.
-2. Explore in `notebooks/`.
-3. Promote anything reusable out of the notebook into `src/shironeko/`.
-4. Add a `scripts/` entry point once the pipeline stabilises.
+1. Download it into `data/raw/<source>/` and record it in `MANIFEST.json` with its licence,
+   grain, row count and SHA-256 — the manifest is committed, the data never is.
+2. Give it a `pandera` schema in `data/schemas.py`, including the cross-field checks (a
+   payment date before its invoice date is the one that has caught real defects twice).
+3. Write a loader in `data/loaders.py` that validates **before** it writes its cache, and
+   records what it dropped in `.attrs["cleaning"]`.
+4. Add a contract test in `tests/test_data_contracts.py`, guarded by `skipif` so a checkout
+   without the raw data still passes.
+5. Add a pipeline stage in `scripts/` that writes a JSON into `reports/b2b7/`, and build any
+   document from that JSON rather than from numbers typed by hand.
 
-Step 3 is the one teams skip, and it's why notebooks become unreproducible.
+Step 3 is the one to get right. Both of this project's worst data defects — a frame cached
+before validation, and 31 % of a ledger sharing one payer key — were loader bugs, and both
+were invisible in every downstream metric that mattered.

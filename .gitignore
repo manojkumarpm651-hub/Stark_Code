@@ -24,7 +24,6 @@ catboost_info/
 
 # Project Shironeko generated artifacts
 Project Shironeko/data/raw/*
-!Project Shironeko/data/raw/.gitkeep
 # keep the dataset manifest (not the data) under version control
 !Project Shironeko/data/raw/b2b7/
 Project Shironeko/data/raw/b2b7/*
@@ -38,9 +37,8 @@ Project Shironeko/data/external/*
 !Project Shironeko/data/external/.gitkeep
 Project Shironeko/models/*
 !Project Shironeko/models/.gitkeep
-Project Shironeko/logs/*
-!Project Shironeko/logs/.gitkeep
 Project Shironeko/reports/figures/*
-!Project Shironeko/reports/figures/.gitkeep
 # figures embedded in the versioned documents are versioned too (small PNGs)
 !Project Shironeko/reports/figures/b2b7/
+# the work list is regenerated on every run; solution.json carries its summary
+Project Shironeko/reports/b2b7/solution/
