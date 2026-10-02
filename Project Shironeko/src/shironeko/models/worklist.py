@@ -5,6 +5,14 @@ Turns scores into an ordered list a collections team can work top-down. Design f
 evidence: giants by amount (a few huge invoices hold most of the value; Behaviour 01, C-10),
 everything else by expected late value (probability x amount), with the payer's behavioural
 segment and the action that fits it (Behaviour 01, Section 4) and the model's reason.
+
+One row of a work list is not like another, and Audit 02 (F-2) measured how much. A payer with
+fewer than ``MIN_HISTORY`` settled invoices has no history for the history features to read, so
+its score is closer to a prior than to a prediction: on real data the model scores 0.775 AUC on
+payers it has never seen against 0.826 on payers it knows. The ``basis`` column says which kind
+of number each row carries, so a collections team is never handed one figure covering two
+populations, and a payer below the threshold routes to a credit-control rule rather than to a
+prediction it cannot support.
 """
 
 from __future__ import annotations
@@ -13,6 +21,9 @@ import numpy as np
 import pandas as pd
 
 from shironeko.models.late_payment import LatePaymentModel
+
+# settled invoices a payer needs before its score is treated as a prediction rather than a prior
+MIN_HISTORY = 3
 
 SEGMENT_ACTIONS = {
     "new customer": "No history yet: standard reminder at due date; set a credit limit until three invoices have settled.",
@@ -25,7 +36,7 @@ SEGMENT_ACTIONS = {
 
 
 def segment_of(row: pd.Series) -> str:
-    if pd.isna(row.h_n) or row.h_n < 3:
+    if pd.isna(row.h_n) or row.h_n < MIN_HISTORY:
         return "new customer"
     if not pd.isna(row.trend_late) and row.trend_late > 0.15 and row.h_late_rate >= 0.15:
         return "worsening"
@@ -63,6 +74,14 @@ def build_worklist(
     w["segment"] = w.apply(segment_of, axis=1)
     w["action"] = w.segment.map(SEGMENT_ACTIONS)
     w["reason"] = model.explain(w)
+    # what kind of number this row's score is (Audit 02, F-2)
+    w["payer_history_n"] = w.h_n.fillna(0).astype(int)
+    w["known_payer"] = w.payer_history_n >= MIN_HISTORY
+    w["basis"] = np.where(
+        w.known_payer,
+        "prediction",
+        f"prior: fewer than {MIN_HISTORY} settled invoices",
+    )
     cut = w.amount.quantile(giant_quantile) if len(w) > 20 else np.inf
     w["giant"] = w.amount >= cut
     w = w.sort_values(["giant", "amount", "expected_late_value"], ascending=[False, False, False])
@@ -83,10 +102,13 @@ def build_worklist(
         "expected_late_value",
         "segment",
         "giant",
+        "basis",
+        "payer_history_n",
+        "known_payer",
         "action",
         "reason",
     ]
     return w[cols].reset_index(drop=True)
 
 
-__all__ = ["build_worklist", "segment_of", "SEGMENT_ACTIONS"]
+__all__ = ["build_worklist", "segment_of", "SEGMENT_ACTIONS", "MIN_HISTORY"]

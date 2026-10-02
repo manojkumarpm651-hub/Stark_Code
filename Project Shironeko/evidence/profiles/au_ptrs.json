@@ -1,0 +1,281 @@
+{
+  "dataset": "au_ptrs",
+  "rows_after_loading": 84456,
+  "columns": 28,
+  "cleaning_ledger": {
+    "raw_rows": {
+      "historical": 75308,
+      "standard": 9413
+    },
+    "dropped_invalid": 265,
+    "nulled_terms_over_365": 1,
+    "nulled_terms_short_over_365": 1,
+    "nulled_terms_long_over_365": 202,
+    "kept": 84456
+  },
+  "column_profile": [
+    {
+      "column": "report_id",
+      "dtype": "object",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 84456
+    },
+    {
+      "column": "entity",
+      "dtype": "object",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 16422
+    },
+    {
+      "column": "abn",
+      "dtype": "object",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 12928
+    },
+    {
+      "column": "start",
+      "dtype": "datetime64[ns]",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 279,
+      "min": "2001-07-01",
+      "max": "2026-02-01"
+    },
+    {
+      "column": "end",
+      "dtype": "datetime64[ns]",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 277,
+      "min": "2020-06-30",
+      "max": "2026-06-30"
+    },
+    {
+      "column": "terms",
+      "dtype": "float64",
+      "non_null": 84455,
+      "null": 1,
+      "distinct": 103,
+      "min": 0.0,
+      "max": 184.0,
+      "mean": 31.4959
+    },
+    {
+      "column": "terms_short",
+      "dtype": "float64",
+      "non_null": 80027,
+      "null": 4429,
+      "distinct": 80,
+      "min": 0.0,
+      "max": 196.0,
+      "mean": 10.7212
+    },
+    {
+      "column": "terms_long",
+      "dtype": "float64",
+      "non_null": 79826,
+      "null": 4630,
+      "distinct": 315,
+      "min": 0.0,
+      "max": 365.0,
+      "mean": 45.2276
+    },
+    {
+      "column": "pct_20",
+      "dtype": "float64",
+      "non_null": 75066,
+      "null": 9390,
+      "distinct": 1001,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 35.5895
+    },
+    {
+      "column": "pct_21_30",
+      "dtype": "float64",
+      "non_null": 75066,
+      "null": 9390,
+      "distinct": 953,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 14.8759
+    },
+    {
+      "column": "pct_31_60",
+      "dtype": "float64",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 4315,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 19.8183
+    },
+    {
+      "column": "pct_61_90",
+      "dtype": "float64",
+      "non_null": 75066,
+      "null": 9390,
+      "distinct": 647,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 3.9198
+    },
+    {
+      "column": "pct_91_120",
+      "dtype": "float64",
+      "non_null": 75066,
+      "null": 9390,
+      "distinct": 321,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 0.9352
+    },
+    {
+      "column": "pct_120p",
+      "dtype": "float64",
+      "non_null": 75066,
+      "null": 9390,
+      "distinct": 344,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 1.0054
+    },
+    {
+      "column": "val_pct_20",
+      "dtype": "float64",
+      "non_null": 75066,
+      "null": 9390,
+      "distinct": 1001,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 38.1279
+    },
+    {
+      "column": "val_pct_21_30",
+      "dtype": "float64",
+      "non_null": 75066,
+      "null": 9390,
+      "distinct": 980,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 14.3645
+    },
+    {
+      "column": "scf",
+      "dtype": "int64",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.8937
+    },
+    {
+      "column": "industry",
+      "dtype": "object",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 19
+    },
+    {
+      "column": "scheme",
+      "dtype": "object",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 2
+    },
+    {
+      "column": "pct_30",
+      "dtype": "float64",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 5444,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 52.4342
+    },
+    {
+      "column": "pct_60p",
+      "dtype": "float64",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 3132,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 5.9319
+    },
+    {
+      "column": "pct_within_terms",
+      "dtype": "float64",
+      "non_null": 9390,
+      "null": 75066,
+      "distinct": 4330,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 67.2757
+    },
+    {
+      "column": "avg_days",
+      "dtype": "float64",
+      "non_null": 9390,
+      "null": 75066,
+      "distinct": 3445,
+      "min": 0.0,
+      "max": 3156.0,
+      "mean": 27.4287
+    },
+    {
+      "column": "median_days",
+      "dtype": "float64",
+      "non_null": 9390,
+      "null": 75066,
+      "distinct": 269,
+      "min": 0.0,
+      "max": 177.0,
+      "mean": 23.8055
+    },
+    {
+      "column": "pct_late60_proxy",
+      "dtype": "float64",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 3132,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 5.9319
+    },
+    {
+      "column": "prev_pct_30",
+      "dtype": "float64",
+      "non_null": 71528,
+      "null": 12928,
+      "distinct": 4430,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 52.1112
+    },
+    {
+      "column": "prev_pct_60p",
+      "dtype": "float64",
+      "non_null": 71528,
+      "null": 12928,
+      "distinct": 2767,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 6.003
+    },
+    {
+      "column": "report_no",
+      "dtype": "int64",
+      "non_null": 84456,
+      "null": 0,
+      "distinct": 18,
+      "min": 1.0,
+      "max": 18.0,
+      "mean": 4.2689
+    }
+  ]
+}

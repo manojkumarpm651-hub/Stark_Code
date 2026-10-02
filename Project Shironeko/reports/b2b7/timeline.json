@@ -218,6 +218,10 @@
       {
         "commit": "2d14f51",
         "subject": "Prune the repository and the stack to what the project uses, and add Timeline 01"
+      },
+      {
+        "commit": "47bfa55",
+        "subject": "Roadmap 02: schedule the steps Roadmap 01 ranked, and verify the original brief"
       }
     ]
   },

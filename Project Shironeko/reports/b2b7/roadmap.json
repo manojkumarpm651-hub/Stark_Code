@@ -82,6 +82,14 @@
       "files_changed": 40,
       "insertions": 1223,
       "deletions": 2009
+    },
+    {
+      "commit": "47bfa55",
+      "date": "2026-10-02",
+      "subject": "Roadmap 02: schedule the steps Roadmap 01 ranked, and verify the original brief",
+      "files_changed": 16,
+      "insertions": 881,
+      "deletions": 20
     }
   ],
   "corrections": [
@@ -151,6 +159,8 @@
       "b2b7_audit2.py",
       "b2b7_behaviour.py",
       "b2b7_data_manifest.py",
+      "b2b7_evidence.py",
+      "b2b7_evidence_readme.py",
       "b2b7_feasibility.py",
       "b2b7_hardening.py",
       "b2b7_pipeline.py",
@@ -190,11 +200,11 @@
       "test_leakage.py": 5,
       "test_ledger_features.py": 5,
       "test_paths.py": 4,
-      "test_solution.py": 10,
+      "test_solution.py": 11,
       "test_environment.py": 11
     },
-    "test_functions": 48,
-    "tests_collected": 76,
+    "test_functions": 49,
+    "tests_collected": 77,
     "figures": 13
   },
   "state": {

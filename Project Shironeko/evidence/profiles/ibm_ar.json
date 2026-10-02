@@ -1,0 +1,125 @@
+{
+  "dataset": "ibm_ar",
+  "rows_after_loading": 2466,
+  "columns": 13,
+  "cleaning_ledger": {
+    "raw_rows": 2466,
+    "dropped": 0
+  },
+  "column_profile": [
+    {
+      "column": "countryCode",
+      "dtype": "int64",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 5,
+      "min": 391.0,
+      "max": 897.0,
+      "mean": 620.4461
+    },
+    {
+      "column": "customerID",
+      "dtype": "object",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 100
+    },
+    {
+      "column": "PaperlessDate",
+      "dtype": "datetime64[ns]",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 91,
+      "min": "2012-01-09",
+      "max": "2013-11-27"
+    },
+    {
+      "column": "invoiceNumber",
+      "dtype": "object",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 2466
+    },
+    {
+      "column": "InvoiceDate",
+      "dtype": "datetime64[ns]",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 681,
+      "min": "2012-01-03",
+      "max": "2013-12-02"
+    },
+    {
+      "column": "DueDate",
+      "dtype": "datetime64[ns]",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 681,
+      "min": "2012-02-02",
+      "max": "2014-01-01"
+    },
+    {
+      "column": "InvoiceAmount",
+      "dtype": "float64",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 2098,
+      "min": 5.26,
+      "max": 128.28,
+      "mean": 59.8959
+    },
+    {
+      "column": "Disputed",
+      "dtype": "object",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 2
+    },
+    {
+      "column": "SettledDate",
+      "dtype": "datetime64[ns]",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 695,
+      "min": "2012-01-13",
+      "max": "2014-01-09"
+    },
+    {
+      "column": "PaperlessBill",
+      "dtype": "object",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 2
+    },
+    {
+      "column": "DaysToSettle",
+      "dtype": "int64",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 67,
+      "min": 0.0,
+      "max": 75.0,
+      "mean": 26.4448
+    },
+    {
+      "column": "DaysLate",
+      "dtype": "int64",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 37,
+      "min": 0.0,
+      "max": 45.0,
+      "mean": 3.4424
+    },
+    {
+      "column": "late",
+      "dtype": "int64",
+      "non_null": 2466,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.3556
+    }
+  ]
+}

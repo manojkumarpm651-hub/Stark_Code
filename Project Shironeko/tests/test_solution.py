@@ -66,6 +66,39 @@ def test_worklist_invariants(fitted):
     assert set(wl.status.unique()) <= {"overdue", "due this week", "not yet due"}
 
 
+def test_worklist_separates_prediction_from_prior(fitted):
+    """Audit 02, F-2: a payer with no history gets a prior, not a prediction, and is labelled.
+
+    The generated ledger creates every customer at t=0, so it contains almost no new payers at
+    any realistic as-of date. The routing is therefore tested directly, by blanking the history
+    on some rows, rather than by hoping the ledger produces them.
+    """
+    from shironeko.models.worklist import MIN_HISTORY
+
+    _, X, _, _, model = fitted
+    as_of = pd.Timestamp("2024-10-15")
+    open_mask = (X.inv_dt <= as_of) & (X.pay_dt.isna() | (X.pay_dt > as_of))
+    open_inv = X[open_mask].copy()
+    assert len(open_inv) > 20
+
+    # make the first third look like payers nobody has seen settle anything yet
+    newcomers = open_inv.index[: max(1, len(open_inv) // 3)]
+    for col in ("h_n", "h_late_rate", "h_dbt_mean", "h_dbt_std", "trend_late"):
+        open_inv.loc[newcomers, col] = np.nan
+
+    wl = build_worklist(open_inv, model, as_of)
+    assert {"basis", "known_payer", "payer_history_n"} <= set(wl.columns)
+
+    unseen = wl[~wl.known_payer]
+    assert len(unseen) >= len(newcomers), "every blanked row must be flagged as having no history"
+    assert (unseen.payer_history_n < MIN_HISTORY).all()
+    assert unseen.basis.str.startswith("prior").all()
+    assert (wl[wl.known_payer].basis == "prediction").all()
+    # and they route to the credit-control rule rather than to a prediction
+    assert (unseen.segment == "new customer").all()
+    assert unseen.action.str.contains("credit limit").all()
+
+
 def test_model_round_trips_through_joblib(fitted, tmp_path):
     _, _, _, te, model = fitted
     p1 = model.predict_proba(te.head(20))

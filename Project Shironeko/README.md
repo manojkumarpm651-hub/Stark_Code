@@ -60,7 +60,7 @@ Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.cs
 ../Dependencies/.venv/Scripts/python.exe -m pytest -q
 ```
 
-48 test functions, 76 collected.
+49 test functions, 77 collected.
 
 | Suite | Collected | What it guards |
 |---|---|---|
@@ -68,7 +68,7 @@ Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.cs
 | `test_paths.py` | 4 | The canonical paths resolve and none escapes the project root |
 | `test_leakage.py`, `test_ledger_features.py` | 10 | Property-based: change a future payment, assert no past feature moves |
 | `test_data_contracts.py` | 5 | The real files load and validate — including that no payer key holds over 5 % of invoices, which is how the withheld-payee defect stays fixed. Skipped without the raw data |
-| `test_solution.py` | 10 | Model, work-list and calibration invariants, including the regression test for Audit 02's F-1: induce a base-rate shift, assert both repairs shrink the over-statement |
+| `test_solution.py` | 11 | Model, work-list and calibration invariants, including the regression test for Audit 02's F-1: induce a base-rate shift, assert both repairs shrink the over-statement |
 | `test_audit2.py` | 7 | Audit 02's register is internally consistent, and the experimental feature behind S-1 is leak-free — a negative result is only worth reporting if the thing that produced it was built correctly |
 | `test_docs_build.py` | 10 | Every document builds from the current JSON. Skipped without the reports |
 
@@ -92,6 +92,7 @@ Project Shironeko/
 │   ├── features/     history.py (register-style) and ledger.py (due-date ledgers): known-at-time features
 │   ├── models/       late_payment.py (calibrated classifier + days-late regressor + explanations), worklist.py
 │   └── synth/        ledger.py: calibrated synthetic B2B ledger
+├── evidence/         proof of the data: checksums, column profiles, licensed extracts
 ├── models/           serialised models, regenerable
 ├── reports/
 │   ├── b2b7/         the JSON every document is built from

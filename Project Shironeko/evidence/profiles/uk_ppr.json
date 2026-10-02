@@ -1,0 +1,252 @@
+{
+  "dataset": "uk_ppr",
+  "rows_after_loading": 105445,
+  "columns": 25,
+  "cleaning_ledger": {
+    "raw_rows": 114986,
+    "dropped_missing": 9487,
+    "dropped_out_of_range": 49,
+    "dropped_bad_date": 5,
+    "kept": 105445
+  },
+  "column_profile": [
+    {
+      "column": "id",
+      "dtype": "int64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 105445,
+      "min": 2.0,
+      "max": 116917.0,
+      "mean": 58974.634
+    },
+    {
+      "column": "start",
+      "dtype": "datetime64[ns]",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 1155,
+      "min": "1918-12-30",
+      "max": "2026-07-01"
+    },
+    {
+      "column": "end",
+      "dtype": "datetime64[ns]",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 1159,
+      "min": "2017-04-29",
+      "max": "2026-12-31"
+    },
+    {
+      "column": "filed",
+      "dtype": "datetime64[ns]",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 2584,
+      "min": "2017-11-07",
+      "max": "2026-09-18"
+    },
+    {
+      "column": "company",
+      "dtype": "object",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 10508
+    },
+    {
+      "column": "cnum",
+      "dtype": "object",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 9546
+    },
+    {
+      "column": "construction",
+      "dtype": "int64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.0175
+    },
+    {
+      "column": "avg_days",
+      "dtype": "float64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 232,
+      "min": 0.0,
+      "max": 362.0,
+      "mean": 35.7885
+    },
+    {
+      "column": "pct_30",
+      "dtype": "float64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 101,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 56.9747
+    },
+    {
+      "column": "pct_31_60",
+      "dtype": "float64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 101,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 29.5542
+    },
+    {
+      "column": "pct_60p",
+      "dtype": "float64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 101,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 13.2972
+    },
+    {
+      "column": "pct_late",
+      "dtype": "float64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 101,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 26.2584
+    },
+    {
+      "column": "pct_dispute",
+      "dtype": "float64",
+      "non_null": 101163,
+      "null": 4282,
+      "distinct": 99,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 0.4684
+    },
+    {
+      "column": "terms_short",
+      "dtype": "float64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 87,
+      "min": 0.0,
+      "max": 365.0,
+      "mean": 20.0109
+    },
+    {
+      "column": "terms_long",
+      "dtype": "float64",
+      "non_null": 71101,
+      "null": 34344,
+      "distinct": 308,
+      "min": 0.0,
+      "max": 1460.0,
+      "mean": 70.1931
+    },
+    {
+      "column": "terms_max",
+      "dtype": "float64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 355,
+      "min": 0.0,
+      "max": 5475.0,
+      "mean": 73.0957
+    },
+    {
+      "column": "code",
+      "dtype": "object",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 670
+    },
+    {
+      "column": "einv",
+      "dtype": "int64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.2612
+    },
+    {
+      "column": "scf",
+      "dtype": "int64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.0717
+    },
+    {
+      "column": "code_any",
+      "dtype": "int64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.092
+    },
+    {
+      "column": "prev_late",
+      "dtype": "float64",
+      "non_null": 95899,
+      "null": 9546,
+      "distinct": 101,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 26.4644
+    },
+    {
+      "column": "prev_days",
+      "dtype": "float64",
+      "non_null": 95899,
+      "null": 9546,
+      "distinct": 221,
+      "min": 0.0,
+      "max": 362.0,
+      "mean": 35.8332
+    },
+    {
+      "column": "prev2_late",
+      "dtype": "float64",
+      "non_null": 86872,
+      "null": 18573,
+      "distinct": 101,
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 26.6904
+    },
+    {
+      "column": "n_prev",
+      "dtype": "int64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 31,
+      "min": 0.0,
+      "max": 30.0,
+      "mean": 6.6282
+    },
+    {
+      "column": "report_no",
+      "dtype": "int64",
+      "non_null": 105445,
+      "null": 0,
+      "distinct": 31,
+      "min": 1.0,
+      "max": 31.0,
+      "mean": 7.6282
+    }
+  ]
+}

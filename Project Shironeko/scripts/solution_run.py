@@ -25,7 +25,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from shironeko.features.ledger import FEATURES, build_ledger_features  # noqa: E402
 from shironeko.models.late_payment import LatePaymentModel  # noqa: E402
-from shironeko.models.worklist import build_worklist  # noqa: E402
+from shironeko.models.worklist import MIN_HISTORY, build_worklist  # noqa: E402
 from shironeko.paths import FIGURES, MODELS, PROCESSED_DATA, REPORTS  # noqa: E402
 from shironeko.synth.ledger import LedgerParams, calibration_report, generate_ledger  # noqa: E402
 from sklearn.metrics import (
@@ -171,6 +171,40 @@ def evaluate(model: LatePaymentModel, te: pd.DataFrame) -> dict:
         boots["auc"].append(roc_auc_score(y[s], p[s]))
         boots["recall20"].append(recall_at(y[s], p[s]))
         boots["capture_capped"].append(capture(y[s], p[s], amt[s], cap_q=0.95)[0])
+
+    # Audit 02, F-2 / Roadmap 02 phase A1: one figure covering two populations is a reporting
+    # failure, so report both. A payer below MIN_HISTORY has nothing for the history features
+    # to read, and its score is a prior rather than a prediction.
+    known = te.h_n.fillna(0).values >= MIN_HISTORY
+    by_history = {}
+    for name, m in (("known_payer", known), ("no_payer_history", ~known)):
+        if m.sum() < 30:
+            by_history[name] = {"n": int(m.sum()), "note": "too few rows to score"}
+            continue
+        by_history[name] = {
+            "n": int(m.sum()),
+            "share_of_rows": r(float(m.mean())),
+            "base_rate": r(float(y[m].mean())),
+            "auc": r(roc_auc_score(y[m], p[m])) if len(set(y[m])) > 1 else None,
+            "recall_at_20": r(recall_at(y[m], p[m])),
+            "ece": r(ece(y[m], p[m])[0]),
+            "basis": "prediction" if name == "known_payer" else f"prior (< {MIN_HISTORY} settled)",
+        }
+    if all("auc" in v and v["auc"] for v in by_history.values()):
+        by_history["auc_gap"] = r(
+            by_history["known_payer"]["auc"] - by_history["no_payer_history"]["auc"]
+        )
+    else:
+        # The generator creates every customer at t=0, so by the test cutoff almost nobody is
+        # new and this ledger cannot exercise the split. The real figures for it come from
+        # Oklahoma (Audit 02, F-2: 0.826 known against 0.775 unseen). F-3 again: a generated
+        # ledger does not reproduce the populations real data contains. Acquiring customers
+        # over time is a candidate change to synth/ledger.py, not made here because it would
+        # move every v0.1 headline.
+        by_history["coverage_gap"] = (
+            "this ledger has too few payers without history to score the split; the real "
+            "measurement is in audit2.json -> f2, from Oklahoma"
+        )
     return {
         "n_test": int(len(te)),
         "base_rate": r(y.mean()),
@@ -184,6 +218,7 @@ def evaluate(model: LatePaymentModel, te: pd.DataFrame) -> dict:
         "capture_top20_amount_capped": r(capc_a),
         "ece_calibrated": r(e),
         "ece_raw": r(e_raw),
+        "by_payer_history": by_history,
         "mean_pred": r(p.mean()),
         "reliability_bins": bins,
         "days_late_mae_model": r(mae, 1),

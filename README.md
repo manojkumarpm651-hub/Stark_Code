@@ -23,7 +23,9 @@ in this repository's manifest; nothing is typed in by hand.
 | **Roadmap 01** | The change record (6 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
 | **Timeline 01** | 21 dated events over 16 days — 4 decisions, 2 acquisitions, 4 builds, 4 findings and 7 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
 | **Repository** | Pruned 2 October 2026: the dependency stack cut to what the project imports (1.98 GiB and 181 packages → **0.58 GiB and 53**), plus a regenerated 573 KB work list, a config template nothing read, two docstring-only packages and four unused directories. |
-| **Next** | Roadmap 02, Phase A1: correct Behaviour 01's M10 narrative and split the unseen-payer figure out of the work list — two working days, both fixing something wrong in print. Then the Oklahoma back-series. |
+| **Phase A1** | Done. Behaviour 01's M10 is reclassified as selection-dominated (the builder never read `hardening.json`, which is why the correction sat unpublished for twelve days), and the work list now labels every row `prediction` or `prior` and routes payers without history to a credit-control rule. |
+| **Evidence** | `Project Shironeko/evidence/` — all 7 raw files re-hashed and verified against the manifest (529.7 MB), a column profile of each dataset after loading, and a licensed extract from the three sources whose licence permits one. No extract of the IBM sample: our manifest classes it as not for redistribution. |
+| **Next** | Phase A2: extend Oklahoma across fiscal years (verified available, a day or two). |
 
 ## Results at a glance
 

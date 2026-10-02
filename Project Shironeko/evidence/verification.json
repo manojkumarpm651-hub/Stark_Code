@@ -1,0 +1,219 @@
+{
+  "generated": "2026-10-02",
+  "all_files_verified": true,
+  "raw_bytes_total": 529706067,
+  "files": [
+    {
+      "dataset": "ibm_ar",
+      "file": "WA_Fn-UseC_-Accounts-Receivable.csv",
+      "manifest_bytes": 220450,
+      "actual_bytes": 220450,
+      "manifest_sha256": "f5d488eaa4c1cc843b478b6f1068c553c5394aab4b64d587e4b9ad811d845c19",
+      "actual_sha256": "f5d488eaa4c1cc843b478b6f1068c553c5394aab4b64d587e4b9ad811d845c19",
+      "manifest_rows": 2466,
+      "downloaded": "2026-09-18",
+      "state": "VERIFIED"
+    },
+    {
+      "dataset": "uk_ppr",
+      "file": "uk-payment-practices-reports.csv",
+      "manifest_bytes": 102679245,
+      "actual_bytes": 102679245,
+      "manifest_sha256": "a294f0209db09cc3730071fea700e73c33618dc78d4ce4736ea80e6f5097ef6f",
+      "actual_sha256": "a294f0209db09cc3730071fea700e73c33618dc78d4ce4736ea80e6f5097ef6f",
+      "manifest_rows": 114986,
+      "downloaded": "2026-09-18",
+      "state": "VERIFIED"
+    },
+    {
+      "dataset": "us_ap",
+      "file": "ok-vendor-payments-fy2019-q1.csv",
+      "manifest_bytes": 98266326,
+      "actual_bytes": 98266326,
+      "manifest_sha256": "caade1a9025e24315359261f27b64b95ecd473f10417f15ed59009b0495014a6",
+      "actual_sha256": "caade1a9025e24315359261f27b64b95ecd473f10417f15ed59009b0495014a6",
+      "manifest_rows": 286185,
+      "downloaded": "2026-09-18",
+      "state": "VERIFIED"
+    },
+    {
+      "dataset": "us_ap",
+      "file": "ok-vendor-payments-fy2019-q2.csv",
+      "manifest_bytes": 100926942,
+      "actual_bytes": 100926942,
+      "manifest_sha256": "c292825d4bb093077919403764a33e4908ce6fc3207f93d33aa5ca079cf6c2c7",
+      "actual_sha256": "c292825d4bb093077919403764a33e4908ce6fc3207f93d33aa5ca079cf6c2c7",
+      "manifest_rows": 295407,
+      "downloaded": "2026-09-18",
+      "state": "VERIFIED"
+    },
+    {
+      "dataset": "us_ap",
+      "file": "ok-vendor-payments-fy2019-q3.csv",
+      "manifest_bytes": 98315413,
+      "actual_bytes": 98315413,
+      "manifest_sha256": "05d44c36b885300f5c9aa8c34504320defddc87578fd4b9a6bb6446396d2a44d",
+      "actual_sha256": "05d44c36b885300f5c9aa8c34504320defddc87578fd4b9a6bb6446396d2a44d",
+      "manifest_rows": 284847,
+      "downloaded": "2026-09-18",
+      "state": "VERIFIED"
+    },
+    {
+      "dataset": "us_ap",
+      "file": "ok-vendor-payments-fy2019-q4.csv",
+      "manifest_bytes": 104431101,
+      "actual_bytes": 104431101,
+      "manifest_sha256": "6d785bab32d78339457fdf0957b1c54d793c3b92f627d60279b23d74a3037a5b",
+      "actual_sha256": "6d785bab32d78339457fdf0957b1c54d793c3b92f627d60279b23d74a3037a5b",
+      "manifest_rows": 305653,
+      "downloaded": "2026-09-18",
+      "state": "VERIFIED"
+    },
+    {
+      "dataset": "au_ptrs",
+      "file": "19082026-Payment-Times-Reports-Register.xlsx",
+      "manifest_bytes": 24866590,
+      "actual_bytes": 24866590,
+      "manifest_sha256": "cbe3957ca3527f2d81e2402b4b71695c0423be77061b8d09487cff68fbc46866",
+      "actual_sha256": "cbe3957ca3527f2d81e2402b4b71695c0423be77061b8d09487cff68fbc46866",
+      "manifest_rows": null,
+      "downloaded": "2026-09-20",
+      "state": "VERIFIED"
+    }
+  ],
+  "loaded": {
+    "uk_ppr": {
+      "rows": 105445,
+      "columns": 25
+    },
+    "us_ap": {
+      "rows": 852604,
+      "columns": 13
+    },
+    "ibm_ar": {
+      "rows": 2466,
+      "columns": 13
+    },
+    "au_ptrs": {
+      "rows": 84456,
+      "columns": 28
+    }
+  },
+  "samples": {
+    "uk_ppr": {
+      "published": true,
+      "file": "samples/uk_ppr_sample.csv",
+      "rows": 25,
+      "of_source": "uk-payment-practices-reports.csv",
+      "attribution": "Contains public sector information licensed under the Open Government Licence v3.0. Source: UK Department for Business and Trade, Payment Practices and Performance Reporting."
+    },
+    "us_ap": {
+      "published": true,
+      "file": "samples/us_ap_sample.csv",
+      "rows": 25,
+      "of_source": "ok-vendor-payments-fy2019-q1.csv",
+      "attribution": "State of Oklahoma vendor payments, Office of Management and Enterprise Services, licensed Creative Commons Attribution."
+    },
+    "au_ptrs": {
+      "published": true,
+      "file": "samples/au_ptrs_sample.csv",
+      "rows": 21,
+      "of_source": "19082026-Payment-Times-Reports-Register.xlsx",
+      "attribution": "Payment Times Reports Register, Australian Government Department of the Treasury, licensed CC BY 4.0."
+    },
+    "ibm_ar": {
+      "published": false,
+      "reason": "Our own manifest classifies this as demonstration data not for redistribution, so no rows are published here -- only its checksum and a profile of what it contains."
+    }
+  },
+  "a1_inputs": {
+    "step_9_behaviour_01_m10_correction": {
+      "source_dataset": "uk_ppr",
+      "new_data_required": "none",
+      "root_cause": "docs/build_behaviour_01.py read behaviour.json and results.json only. The difference-in-differences correction has been in hardening.json since 20 September 2026 and the document builder never imported it, so the prose could not have reflected it.",
+      "figures": {
+        "raw_signatory_gap_pts": {
+          "value": 8.0,
+          "from": "hardening.json -> uk.did.means (code0_post0 - code1_post0)"
+        },
+        "median_late_signatory_pct": {
+          "value": 12.0,
+          "from": "behaviour.json -> uk.practices_median_late.code_any['1']"
+        },
+        "median_late_non_signatory_pct": {
+          "value": 21.0,
+          "from": "behaviour.json -> uk.practices_median_late.code_any['0']"
+        },
+        "did_effect_pts": {
+          "value": -2.41,
+          "from": "hardening.json -> uk.did.fe_did_coef"
+        },
+        "did_standard_error": {
+          "value": 0.53,
+          "from": "hardening.json -> uk.did.fe_did_se"
+        },
+        "pre_reform_code_coefficient": {
+          "value": 1.03,
+          "from": "hardening.json -> uk.did.fe_code_coef_pre"
+        },
+        "reports_in_did": {
+          "value": 99308,
+          "from": "hardening.json -> uk.did.n_reports"
+        },
+        "companies_in_did": {
+          "value": 9537,
+          "from": "hardening.json -> uk.did.companies"
+        },
+        "overstatement_factor": {
+          "value": 3.32,
+          "from": "derived from the two above"
+        }
+      }
+    },
+    "step_3_unseen_payer_reporting": {
+      "source_dataset": "us_ap",
+      "new_data_required": "none",
+      "root_cause": "The work list quotes one performance figure for a book containing two populations. The first measurement of the gap was also wrong, because withheld payee names were fusing into one payer (Audit 02, D-1), which has since been fixed in the loader.",
+      "figures": {
+        "share_scored_rows_with_payer_history": {
+          "value": 0.628,
+          "from": "audit2.json -> f2"
+        },
+        "auc_known_payers": {
+          "value": 0.826,
+          "from": "audit2.json -> f2"
+        },
+        "auc_unseen_payers": {
+          "value": 0.775,
+          "from": "audit2.json -> f2"
+        },
+        "base_rate_known": {
+          "value": 0.116,
+          "from": "audit2.json -> f2"
+        },
+        "base_rate_unseen": {
+          "value": 0.088,
+          "from": "audit2.json -> f2"
+        },
+        "auc_cost_of_payer_disjointness": {
+          "value": 0.021,
+          "from": "audit2.json -> f2"
+        },
+        "payer_disjoint_auc_mean": {
+          "value": 0.818,
+          "from": "audit2.json -> f2"
+        },
+        "payer_disjoint_auc_folds": {
+          "value": [
+            0.824,
+            0.835,
+            0.816,
+            0.806,
+            0.808
+          ],
+          "from": "audit2.json -> f2"
+        }
+      }
+    }
+  }
+}

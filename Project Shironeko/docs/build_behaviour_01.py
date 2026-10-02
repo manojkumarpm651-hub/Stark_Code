@@ -24,6 +24,13 @@ from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS  # noqa: E402
 OUT = PROJECT_ROOT / "docs" / "Behaviour-01-Payer-Psychology-Matrix.docx"
 B = json.loads((REPORTS / "b2b7" / "behaviour.json").read_text(encoding="utf-8"))
 R = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
+# Audit 02, S-6 / Roadmap 02 phase A1: this builder read only the two files above, so the
+# difference-in-differences correction -- in hardening.json since 20 September 2026 -- could
+# not reach the prose. M10 stated a raw gap as though it were an effect for twelve days.
+H = json.loads((REPORTS / "b2b7" / "hardening.json").read_text(encoding="utf-8"))
+DID = H["uk"]["did"]
+RAW_GAP = DID["means"]["code0_post0"] - DID["means"]["code1_post0"]
+OVERSTATEMENT = RAW_GAP / abs(DID["fe_did_coef"])
 FIG = FIGURES / "b2b7"
 OK, IBM, UK = B["ok"], B["ibm"], B["uk"]
 AU_PATH = REPORTS / "b2b7" / "au.json"
@@ -227,8 +234,8 @@ def build() -> None:
             "Payee",
             "Code signatories and e-invoicers pay better",
             "B",
-            f"Supported (correlational). Median late: payment-code signatories {pr['code_any']['1']:.0f}% vs {pr['code_any']['0']:.0f}%; e-invoicing {pr['einv']['1']:.0f}% vs {pr['einv']['0']:.0f}%; supply-chain finance offered {pr['scf']['1']:.0f}% vs {pr['scf']['0']:.0f}%.",
-            "Code and e-invoicing flags as features; for the payee, ask customers to sign.",
+            f"Selection-dominated, with a small real effect. The raw gap is {RAW_GAP:.0f} points (signatories late on a median {pr['code_any']['1']:.0f}% of invoices against {pr['code_any']['0']:.0f}%), but signatories were already that much better before the July 2021 reform. A difference-in-differences design over {DID['n_reports']:,} reports from {DID['companies']:,} companies puts the reform's own effect at {DID['fe_did_coef']:.2f} points (SE {DID['fe_did_se']:.2f}) -- an overstatement of {OVERSTATEMENT:.1f}x if the gap is read as causal.",
+            "Keep the code and e-invoicing flags as features: they predict well precisely because they are selection. Do not expect asking a customer to sign to move them by more than two points.",
         ],
         [
             "M11",
@@ -268,7 +275,7 @@ def build() -> None:
         bold_first_col=True,
     )
     doc.p(
-        "Scorecard: supported 5 (M2, M6, M9, M10, M11), partly or weakly supported 3 (M3, M5, M8), not seen 3 (M1, M4, M7), relationship-dominant 1 (M12). The mechanisms that failed are the ones that require day-by-day cunning. The ones that held are structural: weak penalties, long terms, public commitment, being observed, and the size of the invoice.",
+        f"Scorecard: supported 4 (M2, M6, M9, M11), selection-dominated with a small real effect 1 (M10), partly or weakly supported 3 (M3, M5, M8), not seen 3 (M1, M4, M7), relationship-dominant 1 (M12). The mechanisms that failed are the ones that require day-by-day cunning. The ones that held are structural: weak penalties, long terms, being observed, and the size of the invoice. M10 left the supported column once the 2021 reform was used as a natural experiment: public commitment correlates with paying well because better payers commit, and the commitment itself is worth about {abs(DID['fe_did_coef']):.1f} points.",
         italic=False,
     )
 
@@ -336,10 +343,17 @@ def build() -> None:
         "Figure 4. UK statutory reports. Left: mean and median share of invoices paid late, by the order of a company's published reports; lateness falls the longer a company has been publishing. Right: lateness and days-to-pay by standard payment terms.",
     )
     doc.p(
-        f"Two counter-forces show up clearly. Commitment: signatories of a payment code pay late on a median {pr['code_any']['1']:.0f}% of invoices against {pr['code_any']['0']:.0f}% for non-signatories, e-invoicers {pr['einv']['1']:.0f}% against {pr['einv']['0']:.0f}%. Observation: a company's first published report averages {br['1']['mean_late']:.1f}% late; by its twelfth the average is {br['12']['mean_late']:.1f}%. Between a company's first and second report {pct(fs['share_improved'])} improved and {pct(fs['share_worsened'])} got worse. After a report showing half or more of invoices late, {pct(rx['share_improved'])} of companies improved next time, from a mean of {rx['mean_this']:.0f}% to {rx['mean_next']:.0f}%."
+        f"Two counter-forces appear in the raw numbers. Commitment: signatories of a payment code pay late on a median {pr['code_any']['1']:.0f}% of invoices against {pr['code_any']['0']:.0f}% for non-signatories, e-invoicers {pr['einv']['1']:.0f}% against {pr['einv']['0']:.0f}%. Observation: a company's first published report averages {br['1']['mean_late']:.1f}% late; by its twelfth the average is {br['12']['mean_late']:.1f}%. Between a company's first and second report {pct(fs['share_improved'])} improved and {pct(fs['share_worsened'])} got worse. After a report showing half or more of invoices late, {pct(rx['share_improved'])} of companies improved next time, from a mean of {rx['mean_this']:.0f}% to {rx['mean_next']:.0f}%. Only one of the two survives being tested causally."
     )
     doc.p(
-        "Two caveats. Both effects are correlational: better-run companies may be the ones that sign codes and adopt e-invoicing. And the improvement over successive reports cannot be fully separated from the general decline in lateness since 2017, because every company started publishing at about the same time; the two are the same story told two ways, and both point to transparency working."
+        f"The commitment half does not survive. The July 2021 reform, which obliged Prompt Payment Code signatories to pay 95 % of small-business invoices within 30 days, is a natural experiment: it changed what signing required, at a known date, for signatories and for nobody else. A difference-in-differences design with company and year fixed effects over {DID['n_reports']:,} reports from {DID['companies']:,} companies puts the reform's own effect at {DID['fe_did_coef']:.2f} points (SE {DID['fe_did_se']:.2f}). Before it, signatories were already {DID['means']['code1_post0']:.0f}% late against {DID['means']['code0_post0']:.0f}% for everyone else -- a gap of {RAW_GAP:.0f} points the code cannot have caused, because it predates the obligation. Read as an effect, the raw gap overstates what commitment achieves by {OVERSTATEMENT:.1f}x. Better payers sign codes; signing makes a payer about two points better."
+    )
+    doc.p(
+        "The observation half stands, with a caveat this data cannot resolve: the improvement over successive reports cannot be fully separated from the general decline in lateness since 2017, because every company started publishing at about the same time. The two are the same story told two ways and both point to transparency working, but no reform gives a clean before and after for publication itself, so this one is correlational and stays that way."
+    )
+    doc.callout(
+        f"Why this section changed. Behaviour 01 first reported M10 as supported on the strength of the {RAW_GAP:.0f}-point raw gap. Audit 01 tested it against the 2021 reform and found the effect to be {DID['fe_did_coef']:.2f} points; the correction then sat in reports/b2b7/hardening.json for twelve days without reaching this page, because this document's generator did not read that file. It does now. The mechanism that looked like the second-strongest lever available to a payee is mostly a way of identifying payers who were already going to pay.",
+        label="Correction",
     )
     doc.h2("3.6 Habit or relationship? (M12)")
     doc.p(
@@ -508,7 +522,7 @@ def build() -> None:
             [
                 "Payment codes",
                 "UK Prompt Payment Code: since July 2021, signatories must pay 95% of small-business invoices within 30 days.",
-                "Signatories pay late on a median 12% of invoices against 21% for others (M10).",
+                f"Worth asking for, but not worth much: the {RAW_GAP:.0f}-point gap between signatories and others is mostly selection, and the reform's own effect is {abs(DID['fe_did_coef']):.1f} points (M10).",
             ],
             [
                 "Public reporting",

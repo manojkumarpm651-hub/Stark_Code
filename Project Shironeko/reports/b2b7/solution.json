@@ -116,6 +116,22 @@
     "capture_top20_amount_capped": 0.749,
     "ece_calibrated": 0.023,
     "ece_raw": 0.053,
+    "by_payer_history": {
+      "known_payer": {
+        "n": 7819,
+        "share_of_rows": 1.0,
+        "base_rate": 0.281,
+        "auc": 0.791,
+        "recall_at_20": 0.464,
+        "ece": 0.023,
+        "basis": "prediction"
+      },
+      "no_payer_history": {
+        "n": 2,
+        "note": "too few rows to score"
+      },
+      "coverage_gap": "this ledger has too few payers without history to score the split; the real measurement is in audit2.json -> f2, from Oklahoma"
+    },
     "mean_pred": 0.282,
     "reliability_bins": [
       {
@@ -335,5 +351,5 @@
   "worklist_segment_agreement_with_truth": 0.619,
   "worklist_path": "D:\\Stark_Code\\Project Shironeko\\reports\\b2b7\\solution\\worklist_2025-11-01.csv",
   "model_path": "D:\\Stark_Code\\Project Shironeko\\models\\late_payment_v0.1.joblib",
-  "runtime_s": 18.0
+  "runtime_s": 7.0
 }
