@@ -118,7 +118,7 @@ STEPS = [
         "title": "A real partner ledger",
         "why": "Every remaining uncertainty is a question only real invoice-level B2B data can answer, and the generated ledger has been shown to hide the one defect real data exhibits.",
         "closes": ["F-3", "F-6"],
-        "unblocks": [2, 7, 9],
+        "unblocks": [6, 7],
         "done_when": "One supplier's accounts-receivable export loads through a validated schema, the leakage tests pass on it, and the work list is rebuilt from it with known-payer and unseen-payer performance reported separately.",
         "needs_data": "partner",
         "effort": "weeks, mostly not engineering",

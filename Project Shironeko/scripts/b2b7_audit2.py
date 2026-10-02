@@ -831,13 +831,17 @@ def static_audit():
     real_tests = len(re.findall(r"^def test_", contracts, re.M))
     real_skipped = len(re.findall(r"skipif", contracts))
 
+    # scripts whose job is to describe the project rather than implement it. Searching them
+    # for "is there a cost model anywhere" finds the line that asks the question, or the
+    # roadmap entry promising one -- a promise is not an implementation.
+    META_SCRIPTS = {"b2b7_audit2.py", "b2b7_roadmap.py", "b2b7_plan.py", "b2b7_timeline.py"}
+
     def mentioned(term, where=("scripts", "src", "docs", "tests")):
-        """Files matching ``term``, excluding this audit script -- otherwise the search for
-        'is optuna used anywhere' finds the line that asks the question."""
+        """Files matching ``term``, excluding the scripts that only talk about the project."""
         hits = []
         for d in where:
             for f in (root / d).rglob("*.py"):
-                if "__pycache__" in str(f) or f.name == "b2b7_audit2.py":
+                if "__pycache__" in str(f) or f.name in META_SCRIPTS:
                     continue
                 if re.search(term, f.read_text(encoding="utf-8"), re.I):
                     hits.append(str(f.relative_to(root)).replace("\\", "/"))

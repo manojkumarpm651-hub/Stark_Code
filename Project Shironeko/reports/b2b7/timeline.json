@@ -214,6 +214,10 @@
       {
         "commit": "d02051b",
         "subject": "Roadmap 01, and the data defect that auditing the data requirement found"
+      },
+      {
+        "commit": "2d14f51",
+        "subject": "Prune the repository and the stack to what the project uses, and add Timeline 01"
       }
     ]
   },

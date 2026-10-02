@@ -1,0 +1,276 @@
+# ruff: noqa: E501
+"""Assemble reports/b2b7/plan.json: the execution plan for the steps Roadmap 01 ranked.
+
+Roadmap 01 answers "what should be done and why, in what order of importance". This answers
+"when, in what order of dependency, and what happens if the one thing we cannot control never
+arrives". It does not restate the steps: it reads them from roadmap.json and schedules those
+objects, so the two documents cannot disagree about what a step is or what it depends on.
+
+Three checks run before the file is written, and each has already caught something:
+  * every step in roadmap.json appears in exactly one phase -- no step silently dropped
+  * no phase starts before a step it depends on has finished -- the dependency graph is obeyed
+  * every gate names the evidence that answers it -- a gate with no evidence is a wish
+
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_plan.py"
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import date, timedelta
+
+from shironeko.paths import REPORTS
+
+OUT = REPORTS / "b2b7"
+
+# Working-day estimates for the steps Roadmap 01 describes. These are estimates, not
+# measurements, and they are stated here rather than in prose so the schedule is one number
+# per step and can be argued with. Partner steps carry the work days only -- the waiting is
+# modelled separately, because it is not effort.
+DAYS = {1: 3, 2: 2, 3: 1, 4: 1, 5: 1, 6: 2, 7: 4, 8: 1, 9: 1, 10: 4}
+
+# Track A needs nothing the project does not already have. Track B is gated on one supplier.
+PHASES = [
+    {
+        "phase": "A1",
+        "track": "A",
+        "name": "Correct what is wrong in print",
+        "steps": [9, 3],
+        "entry": "Nothing. Both can start today.",
+        "exit": "Behaviour 01's M10 section and scorecard are rebuilt from hardening.json, and the work list reports known-payer and unseen-payer performance as two figures rather than one.",
+        "why_first": "These are the only items where something already published is wrong. A 3.3x overstatement of the payment-code effect and a single performance number covering two populations are both cheap to fix and both currently misleading a reader.",
+    },
+    {
+        "phase": "A2",
+        "track": "A",
+        "name": "Get the real-data series",
+        "steps": [2],
+        "entry": "Phase A1 complete, or running in parallel -- A1 touches documents, A2 touches loaders.",
+        "exit": "A harmonising loader reads both published Oklahoma layouts, the series spans at least five fiscal years, and the year-on-year movement in the base rate is measured.",
+        "why_first": "It is the only step that converts an assumption into a measurement without a partner. Every threshold the project currently sets from a single four-month window -- the recalibration cadence, the drift alert levels, the retraining interval -- becomes evidence-based.",
+    },
+    {
+        "phase": "A3",
+        "track": "A",
+        "name": "Make the engineering hold its own ground",
+        "steps": [5, 8],
+        "entry": "Phase A2 complete: both steps want the measured drift from the Oklahoma series.",
+        "exit": "Each retrain reports prediction PSI, the realised base rate against the calibration rate, and realised top-decile calibration, with thresholds from A2. A committed fixture and a metric floor run on every push.",
+        "why_first": "The F-1 defect was a drift failure nobody was watching for. A monitor set from one window would have been guesswork; set from a multi-year series it is a threshold.",
+    },
+    {
+        "phase": "A4",
+        "track": "A",
+        "name": "Make the value claim falsifiable",
+        "steps": [4],
+        "entry": "Nothing technical. Can run in parallel with A2 and A3.",
+        "exit": "Cost per chase, uplift per chase, cost of capital and the cost of chasing someone who would have paid anyway are written down as named assumptions, varied, and the break-even stated.",
+        "why_first": "Until this exists there is no business case, and the trial in B2 has no endpoint worth measuring. It needs no data -- only that the assumptions be stated where they can be argued with.",
+    },
+    {
+        "phase": "A5",
+        "track": "A",
+        "name": "Reproducibility, once the questions are settled",
+        "steps": [10],
+        "entry": "Phases A1 to A4 complete.",
+        "exit": "Raw data versioned, runs tracked, the hyperparameter search uses the rolling-origin objective, and payer-disjoint evaluation is a pipeline stage rather than an audit script.",
+        "why_first": "Last on purpose. It is worth doing and changes no conclusion, which is exactly why Audit 02 found it ranked above the items that carry risk.",
+    },
+    {
+        "phase": "B1",
+        "track": "B",
+        "name": "A real partner ledger",
+        "steps": [1],
+        "entry": "One supplier agrees to share an accounts-receivable export. This is the gate the project cannot open by working harder.",
+        "exit": "The export loads through a validated schema, the leakage tests pass on it, and the work list is rebuilt from it with known-payer and unseen-payer performance reported separately.",
+        "why_first": "Every uncertainty left after Track A is one only real invoice-level B2B data can answer. The generated ledger has been shown to hide the one defect real data exhibits.",
+    },
+    {
+        "phase": "B2",
+        "track": "B",
+        "name": "A trial that can detect something",
+        "steps": [6, 7],
+        "entry": "Phase B1 complete and Phase A4 complete -- the trial needs a ledger and an endpoint.",
+        "exit": "A rate primary endpoint, value capped at the 95th percentile as an underpowered secondary, randomisation within payer, three or more collections cycles, and an estimate of the effect of a chase on the payment date with its uncertainty.",
+        "why_first": "The ranking is evidenced and the intervention is not. This is the only experiment that can tell the difference between a good work list and a worthwhile one.",
+    },
+]
+
+GATES = [
+    {
+        "gate": "G1",
+        "when": "End of Phase A2",
+        "question": "Does the base rate actually drift year to year in real data, and by how much?",
+        "evidence": "The year-on-year movement in the Oklahoma late rate across at least five fiscal years, against the 13.7 % to 10.6 % drop measured over one quarter in FY2019.",
+        "if_yes": "Set the recalibration cadence and the monitor thresholds from it. Phase A3 proceeds as written.",
+        "if_no": "The F-1 defect was a one-window artefact rather than a standing risk. A3 shrinks to a single base-rate check, and the saved effort goes to A4.",
+    },
+    {
+        "gate": "G2",
+        "when": "End of Phase A4",
+        "question": "Under the stated assumptions, is the work list's edge over largest-first worth a collector's time at all?",
+        "evidence": "The break-even from the cost model, against the measured 5.5-point advantage in late-value capture on real data.",
+        "if_yes": "Track B is worth pursuing, and the trial has a primary endpoint.",
+        "if_no": "Stop before the trial. A model that ranks better than the heuristic but not profitably is a finding worth publishing and not worth deploying -- and it is cheaper to learn from a spreadsheet than from a partner's collections team.",
+    },
+    {
+        "gate": "G3",
+        "when": "Entry to Phase B1",
+        "question": "Is a partner available within the horizon the project is willing to wait?",
+        "evidence": "A signed data-sharing agreement, or its absence.",
+        "if_yes": "Track B proceeds.",
+        "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it.",
+    },
+]
+
+NO_PARTNER_BRANCH = {
+    "trigger": "Gate G3 fails, or no partner is in prospect once Track A is complete.",
+    "principle": "The temptation at that point is to improve the model on generated data. Audit 02 established why that fails: the synthetic ledger cannot exhibit the one defect real data shows, and two roadmap items were built and deleted after being measured against gaps it had manufactured. More synthetic work would buy nothing and look like progress.",
+    "do": [
+        (
+            "Publish what is evidenced, and say exactly what is not. ",
+            "Payer persistence in two national registers, a ranking that beats the obvious heuristic on real data with an interval excluding zero, and calibration that holds once refreshed. Then the three limits with their numbers: no invoice-level commercial ledger, no cost model validated against reality, and no evidence that chasing changes a payment date.",
+        ),
+        (
+            "Make the Oklahoma series the headline result rather than the synthetic one. ",
+            "After Phase A2 the project has a multi-year real-data study of payment lateness at invoice level. That is a defensible contribution on its own, and it is the version a reader can check.",
+        ),
+        (
+            "Convert the work list into something a reader can run on their own ledger. ",
+            "A documented schema, the loader, the leakage tests and the calibration maintenance, so a supplier can evaluate it without a data-sharing agreement. The project stops needing a partner to be useful, which is also the most likely way of eventually finding one.",
+        ),
+        (
+            "Leave the intervention question open and labelled. ",
+            "Not as a gap to be filled by cleverness, but as the one claim the project does not make. S-7 is the honest boundary of what public data can establish.",
+        ),
+    ],
+}
+
+RISKS = [
+    {
+        "risk": "No partner ever materialises",
+        "likelihood": "moderate to high",
+        "impact": "The value claim stays unmeasurable; three of ten steps never start.",
+        "mitigation": "The no-partner branch is written and does not depend on hope. Track A delivers a complete real-data study without it, and Gate G3 forces the decision at a date instead of letting it drift.",
+    },
+    {
+        "risk": "The Oklahoma back-series is not comparable across years",
+        "likelihood": "moderate -- already partly confirmed",
+        "impact": "Phase A2 yields a shorter usable series, and the drift thresholds stay weakly evidenced.",
+        "mitigation": "Known before starting: journal vouchers were 1.3 % of FY2019 Q1 lines and 45 % of the FY2023 sample, and the withheld-payee share moved from 26 % to 13 %. Establish comparability first and treat the usable span as an output of A2, not an assumption.",
+    },
+    {
+        "risk": "The cost model shows the edge is not worth collecting",
+        "likelihood": "unknown -- that is why it is a gate",
+        "impact": "Track B is abandoned.",
+        "mitigation": "This is a successful outcome of Gate G2, not a failure of it. Learning it from a cost model costs a day; learning it from a partner's trial costs a relationship.",
+    },
+    {
+        "risk": "A defect is found in work already published, again",
+        "likelihood": "high -- it has happened seven times",
+        "impact": "Figures withdrawn and documents rebuilt.",
+        "mitigation": "Every document is generated from JSON, so a correction is a re-run rather than an edit. The guards that caught the last two -- the recalibration cohort check and the payer-key concentration test -- came from writing the check at the moment of the mistake. Keep doing that.",
+    },
+    {
+        "risk": "The two roadmaps drift apart",
+        "likelihood": "low, by construction",
+        "impact": "The plan schedules steps that no longer say what it thinks they say.",
+        "mitigation": "This plan reads its steps from roadmap.json rather than restating them, and refuses to build if any step is unscheduled or any dependency is violated. Building it this way found a wrong dependency in Roadmap 01 on the first run.",
+    },
+]
+
+
+def main() -> None:
+    road = json.loads((OUT / "roadmap.json").read_text(encoding="utf-8"))
+    steps = {s["id"]: s for s in road["steps"]}
+
+    # --- check 1: every step scheduled exactly once
+    scheduled = [sid for p in PHASES for sid in p["steps"]]
+    missing = sorted(set(steps) - set(scheduled))
+    duplicated = sorted({s for s in scheduled if scheduled.count(s) > 1})
+    if missing or duplicated:
+        raise SystemExit(f"step coverage broken: missing={missing} duplicated={duplicated}")
+
+    # --- check 2: no phase runs before a step it depends on
+    phase_of = {sid: i for i, p in enumerate(PHASES) for sid in p["steps"]}
+    violations = []
+    for s in road["steps"]:
+        for later in s["unblocks"]:
+            if phase_of[later] < phase_of[s["id"]]:
+                violations.append(
+                    f"step {s['id']} ({PHASES[phase_of[s['id']]]['phase']}) must precede "
+                    f"step {later} ({PHASES[phase_of[later]]['phase']})"
+                )
+    if violations:
+        raise SystemExit("dependency order broken:\n  " + "\n  ".join(violations))
+
+    # --- check 3: every gate names its evidence
+    for g in GATES:
+        if not g.get("evidence"):
+            raise SystemExit(f"gate {g['gate']} has no evidence")
+
+    # --- schedule: Track A sequentially by phase, from the next working day
+    def next_working_day(d: date) -> date:
+        while d.weekday() >= 5:
+            d += timedelta(days=1)
+        return d
+
+    def add_working_days(d: date, n: int) -> date:
+        for _ in range(n):
+            d = next_working_day(d + timedelta(days=1))
+        return d
+
+    cursor = next_working_day(date.today() + timedelta(days=1))
+    out_phases = []
+    for p in PHASES:
+        days = sum(DAYS[s] for s in p["steps"])
+        row = {
+            **p,
+            "step_titles": [steps[s]["title"] for s in p["steps"]],
+            "work_days": days,
+            "closes": sorted({c for s in p["steps"] for c in steps[s]["closes"]}),
+        }
+        if p["track"] == "A":
+            row["start"] = str(cursor)
+            row["end"] = str(add_working_days(cursor, days - 1))
+            cursor = add_working_days(cursor, days)
+        else:
+            row["start"] = "on the partner gate (G3)"
+            row["end"] = f"+{days} working days from the gate"
+        out_phases.append(row)
+
+    track_a = [p for p in out_phases if p["track"] == "A"]
+    track_b = [p for p in out_phases if p["track"] == "B"]
+    doc = {
+        "generated": str(date.today()),
+        "phases": out_phases,
+        "gates": GATES,
+        "no_partner_branch": NO_PARTNER_BRANCH,
+        "risks": RISKS,
+        "track_a_work_days": sum(p["work_days"] for p in track_a),
+        "track_b_work_days": sum(p["work_days"] for p in track_b),
+        "track_a_finishes": track_a[-1]["end"],
+        "steps_total": len(steps),
+        "steps_in_track_a": sum(len(p["steps"]) for p in track_a),
+        "steps_in_track_b": sum(len(p["steps"]) for p in track_b),
+        "checks_passed": [
+            "every step in roadmap.json is scheduled exactly once",
+            "no phase precedes a step it depends on",
+            "every gate names the evidence that answers it",
+        ],
+    }
+    (OUT / "plan.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    print(
+        f"Track A: {doc['steps_in_track_a']} steps, {doc['track_a_work_days']} working days, "
+        f"finishes {doc['track_a_finishes']}"
+    )
+    print(
+        f"Track B: {doc['steps_in_track_b']} steps, {doc['track_b_work_days']} working days, "
+        "gated on a partner"
+    )
+    print(f"gates: {len(GATES)}   risks: {len(RISKS)}   all 3 consistency checks passed")
+    print(f"wrote {OUT / 'plan.json'}")
+
+
+if __name__ == "__main__":
+    main()
