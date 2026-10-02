@@ -9,6 +9,15 @@ Two gradient-boosted models on the known-at-time ledger features:
 Explanations come from LightGBM's own per-feature contributions (``pred_contrib``), so no
 extra dependency is needed and the reason shown to a collector is exactly what moved the
 score. The model is saved and loaded with joblib.
+
+Calibration is kept separable from the trees, because Audit 02 (F-1) found that it has to
+be. A calibrator fitted during ``fit`` carries the base rate of the training period; when
+that rate moves -- it fell by a fifth over one quarter in the Oklahoma ledger -- the frozen
+calibrator pushes scores further in the wrong direction, and the top decile of the work list
+was over-stated by 12.9 points rather than corrected. ``recalibrate`` refits it on freshly
+settled invoices (12.9 points to 3.0); ``set_prior`` corrects for a known base rate when
+nothing has settled yet (12.9 to 6.5). Both are monotone, so neither changes the order of a
+work list -- only the numbers a human reads.
 """
 
 from __future__ import annotations
@@ -54,6 +63,24 @@ PHRASES = {
 }
 
 
+def _shift_prior(p: np.ndarray, from_rate: float, to_rate: float) -> np.ndarray:
+    """Move calibrated probabilities from the base rate they were fitted at to another one.
+
+    The standard prior correction: multiply the odds by the ratio of the target prior odds to
+    the prior odds the probabilities carry. Strictly monotone in ``p``, so a work list ordered
+    by score, or by score times amount, keeps exactly the order it had.
+    """
+    if not (0.0 < from_rate < 1.0) or not (0.0 < to_rate < 1.0):
+        return p
+    q = np.clip(np.asarray(p, dtype=float), 0.0, 1.0)
+    ratio = (to_rate / (1 - to_rate)) / (from_rate / (1 - from_rate))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        odds = np.where(q >= 1.0, np.inf, q / (1.0 - q)) * ratio
+        out = np.where(np.isinf(odds), 1.0, odds / (1.0 + odds))
+    # certainty is preserved exactly: zero odds stay zero whatever the prior
+    return np.where(q <= 0.0, 0.0, out)
+
+
 def _phrase(feature: str, value: float) -> str:
     tmpl, kind = PHRASES.get(feature, (f"{feature} = {{v:.2f}}", "num"))
     if pd.isna(value):
@@ -83,6 +110,8 @@ class LatePaymentModel:
     clf: lgb.LGBMClassifier | None = None
     reg: lgb.LGBMRegressor | None = None
     calibrator: IsotonicRegression | None = None
+    calibration_rate: float | None = None  # the base rate the calibrator was fitted at
+    prior_rate: float | None = None  # the base rate to correct predictions to, if known
     meta: dict = field(default_factory=dict)
 
     # ---- training
@@ -114,6 +143,8 @@ class LatePaymentModel:
         self.clf.fit(Xf.iloc[fit_idx], late.iloc[fit_idx])
         raw_cal = self.clf.predict_proba(Xf.iloc[cal_idx])[:, 1]
         self.calibrator = IsotonicRegression(out_of_bounds="clip").fit(raw_cal, late.iloc[cal_idx])
+        self.calibration_rate = float(late.iloc[cal_idx].mean())
+        self.prior_rate = None
         late_rows = late.values == 1
         self.reg = lgb.LGBMRegressor(
             n_estimators=400,
@@ -132,13 +163,80 @@ class LatePaymentModel:
             "n_calibration": int(n_cal),
             "n_late_for_regressor": int(late_rows.sum()),
             "train_late_rate": float(late.mean()),
+            "calibration_rate": round(self.calibration_rate, 4),
         }
+        return self
+
+    # ---- calibration maintenance (Audit 02, F-1)
+    def recalibrate(
+        self,
+        X: pd.DataFrame,
+        late: pd.Series,
+        *,
+        as_of: pd.Timestamp | None = None,
+        min_rows: int = 300,
+        horizon_days: int | None = None,
+    ) -> LatePaymentModel:
+        """Refit the probability calibrator on recent invoices; leave the trees alone.
+
+        Call this before scoring, with the most recent invoices whose outcome is settled. Passing
+        ``as_of`` makes misuse loud in both directions it can go wrong.
+
+        A label counts as knowable if the invoice settled on or before ``as_of``, or -- when
+        ``horizon_days`` is given -- if it fell due that many days earlier, so that still being
+        unpaid is itself the outcome. Give ``horizon_days`` wherever the cohort can be aged,
+        because recalibrating on settled invoices alone conditions on the outcome: the slow
+        payers are still open, so the observed late rate comes out biased low. On the generated
+        ledger that bias moved the measured rate from 0.295 to 0.209.
+        """
+        if len(X) < min_rows:
+            raise ValueError(f"recalibration needs at least {min_rows} invoices, got {len(X)}")
+        if as_of is not None and "pay_dt" in X.columns:
+            known = X.pay_dt.notna() & (X.pay_dt <= as_of)
+            if horizon_days is not None and "due_dt" in X.columns:
+                known |= X.due_dt <= as_of - pd.to_timedelta(horizon_days, unit="D")
+            if (~known).any():
+                raise ValueError(
+                    f"{int((~known).sum())} of {len(X)} recalibration rows have no knowable "
+                    f"outcome at {as_of:%Y-%m-%d}: they had not settled, and "
+                    + (
+                        f"were not yet {horizon_days} days past due"
+                        if horizon_days is not None
+                        else "no maturity horizon was given"
+                    )
+                )
+        y = np.asarray(late, dtype=float)
+        raw = self.predict_proba(X, calibrated=False)
+        self.calibrator = IsotonicRegression(out_of_bounds="clip").fit(raw, y)
+        self.calibration_rate = float(y.mean())
+        self.prior_rate = None  # a fresh calibrator supersedes any standing prior correction
+        self.meta |= {
+            "recalibrated_as_of": None if as_of is None else f"{as_of:%Y-%m-%d}",
+            "n_recalibration": int(len(X)),
+            "recalibration_horizon_days": horizon_days,
+            "calibration_rate": round(self.calibration_rate, 4),
+        }
+        return self
+
+    def set_prior(self, rate: float | None) -> LatePaymentModel:
+        """Correct the probabilities to a known base rate, without any labelled data.
+
+        The fallback when nothing has settled since training. ``None`` clears the correction.
+        """
+        if rate is not None and not 0.0 < float(rate) < 1.0:
+            raise ValueError(f"prior rate must be between 0 and 1, got {rate}")
+        self.prior_rate = None if rate is None else float(rate)
         return self
 
     # ---- inference
     def predict_proba(self, X: pd.DataFrame, calibrated: bool = True) -> np.ndarray:
         raw = self.clf.predict_proba(X[self.features])[:, 1]
-        return self.calibrator.predict(raw) if (calibrated and self.calibrator is not None) else raw
+        if not calibrated:
+            return raw
+        p = self.calibrator.predict(raw) if self.calibrator is not None else raw
+        if self.prior_rate is not None and self.calibration_rate:
+            p = _shift_prior(p, self.calibration_rate, self.prior_rate)
+        return p
 
     def predict_days_late(self, X: pd.DataFrame) -> np.ndarray:
         return np.clip(self.reg.predict(X[self.features]), 0, DAYS_LATE_CAP)

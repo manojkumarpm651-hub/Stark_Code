@@ -70,5 +70,119 @@ def test_model_round_trips_through_joblib(fitted, tmp_path):
     _, _, _, te, model = fitted
     p1 = model.predict_proba(te.head(20))
     path = model.save(tmp_path / "m.joblib")
-    p2 = LatePaymentModel.load(path).predict_proba(te.head(20))
-    np.testing.assert_allclose(p1, p2)
+    loaded = LatePaymentModel.load(path)
+    np.testing.assert_allclose(p1, loaded.predict_proba(te.head(20)))
+    assert loaded.calibration_rate == pytest.approx(model.calibration_rate)
+
+
+# ---- calibration maintenance (Audit 02, F-1)
+
+
+def test_recalibrate_refuses_rows_with_no_knowable_outcome(fitted):
+    _, _, tr, _, model = fitted
+    as_of = tr.inv_dt.max()
+    unsettled = tr[tr.pay_dt.isna() | (tr.pay_dt > as_of)]
+    if len(unsettled) < 5:  # make sure the guard has something to object to
+        unsettled = tr.head(400).assign(pay_dt=pd.NaT)
+    rows = pd.concat([tr[tr.pay_dt.notna() & (tr.pay_dt <= as_of)].head(400), unsettled.head(50)])
+    with pytest.raises(ValueError, match="no knowable outcome"):
+        model.recalibrate(rows, rows.late, as_of=as_of)
+
+
+def test_recalibrate_accepts_a_matured_cohort_and_records_its_rate(fitted):
+    _, _, tr, _, model = fitted
+    as_of = tr.inv_dt.max()
+    horizon = 60
+    cohort = tr[tr.due_dt <= as_of - pd.to_timedelta(horizon, unit="D")]
+    late = ((cohort.days_late > 0) | cohort.pay_dt.isna()).astype(float)
+    before = model.calibration_rate
+    model.recalibrate(cohort, late, as_of=as_of, horizon_days=horizon)
+    try:
+        assert model.calibration_rate == pytest.approx(float(late.mean()))
+        assert model.meta["recalibration_horizon_days"] == horizon
+        assert model.meta["n_recalibration"] == len(cohort)
+    finally:
+        model.fit(tr, tr.late, tr.days_late, tr.inv_dt)  # restore for the other tests
+        assert model.calibration_rate == pytest.approx(before)
+
+
+def test_calibration_repairs_are_monotone_so_the_list_order_is_unchanged(fitted):
+    _, _, _, te, model = fitted
+    order = np.argsort(-model.predict_proba(te))
+    model.set_prior(0.5 * model.calibration_rate)
+    try:
+        shifted = model.predict_proba(te)
+        assert np.array_equal(np.argsort(-shifted), order)
+        assert ((shifted >= 0.0) & (shifted <= 1.0)).all()
+        # a lower prior moves every probability down, except the degenerate 0 and 1 the
+        # isotonic calibrator emits, which a prior shift leaves exactly where they are
+        model.set_prior(None)
+        unshifted = model.predict_proba(te)
+        interior = (unshifted > 0.0) & (unshifted < 1.0)
+        assert interior.sum() > 0
+        assert (shifted[interior] < unshifted[interior]).all()
+        np.testing.assert_array_equal(shifted[~interior], unshifted[~interior])
+    finally:
+        model.set_prior(None)
+
+
+def test_set_prior_validates_and_clears(fitted):
+    _, _, _, te, model = fitted
+    base = model.predict_proba(te.head(50))
+    for bad in (0.0, 1.0, -0.1, 1.5):
+        with pytest.raises(ValueError, match="between 0 and 1"):
+            model.set_prior(bad)
+    model.set_prior(0.9)
+    assert not np.allclose(base, model.predict_proba(te.head(50)))
+    model.set_prior(None)
+    np.testing.assert_allclose(base, model.predict_proba(te.head(50)))
+
+
+def test_a_base_rate_shift_breaks_the_frozen_calibrator_and_the_repairs_fix_it(fitted):
+    """The regression test for Audit 02, F-1.
+
+    Thin the late invoices to force the base rate down, as it drifted down in the Oklahoma
+    ledger. The calibrator frozen at training time must over-predict at the top of the list,
+    and both documented repairs must reduce that over-statement.
+    """
+    _, _, _, te, model = fitted
+    rng = np.random.default_rng(0)
+    late_i = np.flatnonzero(te.late.values == 1)
+    ontime_i = np.flatnonzero(te.late.values == 0)
+    target = 0.6 * float(te.late.mean())
+    keep = int(len(ontime_i) * target / (1 - target))
+    assert keep < len(late_i), "fixture must have enough late invoices to thin"
+    sh = te.iloc[np.sort(np.concatenate([ontime_i, rng.choice(late_i, keep, replace=False)]))]
+    y = sh.late.values
+
+    def top_gap(p, frac=0.2):
+        k = max(1, int(frac * len(y)))
+        top = np.argsort(-p)[:k]
+        return float(p[top].mean() - y[top].mean())
+
+    frozen = top_gap(model.predict_proba(sh))
+    assert frozen > 0.03, "the shift must actually break the frozen calibrator"
+
+    model.set_prior(float(y.mean()))
+    try:
+        corrected = top_gap(model.predict_proba(sh))
+    finally:
+        model.set_prior(None)
+    assert abs(corrected) < abs(frozen), "prior correction must reduce the over-statement"
+
+    sh_sorted = sh.sort_values("inv_dt")
+    n_fresh = int(0.3 * len(sh_sorted))
+    fresh = sh_sorted.iloc[:n_fresh]
+    fresh = fresh[fresh.pay_dt.notna()]
+    rest = sh_sorted.iloc[n_fresh:]
+    snapshot = (model.calibrator, model.calibration_rate)
+    try:
+        model.recalibrate(fresh, fresh.late, as_of=fresh.pay_dt.max(), min_rows=50)
+        p = model.predict_proba(rest)
+        yr = rest.late.values
+        k = max(1, int(0.2 * len(yr)))
+        top = np.argsort(-p)[:k]
+        refit = float(p[top].mean() - yr[top].mean())
+    finally:
+        model.calibrator, model.calibration_rate = snapshot
+    assert abs(refit) < abs(frozen), "refitting on a fresh window must reduce the over-statement"

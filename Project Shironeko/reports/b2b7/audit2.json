@@ -1,0 +1,574 @@
+{
+  "f1": {
+    "claim": "the model over-predicts at the top of the list on real data and the v0.1 isotonic step does not fix it",
+    "n_train": 132131,
+    "n_test": 173256,
+    "base_rate_train": 0.137,
+    "base_rate_test": 0.106,
+    "auc": 0.813,
+    "ece_raw": 0.026,
+    "bins_raw": [
+      {
+        "bin": 0,
+        "n": 98949,
+        "pred": 0.034,
+        "actual": 0.032
+      },
+      {
+        "bin": 1,
+        "n": 38366,
+        "pred": 0.142,
+        "actual": 0.117
+      },
+      {
+        "bin": 2,
+        "n": 15880,
+        "pred": 0.243,
+        "actual": 0.189
+      },
+      {
+        "bin": 3,
+        "n": 7611,
+        "pred": 0.346,
+        "actual": 0.245
+      },
+      {
+        "bin": 4,
+        "n": 4543,
+        "pred": 0.446,
+        "actual": 0.319
+      },
+      {
+        "bin": 5,
+        "n": 2722,
+        "pred": 0.547,
+        "actual": 0.372
+      },
+      {
+        "bin": 6,
+        "n": 1769,
+        "pred": 0.646,
+        "actual": 0.465
+      },
+      {
+        "bin": 7,
+        "n": 1399,
+        "pred": 0.751,
+        "actual": 0.596
+      },
+      {
+        "bin": 8,
+        "n": 1259,
+        "pred": 0.851,
+        "actual": 0.809
+      },
+      {
+        "bin": 9,
+        "n": 758,
+        "pred": 0.94,
+        "actual": 0.863
+      }
+    ],
+    "worst_bin": {
+      "bin": 6,
+      "n": 1769,
+      "pred": 0.646,
+      "actual": 0.465
+    },
+    "top_decile_predicted": 0.535,
+    "top_decile_actual": 0.406,
+    "top_decile_gap": 0.129,
+    "repair_isotonic_train_tail": {
+      "ece": 0.046,
+      "top_decile_gap": 0.242
+    },
+    "repair_isotonic_fresh_window": {
+      "ece": 0.012,
+      "top_decile_gap": 0.03,
+      "n_fit": 43314,
+      "n_scored": 129942
+    },
+    "repair_prior_correction": {
+      "ece": 0.013,
+      "top_decile_gap": 0.065
+    },
+    "verdict": "CONFIRMED",
+    "fix_that_worked": "isotonic on a fresh recent window"
+  },
+  "f2": {
+    "share_test_rows_with_payer_history": 0.946,
+    "auc_seen_payers": 0.815,
+    "auc_unseen_payers": 0.713,
+    "n_unseen": 9335,
+    "base_rate_seen": 0.1,
+    "base_rate_unseen": 0.205,
+    "payer_disjoint_auc_mean": 0.79,
+    "payer_disjoint_auc_folds": [
+      0.658,
+      0.8,
+      0.829,
+      0.82,
+      0.841
+    ],
+    "payer_disjoint_recall20_mean": 0.524,
+    "n_groupkfold_rows": 150000,
+    "payer_shared_random_split_auc": 0.841,
+    "auc_cost_of_unseen_payer": 0.051,
+    "claim": "performance on payers with no history is untested",
+    "verdict": "CONFIRMED"
+  },
+  "f4": {
+    "claim": "the work-list edge over amount-first ordering may not survive a paired test",
+    "real": {
+      "mean_diff": 0.056,
+      "lo": 0.052,
+      "hi": 0.06,
+      "share_of_resamples_positive": 1.0,
+      "capture_model": 0.913,
+      "capture_amount_first": 0.858
+    },
+    "synthetic": {
+      "mean_diff": 0.043,
+      "lo": 0.016,
+      "hi": 0.067,
+      "share_of_resamples_positive": 0.998,
+      "capture_model": 0.808,
+      "capture_amount_first": 0.763
+    },
+    "verdict": "NOT CONFIRMED"
+  },
+  "f3": {
+    "claim": "the synthetic headline is circular: the generated ledger cannot show the defect real data shows",
+    "real_top_decile_gap": 0.129,
+    "synthetic_top_decile_gap": 0.036,
+    "real_ece": 0.026,
+    "synthetic_ece": 0.021,
+    "real_auc_lift_over_history": 0.096,
+    "synthetic_auc_lift_over_history": 0.033,
+    "verdict": "CONFIRMED",
+    "synthetic_bins": [
+      {
+        "bin": 0,
+        "n": 1131,
+        "pred": 0.033,
+        "actual": 0.052
+      },
+      {
+        "bin": 1,
+        "n": 1032,
+        "pred": 0.157,
+        "actual": 0.147
+      },
+      {
+        "bin": 2,
+        "n": 1027,
+        "pred": 0.239,
+        "actual": 0.235
+      },
+      {
+        "bin": 3,
+        "n": 684,
+        "pred": 0.339,
+        "actual": 0.3
+      },
+      {
+        "bin": 4,
+        "n": 360,
+        "pred": 0.436,
+        "actual": 0.433
+      },
+      {
+        "bin": 5,
+        "n": 210,
+        "pred": 0.52,
+        "actual": 0.567
+      },
+      {
+        "bin": 6,
+        "n": 442,
+        "pred": 0.635,
+        "actual": 0.586
+      },
+      {
+        "bin": 7,
+        "n": 61,
+        "pred": 0.776,
+        "actual": 0.705
+      },
+      {
+        "bin": 8,
+        "n": 70,
+        "pred": 0.882,
+        "actual": 0.829
+      },
+      {
+        "bin": 9,
+        "n": 161,
+        "pred": 0.942,
+        "actual": 0.913
+      }
+    ]
+  },
+  "f6": {
+    "claim": "no source is an invoice-level commercial B2B ledger and the sources disagree on the base rate",
+    "base_rates": {
+      "ibm_accounts_receivable": 0.356,
+      "oklahoma_vendor_payments_45d": 0.119,
+      "uk_register_mean_pct_late": 0.263,
+      "au_register_late_proxy": 0.271
+    },
+    "ratio_max_to_min": 2.992,
+    "invoice_level_sources": [
+      "IBM (2,466 rows, demonstration)",
+      "Oklahoma (852,604 rows, business-to-government)"
+    ],
+    "aggregate_only_sources": [
+      "UK register (company-period)",
+      "AU register (entity-period)"
+    ],
+    "commercial_b2b_invoice_level_sources": 0,
+    "verdict": "CONFIRMED"
+  },
+  "f7": {
+    "claim": "the 45-day label is an assumption that drives the headline AUC",
+    "labels": [
+      {
+        "label": "late30",
+        "base_rate": 0.209,
+        "auc": 0.831,
+        "recall20": 0.536,
+        "top_decile_gap": 0.1
+      },
+      {
+        "label": "late45",
+        "base_rate": 0.106,
+        "auc": 0.813,
+        "recall20": 0.57,
+        "top_decile_gap": 0.129
+      },
+      {
+        "label": "late60",
+        "base_rate": 0.062,
+        "auc": 0.815,
+        "recall20": 0.607,
+        "top_decile_gap": 0.109
+      }
+    ],
+    "auc_spread": 0.018,
+    "verdict": "NOT CONFIRMED",
+    "note": "ranking is robust to the threshold; the base rate is not, and every rate-like metric moves with it"
+  },
+  "s1": {
+    "claim": "recency-weighted history is the proposed fix for the segment gap but has never been shown to close it",
+    "halflife_days": 120,
+    "baseline_expanding_history": {
+      "auc": 0.788,
+      "recall20": 0.465,
+      "ece": 0.021,
+      "segments": {
+        "chronic_consistent": {
+          "n": 276,
+          "actual": 0.674,
+          "mean_p": 0.599,
+          "gap": -0.075
+        },
+        "chronic_erratic": {
+          "n": 316,
+          "actual": 0.671,
+          "mean_p": 0.553,
+          "gap": -0.118
+        },
+        "improving": {
+          "n": 1043,
+          "actual": 0.375,
+          "mean_p": 0.454,
+          "gap": 0.079
+        },
+        "prompt": {
+          "n": 1384,
+          "actual": 0.048,
+          "mean_p": 0.064,
+          "gap": 0.016
+        },
+        "steady": {
+          "n": 1724,
+          "actual": 0.278,
+          "mean_p": 0.278,
+          "gap": -0.0
+        },
+        "worsening": {
+          "n": 435,
+          "actual": 0.239,
+          "mean_p": 0.237,
+          "gap": -0.002
+        }
+      },
+      "max_abs_segment_gap": 0.118,
+      "mean_abs_segment_gap": 0.048
+    },
+    "with_recency_weighted_history": {
+      "auc": 0.789,
+      "recall20": 0.467,
+      "ece": 0.024,
+      "segments": {
+        "chronic_consistent": {
+          "n": 276,
+          "actual": 0.674,
+          "mean_p": 0.577,
+          "gap": -0.097
+        },
+        "chronic_erratic": {
+          "n": 316,
+          "actual": 0.671,
+          "mean_p": 0.546,
+          "gap": -0.125
+        },
+        "improving": {
+          "n": 1043,
+          "actual": 0.375,
+          "mean_p": 0.452,
+          "gap": 0.077
+        },
+        "prompt": {
+          "n": 1384,
+          "actual": 0.048,
+          "mean_p": 0.059,
+          "gap": 0.011
+        },
+        "steady": {
+          "n": 1724,
+          "actual": 0.278,
+          "mean_p": 0.283,
+          "gap": 0.004
+        },
+        "worsening": {
+          "n": 435,
+          "actual": 0.239,
+          "mean_p": 0.24,
+          "gap": 0.001
+        }
+      },
+      "max_abs_segment_gap": 0.125,
+      "mean_abs_segment_gap": 0.052
+    },
+    "with_trend_stratified_calibration": {
+      "auc": 0.785,
+      "recall20": 0.455,
+      "ece": 0.026,
+      "strata_fitted": [
+        0,
+        1,
+        2
+      ],
+      "segments": {
+        "chronic_consistent": {
+          "n": 276,
+          "actual": 0.674,
+          "mean_p": 0.609,
+          "gap": -0.065
+        },
+        "chronic_erratic": {
+          "n": 316,
+          "actual": 0.671,
+          "mean_p": 0.557,
+          "gap": -0.114
+        },
+        "improving": {
+          "n": 1043,
+          "actual": 0.375,
+          "mean_p": 0.459,
+          "gap": 0.084
+        },
+        "prompt": {
+          "n": 1384,
+          "actual": 0.048,
+          "mean_p": 0.059,
+          "gap": 0.011
+        },
+        "steady": {
+          "n": 1724,
+          "actual": 0.278,
+          "mean_p": 0.28,
+          "gap": 0.001
+        },
+        "worsening": {
+          "n": 435,
+          "actual": 0.239,
+          "mean_p": 0.235,
+          "gap": -0.004
+        }
+      },
+      "max_abs_segment_gap": 0.114,
+      "mean_abs_segment_gap": 0.047
+    },
+    "mean_abs_segment_gap_baseline": 0.048,
+    "mean_abs_segment_gap_recency": 0.052,
+    "mean_abs_segment_gap_stratified": 0.047,
+    "auc_change_recency": 0.001,
+    "auc_change_stratified": -0.003,
+    "verdict": "NOT CONFIRMED",
+    "recency_weighting_works": false,
+    "trend_stratified_calibration_works": false,
+    "dominant_gap_segment": "chronic_erratic",
+    "dominant_gap_pts": 11.8,
+    "dominant_gap_survives_both_fixes": true,
+    "reading": "neither intervention moves the segment gap materially; the two that matter (chronic-erratic under-predicted, improving over-predicted) survive both, so the gap is a limit of the available features, not of the weighting or of the probability mapping"
+  },
+  "s2": {
+    "claim": "a drift monitor on raw feature PSI would fire on an artefact of expanding history",
+    "psi_expanding_history_features": {
+      "ve_late_rate": 1.066,
+      "ag_late_rate": 1.183,
+      "ve_n": 2.317
+    },
+    "psi_exogenous_features": {
+      "log_amt": 0.001,
+      "n_lines": 0.002
+    },
+    "psi_trailing_window_features": {
+      "ve_late_rate_3m": 2.118,
+      "ag_late_rate_3m": 0.319
+    },
+    "psi_within_test_period": 0.001,
+    "psi_predictions": 0.005,
+    "auc_expanding": 0.813,
+    "auc_trailing_3m": 0.807,
+    "base_rate_train": 0.137,
+    "base_rate_test": 0.106,
+    "psi_alert_threshold_convention": 0.25,
+    "verdict": "CONFIRMED",
+    "reading": "history-feature PSI is far above the alert threshold while prediction PSI and AUC are unchanged; the signal that did move is the base rate, which no monitor watches"
+  },
+  "s4": {
+    "open_invoices": 1587,
+    "chased_per_arm": 158,
+    "list_precision": 0.494,
+    "mde_rate_one_cycle": 0.158,
+    "n_per_arm_for_5pt_effect": 1563,
+    "n_per_arm_for_10pt_effect": 387,
+    "n_per_arm_for_15pt_effect": 169,
+    "cycles_needed_for_10pt_effect": 3,
+    "value_coefficient_of_variation": 7.95,
+    "n_per_arm_for_10pct_value_shift": 99227,
+    "n_per_arm_for_10pct_value_shift_capped_p95": 3931,
+    "claim": "the partner trial as designed cannot detect the effect it is meant to measure",
+    "verdict": "CONFIRMED"
+  },
+  "s3": {
+    "claim": "CI proves nothing about the real-data path",
+    "project_test_functions": 35,
+    "real_data_test_functions": 4,
+    "real_data_tests_skip_guarded": 4,
+    "real_data_tests_that_run_in_ci": 0,
+    "reason": "raw data is git-ignored (505 MB); every real-data test is guarded by skipif",
+    "verdict": "CONFIRMED"
+  },
+  "s5": {
+    "claim": "the remaining roadmap items are hygiene, ranked above the items that carry risk",
+    "implemented_in_project_code": {
+      "dvc": false,
+      "mlflow": false,
+      "optuna": false,
+      "group_kfold_by_payer": false,
+      "drift_monitor_in_solution_run": false,
+      "cost_benefit_model": false,
+      "uplift_or_intervention_test": false
+    },
+    "mentioned_only_in_audit_01_prose": [
+      "dvc",
+      "mlflow",
+      "optuna"
+    ],
+    "verdict": "CONFIRMED"
+  },
+  "s6": {
+    "claim": "Behaviour 01 still carries the pre-correction reading of M10",
+    "m10_marked_supported_correlational": true,
+    "scorecard_counts_m10_as_supported": true,
+    "doc_quotes_the_raw_signatory_gap": true,
+    "doc_mentions_difference_in_differences": false,
+    "raw_gap_pts": 8.0,
+    "causal_did_effect_pts": -2.41,
+    "overstatement_factor": 3.32,
+    "verdict": "CONFIRMED"
+  },
+  "f5": {
+    "claim": "there is no cost-benefit model, so value captured is not yet a business case",
+    "searched_for": [
+      "cost per chase",
+      "collector hours",
+      "recovery rate",
+      "payback",
+      "roi"
+    ],
+    "hits_in_code": [],
+    "verdict": "CONFIRMED"
+  },
+  "s7": {
+    "claim": "nothing tests whether chasing an invoice changes when it is paid",
+    "hits_for_intervention_analysis": [
+      "scripts/b2b7_hardening.py"
+    ],
+    "note": "difference-in-differences exists for the 2021 UK reform, not for a collections action; no source records a chase",
+    "verdict": "CONFIRMED"
+  },
+  "runtime_s": 57.0,
+  "register": {
+    "f1": {
+      "claim": "the model over-predicts at the top of the list on real data and the v0.1 isotonic step does not fix it",
+      "verdict": "CONFIRMED"
+    },
+    "f2": {
+      "claim": "performance on payers with no history is untested",
+      "verdict": "CONFIRMED"
+    },
+    "f4": {
+      "claim": "the work-list edge over amount-first ordering may not survive a paired test",
+      "verdict": "NOT CONFIRMED"
+    },
+    "f3": {
+      "claim": "the synthetic headline is circular: the generated ledger cannot show the defect real data shows",
+      "verdict": "CONFIRMED"
+    },
+    "f6": {
+      "claim": "no source is an invoice-level commercial B2B ledger and the sources disagree on the base rate",
+      "verdict": "CONFIRMED"
+    },
+    "f7": {
+      "claim": "the 45-day label is an assumption that drives the headline AUC",
+      "verdict": "NOT CONFIRMED"
+    },
+    "s1": {
+      "claim": "recency-weighted history is the proposed fix for the segment gap but has never been shown to close it",
+      "verdict": "NOT CONFIRMED"
+    },
+    "s2": {
+      "claim": "a drift monitor on raw feature PSI would fire on an artefact of expanding history",
+      "verdict": "CONFIRMED"
+    },
+    "s4": {
+      "claim": "the partner trial as designed cannot detect the effect it is meant to measure",
+      "verdict": "CONFIRMED"
+    },
+    "s3": {
+      "claim": "CI proves nothing about the real-data path",
+      "verdict": "CONFIRMED"
+    },
+    "s5": {
+      "claim": "the remaining roadmap items are hygiene, ranked above the items that carry risk",
+      "verdict": "CONFIRMED"
+    },
+    "s6": {
+      "claim": "Behaviour 01 still carries the pre-correction reading of M10",
+      "verdict": "CONFIRMED"
+    },
+    "f5": {
+      "claim": "there is no cost-benefit model, so value captured is not yet a business case",
+      "verdict": "CONFIRMED"
+    },
+    "s7": {
+      "claim": "nothing tests whether chasing an invoice changes when it is paid",
+      "verdict": "CONFIRMED"
+    }
+  }
+}

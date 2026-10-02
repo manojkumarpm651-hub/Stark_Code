@@ -42,6 +42,13 @@ NAVY, GREY, GOLD, RED = "#1F3864", "#8A8A8A", "#C99A2E", "#B3392F"
 SEED = 42
 SPLIT = pd.Timestamp("2025-07-01")
 AS_OF = pd.Timestamp("2025-11-01")
+# Recalibration cohort (Audit 02, F-1). HORIZON: how long after the due date an invoice's
+# outcome is treated as final -- 60 days covers 98.4 % of settlements in this ledger, the same
+# standard Audit 01 applied to Oklahoma at 105 days (97.3 %). WINDOW: the trailing span of
+# matured invoices to calibrate on, so the cohort tracks the recent rate rather than the
+# training-period one.
+RECAL_HORIZON_DAYS = 60
+RECAL_WINDOW_DAYS = 180
 rng = np.random.default_rng(SEED)
 
 
@@ -74,6 +81,73 @@ def ece(y, p, bins=10):
         out += m.mean() * abs(p[m].mean() - y[m].mean())
         rows.append({"bin": b, "n": int(m.sum()), "pred": r(p[m].mean()), "actual": r(y[m].mean())})
     return float(out), rows
+
+
+def top_decile_gap(y: np.ndarray, p: np.ndarray, frac: float = 0.1) -> float:
+    """Predicted minus observed late rate in the top-scoring slice -- where the list is worked."""
+    k = max(1, int(frac * len(y)))
+    top = np.argsort(-p)[:k]
+    return float(p[top].mean() - y[top].mean())
+
+
+def drift_stress(model: LatePaymentModel, te: pd.DataFrame, target_rate: float) -> dict:
+    """Force a base-rate shift on the test set and check the calibration repairs still work.
+
+    Audit 02, F-1 found this failure on real data and could not find it on this ledger, which
+    has no drift of its own: the calibrator fitted during training carries the training base
+    rate, and when the real rate falls the frozen calibrator pushes scores the wrong way. Here
+    the shift is induced by thinning the late invoices, so the defect and its two fixes are
+    measurable on generated data and a regression would be caught.
+    """
+    late_idx = np.flatnonzero(te.late.values == 1)
+    ontime_idx = np.flatnonzero(te.late.values == 0)
+    keep_late = int(len(ontime_idx) * target_rate / (1 - target_rate))
+    if keep_late >= len(late_idx):
+        return {"skipped": "test set already at or below the target rate"}
+    chosen = np.concatenate([ontime_idx, rng.choice(late_idx, keep_late, replace=False)])
+    sh = te.iloc[np.sort(chosen)].sort_values("inv_dt")
+    y = sh.late.values
+
+    as_trained = model.predict_proba(sh)
+    # (a) the shipped behaviour: calibrator frozen at the training base rate
+    out = {
+        "induced_base_rate": r(float(y.mean())),
+        "calibration_rate_at_training": r(model.calibration_rate),
+        "n": int(len(sh)),
+        "as_trained": {
+            "ece": r(ece(y, as_trained)[0]),
+            "top_decile_gap": r(top_decile_gap(y, as_trained)),
+        },
+    }
+    # (b) prior correction: no labels needed, just the rate we expect to see
+    try:
+        model.set_prior(float(y.mean()))
+        p = model.predict_proba(sh)
+        out["prior_corrected"] = {"ece": r(ece(y, p)[0]), "top_decile_gap": r(top_decile_gap(y, p))}
+    finally:
+        model.set_prior(None)
+    # (c) refit the calibrator on the earliest quarter of the shifted period, score the rest
+    n_fresh = int(0.25 * len(sh))
+    fresh, rest = sh.iloc[:n_fresh], sh.iloc[n_fresh:]
+    fresh = fresh[fresh.pay_dt.notna()]  # written-off invoices settle at a horizon, not a date
+    snapshot = (model.calibrator, model.calibration_rate, dict(model.meta))
+    try:
+        model.recalibrate(fresh, fresh.late, as_of=fresh.pay_dt.max())
+        p = model.predict_proba(rest)
+        out["recalibrated"] = {
+            "n_fit": int(len(fresh)),
+            "n_scored": int(len(rest)),
+            "ece": r(ece(rest.late.values, p)[0]),
+            "top_decile_gap": r(top_decile_gap(rest.late.values, p)),
+        }
+    finally:
+        model.calibrator, model.calibration_rate, model.meta = snapshot
+    best = min(
+        ("as_trained", "prior_corrected", "recalibrated"),
+        key=lambda k_: abs(out.get(k_, {}).get("top_decile_gap") or 9),
+    )
+    out["smallest_gap"] = best
+    return out
 
 
 def evaluate(model: LatePaymentModel, te: pd.DataFrame) -> dict:
@@ -145,6 +219,15 @@ def main() -> None:
         f"test: n={ev['n_test']:,} base {ev['base_rate']:.3f} AUC {ev['auc']:.3f} recall@20 {ev['recall_at_20']:.3f} capture {ev['capture_top20_model']:.3f} vs amount {ev['capture_top20_amount']:.3f} ECE {ev['ece_calibrated']:.3f} ({time.time() - t0:.0f}s)"
     )
 
+    stress = drift_stress(model, te, target_rate=0.8 * float(te.late.mean()))
+    if "as_trained" in stress:
+        print(
+            f"drift stress: base {stress['induced_base_rate']:.3f} -> top-decile gap "
+            f"as-trained {stress['as_trained']['top_decile_gap']:+.3f}, "
+            f"prior-corrected {stress['prior_corrected']['top_decile_gap']:+.3f}, "
+            f"recalibrated {stress['recalibrated']['top_decile_gap']:+.3f}"
+        )
+
     # baselines: history only, and amount only
     base = {}
     for name, score in (
@@ -191,6 +274,25 @@ def main() -> None:
     known_at[wo] = inv.due_dt[wo] + pd.to_timedelta(180, unit="D")
     open_mask = (X.inv_dt <= AS_OF) & (known_at.isna() | (known_at > AS_OF))
     open_inv = X[open_mask]
+
+    # Audit 02, F-1: refresh the calibrator before scoring anything. The cohort is invoices that
+    # fell due at least RECAL_HORIZON_DAYS before AS_OF, not simply those that have settled --
+    # "settled so far" conditions on the outcome, because the slow payers are still open.
+    mature_by = AS_OF - pd.to_timedelta(RECAL_HORIZON_DAYS, unit="D")
+    window_from = mature_by - pd.to_timedelta(RECAL_WINDOW_DAYS, unit="D")
+    matured = X[(X.due_dt <= mature_by) & (X.due_dt > window_from)]
+    matured_late = ((matured.days_late > 0) | matured.pay_dt.isna()).astype(float)
+    settled_only = X[X.pay_dt.notna() & (X.pay_dt <= AS_OF) & (X.inv_dt >= SPLIT)]
+    settled_only_rate = float((settled_only.days_late > 0).mean())
+    rate_before = model.calibration_rate
+    model.recalibrate(matured, matured_late, as_of=AS_OF, horizon_days=RECAL_HORIZON_DAYS)
+    print(
+        f"recalibrated on {len(matured):,} invoices due {window_from.date()} to "
+        f"{mature_by.date()}: calibration rate {rate_before:.3f} -> "
+        f"{model.calibration_rate:.3f} (a settled-only cohort would read "
+        f"{settled_only_rate:.3f}, biased low by censoring)"
+    )
+
     wl = build_worklist(open_inv, model, AS_OF)
     SOL.mkdir(parents=True, exist_ok=True)
     wl_path = SOL / f"worklist_{AS_OF.date()}.csv"
@@ -248,6 +350,19 @@ def main() -> None:
         "features": FEATURES,
         "model_meta": model.meta,
         "test": ev,
+        "drift_stress": stress,
+        "calibration_refresh": {
+            "horizon_days": RECAL_HORIZON_DAYS,
+            "window_days": RECAL_WINDOW_DAYS,
+            "cohort_due_between": [str(window_from.date()), str(mature_by.date())],
+            "n_matured_cohort": int(len(matured)),
+            "share_of_cohort_still_unsettled": r(float(matured.pay_dt.isna().mean())),
+            "calibration_rate_at_training": r(rate_before),
+            "calibration_rate_at_scoring": r(model.calibration_rate),
+            "settled_only_rate_would_be": r(settled_only_rate),
+            "note": "a settled-only cohort reads low because the slow payers are still open; "
+            "the matured cohort counts an invoice unpaid past the horizon as late",
+        },
         "baselines": base,
         "rolling": rolling,
         "segment_separation": {k_: v for k_, v in seg.to_dict("index").items()},

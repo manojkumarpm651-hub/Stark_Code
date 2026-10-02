@@ -97,7 +97,11 @@
     "n_fit": 19783,
     "n_calibration": 3490,
     "n_late_for_regressor": 7235,
-    "train_late_rate": 0.3108752631805096
+    "train_late_rate": 0.3108752631805096,
+    "calibration_rate": 0.2902,
+    "recalibrated_as_of": "2025-11-01",
+    "n_recalibration": 7666,
+    "recalibration_horizon_days": 60
   },
   "test": {
     "n_test": 7821,
@@ -191,6 +195,40 @@
         "hi": 0.82
       }
     }
+  },
+  "drift_stress": {
+    "induced_base_rate": 0.225,
+    "calibration_rate_at_training": 0.295,
+    "n": 7252,
+    "as_trained": {
+      "ece": 0.043,
+      "top_decile_gap": 0.061
+    },
+    "prior_corrected": {
+      "ece": 0.017,
+      "top_decile_gap": 0.0
+    },
+    "recalibrated": {
+      "n_fit": 1812,
+      "n_scored": 5439,
+      "ece": 0.028,
+      "top_decile_gap": 0.027
+    },
+    "smallest_gap": "recalibrated"
+  },
+  "calibration_refresh": {
+    "horizon_days": 60,
+    "window_days": 180,
+    "cohort_due_between": [
+      "2025-03-06",
+      "2025-09-02"
+    ],
+    "n_matured_cohort": 7666,
+    "share_of_cohort_still_unsettled": 0.002,
+    "calibration_rate_at_training": 0.295,
+    "calibration_rate_at_scoring": 0.29,
+    "settled_only_rate_would_be": 0.209,
+    "note": "a settled-only cohort reads low because the slow payers are still open; the matured cohort counts an invoice unpaid past the horizon as late"
   },
   "baselines": {
     "prior_late_rate": {
@@ -290,8 +328,8 @@
     "giants": 16,
     "not_yet_due_n": 1185,
     "not_yet_due_eventually_late_rate": 0.292,
-    "top20_of_not_yet_due_precision": 0.477,
-    "top20_of_not_yet_due_late_value_captured": 0.849,
+    "top20_of_not_yet_due_precision": 0.494,
+    "top20_of_not_yet_due_late_value_captured": 0.846,
     "top20_amount_first_late_value_captured": 0.799
   },
   "worklist_segment_agreement_with_truth": 0.619,

@@ -15,7 +15,8 @@ from shironeko.paths import PROJECT_ROOT, REPORTS
 
 DOCS = PROJECT_ROOT / "docs"
 HAVE_REPORTS = all(
-    (REPORTS / "b2b7" / f).exists() for f in ("results.json", "behaviour.json", "hardening.json")
+    (REPORTS / "b2b7" / f).exists()
+    for f in ("results.json", "behaviour.json", "hardening.json", "solution.json", "audit2.json")
 )
 
 BUILDERS = [
@@ -25,6 +26,7 @@ BUILDERS = [
     "build_behaviour_01",
     "build_summary_01",
     "build_audit_01",
+    "build_audit_02",
 ]
 
 

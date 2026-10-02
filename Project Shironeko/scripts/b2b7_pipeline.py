@@ -9,7 +9,8 @@ Stages (each is its own script and can be run alone once its inputs exist):
   4. b2b7_au              reports/b2b7/au.json + au1_register.png
   5. b2b7_hardening       reports/b2b7/hardening.json + hard*.png
   6. solution_run         synthetic ledger -> model -> work list (solution.json, model, csv)
-  7. docs/build_*         the .docx documents (only with --docs)
+  7. b2b7_audit2          reports/b2b7/audit2.json + aud*.png   (needs solution.json)
+  8. docs/build_*         the .docx documents (only with --docs)
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ STAGES = [
     HERE / "b2b7_au.py",
     HERE / "b2b7_hardening.py",
     HERE / "solution_run.py",
+    HERE / "b2b7_audit2.py",
 ]
 DOC_STAGES = [
     DOCS / "build_brainstorm_01.py",
@@ -37,6 +39,7 @@ DOC_STAGES = [
     DOCS / "build_behaviour_01.py",
     DOCS / "build_summary_01.py",
     DOCS / "build_audit_01.py",
+    DOCS / "build_audit_02.py",
 ]
 
 
