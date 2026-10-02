@@ -40,6 +40,24 @@ def test_ok_loads_and_validates():
     assert (inv.pay_dt >= inv.inv_dt).all()
 
 
+@pytest.mark.skipif(not HAVE_OK, reason="Oklahoma raw data not downloaded")
+def test_ok_withheld_payee_names_do_not_fuse_into_one_payer():
+    """Oklahoma masks 31 % of payee names. Keyed on the name as published they would form a
+    single pseudo-payer nineteen times larger than the next, and every masked invoice would
+    inherit a history averaged over unrelated payees."""
+    from shironeko.data.loaders import load_ok
+
+    _, inv = load_ok()
+    assert inv.vendor_masked.sum() > 0, "the masking flag must be populated"
+    # each withheld payee is its own unknown: one key per invoice, so history can never form
+    masked = inv[inv.vendor_masked]
+    assert masked.vendor.nunique() == len(masked)
+    assert not masked.vendor.str.contains("PROTECTED", case=False).any()
+    # and no single key may dominate the ledger
+    biggest = inv.vendor.value_counts().iloc[0] / len(inv)
+    assert biggest < 0.05, f"largest payer key holds {biggest:.1%} of invoices"
+
+
 HAVE_AU = (RAW / "au_ptrs" / "19082026-Payment-Times-Reports-Register.xlsx").exists()
 
 

@@ -14,9 +14,10 @@ environment at `../Dependencies/.venv`.
 | Behaviour-01-Payer-Psychology-Matrix.docx | `docs/build_behaviour_01.py` | `reports/b2b7/behaviour.json` + figures |
 | Summary-01-Project-Record-in-Plain-Terms.docx | `docs/build_summary_01.py` | results + figures; plain-language record |
 | Audit-01-Data-Issues-and-Loopholes.docx | `docs/build_audit_01.py` | `reports/b2b7/hardening.json`; issue and loophole registers |
-| Audit-02-Feasibility-and-Further-Steps.docx | `docs/build_audit_02.py` | `reports/b2b7/audit2.json`; 14 tested claims, revised verdict and roadmap |
+| Audit-02-Feasibility-and-Further-Steps.docx | `docs/build_audit_02.py` | `reports/b2b7/audit2.json`; 15 tested claims, revised verdict and roadmap |
+| Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx | `docs/build_roadmap_01.py` | `reports/b2b7/roadmap.json`; change record from git, 10 steps, data audit |
 
-One command runs every stage in order and stops at the first failure (about 3.5 minutes):
+One command runs every stage in order and stops at the first failure (about 9 minutes):
 
 ```powershell
 ../Dependencies/.venv/Scripts/python.exe scripts/b2b7_pipeline.py --docs
@@ -57,12 +58,13 @@ Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.cs
 ../Dependencies/.venv/Scripts/python.exe -m pytest -q
 ```
 
-41 tests: canonical paths (3), leakage property tests on the feature builders (10), data
-contracts on the real files (4, skipped without the data), model, work-list and calibration
-invariants (10 — including the regression test for Audit 02's F-1, which induces a base-rate
-shift and asserts both repairs reduce the over-statement), a smoke build of every document
-(7, skipped without the reports), and Audit 02's register and experimental-feature contracts
-(7). The root `tests/` folder holds the
+43 test functions, 62 collected: canonical paths (3), leakage property tests on the feature
+builders (10), data contracts on the real files (5, skipped without the data — one of them
+forbids any payer key from holding over 5 % of invoices, which is how the withheld-payee
+defect is kept fixed), model, work-list and calibration invariants (10, including the
+regression test for Audit 02's F-1, which induces a base-rate shift and asserts both repairs
+reduce the over-statement), a smoke build of every document (8, skipped without the reports),
+and Audit 02's register and experimental-feature contracts (7). The root `tests/` folder holds the
 environment guardrails. `.github/workflows/ci.yml` runs lint and both suites on Ubuntu and
 Windows — but note Audit 02, S-3: none of the four real-data contract tests runs there,
 because the raw data is git-ignored.

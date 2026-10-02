@@ -137,6 +137,12 @@ OK_RENAME = {
 def load_ok(validate: bool = True, use_cache: bool = True) -> tuple[int, pd.DataFrame]:
     """Oklahoma FY2019 vendor payments aggregated to vouchers (one row per invoice).
 
+    Oklahoma withholds some payee names as "Protected Information" -- 31.3 % of invoices and
+    33 % of payment value. Keying payer history on the name as published would fuse all of
+    them into one pseudo-payee nineteen times larger than the next, and give every masked
+    invoice a history averaged over unrelated payees. They are an unknown payee, so each gets
+    its own key and carries no history, and ``vendor_masked`` marks them.
+
     Returns (payment_lines, invoices). Cached as data/interim/ok_invoices.parquet.
     """
     cache = INTERIM_DATA / "ok_invoices.parquet"
@@ -145,6 +151,7 @@ def load_ok(validate: bool = True, use_cache: bool = True) -> tuple[int, pd.Data
         if not {
             "agency",
             "vendor",
+            "vendor_masked",
             "inv_dt",
             "pay_dt",
             "amt",
@@ -171,6 +178,11 @@ def load_ok(validate: bool = True, use_cache: bool = True) -> tuple[int, pd.Data
     n_lines = len(df)
     for c in ("voucher", "bu", "vendor", "agency"):
         df[c] = df[c].astype(str).str.strip()
+    # a withheld payee name is an unknown payee, not a shared one: give each its own key so
+    # no history is ever computed across them (see the docstring)
+    df["vendor_masked"] = df.vendor.str.upper().str.contains("PROTECTED", na=False)
+    m = df.vendor_masked
+    df.loc[m, "vendor"] = "MASKED:" + df.loc[m, "bu"] + ":" + df.loc[m, "voucher"]
     for c in ["inv_dt", "pay_dt", "cancel_dt"]:
         df[c] = pd.to_datetime(df[c].astype(str).str.strip(), format="%d-%b-%Y", errors="coerce")
     df["amt"] = pd.to_numeric(df.amt, errors="coerce")
@@ -180,6 +192,7 @@ def load_ok(validate: bool = True, use_cache: bool = True) -> tuple[int, pd.Data
         "dropped_missing_dates": int((df.inv_dt.isna() | df.pay_dt.isna()).sum()),
         "dropped_nonpositive_amount": int((~(df.amt > 0)).sum()),
         "dropped_non_regular_voucher": int((df["style"] != "REG").sum()),
+        "payee_name_withheld": int(df.vendor_masked.sum()),
     }
     df = df[
         df.cancel_dt.isna()
@@ -191,6 +204,7 @@ def load_ok(validate: bool = True, use_cache: bool = True) -> tuple[int, pd.Data
     inv = df.groupby(["bu", "voucher"], as_index=False).agg(
         agency=("agency", "first"),
         vendor=("vendor", "first"),
+        vendor_masked=("vendor_masked", "first"),
         inv_dt=("inv_dt", "min"),
         pay_dt=("pay_dt", "max"),
         amt=("amt", "sum"),

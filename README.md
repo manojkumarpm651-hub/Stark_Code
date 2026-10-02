@@ -10,26 +10,27 @@ Python 3.13, CPU-only, one shared environment in `Dependencies/`, one project in
 `Project Shironeko/`. Every number in every document is produced by a script from the data
 in this repository's manifest; nothing is typed in by hand.
 
-## Status — 1 October 2026
+## Status — 2 October 2026
 
 | | |
 |---|---|
 | **Problem** | B2B-7 from the brainstorm: late payment is structural (43–51 % of B2B credit sales overdue in the US and UK; a median large UK company pays 20 % of its invoices late). |
-| **Feasibility** | Feasible with conditions, re-audited and still standing. The ranking beats the obvious heuristic on real data by 5.6 points of late-value capture (95 % interval [5.2, 6.0]) and is robust to the lateness threshold. Three limits now carry numbers: see Audit 02. |
+| **Feasibility** | Feasible with conditions, re-audited and still standing. The ranking beats the obvious heuristic on real data by 5.5 points of late-value capture (95 % interval [5.1, 5.9]) and is robust to the lateness threshold. Three limits now carry numbers: see Audit 02. |
 | **Evidence base** | Four public datasets, 505 MB: UK statutory payment reports, the Australian Payment Times register, Oklahoma state vendor payments, and an IBM demo ledger. |
 | **Audit 01** | 26 data issues and 16 methodological loopholes catalogued; most closed with validation, leakage tests, bootstrap intervals, rolling cutoffs, calibration, survival analysis, cross-fitting and a difference-in-differences design. |
-| **Audit 02** | The feasibility verdict and the roadmap re-examined as 14 falsifiable claims. 11 confirmed, 3 did not. The verdict survives. One shipped defect found (the model over-predicts by 12.9 points in the top decile on real data, and v0.1's own calibration step makes it worse) with a tested fix; two roadmap items built, measured, and removed. |
+| **Audit 02** | The feasibility verdict and the roadmap re-examined as 15 falsifiable claims. 11 confirmed, 4 did not. The verdict survives. One shipped defect found (the model over-predicts by 12.6 points in the top decile on real data, and v0.1's own calibration step makes it worse) with a tested fix, since applied; two roadmap items built, measured, and removed. |
 | **Solution v0.1** | Built: calibrated synthetic B2B ledger → leak-tested feature pipeline → calibrated model with per-invoice reasons, recalibrated on a matured cohort before scoring → ranked collections work list. On unseen months: AUC 0.79, calibration error 0.02; the top fifth of the list captures 85 % of eventually-late value among not-yet-due invoices vs 80 % for largest-first. Those figures are measured on the generated ledger — read them with Audit 02, F-3. |
-| **Next** | A partner ledger; report unseen-payer performance separately; a cost model. The calibrator refit is done; exponentially-weighted history was tested and dropped. |
+| **Roadmap 01** | The change record (6 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
+| **Next** | Extend Oklahoma across fiscal years (verified available, a day or two); then a partner ledger, unseen-payer reporting and a cost model. |
 
 ## Results at a glance
 
 | Question | Answer | Where |
 |---|---|---|
 | Do late payers keep paying late? | Yes. Correlation of a payer's lateness with its own next period: **0.86** (UK, 95,899 company-periods) and **0.87** (Australia, 71,528 entity-periods). Worst quartile pays 53 % late next period; best 3 %. | Feasibility 01, Test 1 |
-| Can invoices be ranked before they fall due? | AUC **0.813** [0.810, 0.816] on 173,256 real invoices, stable across five cutoffs, three label definitions and five seeds. | Feasibility 01, Audit 01 |
-| Are the probabilities themselves trustworthy? | They are now, once the calibrator is refreshed. Frozen at training time it predicted 53.5 % where 40.6 % were late; refitting on a recent window closes that to 3.0 points. Both repairs are monotone, so ranking was never affected. | Audit 02, F-1 |
-| How does it do on a customer it has never seen? | AUC **0.713** against 0.815 for known payers, on invoices twice as likely to be late. 94.6 % of every evaluation so far was known payers. | Audit 02, F-2 |
+| Can invoices be ranked before they fall due? | AUC **0.811** [0.808, 0.814] on 173,256 real invoices, stable across five cutoffs, three label definitions and five seeds. | Feasibility 01, Audit 01 |
+| Are the probabilities themselves trustworthy? | They are now, once the calibrator is refreshed. Frozen at training time it predicted 53.2 % where 40.6 % were late — and the shipped isotonic step widened that to 23.3; refitting on a recent window closes it to 4.1. Both repairs are monotone, so ranking was never affected. | Audit 02, F-1 |
+| How does it do on a customer it has never seen? | AUC **0.775** against 0.826 for known payers — a 2.1-point cost on a payer-disjoint split, and new payers pay *better*, not worse. The first answer (0.713, twice as likely to be late) was wrong: a third of the ledger had a withheld payee name and counted as known. | Audit 02, F-2 and D-1 |
 | Is the ranked list better than "largest invoice first"? | Working the top fifth of the list finds 57 % of all late invoices (random: 20 %); with the largest 5 % of amounts capped, 91 % of late value vs 86 % for amount-first. | Feasibility 01, Test 2 |
 | Why are invoices paid late? | Not deadline-hugging or month-end batching (not seen). Weak penalties (USD 0.95 interest on a median late invoice), long payment terms, invoice size, habit and the payer–payee relationship (supported). | Behaviour 01 |
 | Do payment codes work? | Mostly selection: better payers sign. The July 2021 UK reform itself produced −2.4 points (SE 0.53) for signatories. | Audit 01, H7 |
@@ -46,7 +47,8 @@ All in `Project Shironeko/docs/`, each generated by the script beside it.
 | Behaviour 01 | The payer psychology matrix: twelve payment-timing mechanisms tested against the data |
 | Summary 01 | The whole project in plain terms, for readers without a data background |
 | Audit 01 | Leftovers, data-issue register, loophole register, what changed, software topology |
-| Audit 02 | The feasibility verdict and the roadmap as 14 falsifiable claims, each tested; the revised verdict and the re-ranked roadmap |
+| Audit 02 | The feasibility verdict and the roadmap as 15 falsifiable claims, each tested; the revised verdict and the re-ranked roadmap |
+| Roadmap 01 | The change record, the remaining steps with their definitions of done, and the data audit — what exists, what each step needs, and what only a partner can supply |
 
 ## Getting started
 
@@ -111,8 +113,8 @@ roadmap: they are hygiene, not the thing standing between the project and a defe
 
 ## Roadmap
 
-Items 4 onwards are ranked by Audit 02 — by what each one changes about what the project can
-claim, not by what is easiest to build next.
+Full detail in **Roadmap 01**: what finishes each step, what it would change, and what data it
+needs. Ten steps, one startable today with public data, three blocked on a partner.
 
 1. ~~**Synthetic B2B ledger**~~ done (v0.1): calibrated to UK/AU persistence and lateness
    quartiles, terms mix, dispute and size effects, weekly runs, credit notes, write-offs.
@@ -120,40 +122,53 @@ claim, not by what is easiest to build next.
    exposure, invoice signals; leak-tested.
 3. ~~**Model and work list**~~ done (v0.1): calibrated classifier + days-late regressor;
    giants by amount, the rest by expected late value; segment, action and reason per row.
-4. **A real partner ledger.** Every remaining uncertainty is a question only real
-   invoice-level B2B data can answer, and the generated ledger has been shown to hide the one
-   defect real data exhibits (Audit 02, F-3).
-5. ~~**Refit the calibrator on a rolling recent window**~~ done, with prior correction as the
+4. ~~**Refit the calibrator on a rolling recent window**~~ done, with prior correction as the
    fallback (`LatePaymentModel.recalibrate` / `.set_prior`, both monotone so list order never
-   changes). A drift stress test now induces a base-rate shift on every run: top-decile
+   changes). A drift stress test induces a base-rate shift on every run: top-decile
    over-statement +6.1 points frozen, +0.0 prior-corrected, +2.7 refitted. Building it
-   surfaced a second trap — a cohort of invoices that have *settled* is biased low, because
-   the slow payers are still open (0.290 vs 0.209 here), so the cohort is aged past a
-   maturity horizon instead (F-1).
-6. **Report unseen-payer performance separately**; route low-history payers to a credit-control
-   rule rather than a prediction (F-2).
-7. **A cost model** — cost per chase, uplift per chase, cost of capital — with its assumptions
+   surfaced a second trap — a cohort of invoices that have *settled* reads low, because the
+   slow payers are still open (0.290 vs 0.209), so the cohort is aged past a maturity horizon
+   instead (Audit 02, F-1).
+5. ~~**Stop withheld payee names fusing into one payer**~~ done. Found while auditing the data
+   requirement: 267,115 Oklahoma invoices — 31.3 % of the ledger, 33 % of its value — shared
+   one key and inherited a fake payer history. Each now carries its own key and no history; a
+   contract test forbids any key holding over 5 % of invoices (Audit 02, D-1).
+6. **A real partner ledger.** Every remaining uncertainty is a question only real
+   invoice-level B2B data can answer, and the generated ledger hides the one defect real data
+   exhibits (F-3).
+7. **Extend Oklahoma across fiscal years.** FY2008–FY2027 is published at invoice level under
+   the same licence and the project uses one year. The only way to measure real base-rate
+   drift and set the recalibration cadence and monitor thresholds from evidence. Verified
+   available; a day or two of harmonising-loader work.
+8. **Report unseen-payer performance separately**; route low-history payers to a
+   credit-control rule rather than a prediction (F-2).
+9. **A cost model** — cost per chase, uplift per chase, cost of capital — with its assumptions
    named and varied. Turns value captured into a case, and gives the trial an endpoint (F-5).
-8. **Monitor the base rate, prediction PSI and realised top-decile calibration** per retrain.
-   Feature PSI, which the old plan would have alerted on, sits at 1.07–2.12 while nothing has
-   degraded (S-2).
-9. **Redesign the partner trial**: rate endpoint, value capped at the 95th percentile as a
-   secondary, within-payer randomisation, three or more cycles. As written it could only
-   detect effects above 15.7 points (S-4).
-10. **Make the first partner engagement an intervention test**, not a model demonstration.
+10. **Monitor the base rate, prediction PSI and realised top-decile calibration** per retrain.
+    Feature PSI, which the old plan would have alerted on, sits at 1.07–2.32 while nothing has
+    degraded (S-2).
+11. **Redesign the partner trial**: rate endpoint, value capped at the 95th percentile as a
+    secondary, within-payer randomisation, three or more cycles. As written it could only
+    detect effects above 15.7 points (S-4).
+12. **Make the first partner engagement an intervention test**, not a model demonstration.
     Nothing in the project — or in any public dataset — tests whether chasing an invoice
     changes when it is paid (S-7).
-11. **A committed real-data fixture plus a metric-floor test in CI.** Today 0 of 4 real-data
+13. **A committed real-data fixture plus a metric-floor test in CI.** Today 0 of 4 real-data
     tests run there (S-3).
-12. **Correct Behaviour 01's M10 narrative** from `hardening.json`: a 3.3× overstatement,
+14. **Correct Behaviour 01's M10 narrative** from `hardening.json`: a 3.3× overstatement,
     already fixed in the data and not in the prose (S-6).
-13. **DVC, MLflow, Optuna, group k-fold wired into the pipeline.** Worth doing; not what
+15. **DVC, MLflow, Optuna, group k-fold wired into the pipeline.** Worth doing; not what
     stands between the project and a defensible claim (S-5).
 
 **Tested and dropped:** exponentially-weighted history and trend-stratified calibration. Both
 were built and measured against the segment gap they were meant to close; neither moved it
 (mean absolute gap 0.048 → 0.052 and 0.047). The gap is a limit of the ledger's own columns,
 and the segments that show it are an artefact of generated data (S-1).
+
+**Rejected data source, recorded as a warning:** San Francisco publishes 8.18 M vendor-payment
+rows under a public-domain dedication with no date column except the fiscal year. Lateness
+needs two dates. An invoice date is the rare field in government payment data, and Oklahoma's
+having one is why it is the project's only large real invoice-level source.
 
 ## Conventions
 

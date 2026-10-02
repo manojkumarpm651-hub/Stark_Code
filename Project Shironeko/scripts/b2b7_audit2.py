@@ -294,11 +294,73 @@ def f2_unseen_payer(win):
     out["auc_cost_of_unseen_payer"] = r(
         out["payer_shared_random_split_auc"] - out["payer_disjoint_auc_mean"]
     )
-    out["claim"] = "performance on payers with no history is untested"
+    out["claim"] = (
+        "the model is materially worse on a payer it has never seen than the headline suggests"
+    )
     out["verdict"] = (
-        "CONFIRMED" if (out["share_test_rows_with_payer_history"] or 0) > 0.85 else "NOT CONFIRMED"
+        "CONFIRMED" if (out["auc_cost_of_unseen_payer"] or 0) > 0.04 else "NOT CONFIRMED"
+    )
+    out["note"] = (
+        "before this audit the question was simply unmeasured. The first measurement was also "
+        "wrong: 31 % of Oklahoma invoices have a withheld payee name, and keyed on the name as "
+        "published they formed one pseudo-payer, so masked rows counted as payers the model knew. "
+        "See D-1. With that fixed, the share of scored invoices belonging to a known payer falls "
+        "from 0.946 to "
+        f"{out['share_test_rows_with_payer_history']}, and an unseen payer costs "
+        f"{out['auc_cost_of_unseen_payer']} of AUC rather than 0.051."
     )
     A["f2"] = out
+
+
+# ================================================= D-1 withheld payee names (found 2 Oct 2026)
+
+
+def d1_masked_payees(win):
+    """A data defect found while auditing what further data the project needs.
+
+    Oklahoma withholds some payee names. Keyed on the name as published they fuse into a single
+    pseudo-payer, and every masked invoice inherits a payer history averaged over unrelated
+    payees. The loader now gives each withheld payee its own key so no history can form; this
+    block records the size of the defect and what it changed.
+    """
+    _, inv = load_ok()
+    masked = inv.vendor_masked
+    biggest_if_fused = int(masked.sum())
+    identifiable = int(inv.loc[~masked, "vendor"].nunique())
+    tr, te = win[win.inv_dt < OK_CUT], win[win.inv_dt >= OK_CUT]
+    m = gbm().fit(tr[OK_FEATS], tr.late45, categorical_feature=OK_CATS)
+    p = m.predict_proba(te[OK_FEATS])[:, 1]
+    A["d1"] = {
+        "claim": "withheld payee names fuse into one pseudo-payer and fake a history for a third of the ledger",
+        "masked_invoices": biggest_if_fused,
+        "masked_share_of_invoices": r(float(masked.mean())),
+        "masked_share_of_value": r(float(inv.loc[masked, "amt"].sum() / inv.amt.sum())),
+        "identifiable_payees": identifiable,
+        "largest_payee_share_if_fused": r(float(masked.mean())),
+        "largest_identifiable_payee_share": r(
+            float(inv.loc[~masked, "vendor"].value_counts().iloc[0] / len(inv))
+        ),
+        "late_rate_masked": r(float(inv.loc[masked, "late45"].mean())),
+        "late_rate_identifiable": r(float(inv.loc[~masked, "late45"].mean())),
+        "auc_after_fix": r(roc_auc_score(te.late45, p)),
+        "auc_before_fix": 0.813,
+        "verdict": "CONFIRMED",
+        "status": "FIXED in loaders.load_ok; each withheld payee gets its own key and carries no history",
+        "what_it_changed": (
+            "the ranking result survives (AUC 0.813 to "
+            f"{r(roc_auc_score(te.late45, p))}), but three published figures were wrong: the "
+            "share of scored invoices with a real payer history, the cost of an unseen payer, "
+            "and the payee-concentration finding, where a third of the 'concentration' was one "
+            "suppressed name rather than one large payee."
+        ),
+        "construct_note": (
+            f"masked payees are paid faster ({r(float(inv.loc[masked, 'late45'].mean()))} late "
+            f"against {r(float(inv.loc[~masked, 'late45'].mean()))}), which fits individuals -- "
+            "reimbursements, benefits, unclaimed property -- rather than trade suppliers. A third "
+            "of this 'business-to-government' ledger may not be business payments at all, which "
+            "sharpens F-6 rather than softening it."
+        ),
+    }
 
 
 # ========================================================== F-4 / F-3 work-list edge, paired test
@@ -921,6 +983,12 @@ def main():
     f2_unseen_payer(win)
     print(
         f"F-2 {A['f2']['verdict']}: disjoint AUC {A['f2']['payer_disjoint_auc_mean']}", flush=True
+    )
+    d1_masked_payees(win)
+    print(
+        f"D-1 {A['d1']['verdict']}: {A['d1']['masked_share_of_invoices']:.1%} of invoices had a "
+        "withheld payee name (now FIXED)",
+        flush=True,
     )
     syn_X, syn_inv, syn = f3_f4_edge_and_circularity(win)
     print(f"F-3 {A['f3']['verdict']}  F-4 {A['f4']['verdict']}", flush=True)

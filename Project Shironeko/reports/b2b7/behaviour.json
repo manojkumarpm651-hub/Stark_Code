@@ -223,11 +223,11 @@
     },
     "june_share_of_value": 0.096,
     "june_share_of_count": 0.082,
-    "top3_vendors_share_of_invoices": 0.345,
+    "top3_vendors_share_of_invoices": 0.041,
     "small_vs_large_suppliers": {
       "decile1_late45": 0.109,
       "decile10_late45": 0.164,
-      "vendors_with_10plus": 9643
+      "vendors_with_10plus": 9642
     },
     "by_amount_decile": {
       "1": {
@@ -317,38 +317,38 @@
         "med_days": 16.0
       },
       "5": {
-        "vendors": 965,
-        "med_value": 6700.0,
+        "vendors": 964,
+        "med_value": 6697.225,
         "late45": 0.137,
         "med_days": 15.0
       },
       "6": {
         "vendors": 964,
-        "med_value": 12227.725,
+        "med_value": 12207.57,
         "late45": 0.147,
         "med_days": 17.0
       },
       "7": {
         "vendors": 964,
-        "med_value": 25505.115,
+        "med_value": 25474.345,
         "late45": 0.146,
         "med_days": 17.0
       },
       "8": {
         "vendors": 964,
-        "med_value": 64555.665,
+        "med_value": 64487.835,
         "late45": 0.139,
         "med_days": 18.0
       },
       "9": {
         "vendors": 964,
-        "med_value": 197587.095,
+        "med_value": 197064.99,
         "late45": 0.165,
         "med_days": 19.0
       },
       "10": {
         "vendors": 965,
-        "med_value": 1136756.95,
+        "med_value": 1135886.84,
         "late45": 0.164,
         "med_days": 17.0
       }
@@ -360,10 +360,10 @@
     },
     "variance": {
       "agency_r2": 0.066,
-      "vendor_r2": 0.149,
-      "pair_r2": 0.222,
+      "vendor_r2": 0.206,
+      "pair_r2": 0.314,
       "days_agency_r2": 0.089,
-      "days_vendor_r2": 0.173
+      "days_vendor_r2": 0.229
     },
     "median_late_amount": 393.0,
     "median_days_over_45": 24.0,

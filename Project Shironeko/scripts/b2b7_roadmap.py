@@ -1,0 +1,540 @@
+# ruff: noqa: E501
+"""Assemble reports/b2b7/roadmap.json: the change record, the confirmed next steps, and the
+data audit that says what each step needs and whether it can be had.
+
+The history and the inventory are read from git and from the repository, so the record cannot
+drift from what was actually done. The headline numbers are read from the other report JSONs.
+The step register, the data-requirement matrix and the candidate-source register are carried
+here as versioned data, so the document renders them rather than restating them.
+
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_roadmap.py"
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from datetime import date
+
+from shironeko.paths import PROJECT_ROOT, RAW_DATA, REPORTS
+
+OUT = REPORTS / "b2b7"
+ROOT = PROJECT_ROOT.parent  # the git repository is the workspace, one level up
+
+# ---------------------------------------------------------------- what each release delivered
+# Keyed by commit subject prefix so the note follows the commit even if the hash changes.
+RELEASE_NOTES = {
+    "Initial workspace": {
+        "built": "Python 3.13 environment in Dependencies/ (layered requirements, a 181-package lock, an installer and a verifier), the Project Shironeko skeleton, canonical paths, and the root test suite.",
+        "proved": "The environment is reproducible on this machine and the layout is importable from anywhere.",
+        "cost": "CPU-only stack, 1.94 GiB, 64,525 files.",
+    },
+    "B2B-7: feasibility": {
+        "built": "Three datasets acquired and documented in a manifest; validated loaders with pandera schemas and cleaning ledgers; known-at-time history features with leakage tests; the feasibility, behaviour, hardening and document-building scripts; six documents; CI.",
+        "proved": "Payer behaviour persists (0.86 UK). Invoices can be ranked before they fall due on real data. Twelve behavioural mechanisms tested; the structural ones hold and day-to-day gaming does not appear.",
+        "cost": "10,574 lines across 35 files.",
+    },
+    "ci: install the full ML stack": {
+        "built": "CI installs torch from the CPU index before the rest, so the environment tests mean the same thing in CI as locally.",
+        "proved": "The first CI run failed for exactly this reason; the fix made it green.",
+        "cost": "One file.",
+    },
+    "Version the report figures": {
+        "built": "The report figures are versioned, so every document builds from a clean checkout.",
+        "proved": "The second CI failure was document builds with no figures to embed.",
+        "cost": "Eleven files.",
+    },
+    "Australian register": {
+        "built": "The Australian Payment Times register (a fourth dataset, two report formats harmonised); the root README as a landing page; solution v0.1 end to end -- calibrated synthetic ledger, 23 known-at-time ledger features, a calibrated model with per-invoice reasons, and the ranked work list.",
+        "proved": "The UK findings replicate in a second country and a second scheme (persistence 0.87). A work list can be built and evaluated end to end in about ten seconds.",
+        "cost": "3,878 lines across 31 files.",
+    },
+    "Audit the feasibility verdict": {
+        "built": "Audit 02: fourteen falsifiable claims, each run as an experiment; the calibration repairs (recalibrate and set_prior) with a drift stress test; the audit register and experimental-feature contract tests.",
+        "proved": "The feasibility verdict survives on real data. One shipped defect found and fixed. Two roadmap items built, measured and removed.",
+        "cost": "4,588 lines across 15 files.",
+    },
+}
+
+# ---------------------------------------------------------------- corrections, newest first
+CORRECTIONS = [
+    {
+        "what": "A third of the Oklahoma ledger shared one payee key",
+        "detail": "Oklahoma withholds some payee names as 'Protected Information'. Keyed on the name as published, 267,115 invoices -- 31.3 % of the ledger and 33 % of its value -- formed a single pseudo-payee nineteen times larger than the next, and each of them inherited a payer history averaged over unrelated payees.",
+        "found": "Auditing what further data the project needs (2 October 2026)",
+        "effect": "The ranking result held (AUC 0.813 to 0.811), but three published figures were wrong: the share of scored invoices with a real payer history, the cost of an unseen payer, and the payee-concentration finding, where a third of the 'concentration' was one suppressed name. Audit 02's F-2 verdict flipped from confirmed to not confirmed.",
+        "fix": "Each withheld payee gets its own key and carries no history; a contract test forbids any single key from holding more than 5 % of invoices.",
+    },
+    {
+        "what": "The shipped calibration step made calibration worse under drift",
+        "detail": "The isotonic calibrator was fitted on the tail of the training period, which carries the training base rate. When the real rate fell by a fifth, the calibrator pushed scores further up: the top decile over-stated lateness by 24.2 points against 12.9 with no calibration at all.",
+        "found": "Audit 02, F-1",
+        "effect": "Every probability shown to a human at the top of the list was wrong on real data. Ranking was unaffected throughout.",
+        "fix": "recalibrate() refits on a matured cohort, set_prior() corrects for a known rate with no labels; both monotone. A drift stress test induces the shift on every run.",
+    },
+    {
+        "what": "A cohort of settled invoices is biased low",
+        "detail": "The first recalibration cohort was 'everything that has settled', which conditions on the outcome: the slow payers are still open. It read a late rate of 0.209 against a true 0.290.",
+        "found": "Building the F-1 fix",
+        "effect": "Would have made the model under-predict in exactly the population it is meant to flag.",
+        "fix": "The cohort is aged past a maturity horizon chosen from the settlement curve (60 days covers 98.4 %), and an invoice still unpaid past it counts as late.",
+    },
+    {
+        "what": "'Payment codes work' was mostly selection",
+        "detail": "Signatories of a payment code pay late on a median 12 % of invoices against 21 % for others -- but they were already 8 points better before the 2021 reform.",
+        "found": "Audit 01, H7 (difference-in-differences)",
+        "effect": "The reform's own effect is -2.41 points (SE 0.53), not the raw gap. A 3.3x overstatement, still uncorrected in Behaviour 01's prose.",
+        "fix": "Corrected in the data; the narrative rewrite is step 9.",
+    },
+    {
+        "what": "Invoice-weighted deciles reversed a finding's sign",
+        "detail": "Three payees held 34.5 % of all invoices, so weighting by invoice made the small-supplier result point the wrong way.",
+        "found": "Audit 01",
+        "effect": "The 'small suppliers are paid later' claim was withdrawn.",
+        "fix": "One row per supplier with at least ten invoices. Note that the masked-payee defect above explains most of that concentration.",
+    },
+    {
+        "what": "A frame that failed validation was cached as valid",
+        "detail": "The loader wrote its parquet cache before running the pandera schema, so a bad frame could be served from cache on the next run.",
+        "found": "Audit 01",
+        "effect": "Validation could be silently bypassed.",
+        "fix": "Validate before caching, in every loader.",
+    },
+    {
+        "what": "Word numbered lists continued across sections",
+        "detail": "Word shares one counter per style, so the second numbered list in a document carried on from the first -- 13, 14, 15.",
+        "found": "Reading the built documents",
+        "effect": "Every multi-list document was mis-numbered.",
+        "fix": "A fresh numbering instance per list; all documents rebuilt.",
+    },
+]
+
+# ---------------------------------------------------------------- the steps
+STEPS = [
+    {
+        "id": 1,
+        "title": "A real partner ledger",
+        "why": "Every remaining uncertainty is a question only real invoice-level B2B data can answer, and the generated ledger has been shown to hide the one defect real data exhibits.",
+        "closes": ["F-3", "F-6"],
+        "unblocks": [2, 7, 9],
+        "done_when": "One supplier's accounts-receivable export loads through a validated schema, the leakage tests pass on it, and the work list is rebuilt from it with known-payer and unseen-payer performance reported separately.",
+        "needs_data": "partner",
+        "effort": "weeks, mostly not engineering",
+        "risk_if_skipped": "Every performance number stays a statement about generated data or about payments to a US state government.",
+        "status": "open",
+    },
+    {
+        "id": 2,
+        "title": "Extend Oklahoma across fiscal years",
+        "why": "Oklahoma publishes FY2008 to FY2027 at invoice level under the same licence, and the project uses one year of it. A multi-year series is the only way to measure real base-rate drift, set the recalibration cadence from evidence rather than assumption, and see genuine new-payer cohorts arrive.",
+        "closes": ["S-2 thresholds", "F-1 cadence", "S-3"],
+        "unblocks": [5, 8],
+        "done_when": "A harmonising loader reads both published layouts, the series spans at least five fiscal years, and the drift monitor's thresholds and the retraining interval are set from the measured year-on-year movement.",
+        "needs_data": "public, verified available",
+        "effort": "a day or two; the two layouts differ in column names and date format only",
+        "risk_if_skipped": "The calibration refresh and the monitor thresholds remain calibrated against a single four-month window.",
+        "status": "ready",
+    },
+    {
+        "id": 3,
+        "title": "Report unseen-payer performance separately",
+        "why": "The model is offered as a work list for a whole book, and a payer with no history is a different problem. The masked-payee fix changed this picture: the cost is 2.1 points of AUC, not 5.1, and new payers pay better rather than worse -- but nobody has been told either number.",
+        "closes": ["F-2"],
+        "unblocks": [],
+        "done_when": "The work list carries a known-payer and an unseen-payer figure, and low-history payers route to a credit-control rule rather than a prediction.",
+        "needs_data": "have",
+        "effort": "hours",
+        "risk_if_skipped": "A collections team reads one number and applies it to two populations.",
+        "status": "open",
+    },
+    {
+        "id": 4,
+        "title": "An explicit cost model",
+        "why": "The project can say the top fifth of the list covers 85 % of the value that will go late. It cannot say what that is worth, and the gap over amount-first ordering has no monetary interpretation at all.",
+        "closes": ["F-5"],
+        "unblocks": [6],
+        "done_when": "Cost per chase, uplift per chase, cost of capital and the cost of chasing someone who would have paid anyway are stated as named assumptions and varied, with the break-even made explicit.",
+        "needs_data": "assumptions, not data",
+        "effort": "a day",
+        "risk_if_skipped": "There is no business case, and the trial has no primary endpoint worth measuring.",
+        "status": "open",
+    },
+    {
+        "id": 5,
+        "title": "Monitor the base rate, prediction PSI and realised calibration",
+        "why": "A monitor on raw feature PSI would have alarmed permanently on an artefact of expanding history and stayed silent about the base-rate shift that actually broke calibration.",
+        "closes": ["S-2"],
+        "unblocks": [],
+        "done_when": "Each retrain reports prediction PSI, the realised base rate against the rate the model was calibrated at, and realised top-decile calibration, with thresholds set from the drift measured in step 2.",
+        "needs_data": "have, better with step 2",
+        "effort": "a day",
+        "risk_if_skipped": "The failure mode found in F-1 recurs unobserved.",
+        "status": "open",
+    },
+    {
+        "id": 6,
+        "title": "Redesign the partner trial",
+        "why": "As written -- one supplier, one cycle, the team split across two lists -- it can only detect effects above 15.7 points. A null result would mean nothing and would be read as meaning something.",
+        "closes": ["S-4"],
+        "unblocks": [7],
+        "done_when": "A rate primary endpoint, value capped at the 95th percentile as an underpowered secondary, randomisation within payer rather than between collectors, and at least three collections cycles.",
+        "needs_data": "partner",
+        "effort": "design now, run with step 1",
+        "risk_if_skipped": "The one experiment that could settle the value question produces an uninterpretable result.",
+        "status": "open",
+    },
+    {
+        "id": 7,
+        "title": "Make the first partner engagement an intervention test",
+        "why": "The ranking is evidenced. The assumption that chasing an invoice changes when it is paid is not, and no public dataset records a chase. It is the only untested link in the value chain.",
+        "closes": ["S-7"],
+        "unblocks": [],
+        "done_when": "The partner records contact events against invoices, and the effect of a chase on the payment date is estimated with its uncertainty.",
+        "needs_data": "partner",
+        "effort": "one collections cycle to instrument, three to measure",
+        "risk_if_skipped": "The project can rank invoices and still not know whether ranking them is worth anything.",
+        "status": "open",
+    },
+    {
+        "id": 8,
+        "title": "A real-data fixture and a metric floor in CI",
+        "why": "None of the four real-data tests runs in continuous integration, because the raw data is git-ignored. The green badge covers synthetic and document tests.",
+        "closes": ["S-3"],
+        "unblocks": [],
+        "done_when": "A small committed fixture derived from the real loaders, plus a minimum-AUC test, run on every push.",
+        "needs_data": "have",
+        "effort": "half a day",
+        "risk_if_skipped": "A loader regression on real data is invisible until someone runs the pipeline by hand.",
+        "status": "open",
+    },
+    {
+        "id": 9,
+        "title": "Correct Behaviour 01's M10 narrative",
+        "why": "The document still quotes the raw signatory gap and marks the mechanism supported. The correction exists in hardening.json and has never reached the prose.",
+        "closes": ["S-6"],
+        "unblocks": [],
+        "done_when": "Section 3.5 and the scorecard are rebuilt from hardening.json and M10 is reclassified as selection-dominated with a small causal component.",
+        "needs_data": "have",
+        "effort": "an hour",
+        "risk_if_skipped": "A published document overstates a causal effect by a factor of three.",
+        "status": "open",
+    },
+    {
+        "id": 10,
+        "title": "DVC, MLflow, Optuna, group k-fold in the pipeline",
+        "why": "Worth doing. Not what stands between the project and a defensible claim, which is where the previous roadmap had them.",
+        "closes": ["S-5"],
+        "unblocks": [],
+        "done_when": "Raw data versioned, runs tracked, the hyperparameter search uses the rolling-origin objective, and payer-disjoint evaluation is a pipeline stage rather than an audit script.",
+        "needs_data": "have",
+        "effort": "a few days",
+        "risk_if_skipped": "Reproducibility stays manual. Nothing about the conclusions changes.",
+        "status": "deferred",
+    },
+]
+
+REMOVED = [
+    {
+        "title": "Exponentially-weighted payer history",
+        "reason": "Built, leak-tested and measured in Audit 02 (S-1). Mean absolute segment gap 0.048 as built against 0.052 with the feature added, and the two segments it was meant to fix are unchanged.",
+    },
+    {
+        "title": "Trend-stratified calibration",
+        "reason": "Tested as the alternative in the same experiment: 0.047, indistinguishable from noise, and aggregate calibration slightly worse.",
+    },
+]
+
+# ---------------------------------------------------------------- the data audit
+DATA_HAVE = [
+    {
+        "key": "uk_ppr",
+        "name": "UK payment practices register",
+        "grain": "company-period",
+        "answers": "Does payer behaviour persist? What moves it -- terms, codes, observation?",
+        "cannot": "Anything per invoice. No invoice, no due date, no amount.",
+    },
+    {
+        "key": "au_ptrs",
+        "name": "Australian Payment Times register",
+        "grain": "entity-period",
+        "answers": "Do the UK findings replicate in another country and scheme? Are small suppliers paid later?",
+        "cannot": "Anything per invoice. Small-business payments only.",
+    },
+    {
+        "key": "us_ap",
+        "name": "Oklahoma vendor payments",
+        "grain": "invoice",
+        "answers": "Can invoices be ranked before they fall due, on real data? Calibration, drift, unseen payers.",
+        "cannot": "Agreed terms (so the due date is assumed), disputes, credit limits, any contact history. Payments by a state government, and a third of the payees are withheld and appear to be individuals.",
+    },
+    {
+        "key": "ibm_ar",
+        "name": "IBM accounts-receivable sample",
+        "grain": "invoice",
+        "answers": "The modelling pattern end to end, with a real due date and a dispute flag.",
+        "cannot": "Any effect size. 2,466 rows, one term length, demonstration data.",
+    },
+]
+
+DATA_CANDIDATES = [
+    {
+        "source": "Oklahoma vendor payments, FY2008-FY2027",
+        "status": "VERIFIED AVAILABLE",
+        "licence": "Creative Commons Attribution",
+        "grain": "invoice",
+        "checked": "FY2023 July file read directly: INVOICE_DT, PYMNT_DT, CANCEL_DT, VOUCHER_ID, VOUCHER_STYLE, PYMNT_AMT all present. Column names and date format differ from FY2019 (AGENCYNBR/VENDOR_NAME rather than BUSINESS_UNIT/NAME1; 7/11/2022 0:00 rather than 11-JUL-2022), and the files are monthly rather than quarterly.",
+        "would_answer": "Real base-rate drift over years, the right recalibration cadence, retraining interval, genuine new-payer cohorts, and a long-series real-data regression test.",
+        "caveat": "The voucher-style mix has moved: journal vouchers were 1.3 % of FY2019 Q1 lines and 45 % of the FY2023 sample, so comparability across years has to be established rather than assumed. The withheld-payee share also differs by year (26 % in FY2019 Q1, 13 % in the FY2023 sample).",
+        "recommendation": "Acquire. This is the highest-value step available without a partner.",
+    },
+    {
+        "source": "New Zealand Business Payment Practices register",
+        "status": "REGIME LIVE, EXPORT UNCONFIRMED",
+        "licence": "not yet established",
+        "grain": "entity-period",
+        "checked": "The Business Payment Practices Act 2023 regime is in force: entities above NZ$33 m revenue and NZ$10 m third-party spend disclose every six months, first disclosures due 31 March 2025, published on a searchable MBIE register. Whether a bulk export exists was not confirmed -- the register URL returned 404 to an unauthenticated fetch.",
+        "would_answer": "A third independent replication of persistence and of the terms effect, in a third jurisdiction.",
+        "caveat": "Same grain limitation as the UK and Australian registers: company-period aggregates, not invoices. Only two or three disclosure periods exist so far, so persistence can barely be measured yet.",
+        "recommendation": "Check the live register for an export. Low cost, modest value: it would be a third confirmation of something already shown twice.",
+    },
+    {
+        "source": "San Francisco vendor payments (vouchers)",
+        "status": "VERIFIED UNUSABLE",
+        "licence": "Open Data Commons Public Domain Dedication",
+        "grain": "voucher",
+        "checked": "Column metadata read from the portal API: 8,183,420 rows and 32 columns, and not one of them is a date except the fiscal year and the load timestamp. No invoice date, no payment date.",
+        "would_answer": "Nothing. Lateness needs two dates and this has neither.",
+        "caveat": "Worth recording precisely because it looks ideal on size and licence.",
+        "recommendation": "Reject.",
+    },
+    {
+        "source": "Other government 'checkbook' portals (Houston, Iowa, New York, Delaware, Milwaukee, Vermont)",
+        "status": "UNVERIFIED, LOW PROSPECT",
+        "licence": "various open",
+        "grain": "payment",
+        "checked": "Several exist with downloadable CSV. None was confirmed to publish an invoice date; the one that could be checked in detail, San Francisco, publishes no dates at all.",
+        "would_answer": "A second real invoice-level jurisdiction, if any of them carries an invoice date.",
+        "caveat": "A payment date alone cannot measure lateness. An invoice date is the rare field, and Oklahoma's having one is the reason it is this project's only large real invoice-level source.",
+        "recommendation": "Spot-check two before investing. Do not plan around them.",
+    },
+    {
+        "source": "Swedish payment-time reporting (Bolagsverket)",
+        "status": "UNVERIFIED",
+        "licence": "unknown",
+        "grain": "company-period",
+        "checked": "Companies with 250 or more employees report payment times for purchases from smaller companies. Whether the filings are published as a reusable register was not established.",
+        "would_answer": "A fourth jurisdiction, if published.",
+        "caveat": "Likely Swedish-language and possibly not published as open data.",
+        "recommendation": "Park unless a European comparison becomes important.",
+    },
+    {
+        "source": "Commercial trade-credit data (payment-behaviour scores from credit bureaux)",
+        "status": "NOT FREE",
+        "licence": "commercial",
+        "grain": "company",
+        "checked": "Not pursued: paid, and licence terms would restrict publishing results.",
+        "would_answer": "An external prior for a payer with no history -- exactly the gap in step 3.",
+        "caveat": "Cost, and a licence that may forbid reporting what the project is for.",
+        "recommendation": "Only via a partner who already subscribes.",
+    },
+]
+
+PARTNER_FIELDS = [
+    (
+        "invoice id, payer id, issue date, agreed due date, amount, currency",
+        "have equivalents",
+        "The minimum to rebuild everything already built, with a real due date instead of an assumed one.",
+    ),
+    (
+        "settlement date and amount, part-payments, credit notes, write-offs",
+        "have equivalents",
+        "The label, and the write-off horizon.",
+    ),
+    (
+        "agreed payment terms per customer and per invoice",
+        "MISSING everywhere",
+        "Terms are the strongest lever found in both registers, and Oklahoma does not publish them.",
+    ),
+    (
+        "dispute raised, dispute reason, dispute resolved date",
+        "IBM has a flag only",
+        "Disputes double the late rate. A reason code is what would distinguish a process failure from a pretext.",
+    ),
+    (
+        "contact events: reminder sent, call made, escalation, promise to pay",
+        "MISSING everywhere",
+        "The only way to answer S-7 -- whether chasing changes the payment date. No public dataset records it.",
+    ),
+    (
+        "credit limit, credit hold, order block",
+        "MISSING everywhere",
+        "Turns a prediction into an action that is already available to the business.",
+    ),
+    (
+        "purchase order present, goods-receipt date, invoice-approval date",
+        "MISSING everywhere",
+        "Separates the payer's deliberate delay from the buyer's own approval backlog, which Behaviour 01 could not distinguish.",
+    ),
+    (
+        "customer size, sector, relationship start date",
+        "partial",
+        "The size and relationship effects measured in the registers could be tested at invoice level.",
+    ),
+]
+
+
+def sh(*args) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
+def history() -> list[dict]:
+    log = sh("log", "--reverse", "--date=short", "--pretty=format:%h|%ad|%s")
+    out = []
+    for line in log.splitlines():
+        h, d, subject = line.split("|", 2)
+        stat = sh("show", "--shortstat", "--oneline", h).splitlines()[-1]
+        files = int(re.search(r"(\d+) files? changed", stat).group(1)) if "file" in stat else 0
+        ins = int(m.group(1)) if (m := re.search(r"(\d+) insertion", stat)) else 0
+        dele = int(m.group(1)) if (m := re.search(r"(\d+) deletion", stat)) else 0
+        note = next((v for k, v in RELEASE_NOTES.items() if subject.startswith(k)), {})
+        out.append(
+            {
+                "commit": h,
+                "date": d,
+                "subject": subject,
+                "files_changed": files,
+                "insertions": ins,
+                "deletions": dele,
+                **note,
+            }
+        )
+    return out
+
+
+def inventory() -> dict:
+    def count_py(d):
+        return sorted(
+            p.name for p in (PROJECT_ROOT / d).rglob("*.py") if "__pycache__" not in str(p)
+        )
+
+    tests = {}
+    for d in (PROJECT_ROOT / "tests", ROOT / "tests"):
+        for f in sorted(d.glob("test_*.py")):
+            tests[f.name] = len(re.findall(r"^def test_", f.read_text(encoding="utf-8"), re.M))
+    pkg = [
+        str(p.relative_to(PROJECT_ROOT / "src" / "shironeko")).replace("\\", "/")
+        for p in (PROJECT_ROOT / "src" / "shironeko").rglob("*.py")
+        if "__pycache__" not in str(p) and p.name != "__init__.py"
+    ]
+    # test functions and collected tests differ: the document-builder test is parametrised
+    collected = None
+    try:
+        p = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                str(PROJECT_ROOT / "tests"),
+                str(ROOT / "tests"),
+                "-q",
+                "--collect-only",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            timeout=600,
+        )
+        # pytest -q --collect-only prints one "<file>: <n>" line per test file
+        per_file = re.findall(r"^.+\.py: (\d+)$", p.stdout, re.M)
+        if per_file:
+            collected = sum(int(x) for x in per_file)
+    except Exception:  # noqa: BLE001 -- the count is informational
+        pass
+    return {
+        "package_modules": sorted(pkg),
+        "scripts": count_py("scripts"),
+        "document_builders": [n for n in count_py("docs") if n.startswith("build_")],
+        "documents": sorted(p.name for p in (PROJECT_ROOT / "docs").glob("*.docx")),
+        "tests_by_file": tests,
+        "test_functions": sum(tests.values()),
+        "tests_collected": collected,
+        "figures": len(list((PROJECT_ROOT / "reports" / "figures" / "b2b7").glob("*.png"))),
+    }
+
+
+def state() -> dict:
+    def rd(name):
+        p = OUT / name
+        return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+    res, sol, aud, au = rd("results.json"), rd("solution.json"), rd("audit2.json"), rd("au.json")
+    man = json.loads((RAW_DATA / "b2b7" / "MANIFEST.json").read_text(encoding="utf-8"))
+    ds = {}
+    for k, v in man["datasets"].items():
+        ds[k] = {
+            "licence": v["licence"].split(".")[0],
+            "rows": sum(f.get("rows") or 0 for f in v["files"]),
+            "bytes": sum(f.get("bytes") or 0 for f in v["files"]),
+            "grain": v["grain"].split(":")[0],
+        }
+    reg = aud.get("register", {})
+    return {
+        "datasets": ds,
+        "raw_bytes_total": sum(d["bytes"] for d in ds.values()),
+        "ok_invoices": res.get("ok", {}).get("invoices"),
+        "ok_auc": aud.get("d1", {}).get("auc_after_fix"),
+        "uk_persistence": res.get("uk", {}).get("persistence_corr_late"),
+        "au_persistence": au.get("persistence_corr_pct30"),
+        "solution_auc": sol.get("test", {}).get("auc"),
+        "solution_ece": sol.get("test", {}).get("ece_calibrated"),
+        "worklist_capture": sol.get("worklist", {}).get("top20_of_not_yet_due_late_value_captured"),
+        "worklist_capture_amount_first": sol.get("worklist", {}).get(
+            "top20_amount_first_late_value_captured"
+        ),
+        "audit_register": reg,
+        "audit_confirmed": sum(1 for v in reg.values() if v["verdict"] == "CONFIRMED"),
+        "audit_not_confirmed": sum(1 for v in reg.values() if v["verdict"] == "NOT CONFIRMED"),
+        "unseen_payer_cost_auc": aud.get("f2", {}).get("auc_cost_of_unseen_payer"),
+        "unseen_payer_auc": aud.get("f2", {}).get("auc_unseen_payers"),
+        "known_payer_auc": aud.get("f2", {}).get("auc_seen_payers"),
+        "share_known_payer": aud.get("f2", {}).get("share_test_rows_with_payer_history"),
+        "masked": aud.get("d1", {}),
+        "drift_stress": sol.get("drift_stress", {}),
+        "calibration_refresh": sol.get("calibration_refresh", {}),
+    }
+
+
+def main() -> None:
+    doc = {
+        "generated": str(date.today()),
+        "history": history(),
+        "corrections": CORRECTIONS,
+        "inventory": inventory(),
+        "state": state(),
+        "steps": STEPS,
+        "removed": REMOVED,
+        "data_have": DATA_HAVE,
+        "data_candidates": DATA_CANDIDATES,
+        "partner_fields": [
+            {"fields": a, "availability": b, "why": c} for a, b, c in PARTNER_FIELDS
+        ],
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "roadmap.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    st = doc["state"]
+    print(f"releases: {len(doc['history'])}   corrections: {len(CORRECTIONS)}")
+    print(f"steps: {len(STEPS)} ({sum(1 for s in STEPS if s['status'] == 'ready')} ready now)")
+    print(
+        f"tests: {doc['inventory']['test_functions']} functions, {doc['inventory']['tests_collected']} collected   documents: {len(doc['inventory']['documents'])}"
+    )
+    print(f"audit: {st['audit_confirmed']} confirmed, {st['audit_not_confirmed']} not confirmed")
+    print(f"data candidates: {len(DATA_CANDIDATES)}   partner field groups: {len(PARTNER_FIELDS)}")
+    print(f"wrote {OUT / 'roadmap.json'}")
+
+
+if __name__ == "__main__":
+    main()

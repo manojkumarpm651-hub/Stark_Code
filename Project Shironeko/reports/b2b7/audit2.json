@@ -5,126 +5,144 @@
     "n_test": 173256,
     "base_rate_train": 0.137,
     "base_rate_test": 0.106,
-    "auc": 0.813,
-    "ece_raw": 0.026,
+    "auc": 0.811,
+    "ece_raw": 0.025,
     "bins_raw": [
       {
         "bin": 0,
-        "n": 98949,
+        "n": 97863,
         "pred": 0.034,
         "actual": 0.032
       },
       {
         "bin": 1,
-        "n": 38366,
-        "pred": 0.142,
-        "actual": 0.117
+        "n": 40061,
+        "pred": 0.141,
+        "actual": 0.118
       },
       {
         "bin": 2,
-        "n": 15880,
+        "n": 15350,
         "pred": 0.243,
-        "actual": 0.189
+        "actual": 0.184
       },
       {
         "bin": 3,
-        "n": 7611,
-        "pred": 0.346,
-        "actual": 0.245
+        "n": 7688,
+        "pred": 0.344,
+        "actual": 0.244
       },
       {
         "bin": 4,
-        "n": 4543,
-        "pred": 0.446,
-        "actual": 0.319
+        "n": 4617,
+        "pred": 0.444,
+        "actual": 0.316
       },
       {
         "bin": 5,
-        "n": 2722,
+        "n": 2544,
         "pred": 0.547,
-        "actual": 0.372
+        "actual": 0.382
       },
       {
         "bin": 6,
-        "n": 1769,
-        "pred": 0.646,
-        "actual": 0.465
+        "n": 1687,
+        "pred": 0.649,
+        "actual": 0.45
       },
       {
         "bin": 7,
-        "n": 1399,
-        "pred": 0.751,
-        "actual": 0.596
+        "n": 1451,
+        "pred": 0.75,
+        "actual": 0.609
       },
       {
         "bin": 8,
-        "n": 1259,
-        "pred": 0.851,
-        "actual": 0.809
+        "n": 1152,
+        "pred": 0.853,
+        "actual": 0.794
       },
       {
         "bin": 9,
-        "n": 758,
-        "pred": 0.94,
-        "actual": 0.863
+        "n": 843,
+        "pred": 0.939,
+        "actual": 0.87
       }
     ],
     "worst_bin": {
       "bin": 6,
-      "n": 1769,
-      "pred": 0.646,
-      "actual": 0.465
+      "n": 1687,
+      "pred": 0.649,
+      "actual": 0.45
     },
-    "top_decile_predicted": 0.535,
+    "top_decile_predicted": 0.532,
     "top_decile_actual": 0.406,
-    "top_decile_gap": 0.129,
+    "top_decile_gap": 0.126,
     "repair_isotonic_train_tail": {
-      "ece": 0.046,
-      "top_decile_gap": 0.242
+      "ece": 0.048,
+      "top_decile_gap": 0.233
     },
     "repair_isotonic_fresh_window": {
       "ece": 0.012,
-      "top_decile_gap": 0.03,
+      "top_decile_gap": 0.041,
       "n_fit": 43314,
       "n_scored": 129942
     },
     "repair_prior_correction": {
-      "ece": 0.013,
-      "top_decile_gap": 0.065
+      "ece": 0.014,
+      "top_decile_gap": 0.062
     },
     "verdict": "CONFIRMED",
     "fix_that_worked": "isotonic on a fresh recent window"
   },
   "f2": {
-    "share_test_rows_with_payer_history": 0.946,
-    "auc_seen_payers": 0.815,
-    "auc_unseen_payers": 0.713,
-    "n_unseen": 9335,
-    "base_rate_seen": 0.1,
-    "base_rate_unseen": 0.205,
-    "payer_disjoint_auc_mean": 0.79,
+    "share_test_rows_with_payer_history": 0.628,
+    "auc_seen_payers": 0.826,
+    "auc_unseen_payers": 0.775,
+    "n_unseen": 64450,
+    "base_rate_seen": 0.116,
+    "base_rate_unseen": 0.088,
+    "payer_disjoint_auc_mean": 0.818,
     "payer_disjoint_auc_folds": [
-      0.658,
-      0.8,
-      0.829,
-      0.82,
-      0.841
+      0.824,
+      0.835,
+      0.816,
+      0.806,
+      0.808
     ],
-    "payer_disjoint_recall20_mean": 0.524,
+    "payer_disjoint_recall20_mean": 0.571,
     "n_groupkfold_rows": 150000,
-    "payer_shared_random_split_auc": 0.841,
-    "auc_cost_of_unseen_payer": 0.051,
-    "claim": "performance on payers with no history is untested",
-    "verdict": "CONFIRMED"
+    "payer_shared_random_split_auc": 0.839,
+    "auc_cost_of_unseen_payer": 0.021,
+    "claim": "the model is materially worse on a payer it has never seen than the headline suggests",
+    "verdict": "NOT CONFIRMED",
+    "note": "before this audit the question was simply unmeasured. The first measurement was also wrong: 31 % of Oklahoma invoices have a withheld payee name, and keyed on the name as published they formed one pseudo-payer, so masked rows counted as payers the model knew. See D-1. With that fixed, the share of scored invoices belonging to a known payer falls from 0.946 to 0.628, and an unseen payer costs 0.021 of AUC rather than 0.051."
+  },
+  "d1": {
+    "claim": "withheld payee names fuse into one pseudo-payer and fake a history for a third of the ledger",
+    "masked_invoices": 267115,
+    "masked_share_of_invoices": 0.313,
+    "masked_share_of_value": 0.329,
+    "identifiable_payees": 61257,
+    "largest_payee_share_if_fused": 0.313,
+    "largest_identifiable_payee_share": 0.016,
+    "late_rate_masked": 0.083,
+    "late_rate_identifiable": 0.15,
+    "auc_after_fix": 0.811,
+    "auc_before_fix": 0.813,
+    "verdict": "CONFIRMED",
+    "status": "FIXED in loaders.load_ok; each withheld payee gets its own key and carries no history",
+    "what_it_changed": "the ranking result survives (AUC 0.813 to 0.811), but three published figures were wrong: the share of scored invoices with a real payer history, the cost of an unseen payer, and the payee-concentration finding, where a third of the 'concentration' was one suppressed name rather than one large payee.",
+    "construct_note": "masked payees are paid faster (0.083 late against 0.15), which fits individuals -- reimbursements, benefits, unclaimed property -- rather than trade suppliers. A third of this 'business-to-government' ledger may not be business payments at all, which sharpens F-6 rather than softening it."
   },
   "f4": {
     "claim": "the work-list edge over amount-first ordering may not survive a paired test",
     "real": {
-      "mean_diff": 0.056,
-      "lo": 0.052,
-      "hi": 0.06,
+      "mean_diff": 0.055,
+      "lo": 0.051,
+      "hi": 0.059,
       "share_of_resamples_positive": 1.0,
-      "capture_model": 0.913,
+      "capture_model": 0.912,
       "capture_amount_first": 0.858
     },
     "synthetic": {
@@ -139,11 +157,11 @@
   },
   "f3": {
     "claim": "the synthetic headline is circular: the generated ledger cannot show the defect real data shows",
-    "real_top_decile_gap": 0.129,
+    "real_top_decile_gap": 0.126,
     "synthetic_top_decile_gap": 0.036,
-    "real_ece": 0.026,
+    "real_ece": 0.025,
     "synthetic_ece": 0.021,
-    "real_auc_lift_over_history": 0.096,
+    "real_auc_lift_over_history": 0.107,
     "synthetic_auc_lift_over_history": 0.033,
     "verdict": "CONFIRMED",
     "synthetic_bins": [
@@ -235,26 +253,26 @@
       {
         "label": "late30",
         "base_rate": 0.209,
-        "auc": 0.831,
-        "recall20": 0.536,
-        "top_decile_gap": 0.1
+        "auc": 0.828,
+        "recall20": 0.533,
+        "top_decile_gap": 0.097
       },
       {
         "label": "late45",
         "base_rate": 0.106,
-        "auc": 0.813,
-        "recall20": 0.57,
-        "top_decile_gap": 0.129
+        "auc": 0.811,
+        "recall20": 0.563,
+        "top_decile_gap": 0.126
       },
       {
         "label": "late60",
         "base_rate": 0.062,
-        "auc": 0.815,
-        "recall20": 0.607,
-        "top_decile_gap": 0.109
+        "auc": 0.812,
+        "recall20": 0.601,
+        "top_decile_gap": 0.113
       }
     ],
-    "auc_spread": 0.018,
+    "auc_spread": 0.017,
     "verdict": "NOT CONFIRMED",
     "note": "ranking is robust to the threshold; the base rate is not, and every rate-like metric moves with it"
   },
@@ -417,22 +435,22 @@
   "s2": {
     "claim": "a drift monitor on raw feature PSI would fire on an artefact of expanding history",
     "psi_expanding_history_features": {
-      "ve_late_rate": 1.066,
+      "ve_late_rate": 0.013,
       "ag_late_rate": 1.183,
-      "ve_n": 2.317
+      "ve_n": 0.043
     },
     "psi_exogenous_features": {
       "log_amt": 0.001,
       "n_lines": 0.002
     },
     "psi_trailing_window_features": {
-      "ve_late_rate_3m": 2.118,
+      "ve_late_rate_3m": 0.007,
       "ag_late_rate_3m": 0.319
     },
     "psi_within_test_period": 0.001,
-    "psi_predictions": 0.005,
-    "auc_expanding": 0.813,
-    "auc_trailing_3m": 0.807,
+    "psi_predictions": 0.003,
+    "auc_expanding": 0.811,
+    "auc_trailing_3m": 0.805,
     "base_rate_train": 0.137,
     "base_rate_test": 0.106,
     "psi_alert_threshold_convention": 0.25,
@@ -456,9 +474,9 @@
   },
   "s3": {
     "claim": "CI proves nothing about the real-data path",
-    "project_test_functions": 35,
-    "real_data_test_functions": 4,
-    "real_data_tests_skip_guarded": 4,
+    "project_test_functions": 36,
+    "real_data_test_functions": 5,
+    "real_data_tests_skip_guarded": 5,
     "real_data_tests_that_run_in_ci": 0,
     "reason": "raw data is git-ignored (505 MB); every real-data test is guarded by skipif",
     "verdict": "CONFIRMED"
@@ -512,14 +530,18 @@
     "note": "difference-in-differences exists for the 2021 UK reform, not for a collections action; no source records a chase",
     "verdict": "CONFIRMED"
   },
-  "runtime_s": 57.0,
+  "runtime_s": 147.2,
   "register": {
     "f1": {
       "claim": "the model over-predicts at the top of the list on real data and the v0.1 isotonic step does not fix it",
       "verdict": "CONFIRMED"
     },
     "f2": {
-      "claim": "performance on payers with no history is untested",
+      "claim": "the model is materially worse on a payer it has never seen than the headline suggests",
+      "verdict": "NOT CONFIRMED"
+    },
+    "d1": {
+      "claim": "withheld payee names fuse into one pseudo-payer and fake a history for a third of the ledger",
       "verdict": "CONFIRMED"
     },
     "f4": {

@@ -84,7 +84,7 @@ def build() -> None:
             ),
             (
                 "Headline",
-                f"{len(CONFIRMED)} of the {len(A['register'])} claims confirmed, {len(NOT_CONFIRMED)} did not. The feasibility verdict survives: the work-list edge over ordering by invoice size is real and statistically significant on real data ({pts(F4['real']['mean_diff'])}, 95% interval [{pts(F4['real']['lo'])}, {pts(F4['real']['hi'])}]), and the ranking is robust to the lateness threshold. Three things do not survive. "
+                f"{len(CONFIRMED)} of the {len(A['register'])} claims confirmed, {len(NOT_CONFIRMED)} did not. The feasibility verdict survives: the work-list edge over ordering by invoice size is real and statistically significant on real data ({pts(F4['real']['mean_diff'])}, 95% interval [{pts(F4['real']['lo'])}, {pts(F4['real']['hi'])}]), and the ranking is robust to the lateness threshold. The rest do not survive. "
                 f"The model over-predicts by {pts(F1['top_decile_gap'])} in the top decile on real data, and the calibration step built into solution v0.1 makes that worse rather than better ({pts(F1['repair_isotonic_train_tail']['top_decile_gap'])}); a calibrator refitted on a recent window fixes it ({pts(F1['repair_isotonic_fresh_window']['top_decile_gap'])}). "
                 f"The next step the roadmap named first -- recency-weighted history -- was built and measured here, and it does not work. "
                 f"And the partner trial as designed is under-powered by a factor of {S4['n_per_arm_for_10pt_effect'] / S4['chased_per_arm']:.1f} on a rate endpoint and by far more on a value endpoint.",
@@ -212,21 +212,27 @@ def build() -> None:
     finding(
         doc,
         "F-2",
-        "Performance on a payer with no history has never been measured",
+        "A payer with no history: unmeasured, then measured wrongly, now measured",
         F2["claim"],
         "Split the real-data test set by whether the payer appeared in training. Then re-evaluate with five-fold "
         f"group k-fold by payer on {F2['n_groupkfold_rows']:,} invoices, so no payer appears on both sides, and compare "
-        "against the same rows split at random.",
-        "CONFIRMED",
+        "against the same rows split at random. Re-run after the D-1 fix below.",
+        F2["verdict"],
+    )
+    doc.p(
+        "This item has a history of its own, and it is the clearest argument in this document for auditing the data "
+        "before auditing the model. The question was first simply unmeasured: every published figure was a statement "
+        "about customers the model already knew. The first measurement was then wrong, because a third of the Oklahoma "
+        "ledger had a withheld payee name and was being treated as one payer the model knew well (D-1). After the fix:"
     )
     doc.p(
         f"{pct(F2['share_test_rows_with_payer_history'], 1)} of scored invoices belong to a payer the model had already "
-        "seen. Every headline figure the project has published is therefore a statement about known customers. The "
-        "remaining "
-        f"{F2['n_unseen']:,} invoices tell a different story, and it is the harder one: AUC "
-        f"{F2['auc_unseen_payers']:.3f} against {F2['auc_seen_payers']:.3f} for known payers, on invoices whose actual "
-        f"late rate is {pct(F2['base_rate_unseen'], 1)} -- "
-        f"{F2['base_rate_unseen'] / F2['base_rate_seen']:.1f} times the rate for known payers."
+        f"seen, not the {pct(0.946, 1)} first reported. The remaining {F2['n_unseen']:,} invoices are not the harder "
+        f"population they appeared to be: AUC {F2['auc_unseen_payers']:.3f} against "
+        f"{F2['auc_seen_payers']:.3f} for known payers, on invoices whose actual late rate is "
+        f"{pct(F2['base_rate_unseen'], 1)} -- "
+        f"{F2['base_rate_unseen'] / F2['base_rate_seen']:.1f} times the rate for known payers, so a payer with no "
+        "history pays better, not worse."
     )
     doc.table(
         ["Evaluation", "AUC", "What it answers"],
@@ -251,17 +257,55 @@ def build() -> None:
         font_pt=9,
     )
     doc.p(
-        f"The aggregate cost of payer-disjointness is {pts(F2['auc_cost_of_unseen_payer'])} of AUC, which is modest. The "
-        f"spread across folds is not: one fold of payers scores {min(F2['payer_disjoint_auc_folds']):.3f}, close to the "
-        "performance on no-history invoices. Averaged performance on new customers conceals groups where the model is "
-        "close to useless, and a collections team does not experience the average."
+        f"The cost of payer-disjointness is {pts(F2['auc_cost_of_unseen_payer'])} of AUC, and the spread across folds "
+        f"runs from {min(F2['payer_disjoint_auc_folds']):.3f} to {max(F2['payer_disjoint_auc_folds']):.3f}. The claim as "
+        "written does not survive: the model is not materially worse on a payer it has never seen. What does survive is "
+        "the reporting failure. Two populations with different performance are quoted one number, and the one that "
+        "sounded alarming was an artefact of a data defect nobody had looked for."
     )
     doc.callout(
         "F-2 fix: report two numbers, not one -- known-payer and unseen-payer -- and give the work list a separate path "
         "for payers below a minimum history, where the score is a prior and the action is a credit-control rule rather "
         "than a prediction. The segment already exists in the work list as 'new customer'; what is missing is the honest "
-        "performance figure attached to it.",
+        "performance figure attached to it. That figure is now better than feared, which is a reason to publish it, not "
+        "a reason to skip it.",
         label="F-2 fix",
+    )
+
+    finding(
+        doc,
+        "D-1",
+        "A third of the Oklahoma ledger shared one payee key",
+        A["d1"]["claim"],
+        "Found while auditing what further data the project needs. Count the withheld payee names, then refit the "
+        "real-data model with them fused as published, with each given its own key, and with them dropped.",
+        f"{A['d1']['verdict']} -- {A['d1']['status'].split(';')[0]}",
+    )
+    d1 = A["d1"]
+    doc.p(
+        f"Oklahoma withholds some payee names as 'Protected Information'. Keyed on the name as published, "
+        f"{d1['masked_invoices']:,} invoices -- {pct(d1['masked_share_of_invoices'], 1)} of the ledger and "
+        f"{pct(d1['masked_share_of_value'], 1)} of its value -- formed a single pseudo-payee. The next largest real payee "
+        f"holds {pct(d1['largest_identifiable_payee_share'], 2)} of invoices, so the blob was about nineteen times the "
+        f"size of the biggest genuine payer, and every masked invoice inherited a payer history averaged over "
+        f"{d1['identifiable_payees']:,} unrelated payees' worth of nothing in particular."
+    )
+    doc.p(
+        f"The ranking result survives: AUC {d1['auc_before_fix']} as shipped against {d1['auc_after_fix']} with each "
+        "withheld payee given its own key. Three published figures do not, and they are listed in F-2 above. The "
+        "payee-concentration finding withdrawn in Audit 01 is also explained: a third of that 'concentration' was one "
+        "suppressed name rather than one large payer."
+    )
+    doc.callout(
+        d1["construct_note"],
+        label="And a construct problem",
+    )
+    doc.callout(
+        "D-1 fix: each withheld payee gets its own key and therefore carries no history, the loader's cleaning ledger "
+        "records how many were withheld, and a contract test forbids any single payer key from holding more than 5 % of "
+        "invoices. The general lesson is cheap to state and was expensive to miss: a suppressed identifier is an unknown "
+        "entity, not a shared one, and keying on a published name silently makes it the latter.",
+        label="D-1 fix",
     )
     doc.page_break()
 
@@ -717,6 +761,14 @@ def build() -> None:
         "disagreement between sources. Note that the over-statement found in F-1 appears at all three thresholds, so it is "
         "a property of the model and the drift, not of the label choice."
     )
+    doc.h2("F-2  New payers are not the harder population")
+    doc.p(
+        "Reported in full in Section 2. It belongs here because it failed for an instructive reason: the claim was right "
+        "to worry about an unmeasured population, and wrong about which way the answer would go. Measured properly, "
+        f"after D-1, a payer with no history costs {pts(F2['auc_cost_of_unseen_payer'])} of AUC and pays better than a "
+        "known one. The first measurement said otherwise because a data defect had quietly reclassified a third of the "
+        "ledger as known."
+    )
     doc.h2("S-1  The planned fix does not work")
     doc.p(
         "Reported in full in Section 3. It is recorded here as well because it is the one failed claim that changes the "
@@ -757,14 +809,17 @@ def build() -> None:
             ],
             [
                 "Performance is measured on held-out months.",
-                f"True, but {pct(F2['share_test_rows_with_payer_history'], 1)} of those invoices belong to payers the "
-                f"model already knew. On a payer it has never seen, AUC is {F2['auc_unseen_payers']:.3f} against "
-                f"{F2['auc_seen_payers']:.3f} (F-2).",
+                f"True, and {pct(F2['share_test_rows_with_payer_history'], 1)} of those invoices belong to payers the "
+                f"model already knew. Measured separately, a payer with no history scores "
+                f"{F2['auc_unseen_payers']:.3f} against {F2['auc_seen_payers']:.3f} -- a real difference, smaller than "
+                "feared, and still quoted as one number (F-2).",
             ],
             [
                 "Four datasets support the analysis.",
                 f"They do, but none is an invoice-level commercial B2B ledger and their base rates differ by "
-                f"{F6['ratio_max_to_min']:.1f}x (F-6). Ranking transfers between them; rates do not.",
+                f"{F6['ratio_max_to_min']:.1f}x (F-6). Ranking transfers between them; rates do not. A third of the one "
+                "large real source turns out to have withheld payee names, and those payees look like individuals rather "
+                "than trade suppliers (D-1).",
             ],
         ],
         widths_cm=(6.4, 10.6),
@@ -773,11 +828,11 @@ def build() -> None:
     doc.callout(
         "The revised verdict in one paragraph. The problem is real, the signal is real, the ranking is real and measured "
         "on real data, and the engineering works. Three honest limits now have numbers attached: the probabilities shown "
-        "to a human are wrong at the top of the list on real data until the calibrator is refitted on recent data; nothing "
-        "is known about new customers beyond that they are twice as likely to pay late and harder to rank; and the money "
-        "has never been measured, because no dataset in existence records whether anyone was chased. The first is a bug "
-        "with a tested fix. The second is a reporting change. The third cannot be solved with public data, which is the "
-        "whole case for a partner.",
+        "to a human were wrong at the top of the list on real data until the calibrator was refitted on recent data; a "
+        f"payer with no history is a measurably different population, by {pts(F2['auc_cost_of_unseen_payer'])} of AUC, "
+        "and is still quoted the same number as a known one; and the money has never been measured, because no dataset "
+        "in existence records whether anyone was chased. The first is a bug, now fixed. The second is a reporting "
+        "change. The third cannot be solved with public data, which is the whole case for a partner.",
         label="Verdict",
     )
     doc.page_break()
@@ -786,7 +841,9 @@ def build() -> None:
     doc.h1("6. The revised roadmap, ranked by evidence")
     doc.p(
         "The previous roadmap was ranked by what was easiest to build next. This one is ranked by what each item would "
-        "change about what the project can claim. Two items leave the list entirely."
+        "change about what the project can claim. Two items leave the list entirely. Roadmap 01 carries this list "
+        "forward with what finishes each step and what data it needs, and adds the Oklahoma back-series that the data "
+        "audit found."
     )
     doc.table(
         ["#", "Item", "Closes", "Why here"],
@@ -810,8 +867,8 @@ def build() -> None:
                 "3",
                 "Report unseen-payer performance separately; route low-history payers to a rules path",
                 "F-2",
-                "The model is sold as a work list for a whole book. One fold of unseen payers scores "
-                f"{min(F2['payer_disjoint_auc_folds']):.3f}. Nobody has been told.",
+                "The model is sold as a work list for a whole book, and a payer with no history is a measurably "
+                f"different population -- {pts(F2['auc_cost_of_unseen_payer'])} of AUC. Nobody has been told either number.",
             ],
             [
                 "4",
@@ -896,7 +953,7 @@ def build() -> None:
     doc.p()
     doc.p(
         "Every figure in this document is computed by scripts/b2b7_audit2.py and read from reports/b2b7/audit2.json. "
-        f"Fourteen claims, {len(CONFIRMED)} confirmed, {len(NOT_CONFIRMED)} not confirmed, "
+        f"{len(A['register'])} claims, {len(CONFIRMED)} confirmed, {len(NOT_CONFIRMED)} not confirmed, "
         f"{A['runtime_s']:.0f} seconds to reproduce.",
         italic=True,
         size=9,
