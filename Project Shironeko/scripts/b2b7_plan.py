@@ -20,6 +20,7 @@ import json
 from datetime import date, timedelta
 
 from shironeko.paths import REPORTS
+from shironeko.progress import phase_status, summary
 
 OUT = REPORTS / "b2b7"
 
@@ -220,17 +221,32 @@ def main() -> None:
             d = next_working_day(d + timedelta(days=1))
         return d
 
+    # Audit 03 (V-3) found two things wrong here. The plan could not say which phases were
+    # finished -- the only record of progress was a prose row in the README -- and because it
+    # could not, it kept re-booking completed work into the future, so the Track A finish date
+    # counted three phases that were already done. Status is now measured from the repository,
+    # and a phase measured done is not scheduled again.
+    measured = phase_status()
     cursor = next_working_day(date.today() + timedelta(days=1))
     out_phases = []
     for p in PHASES:
         days = sum(DAYS[s] for s in p["steps"])
+        m = measured.get(p["phase"], {})
+        status = m.get("status", "not done")
         row = {
             **p,
             "step_titles": [steps[s]["title"] for s in p["steps"]],
             "work_days": days,
+            "status": status,
+            "status_is": "measured from the repository by shironeko.progress",
+            "unmet_steps": [s for s in p["steps"] if steps[s]["status"] != "done"],
             "closes": sorted({c for s in p["steps"] for c in steps[s]["closes"]}),
         }
-        if p["track"] == "A":
+        row["remaining_work_days"] = 0 if status == "done" else days
+        if status == "done":
+            row["start"] = "complete"
+            row["end"] = "complete"
+        elif p["track"] == "A":
             row["start"] = str(cursor)
             row["end"] = str(add_working_days(cursor, days - 1))
             cursor = add_working_days(cursor, days)
@@ -244,10 +260,12 @@ def main() -> None:
     doc = {
         "generated": str(date.today()),
         "phases": out_phases,
+        "progress": summary(),
         "gates": GATES,
         "no_partner_branch": NO_PARTNER_BRANCH,
         "risks": RISKS,
         "track_a_work_days": sum(p["work_days"] for p in track_a),
+        "track_a_work_days_remaining": sum(p["remaining_work_days"] for p in track_a),
         "track_b_work_days": sum(p["work_days"] for p in track_b),
         "track_a_finishes": track_a[-1]["end"],
         "steps_total": len(steps),
@@ -261,7 +279,8 @@ def main() -> None:
     }
     (OUT / "plan.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     print(
-        f"Track A: {doc['steps_in_track_a']} steps, {doc['track_a_work_days']} working days, "
+        f"Track A: {doc['steps_in_track_a']} steps, {doc['track_a_work_days_remaining']} of "
+        f"{doc['track_a_work_days']} working days remaining, "
         f"finishes {doc['track_a_finishes']}"
     )
     print(

@@ -6,9 +6,19 @@ population stability index on the raw history features -- would have alarmed per
 artefact while staying silent about the shift that actually broke calibration. Phase A2 then
 measured the shifts that are real. This module is what those two findings add up to.
 
-Every threshold here comes from a measurement, loaded from reports/b2b7/drift.json so it
-cannot silently diverge from the evidence that justified it. The fallbacks exist so the module
-works on a machine without the raw data; they are the same numbers, pinned.
+Three of the four actionable thresholds come from a measurement and are loaded from
+reports/b2b7/drift.json, so a changed measurement moves them. ``MEASURED`` names them and a
+test asserts each one actually responds, because Audit 03 (X-2) found an earlier version of
+this docstring claiming all four were loaded while two were pinned constants. They agreed with
+the evidence at the time, which is exactly why nothing noticed: agreement today is not a
+mechanism.
+
+The fourth, prediction PSI, is not a measurement and is not pretended to be. It is the field's
+conventional 0.25. What justifies using it here is that the quiet case was measured first and
+read 0.003 -- a convention is only safe once you know what it says when nothing is wrong.
+
+The pinned fallbacks exist so the module works on a machine without the raw data; they are the
+same numbers, and a test asserts they match what drift.json carries.
 
   C1  base rate against the rate the model was calibrated at
       Alarms at 11.9 % relative: the 90th percentile of year-on-year change over FY2017-FY2021.
@@ -60,6 +70,9 @@ DEFAULTS = {
     "top_decile_gap": 0.047,
     "model_age_days": 365,
 }
+# which thresholds a changed drift.json moves. prediction_psi is deliberately absent: it is a
+# convention, not a measurement, and saying so is the honest version of the claim (Audit 03, X-2)
+MEASURED = ("base_rate_relative", "top_decile_gap", "model_age_days")
 PROVENANCE = {
     "base_rate_relative": "90th percentile of year-on-year relative change, Oklahoma FY2017-FY2021 (drift.json D1)",
     "prediction_psi": "conventional 0.25; measured at 0.003 with nothing wrong (audit2.json S-2)",
@@ -75,11 +88,16 @@ def thresholds(path=None) -> dict:
     out = dict(DEFAULTS)
     p = path or (REPORTS / "b2b7" / "drift.json")
     try:
-        rec = json.loads(p.read_text(encoding="utf-8"))["recommendations"]
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        rec = doc["recommendations"]
         if (v := rec.get("base_rate_alert_relative")) is not None:
             out["base_rate_relative"] = float(v)
         if (v := rec.get("retrain_interval_years")) is not None:
             out["model_age_days"] = int(round(float(v) * 365))
+        # the over-statement a one-year-old model produces, which is what the check is for
+        gap = doc.get("decay_by_model_age_years", {}).get("top_decile_gap", {}).get("1", {})
+        if (v := gap.get("mean_gap")) is not None:
+            out["top_decile_gap"] = abs(float(v))
     except (OSError, KeyError, ValueError, TypeError):
         pass  # the pinned defaults are the same numbers; absence is not an error
     return out
@@ -293,6 +311,7 @@ def monitor(
 
 
 __all__ = [
+    "MEASURED",
     "monitor",
     "MonitorReport",
     "Check",

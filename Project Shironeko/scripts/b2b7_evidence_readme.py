@@ -106,18 +106,30 @@ def main() -> None:
         "and so not evidence of anything the pipeline does not already prove.\n"
     )
 
-    L.append("## Phase A1: the figures it used, and where each came from\n")
+    L.append("## The figures each phase published, and where each came from\n")
     L.append(
-        "Phase A1 of Roadmap 02 required **no new data**. Both of its steps correct something "
-        "already published using analysis already run, and `a1_inputs.json` traces every figure "
-        "back to the file and key it came from.\n"
+        "Phase A1 required **no new data** — both its steps correct something already published "
+        "using analysis already run. Phase A2 required 2.18 GB of it. Either way the point is "
+        "the same: every figure traces back to the file and key it came from, so a claim in a "
+        "document can be followed to the data instead of taken on trust.\n"
     )
-    for step, body in V["a1_inputs"].items():
+    L.append(
+        "Until Audit 03 (V-4) this section covered A1 alone, and so did the checksums: the "
+        "folder proved the data behind the oldest phase and none of the series every finding "
+        "since rests on. A folder whose job is to say which data was used had stopped covering "
+        "the data being used.\n"
+    )
+    traced = {**V["a1_inputs"], **V.get("phase_inputs", {})}
+    for step, body in traced.items():
         title = step.replace("_", " ").replace("step ", "Step ").strip()
         L.append(f"### {title}\n")
-        L.append(f"- **Source dataset** — {NAMES[body['source_dataset']]}")
+        L.append(
+            f"- **Source dataset** — {NAMES.get(body['source_dataset'], body['source_dataset'])}"
+        )
         L.append(f"- **New data required** — {body['new_data_required']}")
-        L.append(f"- **Why it was still wrong** — {body['root_cause']}\n")
+        if body.get("root_cause"):
+            L.append(f"- **Why it was still wrong** — {body['root_cause']}")
+        L.append("")
         L.append("| Figure | Value | Traced to |")
         L.append("|---|---|---|")
         for name, rec in body["figures"].items():
@@ -128,9 +140,15 @@ def main() -> None:
 
     # ---------------------------------------------------------------- VERIFICATION.md
     M = ["# Verification log\n"]
+    series = V.get("series", {})
+    s_files = series.get("files", [])
+    s_verified = sum(1 for f in s_files if f["state"] == "VERIFIED")
     M.append(
-        f"Generated {V['generated']}. {verified}/{len(files)} files verified, "
-        f"{V['raw_bytes_total'] / 1e6:.1f} MB total. Machine-readable form: `verification.json`.\n"
+        f"Generated {V['generated']}. {verified + s_verified}/{len(files) + len(s_files)} files "
+        f"verified, {V['raw_bytes_total'] / 1e9:.2f} GB total — "
+        f"{V['raw_bytes_by_part']['four_datasets'] / 1e6:.1f} MB across the four datasets and "
+        f"{V['raw_bytes_by_part']['fiscal_year_series'] / 1e9:.2f} GB in the fiscal-year series. "
+        "Machine-readable form, including every series checksum: `verification.json`.\n"
     )
     M.append("## Checksums\n")
     for f in files:
@@ -144,17 +162,68 @@ def main() -> None:
         M.append(f"- sha256 (recomputed): `{f.get('actual_sha256')}`")
         M.append(f"- rows at download: `{f.get('manifest_rows')}`")
         M.append("")
+    if s_files:
+        M.append("## The fiscal-year series\n")
+        M.append(
+            f"{len(s_files)} files acquired for phase A2 under "
+            f"{series['licence'].rstrip('.')}. Checksums for "
+            "each are in `verification.json` rather than listed here; what matters at this level "
+            "is which years are in the study and which are not.\n"
+        )
+        M.append("| Fiscal year | Files | Bytes | Layout | In the study |")
+        M.append("|---|---:|---:|---|---|")
+        for fy, rec in sorted(series["by_fiscal_year"].items()):
+            M.append(
+                f"| FY{fy} | {rec['files']} | {rec['bytes']:,} | `{rec['layout']}` | "
+                f"{'yes' if rec['in_the_study'] else '**no**'} |"
+            )
+        held = series.get("fy2019_held_elsewhere", {})
+        for fy in held:
+            M.append(f"| FY{fy} | — | — | `quarterly_29col` | yes, held in the main manifest |")
+        M.append("")
+        on_disk = {str(f["fiscal_year"]) for f in s_files}
+        for fy, reason in series.get("exclusion_reasons", {}).items():
+            verb = "is held and excluded" if str(fy) in on_disk else "was never downloaded"
+            text = reason[0].upper() + reason[1:] if reason else ""
+            M.append(f"**FY{fy} {verb}.** {text}\n")
+        M.append(
+            "The years disqualified on inspection are kept on disk rather than deleted, "
+            "because the evidence for a disqualification is the file that was disqualified. The "
+            "years ruled out at discovery were never fetched, so there is nothing to keep. Of "
+            f"the "
+            f"{series['bytes_total'] / 1e9:.2f} GB, "
+            f"{series['bytes_in_the_study'] / 1e9:.2f} GB is in the study.\n"
+        )
+
     M.append("## What loading them produces\n")
     M.append("| Dataset | Rows after loading | Columns | Profile |")
     M.append("|---|---:|---:|---|")
     for key, lo in loaded.items():
         M.append(f"| {NAMES[key]} | {lo['rows']:,} | {lo['columns']} | `profiles/{key}.json` |")
+    if sp := V.get("series_profile"):
+        M.append(
+            f"| State of Oklahoma vendor payments, FY2017–FY2021 | {sp['rows']:,} | "
+            f"{sp['columns']} | `profiles/us_ap_series.json` |"
+        )
     M.append(
         "\nRow counts differ from the download counts because each loader drops what it cannot "
         "use and records why in its cleaning ledger — cancelled vouchers, missing dates, "
         "non-positive amounts, reports with empty payment-time bins. Every profile carries that "
         "ledger, so nothing is dropped silently.\n"
     )
+    if sp := V.get("series_profile"):
+        M.append("### The series, by fiscal year\n")
+        M.append("| Fiscal year | Invoices | Payees | Late rate | Withheld payee share |")
+        M.append("|---|---:|---:|---:|---:|")
+        for fy, rec in sorted(sp["per_fiscal_year"].items()):
+            M.append(
+                f"| FY{fy} | {rec['invoices']:,} | {rec['payees']:,} | "
+                f"{rec['late45_rate']:.4f} | {rec['withheld_payee_share']:.4f} |"
+            )
+        M.append(
+            "\nRead through `load_ok_series`, which is what proves the two published layouts "
+            "harmonise into one frame rather than merely that the files are intact.\n"
+        )
     (EVID / "VERIFICATION.md").write_text("\n".join(M), encoding="utf-8")
 
     print(f"wrote {EVID / 'README.md'} and {EVID / 'VERIFICATION.md'}")

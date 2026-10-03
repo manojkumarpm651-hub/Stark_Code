@@ -1,7 +1,12 @@
 {
-  "generated": "2026-10-02",
+  "generated": "2026-10-03",
   "all_files_verified": true,
-  "raw_bytes_total": 529706067,
+  "raw_bytes_total": 2704929488,
+  "raw_bytes_by_part": {
+    "four_datasets": 529706067,
+    "fiscal_year_series": 2175223421,
+    "of_which_in_the_study": 1864890593
+  },
   "files": [
     {
       "dataset": "ibm_ar",
@@ -81,6 +86,401 @@
       "state": "VERIFIED"
     }
   ],
+  "series": {
+    "all_files_verified": true,
+    "licence": "Creative Commons Attribution. Attribute: State of Oklahoma vendor payments, Office of Management and Enterprise Services.",
+    "fiscal_years_in_the_study": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021
+    ],
+    "fiscal_years_held_but_excluded": [
+      2022
+    ],
+    "exclusion_reasons": {
+      "2022": "downloaded, then excluded on inspection. Three of its twelve months are partial stubs (October 1,385 rows, November 1,244, December 2,236, against 58,000-82,000 for the other months), and one -- month 06, December 2021 -- is a differently generated export: title-case column names, a UTF-8 BOM, ISO-8601 invoice and payment dates alongside MM/DD/YYYY cancellation dates, and exactly 200,000 rows, which is an export cap rather than a month. Reading it needs a third layout that nothing else in the series uses. The files are kept on disk as evidence; the loader does not read them.",
+      "2023": "partial publication: about 2 % of FY2019 monthly volume",
+      "2024": "partial publication: about 6 % of FY2019 monthly volume",
+      "2025": "no licence stated on the package",
+      "2026": "no licence stated on the package",
+      "2027": "no licence stated on the package"
+    },
+    "fy2019_held_elsewhere": {
+      "2019": "data/raw/b2b7/us_ap/ -- acquired 18 September 2026, in the main manifest"
+    },
+    "layouts": {
+      "quarterly_29col": {
+        "years": [
+          "2017",
+          "2018",
+          "2019"
+        ],
+        "columns": 29,
+        "agency_key": "BUSINESS_UNIT",
+        "vendor_column": "NAME1",
+        "invoice_date_column": "TO_CHAR(A.INVOICE_DT,'DD-MON-YYYY')",
+        "date_format": "DD-MON-YYYY"
+      },
+      "wide_51col": {
+        "years": [
+          "2020",
+          "2021",
+          "2022"
+        ],
+        "columns": 51,
+        "agency_key": "AGENCYNBR",
+        "vendor_column": "VENDOR_NAME",
+        "invoice_date_column": "INVOICE_DT",
+        "date_format": "MM/DD/YYYY"
+      }
+    },
+    "bytes_total": 2175223421,
+    "bytes_in_the_study": 1864890593,
+    "by_fiscal_year": {
+      "2017": {
+        "files": 4,
+        "bytes": 422352308,
+        "in_the_study": true,
+        "layout": "quarterly_29col"
+      },
+      "2018": {
+        "files": 4,
+        "bytes": 411034521,
+        "in_the_study": true,
+        "layout": "quarterly_29col"
+      },
+      "2020": {
+        "files": 4,
+        "bytes": 561044654,
+        "in_the_study": true,
+        "layout": "wide_51col"
+      },
+      "2021": {
+        "files": 4,
+        "bytes": 470459110,
+        "in_the_study": true,
+        "layout": "wide_51col"
+      },
+      "2022": {
+        "files": 12,
+        "bytes": 310332828,
+        "in_the_study": false,
+        "layout": "wide_51col"
+      }
+    },
+    "files": [
+      {
+        "fiscal_year": 2017,
+        "file": "ok-fy2017-01.csv",
+        "layout": "quarterly_29col",
+        "in_the_study": true,
+        "manifest_bytes": 105916293,
+        "actual_bytes": 105916293,
+        "manifest_sha256": "01280f5912286280d8dc4fdfb3d3246789b4756d4c5c80faa09975b0831cded8",
+        "actual_sha256": "01280f5912286280d8dc4fdfb3d3246789b4756d4c5c80faa09975b0831cded8",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2017,
+        "file": "ok-fy2017-02.csv",
+        "layout": "quarterly_29col",
+        "in_the_study": true,
+        "manifest_bytes": 103535226,
+        "actual_bytes": 103535226,
+        "manifest_sha256": "99782d23e96907a91fcf7256af90c6b354ec04492995ad7f72dc78bcf1bf36fb",
+        "actual_sha256": "99782d23e96907a91fcf7256af90c6b354ec04492995ad7f72dc78bcf1bf36fb",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2017,
+        "file": "ok-fy2017-03.csv",
+        "layout": "quarterly_29col",
+        "in_the_study": true,
+        "manifest_bytes": 105144840,
+        "actual_bytes": 105144840,
+        "manifest_sha256": "0fa19ec5d501bb9ee6a310ba2e9d73dea458711c9060bc944779b84000533353",
+        "actual_sha256": "0fa19ec5d501bb9ee6a310ba2e9d73dea458711c9060bc944779b84000533353",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2017,
+        "file": "ok-fy2017-04.csv",
+        "layout": "quarterly_29col",
+        "in_the_study": true,
+        "manifest_bytes": 107755949,
+        "actual_bytes": 107755949,
+        "manifest_sha256": "bb0ca6059dde0eef9d1fb59d2f399f1e6e3416847288baa53db924c0ce5fed69",
+        "actual_sha256": "bb0ca6059dde0eef9d1fb59d2f399f1e6e3416847288baa53db924c0ce5fed69",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2018,
+        "file": "ok-fy2018-01.csv",
+        "layout": "quarterly_29col",
+        "in_the_study": true,
+        "manifest_bytes": 101454409,
+        "actual_bytes": 101454409,
+        "manifest_sha256": "b3f2acd1361abe5400854c33d601e4aac6729b7c21a3256fdadaaf4b5eb7dd51",
+        "actual_sha256": "b3f2acd1361abe5400854c33d601e4aac6729b7c21a3256fdadaaf4b5eb7dd51",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2018,
+        "file": "ok-fy2018-02.csv",
+        "layout": "quarterly_29col",
+        "in_the_study": true,
+        "manifest_bytes": 102658017,
+        "actual_bytes": 102658017,
+        "manifest_sha256": "e778cd80d11b4dc9c129906127475b7aa34307eab6f5fb42881c722924c6e5b6",
+        "actual_sha256": "e778cd80d11b4dc9c129906127475b7aa34307eab6f5fb42881c722924c6e5b6",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2018,
+        "file": "ok-fy2018-03.csv",
+        "layout": "quarterly_29col",
+        "in_the_study": true,
+        "manifest_bytes": 100126641,
+        "actual_bytes": 100126641,
+        "manifest_sha256": "6c361332f7d55852ddd1946a2fcc457b5a536cf5fa80873620e777d2f65866e1",
+        "actual_sha256": "6c361332f7d55852ddd1946a2fcc457b5a536cf5fa80873620e777d2f65866e1",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2018,
+        "file": "ok-fy2018-04.csv",
+        "layout": "quarterly_29col",
+        "in_the_study": true,
+        "manifest_bytes": 106795454,
+        "actual_bytes": 106795454,
+        "manifest_sha256": "93f577da7796d82e44e9f00621d17a179def4a286337d58a8fa5881f13e4365f",
+        "actual_sha256": "93f577da7796d82e44e9f00621d17a179def4a286337d58a8fa5881f13e4365f",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2020,
+        "file": "ok-fy2020-01.csv",
+        "layout": "wide_51col",
+        "in_the_study": true,
+        "manifest_bytes": 148261522,
+        "actual_bytes": 148261522,
+        "manifest_sha256": "3f75f915a7ac1ca5402775e5f2745a288c491bdaae4701fb318af5861a3fbcf9",
+        "actual_sha256": "3f75f915a7ac1ca5402775e5f2745a288c491bdaae4701fb318af5861a3fbcf9",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2020,
+        "file": "ok-fy2020-02.csv",
+        "layout": "wide_51col",
+        "in_the_study": true,
+        "manifest_bytes": 154965150,
+        "actual_bytes": 154965150,
+        "manifest_sha256": "880638b072a7b457520f2002c7882c82c413f0283f5b0e47dbe7942f7c9e685f",
+        "actual_sha256": "880638b072a7b457520f2002c7882c82c413f0283f5b0e47dbe7942f7c9e685f",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2020,
+        "file": "ok-fy2020-03.csv",
+        "layout": "wide_51col",
+        "in_the_study": true,
+        "manifest_bytes": 146830368,
+        "actual_bytes": 146830368,
+        "manifest_sha256": "d13ae65020b245940fed979575350a1a8702e12ede6513cd636aa65c3c2dd26a",
+        "actual_sha256": "d13ae65020b245940fed979575350a1a8702e12ede6513cd636aa65c3c2dd26a",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2020,
+        "file": "ok-fy2020-04.csv",
+        "layout": "wide_51col",
+        "in_the_study": true,
+        "manifest_bytes": 110987614,
+        "actual_bytes": 110987614,
+        "manifest_sha256": "967978dce1e41da7d3020333b9b407974c7545c9d38c151066c1d3bbd8bf4826",
+        "actual_sha256": "967978dce1e41da7d3020333b9b407974c7545c9d38c151066c1d3bbd8bf4826",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2021,
+        "file": "ok-fy2021-01.csv",
+        "layout": "wide_51col",
+        "in_the_study": true,
+        "manifest_bytes": 113750289,
+        "actual_bytes": 113750289,
+        "manifest_sha256": "8cfc61174aec30f961d27706aeff193a2f760d46a425ff2dca8e0d12a6df0deb",
+        "actual_sha256": "8cfc61174aec30f961d27706aeff193a2f760d46a425ff2dca8e0d12a6df0deb",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2021,
+        "file": "ok-fy2021-02.csv",
+        "layout": "wide_51col",
+        "in_the_study": true,
+        "manifest_bytes": 121956064,
+        "actual_bytes": 121956064,
+        "manifest_sha256": "22b5b0b77f2b07e6fb4209fc68c130c1c1ce4dc0a35ebcb63d699cfa32040e2f",
+        "actual_sha256": "22b5b0b77f2b07e6fb4209fc68c130c1c1ce4dc0a35ebcb63d699cfa32040e2f",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2021,
+        "file": "ok-fy2021-03.csv",
+        "layout": "wide_51col",
+        "in_the_study": true,
+        "manifest_bytes": 119735709,
+        "actual_bytes": 119735709,
+        "manifest_sha256": "5f00e816ecf504f47be57dddbff2bab0a2db5a92d8a1a062c9de23fafc901174",
+        "actual_sha256": "5f00e816ecf504f47be57dddbff2bab0a2db5a92d8a1a062c9de23fafc901174",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2021,
+        "file": "ok-fy2021-04.csv",
+        "layout": "wide_51col",
+        "in_the_study": true,
+        "manifest_bytes": 115017048,
+        "actual_bytes": 115017048,
+        "manifest_sha256": "f4ecbe714b0a4e9e64b430795b607f402c19b90872ea7b33b4141460fe9c536d",
+        "actual_sha256": "f4ecbe714b0a4e9e64b430795b607f402c19b90872ea7b33b4141460fe9c536d",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-01.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 38417049,
+        "actual_bytes": 38417049,
+        "manifest_sha256": "5477d0718f31ce732e33b459de041347eea0f74e38cedb878c86544e224a7474",
+        "actual_sha256": "5477d0718f31ce732e33b459de041347eea0f74e38cedb878c86544e224a7474",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-02.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 33229955,
+        "actual_bytes": 33229955,
+        "manifest_sha256": "018bf9ba835cb4104507ab349317fcb4502d045306ee66c94820f54a8dea4144",
+        "actual_sha256": "018bf9ba835cb4104507ab349317fcb4502d045306ee66c94820f54a8dea4144",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-03.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 29336575,
+        "actual_bytes": 29336575,
+        "manifest_sha256": "9924813da93d1ec1514ce9be1b5d6cefdf8dae02ae21c61fe7c2fcfe38c61aa4",
+        "actual_sha256": "9924813da93d1ec1514ce9be1b5d6cefdf8dae02ae21c61fe7c2fcfe38c61aa4",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-04.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 26498806,
+        "actual_bytes": 26498806,
+        "manifest_sha256": "69bbf0bd15286ad0d11246c516a3a0b9a926309a3d96e98a664b87b51b9bf329",
+        "actual_sha256": "69bbf0bd15286ad0d11246c516a3a0b9a926309a3d96e98a664b87b51b9bf329",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-05.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 28365277,
+        "actual_bytes": 28365277,
+        "manifest_sha256": "9a1d845926daa4b64d31c927c79d54c6331460fc281e01aa41e868b6a0d1e8b5",
+        "actual_sha256": "9a1d845926daa4b64d31c927c79d54c6331460fc281e01aa41e868b6a0d1e8b5",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-06.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 44147171,
+        "actual_bytes": 44147171,
+        "manifest_sha256": "245ef954dba74931e0c68b161c59200e2292fbe7d3d5d21caae6ba224eef6d66",
+        "actual_sha256": "245ef954dba74931e0c68b161c59200e2292fbe7d3d5d21caae6ba224eef6d66",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-07.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 40094365,
+        "actual_bytes": 40094365,
+        "manifest_sha256": "0336d021b76a83db0233e11b1d9c46e243051848f427ac6cf723dd234cb2304b",
+        "actual_sha256": "0336d021b76a83db0233e11b1d9c46e243051848f427ac6cf723dd234cb2304b",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-08.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 29102622,
+        "actual_bytes": 29102622,
+        "manifest_sha256": "b6c771f9e1348a65a267f53ae4aace104fa6499381b7d1e55d28a0b76309fb1e",
+        "actual_sha256": "b6c771f9e1348a65a267f53ae4aace104fa6499381b7d1e55d28a0b76309fb1e",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-09.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 39340571,
+        "actual_bytes": 39340571,
+        "manifest_sha256": "8be41c69c712ae9fa0b75739c6f1e007c8255fbe3f1a9611346094c7bcddb7a1",
+        "actual_sha256": "8be41c69c712ae9fa0b75739c6f1e007c8255fbe3f1a9611346094c7bcddb7a1",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-10.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 506948,
+        "actual_bytes": 506948,
+        "manifest_sha256": "480efa42820c05675fbfe9e41f376214262d0bff31d417156f9812ffadf94363",
+        "actual_sha256": "480efa42820c05675fbfe9e41f376214262d0bff31d417156f9812ffadf94363",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-11.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 473653,
+        "actual_bytes": 473653,
+        "manifest_sha256": "3b80640c84460512078c7af4fd46b007ea09c8a3cbe74c2fd2001200f999fa9b",
+        "actual_sha256": "3b80640c84460512078c7af4fd46b007ea09c8a3cbe74c2fd2001200f999fa9b",
+        "state": "VERIFIED"
+      },
+      {
+        "fiscal_year": 2022,
+        "file": "ok-fy2022-12.csv",
+        "layout": "wide_51col",
+        "in_the_study": false,
+        "manifest_bytes": 819836,
+        "actual_bytes": 819836,
+        "manifest_sha256": "bfd076136b67b1e029ebe1c8c1b0ed575401937b929ace7a082aec2263c68acc",
+        "actual_sha256": "bfd076136b67b1e029ebe1c8c1b0ed575401937b929ace7a082aec2263c68acc",
+        "state": "VERIFIED"
+      }
+    ]
+  },
   "loaded": {
     "uk_ppr": {
       "rows": 105445,
@@ -97,6 +497,67 @@
     "au_ptrs": {
       "rows": 84456,
       "columns": 28
+    }
+  },
+  "series_profile": {
+    "rows": 4190792,
+    "columns": 14,
+    "per_fiscal_year": {
+      "2017": {
+        "invoices": 915914,
+        "payees": 417357,
+        "late45_rate": 0.1195,
+        "withheld_payee_share": 0.3741,
+        "days_median": 14.0,
+        "inv_dt_range": [
+          "2015-07-02",
+          "2017-06-30"
+        ]
+      },
+      "2018": {
+        "invoices": 889295,
+        "payees": 402248,
+        "late45_rate": 0.1184,
+        "withheld_payee_share": 0.3687,
+        "days_median": 14.0,
+        "inv_dt_range": [
+          "2016-07-14",
+          "2018-06-29"
+        ]
+      },
+      "2019": {
+        "invoices": 852604,
+        "payees": 328372,
+        "late45_rate": 0.1291,
+        "withheld_payee_share": 0.3133,
+        "days_median": 14.0,
+        "inv_dt_range": [
+          "2017-07-11",
+          "2019-06-28"
+        ]
+      },
+      "2020": {
+        "invoices": 801991,
+        "payees": 311132,
+        "late45_rate": 0.1461,
+        "withheld_payee_share": 0.3157,
+        "days_median": 14.0,
+        "inv_dt_range": [
+          "2018-07-09",
+          "2020-06-30"
+        ]
+      },
+      "2021": {
+        "invoices": 730988,
+        "payees": 275523,
+        "late45_rate": 0.1439,
+        "withheld_payee_share": 0.3157,
+        "days_median": 13.0,
+        "inv_dt_range": [
+          "2019-07-11",
+          "2021-06-30"
+        ]
+      }
     }
   },
   "samples": {
@@ -124,6 +585,15 @@
     "ibm_ar": {
       "published": false,
       "reason": "Our own manifest classifies this as demonstration data not for redistribution, so no rows are published here -- only its checksum and a profile of what it contains."
+    },
+    "us_ap_series": {
+      "published": true,
+      "file": "samples/us_ap_series_sample.csv",
+      "rows": 25,
+      "of_source": "ok-fy2020-01.csv",
+      "layout": "wide_51col",
+      "why_this_file": "the second published layout, which is the one A2 had to harmonise",
+      "attribution": "State of Oklahoma vendor payments, Office of Management and Enterprise Services, licensed Creative Commons Attribution."
     }
   },
   "a1_inputs": {
@@ -212,6 +682,105 @@
             0.808
           ],
           "from": "audit2.json -> f2"
+        }
+      }
+    }
+  },
+  "phase_inputs": {
+    "step_2_phase_a2_the_series": {
+      "source_dataset": "us_ap_series",
+      "new_data_required": "28 files, 2.18 GB, acquired 3 October 2026 under the same CC-BY licence as FY2019",
+      "figures": {
+        "invoices_in_the_series": {
+          "value": 4190792,
+          "from": "drift.json -> sum(per_year[].invoices)"
+        },
+        "late45_min": {
+          "value": 0.1184,
+          "from": "drift.json -> drift.late45_min"
+        },
+        "late45_max": {
+          "value": 0.1461,
+          "from": "drift.json -> drift.late45_max"
+        },
+        "auc_in_year": {
+          "value": 0.833,
+          "from": "drift.json -> decay_by_model_age_years.auc['0'].mean_auc"
+        },
+        "auc_one_year_later": {
+          "value": 0.698,
+          "from": "drift.json -> decay_by_model_age_years.auc['1'].mean_auc"
+        },
+        "agency_history_auc_lost": {
+          "value": 0.195,
+          "from": "drift.json -> what_decays.agency_history_lost"
+        },
+        "payee_history_auc_lost": {
+          "value": 0.054,
+          "from": "drift.json -> what_decays.payee_history_lost"
+        }
+      }
+    },
+    "step_5_phase_a3_the_monitor": {
+      "source_dataset": "us_ap_series",
+      "new_data_required": "none; the thresholds are read from the A2 measurements",
+      "figures": {
+        "base_rate_alert_relative": {
+          "value": 0.119,
+          "from": "drift.json -> recommendations.base_rate_alert_relative"
+        },
+        "top_decile_gap_after_one_year": {
+          "value": 0.047,
+          "from": "drift.json -> decay_by_model_age_years.top_decile_gap['1'].mean_gap"
+        },
+        "trained_on_fiscal_year": {
+          "value": 2018,
+          "from": "monitor.json -> trained_on_fiscal_year"
+        },
+        "quiet_in_the_training_year": {
+          "value": true,
+          "from": "monitor.json -> self_check.quiet_in_the_training_year"
+        },
+        "calibration_alarm_years": {
+          "value": [
+            2019,
+            2020,
+            2021
+          ],
+          "from": "monitor.json -> self_check.calibration_alarm_years"
+        },
+        "base_rate_alarm_years": {
+          "value": [
+            2020,
+            2021
+          ],
+          "from": "monitor.json -> self_check.base_rate_alarm_years"
+        }
+      }
+    },
+    "step_8_phase_a3_the_ci_fixture": {
+      "source_dataset": "us_ap (FY2019)",
+      "new_data_required": "none; cut from data already held",
+      "figures": {
+        "rows": {
+          "value": 67820,
+          "from": "tests/fixtures/ok_fy2019_sample.json -> rows"
+        },
+        "sha256": {
+          "value": "24d21670c050a86b6070dc1b816a3dc129b4fb46467fbebb2c37fc320bba5ffc",
+          "from": "tests/fixtures/ok_fy2019_sample.json -> sha256"
+        },
+        "late45_rate": {
+          "value": 0.127,
+          "from": "the fixture metadata"
+        },
+        "withheld_payee_share": {
+          "value": 0.33,
+          "from": "the fixture metadata"
+        },
+        "anonymisation": {
+          "value": "Payee, agency and account identifiers are salted sha256 hashes truncated to 10 characters. No payee name is committed. Dates, amounts and the withheld-payee flag are unchanged, because the label and every rate depend on them.",
+          "from": "the fixture metadata"
         }
       }
     }

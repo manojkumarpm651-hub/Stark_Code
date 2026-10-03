@@ -142,6 +142,16 @@ def build() -> None:
         "Middle: what a payer with no history costs. Right: the fix the roadmap named, and an alternative, measured against "
         "the gap they were meant to close.",
     )
+    doc.p()
+    figure(
+        doc,
+        "sol1_capture_calibration_segments.png",
+        "What v0.1 looks like on the ledger it was built on: value captured against list depth, "
+        "calibration, and the per-segment gap. Every panel here is measured on generated data, "
+        "which is F-3's whole point -- this is the picture that looked finished, and the panel "
+        "above is what the same model does on real invoices. Shown here because the figure was "
+        "being generated and displayed in no document (Audit 03, V-5).",
+    )
     doc.page_break()
 
     # ---------------------------------------------------------------- 2

@@ -19,6 +19,7 @@ import sys
 from datetime import date
 
 from shironeko.paths import PROJECT_ROOT, RAW_DATA, REPORTS
+from shironeko.progress import step_status
 
 OUT = REPORTS / "b2b7"
 ROOT = PROJECT_ROOT.parent  # the git repository is the workspace, one level up
@@ -123,7 +124,7 @@ STEPS = [
         "needs_data": "partner",
         "effort": "weeks, mostly not engineering",
         "risk_if_skipped": "Every performance number stays a statement about generated data or about payments to a US state government.",
-        "status": "open",
+        "disposition": "active",
     },
     {
         "id": 2,
@@ -135,7 +136,7 @@ STEPS = [
         "needs_data": "public, verified available",
         "effort": "a day or two; the two layouts differ in column names and date format only",
         "risk_if_skipped": "The calibration refresh and the monitor thresholds remain calibrated against a single four-month window.",
-        "status": "ready",
+        "disposition": "active",
     },
     {
         "id": 3,
@@ -147,7 +148,7 @@ STEPS = [
         "needs_data": "have",
         "effort": "hours",
         "risk_if_skipped": "A collections team reads one number and applies it to two populations.",
-        "status": "open",
+        "disposition": "active",
     },
     {
         "id": 4,
@@ -159,7 +160,7 @@ STEPS = [
         "needs_data": "assumptions, not data",
         "effort": "a day",
         "risk_if_skipped": "There is no business case, and the trial has no primary endpoint worth measuring.",
-        "status": "open",
+        "disposition": "active",
     },
     {
         "id": 5,
@@ -171,7 +172,7 @@ STEPS = [
         "needs_data": "have, better with step 2",
         "effort": "a day",
         "risk_if_skipped": "The failure mode found in F-1 recurs unobserved.",
-        "status": "open",
+        "disposition": "active",
     },
     {
         "id": 6,
@@ -183,7 +184,7 @@ STEPS = [
         "needs_data": "partner",
         "effort": "design now, run with step 1",
         "risk_if_skipped": "The one experiment that could settle the value question produces an uninterpretable result.",
-        "status": "open",
+        "disposition": "active",
     },
     {
         "id": 7,
@@ -195,7 +196,7 @@ STEPS = [
         "needs_data": "partner",
         "effort": "one collections cycle to instrument, three to measure",
         "risk_if_skipped": "The project can rank invoices and still not know whether ranking them is worth anything.",
-        "status": "open",
+        "disposition": "active",
     },
     {
         "id": 8,
@@ -207,7 +208,7 @@ STEPS = [
         "needs_data": "have",
         "effort": "half a day",
         "risk_if_skipped": "A loader regression on real data is invisible until someone runs the pipeline by hand.",
-        "status": "open",
+        "disposition": "active",
     },
     {
         "id": 9,
@@ -219,7 +220,7 @@ STEPS = [
         "needs_data": "have",
         "effort": "an hour",
         "risk_if_skipped": "A published document overstates a causal effect by a factor of three.",
-        "status": "open",
+        "disposition": "active",
     },
     {
         "id": 10,
@@ -231,7 +232,7 @@ STEPS = [
         "needs_data": "have",
         "effort": "a few days",
         "risk_if_skipped": "Reproducibility stays manual. Nothing about the conclusions changes.",
-        "status": "deferred",
+        "disposition": "deferred",
     },
 ]
 
@@ -466,6 +467,32 @@ def inventory() -> dict:
     }
 
 
+def measured_steps() -> list[dict]:
+    """The steps, with status measured from the repository rather than typed.
+
+    Audit 03 (V-2) found five of these ten complete and every one of them still marked open.
+    The status had to be remembered, so it was not. ``disposition`` is what remains typed --
+    active, deferred, partner-gated -- because that is a decision rather than an observation,
+    and a decision does not go stale on its own.
+    """
+    measured = step_status()
+    out = []
+    for s in STEPS:
+        m = measured[s["id"]]
+        out.append(
+            {
+                **s,
+                "status": m["status"],
+                "status_is": "measured from the repository by shironeko.progress",
+                "done_when_clauses": m["clauses"],
+                "unmet": m["unmet"],
+                "phase": m["phase"],
+                "blocked_because": m["blocked"],
+            }
+        )
+    return out
+
+
 def state() -> dict:
     def rd(name):
         p = OUT / name
@@ -482,11 +509,32 @@ def state() -> dict:
             "grain": v["grain"].split(":")[0],
         }
     reg = aud.get("register", {})
+    # The series arrived in phase A2 and the state block went on counting one fiscal year
+    # (Audit 03, X-6). ``ok_invoices`` stays the year the AUC was measured on -- re-scoping it
+    # to the series while leaving ``ok_auc`` alone would have made the pair say something false.
+    drift = rd("drift.json")
+    sm = RAW_DATA / "b2b7" / "us_ap_series" / "MANIFEST.json"
+    series_man = json.loads(sm.read_text(encoding="utf-8")) if sm.exists() else {}
+    series_bytes = int(series_man.get("bytes") or 0)
+    series = {
+        "fiscal_years": series_man.get("comparable_years", []),
+        "invoices": sum(y["invoices"] for y in drift.get("per_year", [])),
+        "bytes": series_bytes,
+        "files": len(series_man.get("files", [])),
+        "late45_min": drift.get("drift", {}).get("late45_min"),
+        "late45_max": drift.get("drift", {}).get("late45_max"),
+    }
+    decay = drift.get("decay_by_model_age_years", {}).get("auc", {})
     return {
         "datasets": ds,
-        "raw_bytes_total": sum(d["bytes"] for d in ds.values()),
+        "series": series,
+        "raw_bytes_total": sum(d["bytes"] for d in ds.values()) + series_bytes,
         "ok_invoices": res.get("ok", {}).get("invoices"),
+        "ok_invoices_scope": "FY2019 only -- the year ok_auc was measured on",
+        "ok_invoices_series": series["invoices"],
         "ok_auc": aud.get("d1", {}).get("auc_after_fix"),
+        "ok_auc_scope": "within one fiscal year",
+        "ok_auc_one_year_later": (decay.get("1") or {}).get("mean_auc"),
         "uk_persistence": res.get("uk", {}).get("persistence_corr_late"),
         "au_persistence": au.get("persistence_corr_pct30"),
         "solution_auc": sol.get("test", {}).get("auc"),
@@ -515,7 +563,7 @@ def main() -> None:
         "corrections": CORRECTIONS,
         "inventory": inventory(),
         "state": state(),
-        "steps": STEPS,
+        "steps": measured_steps(),
         "removed": REMOVED,
         "data_have": DATA_HAVE,
         "data_candidates": DATA_CANDIDATES,
@@ -527,7 +575,8 @@ def main() -> None:
     (OUT / "roadmap.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     st = doc["state"]
     print(f"releases: {len(doc['history'])}   corrections: {len(CORRECTIONS)}")
-    print(f"steps: {len(STEPS)} ({sum(1 for s in STEPS if s['status'] == 'ready')} ready now)")
+    done = [s["id"] for s in doc["steps"] if s["status"] == "done"]
+    print(f"steps: {len(STEPS)} ({len(done)} measured done: {done})")
     print(
         f"tests: {doc['inventory']['test_functions']} functions, {doc['inventory']['tests_collected']} collected   documents: {len(doc['inventory']['documents'])}"
     )

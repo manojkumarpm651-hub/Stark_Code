@@ -1,9 +1,17 @@
 # ruff: noqa: E501
 """Build the evidence folder: proof of the data this project required and used.
 
-The raw data is 529.7 MB and is deliberately never committed. What can be committed is
+The raw data is 2.70 GB and is deliberately never committed. What can be committed is
 evidence that it exists, that it is the file the manifest claims, that the project's own
 loaders read it, and what is in it. This script produces that, under evidence/:
+
+Audit 03 (V-4) found this folder covering 529.7 MB -- the four datasets phase A1 used -- and
+none of the 2.18 GB fiscal-year series that arrived a day later, on which every finding since
+rests: the base-rate movement, the agency-against-payee decay split, every actionable monitor
+threshold and the committed CI fixture. A folder whose job is to prove which data was used had
+stopped covering the data being used. The series is now re-hashed, loaded, profiled per fiscal
+year and sampled on its second layout, and the figures A2 and A3 published are traced back to
+the key they came from the same way A1's are.
 
   VERIFICATION.md / verification.json  every raw file re-hashed now and checked against the
                                        manifest, plus what the project's own loader makes of it
@@ -14,6 +22,11 @@ loaders read it, and what is in it. This script produces that, under evidence/:
   a1_inputs.json                       the figures Phase A1 used, each traced to the file and
                                        key it came from, so a claim in a document can be
                                        followed back to the data
+  profiles/us_ap_series.json           the five-year series: per-fiscal-year rows, late rates
+                                       and withheld-payee share, through load_ok_series
+  samples/us_ap_series_sample.csv      25 rows of a FY2020 file -- the wide 51-column layout,
+                                       which is the one phase A2 had to harmonise
+  phase_inputs.json                    the same tracing for the figures A2 and A3 published
 
 Licence discipline is the point of the samples, not an afterthought. UK (Open Government
 Licence v3.0), Oklahoma (Creative Commons Attribution) and Australia (CC BY 4.0) all permit
@@ -32,10 +45,11 @@ import json
 from datetime import date
 
 import pandas as pd
-from shironeko.data.loaders import load_au, load_ibm, load_ok, load_uk
+from shironeko.data.loaders import load_au, load_ibm, load_ok, load_ok_series, load_uk
 from shironeko.paths import PROJECT_ROOT, RAW_DATA, REPORTS
 
 RAW = RAW_DATA / "b2b7"
+SERIES = RAW / "us_ap_series"
 EVID = PROJECT_ROOT / "evidence"
 OUT = REPORTS / "b2b7"
 SAMPLE_ROWS = 25
@@ -197,6 +211,189 @@ def a1_inputs() -> dict:
     }
 
 
+def series_files() -> dict:
+    """Re-hash the fiscal-year series against its own manifest, grouped by year.
+
+    FY2022 is in the folder and not in the study: it was downloaded, inspected and disqualified
+    (three partial month stubs and one differently generated export). Its files are kept and
+    reported as excluded, because the evidence for a disqualification is the file that was
+    disqualified.
+    """
+    man = json.loads((SERIES / "MANIFEST.json").read_text(encoding="utf-8"))
+    comparable = set(man["comparable_years"])
+    years: dict[str, dict] = {}
+    rows, all_ok = [], True
+    for f in man["files"]:
+        fy = int(f["fiscal_year"])
+        path = SERIES / f["file"]
+        rec = {
+            "fiscal_year": fy,
+            "file": f["file"],
+            "layout": f["layout"],
+            "in_the_study": fy in comparable,
+        }
+        if not path.exists():
+            rec["state"] = "MISSING"
+            all_ok = False
+        else:
+            got_size, got_hash = path.stat().st_size, sha256(path)
+            ok = got_size == f["bytes"] and got_hash == f["sha256"]
+            all_ok &= ok
+            rec |= {
+                "manifest_bytes": f["bytes"],
+                "actual_bytes": got_size,
+                "manifest_sha256": f["sha256"],
+                "actual_sha256": got_hash,
+                "state": "VERIFIED" if ok else "MISMATCH",
+            }
+        rows.append(rec)
+        y = years.setdefault(
+            str(fy),
+            {"files": 0, "bytes": 0, "in_the_study": fy in comparable, "layout": f["layout"]},
+        )
+        y["files"] += 1
+        y["bytes"] += rec.get("actual_bytes", 0)
+    print(
+        f"  series   {sum(1 for r in rows if r['state'] == 'VERIFIED')}/{len(rows)} files verified, "
+        f"{sum(r.get('actual_bytes', 0) for r in rows) / 1e9:.2f} GB"
+    )
+    return {
+        "all_files_verified": bool(all_ok),
+        "licence": man["licence"],
+        "fiscal_years_in_the_study": sorted(comparable),
+        "fiscal_years_held_but_excluded": sorted(
+            {int(f["fiscal_year"]) for f in man["files"]} - comparable
+        ),
+        "exclusion_reasons": man["fiscal_years_excluded"],
+        "fy2019_held_elsewhere": man["fiscal_years_already_held"],
+        "layouts": man["layouts"],
+        "bytes_total": sum(r.get("actual_bytes", 0) for r in rows),
+        "bytes_in_the_study": sum(r.get("actual_bytes", 0) for r in rows if r["in_the_study"]),
+        "by_fiscal_year": years,
+        "files": rows,
+    }
+
+
+def series_profile() -> dict:
+    """Load the series through the project's own loader and profile it by fiscal year.
+
+    The point is the loader, not the numbers: a checksum proves a file is intact, and only
+    reading it through load_ok_series proves the two published layouts harmonise into one frame
+    the features can read.
+    """
+    inv = load_ok_series()
+    prof = profile(inv, "us_ap_series")
+    per_year = {}
+    for fy, g in inv.groupby("fiscal_year"):
+        per_year[str(int(fy))] = {
+            "invoices": int(len(g)),
+            "payees": int(g.vendor.nunique()),
+            "late45_rate": round(float(g.late45.mean()), 4),
+            "withheld_payee_share": round(float(g.vendor_masked.mean()), 4),
+            "days_median": float(g.days.median()),
+            "inv_dt_range": [str(g.inv_dt.min().date()), str(g.inv_dt.max().date())],
+        }
+    prof["per_fiscal_year"] = per_year
+    prof["loaded_by"] = "shironeko.data.loaders.load_ok_series"
+    return prof
+
+
+def phase_inputs() -> dict:
+    """The figures phases A2 and A3 published, each traced to the file and key it came from."""
+    d = json.loads((OUT / "drift.json").read_text(encoding="utf-8"))
+    m = json.loads((OUT / "monitor.json").read_text(encoding="utf-8"))
+    fx = json.loads(
+        (PROJECT_ROOT / "tests" / "fixtures" / "ok_fy2019_sample.json").read_text(encoding="utf-8")
+    )
+    wd, decay = d["what_decays"], d["decay_by_model_age_years"]
+    return {
+        "step_2_phase_a2_the_series": {
+            "source_dataset": "us_ap_series",
+            "new_data_required": "28 files, 2.18 GB, acquired 3 October 2026 under the same CC-BY licence as FY2019",
+            "figures": {
+                "invoices_in_the_series": {
+                    "value": sum(y["invoices"] for y in d["per_year"]),
+                    "from": "drift.json -> sum(per_year[].invoices)",
+                },
+                "late45_min": {
+                    "value": d["drift"]["late45_min"],
+                    "from": "drift.json -> drift.late45_min",
+                },
+                "late45_max": {
+                    "value": d["drift"]["late45_max"],
+                    "from": "drift.json -> drift.late45_max",
+                },
+                "auc_in_year": {
+                    "value": decay["auc"]["0"]["mean_auc"],
+                    "from": "drift.json -> decay_by_model_age_years.auc['0'].mean_auc",
+                },
+                "auc_one_year_later": {
+                    "value": decay["auc"]["1"]["mean_auc"],
+                    "from": "drift.json -> decay_by_model_age_years.auc['1'].mean_auc",
+                },
+                "agency_history_auc_lost": {
+                    "value": wd["agency_history_lost"],
+                    "from": "drift.json -> what_decays.agency_history_lost",
+                },
+                "payee_history_auc_lost": {
+                    "value": wd["payee_history_lost"],
+                    "from": "drift.json -> what_decays.payee_history_lost",
+                },
+            },
+        },
+        "step_5_phase_a3_the_monitor": {
+            "source_dataset": "us_ap_series",
+            "new_data_required": "none; the thresholds are read from the A2 measurements",
+            "figures": {
+                "base_rate_alert_relative": {
+                    "value": d["recommendations"]["base_rate_alert_relative"],
+                    "from": "drift.json -> recommendations.base_rate_alert_relative",
+                },
+                "top_decile_gap_after_one_year": {
+                    "value": decay["top_decile_gap"]["1"]["mean_gap"],
+                    "from": "drift.json -> decay_by_model_age_years.top_decile_gap['1'].mean_gap",
+                },
+                "trained_on_fiscal_year": {
+                    "value": m["trained_on_fiscal_year"],
+                    "from": "monitor.json -> trained_on_fiscal_year",
+                },
+                "quiet_in_the_training_year": {
+                    "value": m["self_check"]["quiet_in_the_training_year"],
+                    "from": "monitor.json -> self_check.quiet_in_the_training_year",
+                },
+                "calibration_alarm_years": {
+                    "value": m["self_check"]["calibration_alarm_years"],
+                    "from": "monitor.json -> self_check.calibration_alarm_years",
+                },
+                "base_rate_alarm_years": {
+                    "value": m["self_check"]["base_rate_alarm_years"],
+                    "from": "monitor.json -> self_check.base_rate_alarm_years",
+                },
+            },
+        },
+        "step_8_phase_a3_the_ci_fixture": {
+            "source_dataset": "us_ap (FY2019)",
+            "new_data_required": "none; cut from data already held",
+            "figures": {
+                "rows": {
+                    "value": fx["rows"],
+                    "from": "tests/fixtures/ok_fy2019_sample.json -> rows",
+                },
+                "sha256": {
+                    "value": fx["sha256"],
+                    "from": "tests/fixtures/ok_fy2019_sample.json -> sha256",
+                },
+                "late45_rate": {"value": fx["late45_rate"], "from": "the fixture metadata"},
+                "withheld_payee_share": {
+                    "value": fx["withheld_payee_share"],
+                    "from": "the fixture metadata",
+                },
+                "anonymisation": {"value": fx["anonymisation"], "from": "the fixture metadata"},
+            },
+        },
+    }
+
+
 def main() -> None:
     man = json.loads((RAW / "MANIFEST.json").read_text(encoding="utf-8"))
     (EVID / "profiles").mkdir(parents=True, exist_ok=True)
@@ -229,6 +426,9 @@ def main() -> None:
             )
             print(f"  {'ok ' if ok else 'BAD'} {f['file'][:46]:48s} {got_size:>12,} bytes")
 
+    # --- 1b. the fiscal-year series, which this folder did not cover until Audit 03 (V-4)
+    series = series_files()
+
     # --- 2. load each dataset through the project's own loader and profile it
     loaded = {
         "uk_ppr": load_uk(),
@@ -244,6 +444,15 @@ def main() -> None:
         print(
             f"  profiled {key:9s} {prof['rows_after_loading']:>9,} rows x {prof['columns']:>2} cols"
         )
+
+    series_prof = series_profile()
+    (EVID / "profiles" / "us_ap_series.json").write_text(
+        json.dumps(series_prof, indent=2), encoding="utf-8"
+    )
+    print(
+        f"  profiled us_ap_series {series_prof['rows_after_loading']:>9,} rows x "
+        f"{series_prof['columns']:>2} cols over {len(series_prof['per_fiscal_year'])} fiscal years"
+    )
 
     # --- 3. publish a small sample where the licence allows it
     samples = {}
@@ -273,19 +482,62 @@ def main() -> None:
         }
         print(f"  sample   {key:9s} {len(df)} rows -> {target.name}")
 
+    # one sample from the second layout: the FY2020 wide export, which is the file phase A2 had
+    # to harmonise against the quarterly one. Same publisher, same CC-BY licence as FY2019.
+    wide = next(
+        (f for f in series["files"] if f["layout"] == "wide_51col" and f["state"] == "VERIFIED"),
+        None,
+    )
+    if wide:
+        src = SERIES / wide["file"]
+        df = pd.read_csv(src, nrows=SAMPLE_ROWS, dtype=str, encoding="latin-1", low_memory=False)
+        attribution = DATASETS["us_ap"]["attribution"]
+        target = EVID / "samples" / "us_ap_series_sample.csv"
+        target.write_text(
+            f"# {attribution}\n# Extract: the first {SAMPLE_ROWS} rows of {wide['file']} "
+            f"(FY{wide['fiscal_year']}, the 51-column layout), published as evidence under that licence.\n"
+            + df.to_csv(index=False),
+            encoding="utf-8",
+        )
+        samples["us_ap_series"] = {
+            "published": True,
+            "file": f"samples/{target.name}",
+            "rows": int(len(df)),
+            "of_source": wide["file"],
+            "layout": wide["layout"],
+            "why_this_file": "the second published layout, which is the one A2 had to harmonise",
+            "attribution": attribution,
+        }
+        print(f"  sample   us_ap_series {len(df)} rows -> {target.name}")
+
     verification = {
         "generated": str(date.today()),
-        "all_files_verified": bool(all_ok),
-        "raw_bytes_total": sum(f.get("actual_bytes", 0) for f in files),
+        "all_files_verified": bool(all_ok and series["all_files_verified"]),
+        "raw_bytes_total": sum(f.get("actual_bytes", 0) for f in files) + series["bytes_total"],
+        "raw_bytes_by_part": {
+            "four_datasets": sum(f.get("actual_bytes", 0) for f in files),
+            "fiscal_year_series": series["bytes_total"],
+            "of_which_in_the_study": series["bytes_in_the_study"],
+        },
         "files": files,
+        "series": series,
         "loaded": profiles,
+        "series_profile": {
+            "rows": series_prof["rows_after_loading"],
+            "columns": series_prof["columns"],
+            "per_fiscal_year": series_prof["per_fiscal_year"],
+        },
         "samples": samples,
         "a1_inputs": a1_inputs(),
+        "phase_inputs": phase_inputs(),
     }
     (EVID / "verification.json").write_text(json.dumps(verification, indent=2), encoding="utf-8")
+    n_ok = sum(1 for f in files if f["state"] == "VERIFIED") + sum(
+        1 for f in series["files"] if f["state"] == "VERIFIED"
+    )
     print(
-        f"\n{sum(1 for f in files if f['state'] == 'VERIFIED')}/{len(files)} files verified, "
-        f"{verification['raw_bytes_total'] / 1e6:.1f} MB"
+        f"\n{n_ok}/{len(files) + len(series['files'])} files verified, "
+        f"{verification['raw_bytes_total'] / 1e9:.2f} GB"
     )
     print(f"wrote {EVID / 'verification.json'}")
 

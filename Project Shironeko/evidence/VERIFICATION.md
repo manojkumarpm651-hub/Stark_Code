@@ -1,6 +1,6 @@
 # Verification log
 
-Generated 2026-10-02. 7/7 files verified, 529.7 MB total. Machine-readable form: `verification.json`.
+Generated 2026-10-03. 35/35 files verified, 2.70 GB total — 529.7 MB across the four datasets and 2.18 GB in the fiscal-year series. Machine-readable form, including every series checksum: `verification.json`.
 
 ## Checksums
 
@@ -67,6 +67,33 @@ Generated 2026-10-02. 7/7 files verified, 529.7 MB total. Machine-readable form:
 - sha256 (recomputed): `cbe3957ca3527f2d81e2402b4b71695c0423be77061b8d09487cff68fbc46866`
 - rows at download: `None`
 
+## The fiscal-year series
+
+28 files acquired for phase A2 under Creative Commons Attribution. Attribute: State of Oklahoma vendor payments, Office of Management and Enterprise Services. Checksums for each are in `verification.json` rather than listed here; what matters at this level is which years are in the study and which are not.
+
+| Fiscal year | Files | Bytes | Layout | In the study |
+|---|---:|---:|---|---|
+| FY2017 | 4 | 422,352,308 | `quarterly_29col` | yes |
+| FY2018 | 4 | 411,034,521 | `quarterly_29col` | yes |
+| FY2020 | 4 | 561,044,654 | `wide_51col` | yes |
+| FY2021 | 4 | 470,459,110 | `wide_51col` | yes |
+| FY2022 | 12 | 310,332,828 | `wide_51col` | **no** |
+| FY2019 | — | — | `quarterly_29col` | yes, held in the main manifest |
+
+**FY2022 is held and excluded.** Downloaded, then excluded on inspection. Three of its twelve months are partial stubs (October 1,385 rows, November 1,244, December 2,236, against 58,000-82,000 for the other months), and one -- month 06, December 2021 -- is a differently generated export: title-case column names, a UTF-8 BOM, ISO-8601 invoice and payment dates alongside MM/DD/YYYY cancellation dates, and exactly 200,000 rows, which is an export cap rather than a month. Reading it needs a third layout that nothing else in the series uses. The files are kept on disk as evidence; the loader does not read them.
+
+**FY2023 was never downloaded.** Partial publication: about 2 % of FY2019 monthly volume
+
+**FY2024 was never downloaded.** Partial publication: about 6 % of FY2019 monthly volume
+
+**FY2025 was never downloaded.** No licence stated on the package
+
+**FY2026 was never downloaded.** No licence stated on the package
+
+**FY2027 was never downloaded.** No licence stated on the package
+
+The years disqualified on inspection are kept on disk rather than deleted, because the evidence for a disqualification is the file that was disqualified. The years ruled out at discovery were never fetched, so there is nothing to keep. Of the 2.18 GB, 1.86 GB is in the study.
+
 ## What loading them produces
 
 | Dataset | Rows after loading | Columns | Profile |
@@ -75,5 +102,18 @@ Generated 2026-10-02. 7/7 files verified, 529.7 MB total. Machine-readable form:
 | State of Oklahoma vendor payments, FY2019 | 852,604 | 13 | `profiles/us_ap.json` |
 | IBM Watson Analytics accounts-receivable sample | 2,466 | 13 | `profiles/ibm_ar.json` |
 | Australian Payment Times Reports Register | 84,456 | 28 | `profiles/au_ptrs.json` |
+| State of Oklahoma vendor payments, FY2017–FY2021 | 4,190,792 | 14 | `profiles/us_ap_series.json` |
 
 Row counts differ from the download counts because each loader drops what it cannot use and records why in its cleaning ledger — cancelled vouchers, missing dates, non-positive amounts, reports with empty payment-time bins. Every profile carries that ledger, so nothing is dropped silently.
+
+### The series, by fiscal year
+
+| Fiscal year | Invoices | Payees | Late rate | Withheld payee share |
+|---|---:|---:|---:|---:|
+| FY2017 | 915,914 | 417,357 | 0.1195 | 0.3741 |
+| FY2018 | 889,295 | 402,248 | 0.1184 | 0.3687 |
+| FY2019 | 852,604 | 328,372 | 0.1291 | 0.3133 |
+| FY2020 | 801,991 | 311,132 | 0.1461 | 0.3157 |
+| FY2021 | 730,988 | 275,523 | 0.1439 | 0.3157 |
+
+Read through `load_ok_series`, which is what proves the two published layouts harmonise into one frame rather than merely that the files are intact.

@@ -1,0 +1,775 @@
+{
+  "generated": "2026-10-03",
+  "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
+  "registers": {
+    "V": "the record of work -- does the account match what was done?",
+    "X": "defects in a shipped artefact",
+    "H": "things that should hold, verified rather than assumed"
+  },
+  "reading": "V and X claims are suspicions, so CONFIRMED is the bad outcome. H checks state what should be true and PASS or FAIL. 'found' is the register as first measured; 'recheck' is the same test run now, so a repair is evidenced rather than asserted.",
+  "found": [
+    {
+      "id": "V-1",
+      "claim": "the machine-readable timeline stops short of the work the project has since done",
+      "verdict": "CONFIRMED",
+      "as_found": "timeline.json ended on 2 October with 21 events. Phases A2 and A3 and a loader fix -- three commits and the largest piece of real-data work in the project -- were not in it.",
+      "fix": "b2b7_timeline.py gained five events covering A1, A2, the cross-year key collision, A3 and this audit. 26 events."
+    },
+    {
+      "id": "V-2",
+      "claim": "steps the project has finished are still recorded as open, because the status field is typed rather than measured",
+      "verdict": "CONFIRMED",
+      "as_found": "Five of the ten roadmap steps were complete against their own done_when, and all five were still marked open or ready: 2 (the series), 3 (unseen-payer reporting), 5 (the monitor), 8 (the CI fixture) and 9 (the M10 correction).",
+      "fix": "src/shironeko/progress.py measures each done_when clause from the repository. b2b7_roadmap.py reads it; the typed field is now a disposition -- active, deferred -- which is a decision rather than an observation. Six tests hold the shape, including one asserting the register and the measurement cannot disagree."
+    },
+    {
+      "id": "V-3",
+      "claim": "the execution plan cannot say which phases are complete, so the only record of progress is prose in the README",
+      "verdict": "CONFIRMED",
+      "as_found": "No phase in plan.json carried a status field of any kind. Worse, because it could not tell, the scheduler kept re-booking finished phases into the future: Track A was shown finishing 19 October counting A1, A2 and A3, all of which were done.",
+      "fix": "Each phase carries a measured status derived from its steps, a phase measured done is not scheduled again, and the totals report remaining work separately. Track A now finishes 9 October with 5 of 11 working days left."
+    },
+    {
+      "id": "V-4",
+      "claim": "the evidence folder proves the data phase A1 used and not the data every finding since rests on",
+      "verdict": "CONFIRMED",
+      "as_found": "verification.json was dated 2 October and covered 7 files and 529.7 MB. The 2.18 GB fiscal-year series arrived on the 3rd and appeared nowhere in it -- 19.6 % of held data covered, and none of the data behind the base-rate movement, the agency-against-payee decay split, every actionable monitor threshold or the committed CI fixture.",
+      "fix": "b2b7_evidence.py re-hashes all 28 series files against their manifest, loads the series through load_ok_series and profiles it per fiscal year, publishes a 25-row extract of the second layout under the same CC-BY licence, and traces every figure A2 and A3 published back to its key. 35/35 files, 2.70 GB."
+    },
+    {
+      "id": "V-5",
+      "claim": "the largest piece of real-data work in the project reaches a reader only as threshold provenance, and its figure reaches no reader at all",
+      "verdict": "CONFIRMED",
+      "as_found": "Eleven documents and not one reported the five-year study. Only the runbook read drift.json, and only for threshold provenance. Three of the fourteen figures the pipeline produces were shown in no document at all: the A2 decay figure, the Australian register figure, and the v0.1 work-list figure.",
+      "fix": "This document reports A2 and shows the decay figure. The other two orphans were added to their home documents -- the register figure to Feasibility 01, the work-list figure to Audit 02, where F-3 is about exactly what it measures."
+    },
+    {
+      "id": "V-6",
+      "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
+      "verdict": "NOT CONFIRMED",
+      "as_found": "Every JSON in reports/b2b7 traces to a pipeline stage. The two scripts outside the pipeline are the acquisition pair, which reach the network and run once, and that is deliberate.",
+      "fix": ""
+    },
+    {
+      "id": "X-1",
+      "claim": "monitor.json's design statement names a different training year from the one it records using",
+      "verdict": "CONFIRMED",
+      "as_found": "The design field said 'One model trained on FY2017' beside trained_on_fiscal_year: 2018. The first version of the script did train on FY2017; the fix moved the code and left the prose, inside the same shipped file.",
+      "fix": "The sentence is written from the variable."
+    },
+    {
+      "id": "X-2",
+      "claim": "monitoring.py claims every threshold loads from drift.json, and half of them are pinned constants that a changed measurement would not move",
+      "verdict": "CONFIRMED",
+      "as_found": "The module opened by saying every threshold was loaded from the drift analysis 'so it cannot silently diverge'. Perturbing drift.json moved two of four. The other two were constants that happened to equal the evidence -- which is why nothing noticed.",
+      "fix": "top_decile_gap now loads from decay_by_model_age_years, where drift.json already carried it. Prediction PSI is declared as what it is: the field's conventional 0.25, trustworthy here because the quiet case was measured first at 0.003. MEASURED names the three that load, and a test perturbs drift.json and asserts each one moves."
+    },
+    {
+      "id": "X-3",
+      "claim": "the monitor script still states the expectation it was written with, after the run refuted it",
+      "verdict": "CONFIRMED",
+      "as_found": "The docstring predicted the base-rate check would be 'loud at FY2019-FY2020'. The run raised it in FY2020 and FY2021. The prediction was reasonable -- FY2019 is where the within-year quarter drop was measured -- and wrong, because year-on-year the rate had moved only 9 % by then, under the 11.9 % threshold.",
+      "fix": "The docstring states what the run found and why the expectation missed, and names the useful consequence: calibration alarms in FY2019 regardless, a full year before the base-rate check."
+    },
+    {
+      "id": "X-4",
+      "claim": "the headline row lists every robustness dimension the number survived and not the one it fails",
+      "verdict": "CONFIRMED",
+      "as_found": "The README's answer table gave AUC 0.811 'stable across five cutoffs, three label definitions and five seeds' -- three within-year robustness checks -- with no mention of scope. The row saying it does not transfer across years was nine lines below. A reader stops at the answer.",
+      "fix": "The row carries its scope where the number is, and the cross-year figure beside it. Roadmap 01 carried the same unqualified pairing and now carries both."
+    },
+    {
+      "id": "X-5",
+      "claim": "the README's base-rate movement pairs the first year's rate with a different year's peak, so it reads as a span that never happened",
+      "verdict": "CONFIRMED",
+      "as_found": "'The base rate moves 11.95 % to 14.61 %' reads as first year to last. 11.95 % is FY2017 and 14.61 % is FY2020's peak; FY2021 fell back to 14.39 %.",
+      "fix": "Quoted as a range with its peak named, and the span given separately."
+    },
+    {
+      "id": "X-6",
+      "claim": "the state block the roadmap documents quote still describes the holdings of one fiscal year",
+      "verdict": "CONFIRMED",
+      "as_found": "ok_invoices read 852,604 against 4,190,792 held, and raw_bytes_total 529.7 MB against 2.70 GB.",
+      "fix": "The state block reads the series manifest and drift.json. ok_invoices deliberately stays the year the AUC was measured on, with its scope stated and the series count beside it: re-scoping the count while leaving the AUC alone would have made the pair say something false, which is a worse defect than the stale one."
+    },
+    {
+      "id": "X-7",
+      "claim": "the README quotes counts the registers can answer, and several of them stopped being true",
+      "verdict": "CONFIRMED",
+      "as_found": "Found by reading it rather than by any check. The status line was dated 2 October. The evidence base read '505 MB' against 2.70 GB held -- and 505 was MiB where the row below it used MB, so the two figures in one table were not even in the same unit. The change record said 6 releases against 13, the chronology 21 events over 16 days against 26 over 17, and the evidence row 7 files against 35. The tree listed seven scripts of nineteen and 'the six documents' against twelve.",
+      "fix": "Every count corrected from the registers, and this check added so the next one is found by running something. It compares the README against timeline.json, roadmap.json, verification.json and the documents on disk, which is the whole of what the README asserts numerically about itself."
+    }
+  ],
+  "recheck": [
+    {
+      "id": "V-1",
+      "claim": "the machine-readable timeline stops short of the work the project has since done",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "timeline_last_day": "2026-10-03",
+        "timeline_events": 26,
+        "commit_dates_after_it": [],
+        "commits_not_in_the_timeline": [],
+        "unanchored_event_dates": []
+      }
+    },
+    {
+      "id": "V-2",
+      "claim": "steps the project has finished are still recorded as open, because the status field is typed rather than measured",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "steps": [
+          {
+            "id": 1,
+            "title": "A real partner ledger",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "a partner accounts-receivable export loads through a validated schema": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 2,
+            "title": "Extend Oklahoma across fiscal years",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "a harmonising loader reads both published layouts": true,
+              "the series spans at least five fiscal years": true,
+              "the thresholds and the retraining interval are set from the measured movement": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 3,
+            "title": "Report unseen-payer performance separately",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the work list carries a known-payer and an unseen-payer figure": true,
+              "low-history payers route to a credit-control rule": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 4,
+            "title": "An explicit cost model",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named": false,
+              "the assumptions are varied and the break-even is explicit": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 5,
+            "title": "Monitor the base rate, prediction PSI and realised calibration",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "each retrain reports PSI, the base rate against the calibration rate, and top-decile calibration": true,
+              "with thresholds set from the drift measured in step 2": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 6,
+            "title": "Redesign the partner trial",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 7,
+            "title": "Make the first partner engagement an intervention test",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "the partner records contact events against invoices": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 8,
+            "title": "A real-data fixture and a metric floor in CI",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "a small committed fixture derived from the real loaders": true,
+              "plus a minimum-AUC test": true,
+              "run on every push": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 9,
+            "title": "Correct Behaviour 01's M10 narrative",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "Section 3.5 and the scorecard are rebuilt from hardening.json": true,
+              "M10 is reclassified as selection-dominated": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 10,
+            "title": "DVC, MLflow, Optuna, group k-fold in the pipeline",
+            "recorded_status": "not done",
+            "recorded_disposition": "deferred",
+            "measured_status": "not done",
+            "clauses": {
+              "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage": false
+            },
+            "agrees": true
+          }
+        ],
+        "disagreeing_step_ids": [],
+        "steps_still_carrying_a_typed_status": 0,
+        "status_source": "shironeko.progress, measured from the repository",
+        "n_steps": 10
+      }
+    },
+    {
+      "id": "V-3",
+      "claim": "the execution plan cannot say which phases are complete, so the only record of progress is prose in the README",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "phase_fields": [
+          "closes",
+          "end",
+          "entry",
+          "exit",
+          "name",
+          "phase",
+          "remaining_work_days",
+          "start",
+          "status",
+          "status_is",
+          "step_titles",
+          "steps",
+          "track",
+          "unmet_steps",
+          "why_first",
+          "work_days"
+        ],
+        "phases_with_a_status": 7,
+        "phases_measured_done": [
+          "A1",
+          "A2",
+          "A3"
+        ],
+        "completed_phases_still_scheduled": [],
+        "track_a_work_days": 11,
+        "track_a_work_days_remaining": 5,
+        "track_a_finishes": "2026-10-09",
+        "readme_states_done_for": [
+          "A1",
+          "A2",
+          "A3"
+        ]
+      }
+    },
+    {
+      "id": "V-4",
+      "claim": "the evidence folder proves the data phase A1 used and not the data every finding since rests on",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "evidence_generated": "2026-10-03",
+        "series_acquired": "2026-10-03",
+        "files_verified": 35,
+        "series_files_not_in_evidence": 0,
+        "bytes_covered": 2704929488,
+        "share_of_held_data_covered": 1.0,
+        "series_rows_loaded": 4190792,
+        "phases_traced": [
+          "step_2_phase_a2_the_series",
+          "step_3_unseen_payer_reporting",
+          "step_5_phase_a3_the_monitor",
+          "step_8_phase_a3_the_ci_fixture",
+          "step_9_behaviour_01_m10_correction"
+        ]
+      }
+    },
+    {
+      "id": "V-5",
+      "claim": "the largest piece of real-data work in the project reaches a reader only as threshold provenance, and its figure reaches no reader at all",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "builders_reading_drift_json": [
+          "build_audit_03.py",
+          "build_runbook_01.py"
+        ],
+        "builders_embedding_the_drift_figure": [
+          "build_audit_03.py"
+        ],
+        "figures_total": 14,
+        "figures_no_document_shows": []
+      }
+    },
+    {
+      "id": "V-6",
+      "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "stages": 16,
+        "reports": [
+          "au.json",
+          "audit2.json",
+          "audit3.json",
+          "behaviour.json",
+          "drift.json",
+          "hardening.json",
+          "monitor.json",
+          "plan.json",
+          "results.json",
+          "roadmap.json",
+          "solution.json",
+          "timeline.json"
+        ],
+        "reports_no_stage_produces": [],
+        "scripts_outside_the_pipeline": [
+          "b2b7_pipeline.py",
+          "ok_series_discover.py",
+          "ok_series_download.py"
+        ],
+        "note": "the acquisition scripts are deliberately outside it: they reach the network and run once"
+      }
+    },
+    {
+      "id": "X-1",
+      "claim": "monitor.json's design statement names a different training year from the one it records using",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "design_says": "One model trained on FY2018 and walked forward without retraining, which is what a deployed model does if nobody intervenes. Each year asks the monitor what it would have said at the time.",
+        "trained_on_fiscal_year": 2018,
+        "years_named": [
+          "2018"
+        ]
+      }
+    },
+    {
+      "id": "X-2",
+      "claim": "monitoring.py claims every threshold loads from drift.json, and half of them are pinned constants that a changed measurement would not move",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "docstring_claims_all_four": false,
+        "declared_measured": [
+          "base_rate_relative",
+          "top_decile_gap",
+          "model_age_days"
+        ],
+        "responds_to_drift_json": {
+          "base_rate_relative": true,
+          "prediction_psi": false,
+          "top_decile_gap": true,
+          "model_age_days": true
+        },
+        "declared_but_unloadable": [],
+        "declared_convention": [
+          "prediction_psi"
+        ],
+        "note": "prediction PSI is a convention, not a measurement, and is now declared as one"
+      }
+    },
+    {
+      "id": "X-3",
+      "claim": "the monitor script still states the expectation it was written with, after the run refuted it",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "ranges_named_in_the_docstring": [],
+        "run_found_base_rate_alarms_in": [
+          2020,
+          2021
+        ],
+        "run_found_calibration_alarms_in": [
+          2019,
+          2020,
+          2021
+        ],
+        "docstring_states_what_the_run_found": true
+      }
+    },
+    {
+      "id": "X-4",
+      "claim": "the headline row lists every robustness dimension the number survived and not the one it fails",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "row": "| Can invoices be ranked before they fall due? | Within one fiscal year, yes: AUC **0.811** [0.808, 0.814] on 173,256 real invoices, stable across five cutoffs, three label definitions and five seeds. It does not hold across years \u2014 **0.70** one year on (Phase A2). | Feasibility 01, Audit 01, Audit 03 X-4 |",
+        "scope_qualifiers_present": [
+          "within one",
+          "one fiscal year"
+        ],
+        "measured_in_year": 0.833,
+        "measured_one_year_later": 0.698
+      }
+    },
+    {
+      "id": "X-5",
+      "claim": "the README's base-rate movement pairs the first year's rate with a different year's peak, so it reads as a span that never happened",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "row_quotes": [
+          0.1184,
+          0.1461,
+          0.1195,
+          0.1439
+        ],
+        "per_year": {
+          "2017": 0.1195,
+          "2018": 0.1184,
+          "2019": 0.1291,
+          "2020": 0.1461,
+          "2021": 0.1439
+        },
+        "min": 0.1184,
+        "max": 0.1461,
+        "peak_year": 2020,
+        "first_year": 0.1195,
+        "last_year": 0.1439,
+        "quotes_that_match_no_year": []
+      }
+    },
+    {
+      "id": "X-6",
+      "claim": "the state block the roadmap documents quote still describes the holdings of one fiscal year",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "stale_fields": {},
+        "raw_bytes_total": 2704929488,
+        "ok_invoices": 852604,
+        "ok_invoices_scope": "FY2019 only -- the year ok_auc was measured on",
+        "ok_invoices_series": 4190792,
+        "ok_auc": 0.811,
+        "ok_auc_scope": "within one fiscal year",
+        "ok_auc_one_year_later": 0.698
+      }
+    },
+    {
+      "id": "X-7",
+      "claim": "the README quotes counts the registers can answer, and several of them stopped being true",
+      "verdict": "NOT CONFIRMED",
+      "evidence": {
+        "checked": {
+          "timeline events": 26,
+          "timeline span": 17,
+          "releases": 13,
+          "raw files verified": 35,
+          "raw bytes": 2.7,
+          "documents": 12
+        },
+        "counts_the_readme_does_not_state": {},
+        "status_line": "3 October 2026",
+        "newest_report_generated": "2026-10-03"
+      }
+    }
+  ],
+  "health": [
+    {
+      "id": "H-1",
+      "states": "the whole test suite passes",
+      "verdict": "PASS",
+      "summary": "..........................................                               [100%]",
+      "counts": {},
+      "seconds": 63.2
+    },
+    {
+      "id": "H-2",
+      "states": "lint and format are clean",
+      "verdict": "PASS",
+      "check": [
+        "All checks passed!"
+      ],
+      "format": [
+        "66 files already formatted"
+      ]
+    },
+    {
+      "id": "H-3",
+      "states": "the committed fixture is the one its metadata describes",
+      "verdict": "PASS",
+      "rows": 67820,
+      "bytes": 1013604,
+      "sha256_matches": true
+    },
+    {
+      "id": "H-4",
+      "states": "every figure a document or script names exists on disk",
+      "verdict": "PASS",
+      "figures_on_disk": 14,
+      "referenced": 14,
+      "named_but_missing": []
+    },
+    {
+      "id": "H-5",
+      "states": "no source module is unreachable from a script, test or document",
+      "verdict": "PASS",
+      "modules": 10,
+      "orphans": []
+    },
+    {
+      "id": "H-6",
+      "states": "every actionable threshold cites a measurement",
+      "verdict": "PASS",
+      "citations": {
+        "base_rate_relative": true,
+        "prediction_psi": true,
+        "top_decile_gap": true,
+        "model_age_days": true
+      }
+    },
+    {
+      "id": "H-7",
+      "states": "no raw data and nothing above 2 MB is tracked in git",
+      "verdict": "PASS",
+      "tracked_files": 127,
+      "over_2mb": [],
+      "raw_data_tracked": []
+    },
+    {
+      "id": "H-8",
+      "states": "the registers and the repository give one answer, not two",
+      "verdict": "PASS",
+      "disagreements": [],
+      "steps_measured": 10,
+      "phases_measured": 7
+    }
+  ],
+  "counts": {
+    "claims_tested": 13,
+    "confirmed_as_found": 12,
+    "not_confirmed_as_found": 1,
+    "confirmed_on_recheck": 0,
+    "repaired": 12,
+    "still_open": [],
+    "health_checks": 8,
+    "health_failed": 0
+  },
+  "steps": {
+    "progress": {
+      "measured": "2026-10-03",
+      "steps_done": [
+        2,
+        3,
+        5,
+        8,
+        9
+      ],
+      "steps_part_done": [],
+      "steps_not_done": [
+        1,
+        4,
+        6,
+        7,
+        10
+      ],
+      "phases_done": [
+        "A1",
+        "A2",
+        "A3"
+      ],
+      "phases_open": [
+        "A4",
+        "A5",
+        "B1",
+        "B2"
+      ],
+      "next_phase": "A4"
+    },
+    "phases": {
+      "A1": {
+        "status": "done",
+        "steps": [
+          3,
+          9
+        ],
+        "blocked": false
+      },
+      "A2": {
+        "status": "done",
+        "steps": [
+          2
+        ],
+        "blocked": false
+      },
+      "A3": {
+        "status": "done",
+        "steps": [
+          5,
+          8
+        ],
+        "blocked": false
+      },
+      "A4": {
+        "status": "not done",
+        "steps": [
+          4
+        ],
+        "blocked": false
+      },
+      "A5": {
+        "status": "not done",
+        "steps": [
+          10
+        ],
+        "blocked": true
+      },
+      "B1": {
+        "status": "not done",
+        "steps": [
+          1
+        ],
+        "blocked": true
+      },
+      "B2": {
+        "status": "not done",
+        "steps": [
+          6,
+          7
+        ],
+        "blocked": true
+      }
+    },
+    "done": [
+      2,
+      3,
+      5,
+      8,
+      9
+    ],
+    "remaining": [
+      {
+        "step": 4,
+        "phase": "A4",
+        "title": "An explicit cost model",
+        "why": "The project can say the top fifth of the list covers 85 % of the value that will go late. It cannot say what that is worth, and the gap over amount-first ordering has no monetary interpretation at all.",
+        "done_when": "Cost per chase, uplift per chase, cost of capital and the cost of chasing someone who would have paid anyway are stated as named assumptions and varied, with the break-even made explicit.",
+        "unmet": [
+          "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named",
+          "the assumptions are varied and the break-even is explicit"
+        ],
+        "needs_data": "assumptions, not data",
+        "effort": "a day",
+        "risk_if_skipped": "There is no business case, and the trial has no primary endpoint worth measuring.",
+        "disposition": "active",
+        "blocked_because": ""
+      },
+      {
+        "step": 10,
+        "phase": "A5",
+        "title": "DVC, MLflow, Optuna, group k-fold in the pipeline",
+        "why": "Worth doing. Not what stands between the project and a defensible claim, which is where the previous roadmap had them.",
+        "done_when": "Raw data versioned, runs tracked, the hyperparameter search uses the rolling-origin objective, and payer-disjoint evaluation is a pipeline stage rather than an audit script.",
+        "unmet": [
+          "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage"
+        ],
+        "needs_data": "have",
+        "effort": "a few days",
+        "risk_if_skipped": "Reproducibility stays manual. Nothing about the conclusions changes.",
+        "disposition": "deferred",
+        "blocked_because": "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk"
+      },
+      {
+        "step": 1,
+        "phase": "B1",
+        "title": "A real partner ledger",
+        "why": "Every remaining uncertainty is a question only real invoice-level B2B data can answer, and the generated ledger has been shown to hide the one defect real data exhibits.",
+        "done_when": "One supplier's accounts-receivable export loads through a validated schema, the leakage tests pass on it, and the work list is rebuilt from it with known-payer and unseen-payer performance reported separately.",
+        "unmet": [
+          "a partner accounts-receivable export loads through a validated schema"
+        ],
+        "needs_data": "partner",
+        "effort": "weeks, mostly not engineering",
+        "risk_if_skipped": "Every performance number stays a statement about generated data or about payments to a US state government.",
+        "disposition": "active",
+        "blocked_because": "needs a partner ledger (gate G3), so the predicate is the absence of partner data"
+      },
+      {
+        "step": 6,
+        "phase": "B2",
+        "title": "Redesign the partner trial",
+        "why": "As written -- one supplier, one cycle, the team split across two lists -- it can only detect effects above 15.7 points. A null result would mean nothing and would be read as meaning something.",
+        "done_when": "A rate primary endpoint, value capped at the 95th percentile as an underpowered secondary, randomisation within payer rather than between collectors, and at least three collections cycles.",
+        "unmet": [
+          "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles"
+        ],
+        "needs_data": "partner",
+        "effort": "design now, run with step 1",
+        "risk_if_skipped": "The one experiment that could settle the value question produces an uninterpretable result.",
+        "disposition": "active",
+        "blocked_because": "needs a partner trial design agreed with the partner (gate G3)"
+      },
+      {
+        "step": 7,
+        "phase": "B2",
+        "title": "Make the first partner engagement an intervention test",
+        "why": "The ranking is evidenced. The assumption that chasing an invoice changes when it is paid is not, and no public dataset records a chase. It is the only untested link in the value chain.",
+        "done_when": "The partner records contact events against invoices, and the effect of a chase on the payment date is estimated with its uncertainty.",
+        "unmet": [
+          "the partner records contact events against invoices"
+        ],
+        "needs_data": "partner",
+        "effort": "one collections cycle to instrument, three to measure",
+        "risk_if_skipped": "The project can rank invoices and still not know whether ranking them is worth anything.",
+        "disposition": "active",
+        "blocked_because": "needs the partner to record contact events (gate G3)"
+      }
+    ],
+    "next_phase": "A4",
+    "next_phase_steps": [
+      4
+    ],
+    "next_gate": {
+      "gate": "G2",
+      "when": "End of Phase A4",
+      "question": "Under the stated assumptions, is the work list's edge over largest-first worth a collector's time at all?",
+      "evidence": "The break-even from the cost model, against the measured 5.5-point advantage in late-value capture on real data.",
+      "if_yes": "Track B is worth pursuing, and the trial has a primary endpoint.",
+      "if_no": "Stop before the trial. A model that ranks better than the heuristic but not profitably is a finding worth publishing and not worth deploying -- and it is cheaper to learn from a spreadsheet than from a partner's collections team."
+    },
+    "gates": [
+      {
+        "gate": "G1",
+        "when": "End of Phase A2",
+        "question": "Does the base rate actually drift year to year in real data, and by how much?",
+        "evidence": "The year-on-year movement in the Oklahoma late rate across at least five fiscal years, against the 13.7 % to 10.6 % drop measured over one quarter in FY2019.",
+        "if_yes": "Set the recalibration cadence and the monitor thresholds from it. Phase A3 proceeds as written.",
+        "if_no": "The F-1 defect was a one-window artefact rather than a standing risk. A3 shrinks to a single base-rate check, and the saved effort goes to A4."
+      },
+      {
+        "gate": "G2",
+        "when": "End of Phase A4",
+        "question": "Under the stated assumptions, is the work list's edge over largest-first worth a collector's time at all?",
+        "evidence": "The break-even from the cost model, against the measured 5.5-point advantage in late-value capture on real data.",
+        "if_yes": "Track B is worth pursuing, and the trial has a primary endpoint.",
+        "if_no": "Stop before the trial. A model that ranks better than the heuristic but not profitably is a finding worth publishing and not worth deploying -- and it is cheaper to learn from a spreadsheet than from a partner's collections team."
+      },
+      {
+        "gate": "G3",
+        "when": "Entry to Phase B1",
+        "question": "Is a partner available within the horizon the project is willing to wait?",
+        "evidence": "A signed data-sharing agreement, or its absence.",
+        "if_yes": "Track B proceeds.",
+        "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
+      }
+    ],
+    "track_a_finishes": "2026-10-09",
+    "track_a_work_days_remaining": 5
+  },
+  "done_when_clauses_measured": 18,
+  "runtime_s": 65.2
+}

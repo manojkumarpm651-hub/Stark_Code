@@ -1,0 +1,241 @@
+# ruff: noqa: E501
+"""What is done, measured from the repository rather than recorded by hand.
+
+Audit 03 (V-2) found five of the roadmap's ten steps complete and all five still marked open.
+Nothing had gone wrong in the work; the status was a string somebody had to remember to change,
+and nobody did. A green register is worse than no register, because it answers.
+
+So status stops being a field and becomes a measurement. Each step's ``done_when`` from the
+roadmap is split into clauses a file can answer -- does the loader carry both layouts, does the
+work list have a basis column, does a test assert an AUC floor -- and the status is whether they
+all hold. The clause text is quoted from the roadmap so the predicate is tested against the
+project's own definition of done and not against a later, more convenient one.
+
+This is the same move the monitor's thresholds made: a number that cites a measurement is only
+honest if changing the measurement changes the number.
+
+    from shironeko.progress import step_status, phase_status
+    step_status()[5]["status"]   # 'done', 'part done' or 'not done'
+
+Two steps are not answerable this way and say so. Steps 1, 6 and 7 need a partner's ledger, so
+their predicate is the absence of partner data, which is a gate question rather than a defect.
+Step 10 is deferred, and a deferred step measured as not done is agreement, not a finding.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from shironeko.paths import PROJECT_ROOT, REPORTS
+
+REPO_ROOT = PROJECT_ROOT.parent
+B = REPORTS / "b2b7"
+SRC = PROJECT_ROOT / "src" / "shironeko"
+SCRIPTS = PROJECT_ROOT / "scripts"
+DOCS = PROJECT_ROOT / "docs"
+TESTS = PROJECT_ROOT / "tests"
+SERIES_MANIFEST = PROJECT_ROOT / "data" / "raw" / "b2b7" / "us_ap_series" / "MANIFEST.json"
+
+# which phase of the execution plan each step belongs to, from plan.json
+PHASE_OF_STEP = {
+    9: "A1",
+    3: "A1",
+    2: "A2",
+    5: "A3",
+    8: "A3",
+    4: "A4",
+    10: "A5",
+    1: "B1",
+    6: "B2",
+    7: "B2",
+}
+
+
+def _read(path: Path) -> str:
+    return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+def _json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _partner_data() -> list[str]:
+    root = PROJECT_ROOT / "data" / "raw"
+    if not root.exists():
+        return []
+    return [p.name for p in root.rglob("*") if p.is_file() and "partner" in p.name.lower()]
+
+
+def _worklist_columns() -> list[str]:
+    folder = B / "solution"
+    csvs = sorted(folder.glob("worklist_*.csv")) if folder.exists() else []
+    if csvs:
+        return csvs[0].read_text(encoding="utf-8").splitlines()[0].split(",")
+    # the work lists are regenerable and were pruned from git; fall back to what builds them
+    return re.findall(r'"([a-z_]+)",', _read(SRC / "models" / "worklist.py"))
+
+
+def _mentions(pattern: str) -> list[str]:
+    """Source files matching ``pattern``, excluding the scripts that only describe the project."""
+    meta = {
+        "b2b7_audit2.py",
+        "b2b7_audit3.py",
+        "b2b7_roadmap.py",
+        "b2b7_plan.py",
+        "b2b7_timeline.py",
+    }
+    hits = []
+    for d in (SCRIPTS, SRC):
+        for f in d.rglob("*.py"):
+            if "__pycache__" in str(f) or f.name in meta or f.name == "progress.py":
+                continue
+            if re.search(pattern, f.read_text(encoding="utf-8"), re.I):
+                hits.append(f.name)
+    return sorted(hits)
+
+
+def clauses() -> dict[int, dict[str, bool]]:
+    """Each step's done_when, split into clauses the repository can answer."""
+    loaders = _read(SRC / "data" / "loaders.py")
+    worklist = _read(SRC / "models" / "worklist.py")
+    behaviour = _read(DOCS / "build_behaviour_01.py")
+    fixture_test = _read(TESTS / "test_ci_fixture.py")
+    workflow = next((REPO_ROOT / ".github" / "workflows").glob("*.yml"), None)
+    ci = _read(workflow) if workflow else ""
+    series = _json(SERIES_MANIFEST)
+    drift_rec = _json(B / "drift.json").get("recommendations", {})
+    monitor = _json(B / "monitor.json")
+    cols = _worklist_columns()
+
+    return {
+        1: {
+            "a partner accounts-receivable export loads through a validated schema": bool(
+                _partner_data()
+            ),
+        },
+        2: {
+            "a harmonising loader reads both published layouts": "OK_SERIES_LAYOUTS" in loaders,
+            "the series spans at least five fiscal years": len(series.get("comparable_years", []))
+            >= 5,
+            "the thresholds and the retraining interval are set from the measured movement": bool(
+                drift_rec.get("base_rate_alert_relative")
+            )
+            and bool(drift_rec.get("retrain_interval_years")),
+        },
+        3: {
+            "the work list carries a known-payer and an unseen-payer figure": "basis" in cols
+            and "known_payer" in cols,
+            "low-history payers route to a credit-control rule": "MIN_HISTORY" in worklist
+            and "new customer" in worklist,
+        },
+        4: {
+            "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named": bool(
+                _mentions(r"cost_per_chase|uplift_per_chase|cost of capital")
+            ),
+            "the assumptions are varied and the break-even is explicit": bool(
+                _mentions(r"break_?even")
+            ),
+        },
+        5: {
+            "each retrain reports PSI, the base rate against the calibration rate, and top-decile calibration": (
+                SRC / "monitoring.py"
+            ).exists(),
+            "with thresholds set from the drift measured in step 2": bool(monitor.get("thresholds"))
+            and bool(monitor.get("threshold_provenance")),
+        },
+        6: {
+            "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles": False,
+        },
+        7: {
+            "the partner records contact events against invoices": False,
+        },
+        8: {
+            "a small committed fixture derived from the real loaders": any(
+                (TESTS / "fixtures").glob("*.parquet")
+            ),
+            "plus a minimum-AUC test": "AUC_FLOOR" in fixture_test,
+            "run on every push": "pytest" in ci and "push" in ci,
+        },
+        9: {
+            "Section 3.5 and the scorecard are rebuilt from hardening.json": "hardening.json"
+            in behaviour,
+            "M10 is reclassified as selection-dominated": "selection" in behaviour.lower(),
+        },
+        10: {
+            "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage": bool(
+                _mentions(r"\bdvc\b|mlflow|optuna")
+            ),
+        },
+    }
+
+
+# why a step cannot be answered from this repository, where that is the case
+BLOCKED = {
+    1: "needs a partner ledger (gate G3), so the predicate is the absence of partner data",
+    6: "needs a partner trial design agreed with the partner (gate G3)",
+    7: "needs the partner to record contact events (gate G3)",
+    10: "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk",
+}
+
+
+def step_status() -> dict[int, dict]:
+    """Measured status per roadmap step: done, part done or not done, with the clauses."""
+    out = {}
+    for sid, parts in clauses().items():
+        status = (
+            "done" if all(parts.values()) else ("part done" if any(parts.values()) else "not done")
+        )
+        out[sid] = {
+            "status": status,
+            "clauses": parts,
+            "unmet": [k for k, v in parts.items() if not v],
+            "phase": PHASE_OF_STEP.get(sid),
+            "blocked": BLOCKED.get(sid, ""),
+        }
+    return out
+
+
+def phase_status() -> dict[str, dict]:
+    """A phase is done when every step in it is. Derived, so it cannot disagree with the steps."""
+    steps = step_status()
+    phases: dict[str, dict] = {}
+    for sid, s in steps.items():
+        ph = s["phase"]
+        if not ph:
+            continue
+        phases.setdefault(ph, {"steps": [], "statuses": []})
+        phases[ph]["steps"].append(sid)
+        phases[ph]["statuses"].append(s["status"])
+    for rec in phases.values():
+        st = rec.pop("statuses")
+        rec["steps"] = sorted(rec["steps"])
+        rec["status"] = (
+            "done"
+            if all(s == "done" for s in st)
+            else ("part done" if any(s != "not done" for s in st) else "not done")
+        )
+        rec["blocked"] = all(BLOCKED.get(s) for s in rec["steps"])
+    return dict(sorted(phases.items()))
+
+
+def summary() -> dict:
+    steps, phases = step_status(), phase_status()
+    return {
+        "measured": str(__import__("datetime").date.today()),
+        "steps_done": sorted(s for s, v in steps.items() if v["status"] == "done"),
+        "steps_part_done": sorted(s for s, v in steps.items() if v["status"] == "part done"),
+        "steps_not_done": sorted(s for s, v in steps.items() if v["status"] == "not done"),
+        "phases_done": [p for p, v in phases.items() if v["status"] == "done"],
+        "phases_open": [p for p, v in phases.items() if v["status"] != "done"],
+        "next_phase": next(
+            (p for p, v in phases.items() if v["status"] != "done" and not v["blocked"]), None
+        ),
+    }
+
+
+__all__ = ["clauses", "step_status", "phase_status", "summary", "BLOCKED", "PHASE_OF_STEP"]

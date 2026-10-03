@@ -16,7 +16,8 @@ Stages (each is its own script and can be run alone once its inputs exist):
   8. b2b7_roadmap         reports/b2b7/roadmap.json             (needs all of the above)
   9. b2b7_timeline        reports/b2b7/timeline.json            (dates checked against git)
  10. b2b7_plan           reports/b2b7/plan.json                (schedules roadmap.json's steps)
- 11. b2b7_evidence       evidence/ -- checksums, profiles, licensed extracts (re-hashes 530 MB)
+ 10b. b2b7_audit3        reports/b2b7/audit3.json              (audits the registers, ~10 min)
+ 11. b2b7_evidence       evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
  12. b2b7_evidence_readme evidence/README.md + VERIFICATION.md
  13. docs/build_*         the .docx documents (only with --docs)
 """
@@ -45,6 +46,7 @@ STAGES = [
     HERE / "b2b7_roadmap.py",
     HERE / "b2b7_timeline.py",
     HERE / "b2b7_plan.py",
+    HERE / "b2b7_audit3.py",
     HERE / "b2b7_evidence.py",
     HERE / "b2b7_evidence_readme.py",
 ]
@@ -60,6 +62,7 @@ DOC_STAGES = [
     DOCS / "build_timeline_01.py",
     DOCS / "build_roadmap_02.py",
     DOCS / "build_runbook_01.py",
+    DOCS / "build_audit_03.py",
 ]
 
 

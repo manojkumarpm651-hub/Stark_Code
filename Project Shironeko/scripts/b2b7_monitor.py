@@ -3,11 +3,18 @@
 
 Roadmap 02 phase A3, step 5. The monitor's thresholds came out of phase A2, so the first thing
 to do with it is point it at the data those thresholds were measured on and check it says the
-right thing: quiet where nothing moved, loud at FY2019-FY2020 where the base rate jumped 13 %,
-and loud about staleness for every model older than a year.
+right thing: quiet where nothing moved, loud where the rate moved, and loud about staleness for
+every model older than a year.
 
 A monitor that has never been run against a known history is a monitor nobody should trust. If
 it cannot find the shift that is already documented, it will not find the next one.
+
+What the run found is not quite what this script was written expecting (Audit 03, X-3). The
+base-rate check raises FY2020 and FY2021, not FY2019 and FY2020: FY2019 is where the within-year
+quarter drop was measured, but year-on-year the rate had moved only 9 % by then, below the
+11.9 % threshold. The calibration check fires in FY2019 anyway, a full year before the base-rate
+check, which makes realised calibration the earliest of the three signals. That is the useful
+finding, and the original expectation would have obscured it.
 
 Writes reports/b2b7/monitor.json.
     Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_monitor.py"
@@ -150,9 +157,11 @@ def main() -> None:
         "thresholds": thresholds(),
         "threshold_provenance": PROVENANCE,
         "design": (
-            "One model trained on FY2017 and walked forward without retraining, which is what a "
-            "deployed model does if nobody intervenes. Each year asks the monitor what it would "
-            "have said at the time."
+            # written from the variable rather than typed: the first version of this script
+            # trained on FY2017 and the prose outlived the fix (Audit 03, X-1)
+            f"One model trained on FY{train_fy} and walked forward without retraining, which is "
+            "what a deployed model does if nobody intervenes. Each year asks the monitor what it "
+            "would have said at the time."
         ),
         "trained_on_fiscal_year": int(train_fy),
         "excluded_from_walk": {

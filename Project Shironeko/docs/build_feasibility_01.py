@@ -298,6 +298,14 @@ def build() -> None:
         doc.p(
             f"Added after the owner accepted the Australian register's terms: {AU['reports_used']:,} reports from {AU['entities']:,} large Australian entities on their payments to small-business suppliers ({AU['period_min'][:4]} to {AU['period_max'][:4]}). A company's share of small-business invoices paid within 30 days correlates {AU['persistence_corr_pct30']:.2f} with its own next report, against {UK['persistence_corr_late']:.2f} in the UK. The best quartile goes on to pay {AU['quartiles_next_pct30_by_prev'][3]:.0f}% within 30 days, the worst {AU['quartiles_next_pct30_by_prev'][0]:.0f}%. Two countries, two schemes, one number."
         )
+        figure(
+            doc,
+            "au1_register.png",
+            f"Figure 3b. The Australian register: persistence of payment behaviour across "
+            f"consecutive reporting periods, {AU['entities']:,} entities. Shown here because the "
+            "figure was being generated and displayed in no document (Audit 03, V-5).",
+            width_cm=15,
+        )
     doc.p(
         f"The UK result is the important one because it is real and B2B. A company's late-payment rate correlates {UK['persistence_corr_late']:.2f} with its own next report, six months later, and the median absolute change between consecutive reports is {UK['persistence_abs_change_median']:.0f} percentage points. Late payers stay late payers. That is the entire premise of the project, and it holds."
     )

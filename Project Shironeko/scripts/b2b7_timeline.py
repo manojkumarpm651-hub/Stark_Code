@@ -203,6 +203,46 @@ EVENTS = [
         "outcome": "Environment 1.98 GiB and 181 packages to 0.58 GiB and 53. CI dropped its PyTorch CPU-index step. One trap found doing it: pip uninstall leaves an empty directory that Python still imports as a namespace package, so `import torch` succeeded and returned nothing -- which is why the virtualenv is rebuilt rather than uninstalled from, and why a test now asserts each pruned package does not import.",
         "evidence": "Dependencies/README.md; tests/test_environment.py",
     },
+    {
+        "date": "2026-10-02",
+        "kind": "build",
+        "title": "Phase A1: the two corrections, and an evidence folder for the data behind them",
+        "what": "Roadmap 02 put the corrections first because they were wrong in print. Behaviour 01's M10 was rebuilt from hardening.json -- the builder had never imported it, which is why a difference-in-differences correction sat unpublished for twelve days -- and the work list learned to say which kind of number each row carries: a `basis` column reading prediction or prior, a `known_payer` flag, and payers with fewer than three settled invoices routed to a credit-control rule instead of a score their history cannot support.",
+        "outcome": "M10 reclassified as selection-dominated with a small causal component, 2.4 points of the raw gap. Roadmap steps 9 and 3 finished. An evidence folder was published alongside: sha256 over all 529.7 MB of raw input, a profile per dataset, and three licensed 25-row extracts. The IBM extract was withheld, because the project's own manifest classifies that source as no-redistribution and an evidence folder that breaks its own licence terms is not evidence.",
+        "evidence": "commit 32669e0; evidence/VERIFICATION.md",
+    },
+    {
+        "date": "2026-10-03",
+        "kind": "data",
+        "title": "Phase A2: five fiscal years, and the disqualification of a sixth",
+        "what": "Oklahoma publishes the same ledger back to FY2008. Twenty-eight files and 2.18 GB were acquired for FY2017, FY2018, FY2020, FY2021, joining the FY2019 already held, for 4,190,792 invoices. Two published layouts had to be harmonised -- a 29-column quarterly export with d-b-Y dates to FY2019, a 51-column annual one with m/d/Y after it -- behind a guard that tells a wrong layout map from an unparseable date and raises on the first rather than dropping rows. FY2022 was downloaded and then excluded on inspection: three of its twelve months are partial stubs and one is a differently generated export with title-case headers, a BOM and ISO dates.",
+        "outcome": "The premise holds and the headline does not transfer. The late rate runs 11.84 % to 14.61 % over the five years, peaking in FY2020. A model scored on its own year reaches 0.833 AUC and 0.698 a year later, then stops falling -- a step, not a slope. Decomposed: agency history loses 0.195 AUC across a year while payee history loses 0.054, which is the opposite of what the identifier overlap suggests, since every agency recurs and only 86 % of payees do. An honest cross-year expectation is about 0.70, not 0.811.",
+        "evidence": "commit 19a2a90; drift.json; data/raw/b2b7/us_ap_series/MANIFEST.json",
+    },
+    {
+        "date": "2026-10-03",
+        "kind": "correction",
+        "title": "The withheld-payee key collided across fiscal years",
+        "what": "The D-1 fix gave each withheld payee a key built from its business unit and voucher id. Across a multi-year series that key stopped being unique: Oklahoma reuses voucher ids between fiscal years, and eleven pairs of unrelated invoices fused again.",
+        "outcome": "The key now carries the fiscal year. Found by running the single-year fix over five years, which is the cheapest kind of test there is -- the same fix, more data.",
+        "evidence": "data/loaders.py, load_ok_series",
+    },
+    {
+        "date": "2026-10-03",
+        "kind": "build",
+        "title": "Phase A3: a monitor whose thresholds are measurements, and CI that tests real data",
+        "what": "Five per-retrain checks, each threshold loaded from the drift analysis at runtime so the code and the evidence cannot diverge: base rate against the rate the model was calibrated at, prediction PSI, realised top-decile calibration, model age, and feature PSI reported with payee kept apart from agency. Then the monitor was walked over the five years its thresholds came from, because a monitor never tried on a known history is one nobody should trust.",
+        "outcome": "Quiet on its own held-out year (AUC 0.814, all four checks ok) and loud from FY2019 onward, where A2 independently measured the movement. One operationally useful finding: realised calibration alarms a full year before the base-rate check, so it is the earliest of the three signals. Alongside it, a committed 67,820-invoice fixture cut through the real loader with salted-hash identifiers and a two-sided metric band -- a floor catching regression, a ceiling catching a leaked label -- took the real-data tests running in CI from none to seven.",
+        "evidence": "commit 9666ab2; Runbook 01; monitor.json",
+    },
+    {
+        "date": "2026-10-03",
+        "kind": "finding",
+        "title": "Audit 03: the registers had stopped telling the truth",
+        "what": "An audit of the project's account of itself rather than of its measurements. Twelve claims about the registers, the documents and the README, each written so the repository could refute it.",
+        "outcome": "Eleven confirmed. Five of the roadmap's ten steps were finished and all five were still marked open, because status was a string somebody had to remember to change. The evidence folder covered 19.6 % of the data the project holds and none of the series every finding since A1 rests on. The five-year study had no document. Four smaller defects in print, including a shipped JSON file that named a different training year from the one it recorded using. Status is now measured from the repository, and the scheduler no longer re-books work that is done.",
+        "evidence": "Audit 03; audit3.json; src/shironeko/progress.py",
+    },
 ]
 
 

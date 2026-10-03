@@ -4,7 +4,7 @@ Proof of the data this project required and used.
 
 The raw data is **529.7 MB across 7 files** and is deliberately never committed: it is large, it is obtainable from its publishers, and one of the four sources must not be redistributed. What *is* committed is everything needed to verify it without holding it — a checksum per file, a column-level profile of what each one contains after the project's own loader has read it, and a small licensed extract from the three sources whose licence permits one.
 
-All figures below are generated from `verification.json` on 2026-10-02.
+All figures below are generated from `verification.json` on 2026-10-03.
 
 ## Verification
 
@@ -70,9 +70,11 @@ Re-run the check at any time — it reads the raw data and writes this folder:
 - **Any extract of the IBM sample.** Our own manifest classifies it as demonstration data with no licence stated on the mirror it came from, so it gets a checksum and a profile and no rows. A profile describes; an extract redistributes.
 - **Interim caches and the trained model.** Regenerable from the raw data by one command, and so not evidence of anything the pipeline does not already prove.
 
-## Phase A1: the figures it used, and where each came from
+## The figures each phase published, and where each came from
 
-Phase A1 of Roadmap 02 required **no new data**. Both of its steps correct something already published using analysis already run, and `a1_inputs.json` traces every figure back to the file and key it came from.
+Phase A1 required **no new data** — both its steps correct something already published using analysis already run. Phase A2 required 2.18 GB of it. Either way the point is the same: every figure traces back to the file and key it came from, so a claim in a document can be followed to the data instead of taken on trust.
+
+Until Audit 03 (V-4) this section covered A1 alone, and so did the checksums: the folder proved the data behind the oldest phase and none of the series every finding since rests on. A folder whose job is to say which data was used had stopped covering the data being used.
 
 ### Step 9 behaviour 01 m10 correction
 
@@ -108,3 +110,45 @@ Phase A1 of Roadmap 02 required **no new data**. Both of its steps correct somet
 | auc cost of payer disjointness | `0.021` | `audit2.json -> f2` |
 | payer disjoint auc mean | `0.818` | `audit2.json -> f2` |
 | payer disjoint auc folds | `[0.824, 0.835, 0.816, 0.806, 0.808]` | `audit2.json -> f2` |
+
+### Step 2 phase a2 the series
+
+- **Source dataset** — us_ap_series
+- **New data required** — 28 files, 2.18 GB, acquired 3 October 2026 under the same CC-BY licence as FY2019
+
+| Figure | Value | Traced to |
+|---|---|---|
+| invoices in the series | `4190792` | `drift.json -> sum(per_year[].invoices)` |
+| late45 min | `0.1184` | `drift.json -> drift.late45_min` |
+| late45 max | `0.1461` | `drift.json -> drift.late45_max` |
+| auc in year | `0.833` | `drift.json -> decay_by_model_age_years.auc['0'].mean_auc` |
+| auc one year later | `0.698` | `drift.json -> decay_by_model_age_years.auc['1'].mean_auc` |
+| agency history auc lost | `0.195` | `drift.json -> what_decays.agency_history_lost` |
+| payee history auc lost | `0.054` | `drift.json -> what_decays.payee_history_lost` |
+
+### Step 5 phase a3 the monitor
+
+- **Source dataset** — us_ap_series
+- **New data required** — none; the thresholds are read from the A2 measurements
+
+| Figure | Value | Traced to |
+|---|---|---|
+| base rate alert relative | `0.119` | `drift.json -> recommendations.base_rate_alert_relative` |
+| top decile gap after one year | `0.047` | `drift.json -> decay_by_model_age_years.top_decile_gap['1'].mean_gap` |
+| trained on fiscal year | `2018` | `monitor.json -> trained_on_fiscal_year` |
+| quiet in the training year | `True` | `monitor.json -> self_check.quiet_in_the_training_year` |
+| calibration alarm years | `[2019, 2020, 2021]` | `monitor.json -> self_check.calibration_alarm_years` |
+| base rate alarm years | `[2020, 2021]` | `monitor.json -> self_check.base_rate_alarm_years` |
+
+### Step 8 phase a3 the ci fixture
+
+- **Source dataset** — us_ap (FY2019)
+- **New data required** — none; cut from data already held
+
+| Figure | Value | Traced to |
+|---|---|---|
+| rows | `67820` | `tests/fixtures/ok_fy2019_sample.json -> rows` |
+| sha256 | `24d21670c050a86b6070dc1b816a3dc129b4fb46467fbebb2c37fc320bba5ffc` | `tests/fixtures/ok_fy2019_sample.json -> sha256` |
+| late45 rate | `0.127` | `the fixture metadata` |
+| withheld payee share | `0.33` | `the fixture metadata` |
+| anonymisation | `Payee, agency and account identifiers are salted sha256 hashes truncated to 10 characters. No payee name is committed. Dates, amounts and the withheld-payee flag are unchanged, because the label and every rate depend on them.` | `the fixture metadata` |

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-02",
+  "generated": "2026-10-03",
   "history": [
     {
       "commit": "00d2fae",
@@ -90,6 +90,38 @@
       "files_changed": 16,
       "insertions": 881,
       "deletions": 20
+    },
+    {
+      "commit": "32669e0",
+      "date": "2026-10-02",
+      "subject": "Phase A1 done, plus an evidence folder proving the data behind it",
+      "files_changed": 28,
+      "insertions": 1951,
+      "deletions": 21
+    },
+    {
+      "commit": "19a2a90",
+      "date": "2026-10-03",
+      "subject": "Phase A2: five fiscal years of real data, and what actually decays",
+      "files_changed": 12,
+      "insertions": 2305,
+      "deletions": 2
+    },
+    {
+      "commit": "8f74442",
+      "date": "2026-10-03",
+      "subject": "Fix the series test guard: check for the data, not the committed manifest",
+      "files_changed": 1,
+      "insertions": 8,
+      "deletions": 2
+    },
+    {
+      "commit": "9666ab2",
+      "date": "2026-10-03",
+      "subject": "Phase A3: a monitor whose thresholds are measurements, and CI that tests real data",
+      "files_changed": 14,
+      "insertions": 1866,
+      "deletions": 3
     }
   ],
   "corrections": [
@@ -151,33 +183,43 @@
       "features/ledger.py",
       "models/late_payment.py",
       "models/worklist.py",
+      "monitoring.py",
       "paths.py",
+      "progress.py",
       "synth/ledger.py"
     ],
     "scripts": [
       "b2b7_au.py",
       "b2b7_audit2.py",
+      "b2b7_audit3.py",
       "b2b7_behaviour.py",
       "b2b7_data_manifest.py",
+      "b2b7_drift.py",
       "b2b7_evidence.py",
       "b2b7_evidence_readme.py",
       "b2b7_feasibility.py",
       "b2b7_hardening.py",
+      "b2b7_monitor.py",
       "b2b7_pipeline.py",
       "b2b7_plan.py",
       "b2b7_roadmap.py",
       "b2b7_timeline.py",
+      "build_ci_fixture.py",
+      "ok_series_discover.py",
+      "ok_series_download.py",
       "solution_run.py"
     ],
     "document_builders": [
       "build_analysis_01.py",
       "build_audit_01.py",
       "build_audit_02.py",
+      "build_audit_03.py",
       "build_behaviour_01.py",
       "build_brainstorm_01.py",
       "build_feasibility_01.py",
       "build_roadmap_01.py",
       "build_roadmap_02.py",
+      "build_runbook_01.py",
       "build_summary_01.py",
       "build_timeline_01.py"
     ],
@@ -185,27 +227,33 @@
       "Analysis-01-Pain-Point-Prioritisation.docx",
       "Audit-01-Data-Issues-and-Loopholes.docx",
       "Audit-02-Feasibility-and-Further-Steps.docx",
+      "Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
       "Behaviour-01-Payer-Psychology-Matrix.docx",
       "Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
       "Roadmap-02-Execution-Plan.docx",
+      "Runbook-01-Monitoring-and-Retraining.docx",
       "Summary-01-Project-Record-in-Plain-Terms.docx",
       "Timeline-01-What-Happened-When.docx"
     ],
     "tests_by_file": {
       "test_audit2.py": 7,
+      "test_ci_fixture.py": 7,
       "test_data_contracts.py": 5,
       "test_docs_build.py": 1,
       "test_leakage.py": 5,
       "test_ledger_features.py": 5,
+      "test_monitoring.py": 13,
+      "test_ok_series.py": 9,
       "test_paths.py": 4,
+      "test_progress.py": 6,
       "test_solution.py": 11,
       "test_environment.py": 11
     },
-    "test_functions": 49,
-    "tests_collected": 77,
-    "figures": 13
+    "test_functions": 84,
+    "tests_collected": 114,
+    "figures": 14
   },
   "state": {
     "datasets": {
@@ -234,9 +282,27 @@
         "grain": "One row per reporting entity per period"
       }
     },
-    "raw_bytes_total": 529706067,
+    "series": {
+      "fiscal_years": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021
+      ],
+      "invoices": 4190792,
+      "bytes": 2175223421,
+      "files": 28,
+      "late45_min": 0.1184,
+      "late45_max": 0.1461
+    },
+    "raw_bytes_total": 2704929488,
     "ok_invoices": 852604,
+    "ok_invoices_scope": "FY2019 only -- the year ok_auc was measured on",
+    "ok_invoices_series": 4190792,
     "ok_auc": 0.811,
+    "ok_auc_scope": "within one fiscal year",
+    "ok_auc_one_year_later": 0.698,
     "uk_persistence": 0.859,
     "au_persistence": 0.872,
     "solution_auc": 0.791,
@@ -380,7 +446,17 @@
       "needs_data": "partner",
       "effort": "weeks, mostly not engineering",
       "risk_if_skipped": "Every performance number stays a statement about generated data or about payments to a US state government.",
-      "status": "open"
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "a partner accounts-receivable export loads through a validated schema": false
+      },
+      "unmet": [
+        "a partner accounts-receivable export loads through a validated schema"
+      ],
+      "phase": "B1",
+      "blocked_because": "needs a partner ledger (gate G3), so the predicate is the absence of partner data"
     },
     {
       "id": 2,
@@ -399,7 +475,17 @@
       "needs_data": "public, verified available",
       "effort": "a day or two; the two layouts differ in column names and date format only",
       "risk_if_skipped": "The calibration refresh and the monitor thresholds remain calibrated against a single four-month window.",
-      "status": "ready"
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "a harmonising loader reads both published layouts": true,
+        "the series spans at least five fiscal years": true,
+        "the thresholds and the retraining interval are set from the measured movement": true
+      },
+      "unmet": [],
+      "phase": "A2",
+      "blocked_because": ""
     },
     {
       "id": 3,
@@ -413,7 +499,16 @@
       "needs_data": "have",
       "effort": "hours",
       "risk_if_skipped": "A collections team reads one number and applies it to two populations.",
-      "status": "open"
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the work list carries a known-payer and an unseen-payer figure": true,
+        "low-history payers route to a credit-control rule": true
+      },
+      "unmet": [],
+      "phase": "A1",
+      "blocked_because": ""
     },
     {
       "id": 4,
@@ -429,7 +524,19 @@
       "needs_data": "assumptions, not data",
       "effort": "a day",
       "risk_if_skipped": "There is no business case, and the trial has no primary endpoint worth measuring.",
-      "status": "open"
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named": false,
+        "the assumptions are varied and the break-even is explicit": false
+      },
+      "unmet": [
+        "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named",
+        "the assumptions are varied and the break-even is explicit"
+      ],
+      "phase": "A4",
+      "blocked_because": ""
     },
     {
       "id": 5,
@@ -443,7 +550,16 @@
       "needs_data": "have, better with step 2",
       "effort": "a day",
       "risk_if_skipped": "The failure mode found in F-1 recurs unobserved.",
-      "status": "open"
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "each retrain reports PSI, the base rate against the calibration rate, and top-decile calibration": true,
+        "with thresholds set from the drift measured in step 2": true
+      },
+      "unmet": [],
+      "phase": "A3",
+      "blocked_because": ""
     },
     {
       "id": 6,
@@ -459,7 +575,17 @@
       "needs_data": "partner",
       "effort": "design now, run with step 1",
       "risk_if_skipped": "The one experiment that could settle the value question produces an uninterpretable result.",
-      "status": "open"
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles": false
+      },
+      "unmet": [
+        "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles"
+      ],
+      "phase": "B2",
+      "blocked_because": "needs a partner trial design agreed with the partner (gate G3)"
     },
     {
       "id": 7,
@@ -473,7 +599,17 @@
       "needs_data": "partner",
       "effort": "one collections cycle to instrument, three to measure",
       "risk_if_skipped": "The project can rank invoices and still not know whether ranking them is worth anything.",
-      "status": "open"
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the partner records contact events against invoices": false
+      },
+      "unmet": [
+        "the partner records contact events against invoices"
+      ],
+      "phase": "B2",
+      "blocked_because": "needs the partner to record contact events (gate G3)"
     },
     {
       "id": 8,
@@ -487,7 +623,17 @@
       "needs_data": "have",
       "effort": "half a day",
       "risk_if_skipped": "A loader regression on real data is invisible until someone runs the pipeline by hand.",
-      "status": "open"
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "a small committed fixture derived from the real loaders": true,
+        "plus a minimum-AUC test": true,
+        "run on every push": true
+      },
+      "unmet": [],
+      "phase": "A3",
+      "blocked_because": ""
     },
     {
       "id": 9,
@@ -501,7 +647,16 @@
       "needs_data": "have",
       "effort": "an hour",
       "risk_if_skipped": "A published document overstates a causal effect by a factor of three.",
-      "status": "open"
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "Section 3.5 and the scorecard are rebuilt from hardening.json": true,
+        "M10 is reclassified as selection-dominated": true
+      },
+      "unmet": [],
+      "phase": "A1",
+      "blocked_because": ""
     },
     {
       "id": 10,
@@ -515,7 +670,17 @@
       "needs_data": "have",
       "effort": "a few days",
       "risk_if_skipped": "Reproducibility stays manual. Nothing about the conclusions changes.",
-      "status": "deferred"
+      "disposition": "deferred",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage": false
+      },
+      "unmet": [
+        "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage"
+      ],
+      "phase": "A5",
+      "blocked_because": "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk"
     }
   ],
   "removed": [

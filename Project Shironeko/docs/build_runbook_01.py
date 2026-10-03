@@ -107,9 +107,12 @@ def build() -> None:
             ),
             (
                 "Where the thresholds come from",
-                "Every one is a measurement, not a judgement. They are loaded from "
-                "reports/b2b7/drift.json at runtime, so this document and the code cannot "
-                "disagree: if the evidence changes, both change together.",
+                "Three of the four are measurements, loaded from reports/b2b7/drift.json at "
+                "runtime, so this document and the code cannot disagree: if the evidence changes, "
+                "both change together, and a test perturbs the file to prove each one moves. The "
+                "fourth, prediction PSI, is the field's conventional 0.25 and is not pretended to "
+                "be anything else -- what justifies it here is that the quiet case was measured "
+                "first and read 0.003. Audit 03 (X-2) found this sentence claiming all four.",
             ),
             (
                 "Has it been tried?",

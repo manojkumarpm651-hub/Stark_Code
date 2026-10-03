@@ -12,7 +12,7 @@
     "top_decile_gap": "the over-statement one year of staleness produces (drift.json, decay by model age)",
     "model_age_days": "AUC falls 0.833 to 0.698 over one year and then flattens (drift.json D3)"
   },
-  "design": "One model trained on FY2017 and walked forward without retraining, which is what a deployed model does if nobody intervenes. Each year asks the monitor what it would have said at the time.",
+  "design": "One model trained on FY2018 and walked forward without retraining, which is what a deployed model does if nobody intervenes. Each year asks the monitor what it would have said at the time.",
   "trained_on_fiscal_year": 2018,
   "excluded_from_walk": {
     "2017": "left edge of the history window; new-payee share 1.0 (A2, D5)"
@@ -449,5 +449,5 @@
     "staleness_alarm_from": 2019,
     "reading": "the monitor is quiet on the year it was calibrated and raises the base-rate check in FY2020, FY2021, which is where phase A2 measured the rate moving"
   },
-  "runtime_s": 270.2
+  "runtime_s": 181.9
 }

@@ -110,7 +110,8 @@ def build() -> None:
             [
                 "Can invoices be ranked?",
                 "Yes, on real data, before they fall due.",
-                f"AUC {S['ok_auc']} on {S['ok_invoices']:,} real invoices.",
+                f"AUC {S['ok_auc']} on {S['ok_invoices']:,} real invoices, within one fiscal"
+                f" year; {S['ok_auc_one_year_later']} a year later (Audit 03, X-4).",
             ],
             [
                 "Is the list better than the obvious heuristic?",

@@ -8,17 +8,21 @@ permanently on an artefact, which is the failure mode that trains people to igno
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
 from shironeko.monitoring import (
     DEFAULTS,
+    MEASURED,
     PROVENANCE,
     monitor,
     psi,
     thresholds,
     top_decile_gap,
 )
+from shironeko.paths import REPORTS
 
 RNG = np.random.default_rng(0)
 
@@ -160,3 +164,43 @@ def test_report_serialises_with_thresholds_and_provenance():
         assert {"name", "value", "threshold", "status", "reading", "informational"} <= set(c)
     actionable = [c for c in d["checks"] if not c["informational"]]
     assert all(c["provenance"] for c in actionable), "an actionable check must cite its evidence"
+
+
+def test_every_measured_threshold_responds_to_a_changed_measurement(tmp_path):
+    """Audit 03 (X-2): the module claimed four thresholds loaded from the drift analysis and two
+    were pinned constants. They agreed with the evidence, so nothing noticed -- which is the
+    point. A citation is only honest if changing the cited measurement changes the number."""
+    live = REPORTS / "b2b7" / "drift.json"
+    if not live.exists():
+        pytest.skip("drift.json not present")
+    doc = json.loads(live.read_text(encoding="utf-8"))
+    doc["recommendations"]["base_rate_alert_relative"] = 0.5
+    doc["recommendations"]["retrain_interval_years"] = 2
+    doc["decay_by_model_age_years"]["top_decile_gap"]["1"]["mean_gap"] = 0.2
+    probe = tmp_path / "drift.json"
+    probe.write_text(json.dumps(doc), encoding="utf-8")
+
+    moved = thresholds(probe)
+    for name in MEASURED:
+        assert moved[name] != DEFAULTS[name], f"{name} claims a measurement it does not read"
+    assert moved["prediction_psi"] == DEFAULTS["prediction_psi"], (
+        "prediction PSI is a convention, not a measurement, and must not pretend otherwise"
+    )
+
+
+def test_the_pinned_fallbacks_match_what_the_evidence_says():
+    """The fallbacks exist for a machine without the raw data. They must be the same numbers."""
+    live = REPORTS / "b2b7" / "drift.json"
+    if not live.exists():
+        pytest.skip("drift.json not present")
+    doc = json.loads(live.read_text(encoding="utf-8"))
+    assert DEFAULTS["base_rate_relative"] == pytest.approx(
+        doc["recommendations"]["base_rate_alert_relative"]
+    )
+    assert DEFAULTS["model_age_days"] == round(
+        float(doc["recommendations"]["retrain_interval_years"]) * 365
+    )
+    assert DEFAULTS["top_decile_gap"] == pytest.approx(
+        abs(doc["decay_by_model_age_years"]["top_decile_gap"]["1"]["mean_gap"])
+    )
+    assert set(MEASURED) <= set(DEFAULTS)

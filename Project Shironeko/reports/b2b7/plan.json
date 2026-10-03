@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-02",
+  "generated": "2026-10-03",
   "phases": [
     {
       "phase": "A1",
@@ -17,12 +17,16 @@
         "Report unseen-payer performance separately"
       ],
       "work_days": 2,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
       "closes": [
         "F-2",
         "S-6"
       ],
-      "start": "2026-10-05",
-      "end": "2026-10-06"
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     },
     {
       "phase": "A2",
@@ -38,13 +42,17 @@
         "Extend Oklahoma across fiscal years"
       ],
       "work_days": 2,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
       "closes": [
         "F-1 cadence",
         "S-2 thresholds",
         "S-3"
       ],
-      "start": "2026-10-07",
-      "end": "2026-10-08"
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     },
     {
       "phase": "A3",
@@ -62,12 +70,16 @@
         "A real-data fixture and a metric floor in CI"
       ],
       "work_days": 2,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
       "closes": [
         "S-2",
         "S-3"
       ],
-      "start": "2026-10-09",
-      "end": "2026-10-12"
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     },
     {
       "phase": "A4",
@@ -83,11 +95,17 @@
         "An explicit cost model"
       ],
       "work_days": 1,
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [
+        4
+      ],
       "closes": [
         "F-5"
       ],
-      "start": "2026-10-13",
-      "end": "2026-10-13"
+      "remaining_work_days": 1,
+      "start": "2026-10-05",
+      "end": "2026-10-05"
     },
     {
       "phase": "A5",
@@ -103,11 +121,17 @@
         "DVC, MLflow, Optuna, group k-fold in the pipeline"
       ],
       "work_days": 4,
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [
+        10
+      ],
       "closes": [
         "S-5"
       ],
-      "start": "2026-10-14",
-      "end": "2026-10-19"
+      "remaining_work_days": 4,
+      "start": "2026-10-06",
+      "end": "2026-10-09"
     },
     {
       "phase": "B1",
@@ -123,10 +147,16 @@
         "A real partner ledger"
       ],
       "work_days": 3,
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [
+        1
+      ],
       "closes": [
         "F-3",
         "F-6"
       ],
+      "remaining_work_days": 3,
       "start": "on the partner gate (G3)",
       "end": "+3 working days from the gate"
     },
@@ -146,14 +176,51 @@
         "Make the first partner engagement an intervention test"
       ],
       "work_days": 6,
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [
+        6,
+        7
+      ],
       "closes": [
         "S-4",
         "S-7"
       ],
+      "remaining_work_days": 6,
       "start": "on the partner gate (G3)",
       "end": "+6 working days from the gate"
     }
   ],
+  "progress": {
+    "measured": "2026-10-03",
+    "steps_done": [
+      2,
+      3,
+      5,
+      8,
+      9
+    ],
+    "steps_part_done": [],
+    "steps_not_done": [
+      1,
+      4,
+      6,
+      7,
+      10
+    ],
+    "phases_done": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "phases_open": [
+      "A4",
+      "A5",
+      "B1",
+      "B2"
+    ],
+    "next_phase": "A4"
+  },
   "gates": [
     {
       "gate": "G1",
@@ -235,8 +302,9 @@
     }
   ],
   "track_a_work_days": 11,
+  "track_a_work_days_remaining": 5,
   "track_b_work_days": 9,
-  "track_a_finishes": "2026-10-19",
+  "track_a_finishes": "2026-10-09",
   "steps_total": 10,
   "steps_in_track_a": 7,
   "steps_in_track_b": 3,

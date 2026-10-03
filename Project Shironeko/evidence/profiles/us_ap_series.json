@@ -1,0 +1,245 @@
+{
+  "dataset": "us_ap_series",
+  "rows_after_loading": 4190792,
+  "columns": 14,
+  "cleaning_ledger": {
+    "2017": {
+      "payment_lines": 1239279,
+      "dropped_cancelled": 10905,
+      "dropped_missing_dates": 26592,
+      "dropped_nonpositive_amount": 47873,
+      "dropped_non_regular_voucher": 21905,
+      "payee_name_withheld": 429525,
+      "dropped_unrepresentable_inv_dt": 24,
+      "dropped_days_out_of_range": 3991,
+      "invoices_kept": 915914
+    },
+    "2018": {
+      "payment_lines": 1205366,
+      "dropped_cancelled": 10797,
+      "dropped_missing_dates": 29622,
+      "dropped_nonpositive_amount": 46762,
+      "dropped_non_regular_voucher": 23571,
+      "payee_name_withheld": 411924,
+      "dropped_unrepresentable_inv_dt": 13,
+      "dropped_days_out_of_range": 3784,
+      "invoices_kept": 889295
+    },
+    "2019": {
+      "payment_lines": 1172092,
+      "dropped_cancelled": 20095,
+      "dropped_missing_dates": 29154,
+      "dropped_nonpositive_amount": 43051,
+      "dropped_non_regular_voucher": 19492,
+      "payee_name_withheld": 313408,
+      "dropped_unrepresentable_inv_dt": 32,
+      "dropped_days_out_of_range": 3563,
+      "invoices_kept": 852604
+    },
+    "2020": {
+      "payment_lines": 1081702,
+      "dropped_cancelled": 3865,
+      "dropped_missing_dates": 18402,
+      "dropped_nonpositive_amount": 31642,
+      "dropped_non_regular_voucher": 17493,
+      "payee_name_withheld": 282454,
+      "dropped_unrepresentable_inv_dt": 27,
+      "dropped_days_out_of_range": 3000,
+      "invoices_kept": 801991
+    },
+    "2021": {
+      "payment_lines": 908303,
+      "dropped_cancelled": 3148,
+      "dropped_missing_dates": 13273,
+      "dropped_nonpositive_amount": 20939,
+      "dropped_non_regular_voucher": 12026,
+      "payee_name_withheld": 248428,
+      "dropped_unrepresentable_inv_dt": 16,
+      "dropped_days_out_of_range": 2737,
+      "invoices_kept": 730988
+    }
+  },
+  "column_profile": [
+    {
+      "column": "fiscal_year",
+      "dtype": "int64",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 5,
+      "min": 2017.0,
+      "max": 2021.0,
+      "mean": 2018.8909
+    },
+    {
+      "column": "bu",
+      "dtype": "object",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 166
+    },
+    {
+      "column": "voucher",
+      "dtype": "object",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 2174513
+    },
+    {
+      "column": "agency",
+      "dtype": "object",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 167
+    },
+    {
+      "column": "vendor",
+      "dtype": "object",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 1598605
+    },
+    {
+      "column": "vendor_masked",
+      "dtype": "bool",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.3392
+    },
+    {
+      "column": "inv_dt",
+      "dtype": "datetime64[ns]",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 2150,
+      "min": "2015-07-02",
+      "max": "2021-06-30"
+    },
+    {
+      "column": "pay_dt",
+      "dtype": "datetime64[ns]",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 1271,
+      "min": "2016-07-01",
+      "max": "2021-06-30"
+    },
+    {
+      "column": "amt",
+      "dtype": "float64",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 693261,
+      "min": 0.01,
+      "max": 200000000.0,
+      "mean": 10299.4669
+    },
+    {
+      "column": "acct",
+      "dtype": "object",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 391
+    },
+    {
+      "column": "n_lines",
+      "dtype": "int64",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 287,
+      "min": 1.0,
+      "max": 473.0,
+      "mean": 1.2824
+    },
+    {
+      "column": "days",
+      "dtype": "int64",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 366,
+      "min": 0.0,
+      "max": 365.0,
+      "mean": 23.6627
+    },
+    {
+      "column": "late30",
+      "dtype": "int64",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.2363
+    },
+    {
+      "column": "late45",
+      "dtype": "int64",
+      "non_null": 4190792,
+      "null": 0,
+      "distinct": 2,
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.1306
+    }
+  ],
+  "per_fiscal_year": {
+    "2017": {
+      "invoices": 915914,
+      "payees": 417357,
+      "late45_rate": 0.1195,
+      "withheld_payee_share": 0.3741,
+      "days_median": 14.0,
+      "inv_dt_range": [
+        "2015-07-02",
+        "2017-06-30"
+      ]
+    },
+    "2018": {
+      "invoices": 889295,
+      "payees": 402248,
+      "late45_rate": 0.1184,
+      "withheld_payee_share": 0.3687,
+      "days_median": 14.0,
+      "inv_dt_range": [
+        "2016-07-14",
+        "2018-06-29"
+      ]
+    },
+    "2019": {
+      "invoices": 852604,
+      "payees": 328372,
+      "late45_rate": 0.1291,
+      "withheld_payee_share": 0.3133,
+      "days_median": 14.0,
+      "inv_dt_range": [
+        "2017-07-11",
+        "2019-06-28"
+      ]
+    },
+    "2020": {
+      "invoices": 801991,
+      "payees": 311132,
+      "late45_rate": 0.1461,
+      "withheld_payee_share": 0.3157,
+      "days_median": 14.0,
+      "inv_dt_range": [
+        "2018-07-09",
+        "2020-06-30"
+      ]
+    },
+    "2021": {
+      "invoices": 730988,
+      "payees": 275523,
+      "late45_rate": 0.1439,
+      "withheld_payee_share": 0.3157,
+      "days_median": 13.0,
+      "inv_dt_range": [
+        "2019-07-11",
+        "2021-06-30"
+      ]
+    }
+  },
+  "loaded_by": "shironeko.data.loaders.load_ok_series"
+}
