@@ -6,6 +6,8 @@ Stages (each is its own script and can be run alone once its inputs exist):
   1. b2b7_data_manifest   data/raw/b2b7/README.md + MANIFEST.json
   2. b2b7_feasibility     reports/b2b7/results.json + fig*.png   (also builds interim caches)
   2b. b2b7_drift          reports/b2b7/drift.json + drift*.png   (FY2017-FY2021 series, ~9 min)
+  2c. b2b7_monitor        reports/b2b7/monitor.json              (walks the monitor over the series)
+  2d. build_ci_fixture    tests/fixtures/ -- the committed real-data fixture for CI
   3. b2b7_behaviour       reports/b2b7/behaviour.json + beh*.png
   4. b2b7_au              reports/b2b7/au.json + au1_register.png
   5. b2b7_hardening       reports/b2b7/hardening.json + hard*.png
@@ -33,6 +35,8 @@ STAGES = [
     HERE / "b2b7_data_manifest.py",
     HERE / "b2b7_feasibility.py",
     HERE / "b2b7_drift.py",
+    HERE / "b2b7_monitor.py",
+    HERE / "build_ci_fixture.py",
     HERE / "b2b7_behaviour.py",
     HERE / "b2b7_au.py",
     HERE / "b2b7_hardening.py",
@@ -55,6 +59,7 @@ DOC_STAGES = [
     DOCS / "build_roadmap_01.py",
     DOCS / "build_timeline_01.py",
     DOCS / "build_roadmap_02.py",
+    DOCS / "build_runbook_01.py",
 ]
 
 

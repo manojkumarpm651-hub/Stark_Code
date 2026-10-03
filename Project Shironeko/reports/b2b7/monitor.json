@@ -1,0 +1,453 @@
+{
+  "generated": "2026-10-03",
+  "thresholds": {
+    "base_rate_relative": 0.119,
+    "prediction_psi": 0.25,
+    "top_decile_gap": 0.047,
+    "model_age_days": 365
+  },
+  "threshold_provenance": {
+    "base_rate_relative": "90th percentile of year-on-year relative change, Oklahoma FY2017-FY2021 (drift.json D1)",
+    "prediction_psi": "conventional 0.25; measured at 0.003 with nothing wrong (audit2.json S-2)",
+    "top_decile_gap": "the over-statement one year of staleness produces (drift.json, decay by model age)",
+    "model_age_days": "AUC falls 0.833 to 0.698 over one year and then flattens (drift.json D3)"
+  },
+  "design": "One model trained on FY2017 and walked forward without retraining, which is what a deployed model does if nobody intervenes. Each year asks the monitor what it would have said at the time.",
+  "trained_on_fiscal_year": 2018,
+  "excluded_from_walk": {
+    "2017": "left edge of the history window; new-payee share 1.0 (A2, D5)"
+  },
+  "calibration_rate": 0.1171,
+  "runs": [
+    {
+      "as_of": "2018-06-30",
+      "n_scored": 48000,
+      "status": "ok",
+      "alarms": [],
+      "checks": [
+        {
+          "name": "base_rate_vs_calibration",
+          "value": 0.0202,
+          "threshold": 0.119,
+          "status": "ok",
+          "reading": "observed 0.119 against 0.117 calibrated (+2.0% relative)",
+          "provenance": "90th percentile of year-on-year relative change, Oklahoma FY2017-FY2021 (drift.json D1)",
+          "informational": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.0004,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "scores sit where they did",
+          "provenance": "conventional 0.25; measured at 0.003 with nothing wrong (audit2.json S-2)",
+          "informational": false
+        },
+        {
+          "name": "top_decile_calibration",
+          "value": 0.0082,
+          "threshold": 0.047,
+          "status": "ok",
+          "reading": "top decile predicts 0.492, observes 0.484",
+          "provenance": "the over-statement one year of staleness produces (drift.json, decay by model age)",
+          "informational": false
+        },
+        {
+          "name": "model_age_days",
+          "value": 0.0,
+          "threshold": 365.0,
+          "status": "ok",
+          "reading": "trained 2018-06-30, 0 days old",
+          "provenance": "AUC falls 0.833 to 0.698 over one year and then flattens (drift.json D3)",
+          "informational": false
+        },
+        {
+          "name": "feature_psi[payee]:ve_late_rate",
+          "value": 0.0004,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[payee]:ve_mean_days",
+          "value": 0.0004,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[payee]:ve_n",
+          "value": 0.0005,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_late_rate",
+          "value": 0.0001,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_mean_days",
+          "value": 0.0005,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_n",
+          "value": 0.0005,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        }
+      ],
+      "fiscal_year": 2018,
+      "auc": 0.8143,
+      "observed_base_rate": 0.1194
+    },
+    {
+      "as_of": "2019-06-30",
+      "n_scored": 120000,
+      "status": "alarm",
+      "alarms": [
+        "top_decile_calibration",
+        "model_age_days"
+      ],
+      "checks": [
+        {
+          "name": "base_rate_vs_calibration",
+          "value": 0.1103,
+          "threshold": 0.119,
+          "status": "warn",
+          "reading": "observed 0.130 against 0.117 calibrated (+11.0% relative)",
+          "provenance": "90th percentile of year-on-year relative change, Oklahoma FY2017-FY2021 (drift.json D1)",
+          "informational": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.2129,
+          "threshold": 0.25,
+          "status": "warn",
+          "reading": "scores sit where they did",
+          "provenance": "conventional 0.25; measured at 0.003 with nothing wrong (audit2.json S-2)",
+          "informational": false
+        },
+        {
+          "name": "top_decile_calibration",
+          "value": 0.0855,
+          "threshold": 0.047,
+          "status": "alarm",
+          "reading": "top decile predicts 0.435, observes 0.350",
+          "provenance": "the over-statement one year of staleness produces (drift.json, decay by model age)",
+          "informational": false
+        },
+        {
+          "name": "model_age_days",
+          "value": 365.0,
+          "threshold": 365.0,
+          "status": "alarm",
+          "reading": "trained 2018-06-30, 365 days old",
+          "provenance": "AUC falls 0.833 to 0.698 over one year and then flattens (drift.json D3)",
+          "informational": false
+        },
+        {
+          "name": "feature_psi[payee]:ve_late_rate",
+          "value": 0.0097,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[payee]:ve_mean_days",
+          "value": 0.0119,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[payee]:ve_n",
+          "value": 0.0415,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_late_rate",
+          "value": 0.3159,
+          "threshold": 0.25,
+          "status": "alarm",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_mean_days",
+          "value": 0.238,
+          "threshold": 0.25,
+          "status": "warn",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_n",
+          "value": 0.9544,
+          "threshold": 0.25,
+          "status": "alarm",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        }
+      ],
+      "fiscal_year": 2019,
+      "auc": 0.7124,
+      "observed_base_rate": 0.13
+    },
+    {
+      "as_of": "2020-06-30",
+      "n_scored": 120000,
+      "status": "alarm",
+      "alarms": [
+        "base_rate_vs_calibration",
+        "top_decile_calibration",
+        "model_age_days"
+      ],
+      "checks": [
+        {
+          "name": "base_rate_vs_calibration",
+          "value": 0.2334,
+          "threshold": 0.119,
+          "status": "alarm",
+          "reading": "observed 0.144 against 0.117 calibrated (+23.3% relative)",
+          "provenance": "90th percentile of year-on-year relative change, Oklahoma FY2017-FY2021 (drift.json D1)",
+          "informational": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.1902,
+          "threshold": 0.25,
+          "status": "warn",
+          "reading": "scores sit where they did",
+          "provenance": "conventional 0.25; measured at 0.003 with nothing wrong (audit2.json S-2)",
+          "informational": false
+        },
+        {
+          "name": "top_decile_calibration",
+          "value": 0.155,
+          "threshold": 0.047,
+          "status": "alarm",
+          "reading": "top decile predicts 0.542, observes 0.388",
+          "provenance": "the over-statement one year of staleness produces (drift.json, decay by model age)",
+          "informational": false
+        },
+        {
+          "name": "model_age_days",
+          "value": 731.0,
+          "threshold": 365.0,
+          "status": "alarm",
+          "reading": "trained 2018-06-30, 731 days old",
+          "provenance": "AUC falls 0.833 to 0.698 over one year and then flattens (drift.json D3)",
+          "informational": false
+        },
+        {
+          "name": "feature_psi[payee]:ve_late_rate",
+          "value": 0.04,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[payee]:ve_mean_days",
+          "value": 0.0207,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[payee]:ve_n",
+          "value": 0.1103,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_late_rate",
+          "value": 0.7871,
+          "threshold": 0.25,
+          "status": "alarm",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_mean_days",
+          "value": 0.4342,
+          "threshold": 0.25,
+          "status": "alarm",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_n",
+          "value": 1.3974,
+          "threshold": 0.25,
+          "status": "alarm",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        }
+      ],
+      "fiscal_year": 2020,
+      "auc": 0.713,
+      "observed_base_rate": 0.1444
+    },
+    {
+      "as_of": "2021-06-30",
+      "n_scored": 120000,
+      "status": "alarm",
+      "alarms": [
+        "base_rate_vs_calibration",
+        "top_decile_calibration",
+        "model_age_days"
+      ],
+      "checks": [
+        {
+          "name": "base_rate_vs_calibration",
+          "value": 0.2392,
+          "threshold": 0.119,
+          "status": "alarm",
+          "reading": "observed 0.145 against 0.117 calibrated (+23.9% relative)",
+          "provenance": "90th percentile of year-on-year relative change, Oklahoma FY2017-FY2021 (drift.json D1)",
+          "informational": false
+        },
+        {
+          "name": "prediction_psi",
+          "value": 0.1971,
+          "threshold": 0.25,
+          "status": "warn",
+          "reading": "scores sit where they did",
+          "provenance": "conventional 0.25; measured at 0.003 with nothing wrong (audit2.json S-2)",
+          "informational": false
+        },
+        {
+          "name": "top_decile_calibration",
+          "value": 0.1781,
+          "threshold": 0.047,
+          "status": "alarm",
+          "reading": "top decile predicts 0.534, observes 0.356",
+          "provenance": "the over-statement one year of staleness produces (drift.json, decay by model age)",
+          "informational": false
+        },
+        {
+          "name": "model_age_days",
+          "value": 1096.0,
+          "threshold": 365.0,
+          "status": "alarm",
+          "reading": "trained 2018-06-30, 1096 days old",
+          "provenance": "AUC falls 0.833 to 0.698 over one year and then flattens (drift.json D3)",
+          "informational": false
+        },
+        {
+          "name": "feature_psi[payee]:ve_late_rate",
+          "value": 0.0801,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[payee]:ve_mean_days",
+          "value": 0.03,
+          "threshold": 0.25,
+          "status": "ok",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[payee]:ve_n",
+          "value": 0.1753,
+          "threshold": 0.25,
+          "status": "warn",
+          "reading": "payee features are a real check since the withheld-payee fix (D-1)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_late_rate",
+          "value": 0.9823,
+          "threshold": 0.25,
+          "status": "alarm",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_mean_days",
+          "value": 0.637,
+          "threshold": 0.25,
+          "status": "alarm",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        },
+        {
+          "name": "feature_psi[agency]:ag_n",
+          "value": 1.3554,
+          "threshold": 0.25,
+          "status": "alarm",
+          "reading": "expected to move: agency late rates are year-specific (A2, D8)",
+          "provenance": "",
+          "informational": true
+        }
+      ],
+      "fiscal_year": 2021,
+      "auc": 0.6865,
+      "observed_base_rate": 0.1451
+    }
+  ],
+  "self_check": {
+    "quiet_in_the_training_year": true,
+    "base_rate_alarm_years": [
+      2020,
+      2021
+    ],
+    "calibration_alarm_years": [
+      2019,
+      2020,
+      2021
+    ],
+    "staleness_alarm_from": 2019,
+    "reading": "the monitor is quiet on the year it was calibrated and raises the base-rate check in FY2020, FY2021, which is where phase A2 measured the rate moving"
+  },
+  "runtime_s": 270.2
+}

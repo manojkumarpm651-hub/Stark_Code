@@ -18,6 +18,7 @@ environment at `../Dependencies/.venv`.
 | Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx | `docs/build_roadmap_01.py` | `reports/b2b7/roadmap.json`; change record from git, 10 steps, data audit |
 | Timeline-01-What-Happened-When.docx | `docs/build_timeline_01.py` | `reports/b2b7/timeline.json`; 21 dated events, dates checked against git |
 | Roadmap-02-Execution-Plan.docx | `docs/build_roadmap_02.py` | `reports/b2b7/plan.json`; schedules roadmap.json's steps — 2 tracks, 3 gates, a no-partner branch |
+| Runbook-01-Monitoring-and-Retraining.docx | `docs/build_runbook_01.py` | `reports/b2b7/monitor.json`; the five checks, what to do when each fires, and the CI guard |
 
 One command runs every stage in order and stops at the first failure (about 10 minutes):
 
@@ -60,7 +61,7 @@ Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.cs
 ../Dependencies/.venv/Scripts/python.exe -m pytest -q
 ```
 
-49 test functions, 77 collected.
+75 test functions, 105 collected.
 
 | Suite | Collected | What it guards |
 |---|---|---|
@@ -70,7 +71,10 @@ Outputs: `reports/b2b7/solution.json`, `reports/b2b7/solution/worklist_<date>.cs
 | `test_data_contracts.py` | 5 | The real files load and validate — including that no payer key holds over 5 % of invoices, which is how the withheld-payee defect stays fixed. Skipped without the raw data |
 | `test_solution.py` | 11 | Model, work-list and calibration invariants, including the regression test for Audit 02's F-1: induce a base-rate shift, assert both repairs shrink the over-statement |
 | `test_audit2.py` | 7 | Audit 02's register is internally consistent, and the experimental feature behind S-1 is leak-free — a negative result is only worth reporting if the thing that produced it was built correctly |
-| `test_docs_build.py` | 10 | Every document builds from the current JSON. Skipped without the reports |
+| `test_ci_fixture.py` | 7 | **Runs in CI** — the real-data path on a committed 1 MB fixture: loader contract, known-at-time property, withheld-payee invariant, and a two-sided metric band (a floor catches regression, a ceiling catches a leaked label) |
+| `test_monitoring.py` | 11 | Each monitor check fires when it should *and stays quiet when it should not*; every actionable threshold must cite a measurement |
+| `test_ok_series.py` | 9 | The FY2017–FY2021 harmonisation. Skipped without the series CSVs |
+| `test_docs_build.py` | 11 | Every document builds from the current JSON. Skipped without the reports |
 
 `.github/workflows/ci.yml` runs lint, format and both suites on Ubuntu and Windows — but note
 Audit 02, S-3: none of the five real-data contract tests runs there, because the raw data is
@@ -91,6 +95,7 @@ Project Shironeko/
 │   ├── data/         loaders.py (validated, cached) and schemas.py (pandera)
 │   ├── features/     history.py (register-style) and ledger.py (due-date ledgers): known-at-time features
 │   ├── models/       late_payment.py (calibrated classifier + days-late regressor + explanations), worklist.py
+│   ├── monitoring.py five per-retrain checks, thresholds loaded from the drift analysis
 │   └── synth/        ledger.py: calibrated synthetic B2B ledger
 ├── evidence/         proof of the data: checksums, column profiles, licensed extracts
 ├── models/           serialised models, regenerable

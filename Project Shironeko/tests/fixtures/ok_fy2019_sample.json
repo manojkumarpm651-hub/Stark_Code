@@ -1,0 +1,38 @@
+{
+  "generated": "2026-10-03",
+  "what": "A real-data fixture so CI exercises the loader, feature and model path rather than only synthetic data (Audit 02, S-3).",
+  "derived_from": "State of Oklahoma vendor payments FY2019, via shironeko.data.loaders.load_ok",
+  "attribution": "State of Oklahoma vendor payments, Office of Management and Enterprise Services, licensed Creative Commons Attribution.",
+  "anonymisation": "Payee, agency and account identifiers are salted sha256 hashes truncated to 10 characters. No payee name is committed. Dates, amounts and the withheld-payee flag are unchanged, because the label and every rate depend on them.",
+  "window": {
+    "from": "2018-10-01",
+    "to": "2019-03-31"
+  },
+  "rows": 67820,
+  "payees": 2500,
+  "agencies": 154,
+  "withheld_payee_share": 0.33,
+  "late45_rate": 0.127,
+  "late30_rate": 0.2368,
+  "days_median": 14.0,
+  "inv_dt_range": [
+    "2018-10-01",
+    "2019-03-31"
+  ],
+  "bytes": 1013604,
+  "sha256": "24d21670c050a86b6070dc1b816a3dc129b4fb46467fbebb2c37fc320bba5ffc",
+  "columns": [
+    "acct",
+    "agency",
+    "amt",
+    "days",
+    "inv_dt",
+    "late30",
+    "late45",
+    "n_lines",
+    "pay_dt",
+    "vendor",
+    "vendor_masked"
+  ],
+  "rebuild": "Dependencies/.venv/Scripts/python.exe \"Project Shironeko/scripts/build_ci_fixture.py\""
+}
