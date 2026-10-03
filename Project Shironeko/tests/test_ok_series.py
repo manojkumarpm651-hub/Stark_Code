@@ -14,8 +14,14 @@ import pytest
 from shironeko.paths import INTERIM_DATA, RAW_DATA
 
 SERIES = RAW_DATA / "b2b7" / "us_ap_series"
-HAVE_SERIES = (SERIES / "MANIFEST.json").exists()
-pytestmark = pytest.mark.skipif(not HAVE_SERIES, reason="Oklahoma back-series not downloaded")
+# Guard on the DATA, not the manifest. The manifest is committed -- it is the provenance record
+# for 28 checksums -- so testing for it would make CI believe 2.18 GB of git-ignored CSV was
+# present and then fail inside pandas. The same mistake in reverse as Audit 02's S-3.
+HAVE_SERIES = any(SERIES.glob("ok-fy*.csv"))
+pytestmark = pytest.mark.skipif(
+    not HAVE_SERIES,
+    reason="back-series CSVs not downloaded; the manifest alone is not enough",
+)
 
 
 @pytest.fixture(scope="module")
