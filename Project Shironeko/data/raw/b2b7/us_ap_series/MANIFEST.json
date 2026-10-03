@@ -1,0 +1,370 @@
+{
+  "generated": "2026-10-03",
+  "name": "State of Oklahoma Vendor Payments, fiscal-year back-series",
+  "publisher": "Oklahoma Office of Management and Enterprise Services",
+  "landing": "https://data.ok.gov/dataset?q=vendor+payments",
+  "licence": "Creative Commons Attribution. Attribute: State of Oklahoma vendor payments, Office of Management and Enterprise Services.",
+  "fiscal_years_downloaded": [
+    2017,
+    2018,
+    2020,
+    2021,
+    2022
+  ],
+  "fiscal_years_already_held": {
+    "2019": "data/raw/b2b7/us_ap/ -- acquired 18 September 2026, in the main manifest"
+  },
+  "fiscal_years_excluded": {
+    "2022": "downloaded, then excluded on inspection. Three of its twelve months are partial stubs (October 1,385 rows, November 1,244, December 2,236, against 58,000-82,000 for the other months), and one -- month 06, December 2021 -- is a differently generated export: title-case column names, a UTF-8 BOM, ISO-8601 invoice and payment dates alongside MM/DD/YYYY cancellation dates, and exactly 200,000 rows, which is an export cap rather than a month. Reading it needs a third layout that nothing else in the series uses. The files are kept on disk as evidence; the loader does not read them.",
+    "2023": "partial publication: about 2 % of FY2019 monthly volume",
+    "2024": "partial publication: about 6 % of FY2019 monthly volume",
+    "2025": "no licence stated on the package",
+    "2026": "no licence stated on the package",
+    "2027": "no licence stated on the package"
+  },
+  "comparable_span": "FY2017-FY2021, five fiscal years",
+  "comparable_years": [
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+  ],
+  "layouts": {
+    "quarterly_29col": {
+      "years": [
+        "2017",
+        "2018",
+        "2019"
+      ],
+      "columns": 29,
+      "agency_key": "BUSINESS_UNIT",
+      "vendor_column": "NAME1",
+      "invoice_date_column": "TO_CHAR(A.INVOICE_DT,'DD-MON-YYYY')",
+      "date_format": "DD-MON-YYYY"
+    },
+    "wide_51col": {
+      "years": [
+        "2020",
+        "2021",
+        "2022"
+      ],
+      "columns": 51,
+      "agency_key": "AGENCYNBR",
+      "vendor_column": "VENDOR_NAME",
+      "invoice_date_column": "INVOICE_DT",
+      "date_format": "MM/DD/YYYY"
+    }
+  },
+  "bytes": 2175223421,
+  "files": [
+    {
+      "fiscal_year": 2017,
+      "file": "ok-fy2017-01.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2017 Q1",
+      "url": "https://data.ok.gov/dataset/5ffe1582-6389-40e6-b6d9-48d55c7fb595/resource/02bd0d53-55cd-4848-86c3-aa69a022ae6f/download/state-of-oklahoma-vendor-payments-fy2017-q1.csv",
+      "bytes": 105916293,
+      "expected_bytes": 105916293,
+      "sha256": "01280f5912286280d8dc4fdfb3d3246789b4756d4c5c80faa09975b0831cded8",
+      "layout": "quarterly_29col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2017,
+      "file": "ok-fy2017-02.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2017 Q2",
+      "url": "https://data.ok.gov/dataset/5ffe1582-6389-40e6-b6d9-48d55c7fb595/resource/03d3ee59-a1df-43fd-8e64-07963a6fdfff/download/state-of-oklahoma-vendor-payments-fy2017-q2.csv",
+      "bytes": 103535226,
+      "expected_bytes": 103535226,
+      "sha256": "99782d23e96907a91fcf7256af90c6b354ec04492995ad7f72dc78bcf1bf36fb",
+      "layout": "quarterly_29col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2017,
+      "file": "ok-fy2017-03.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2017 Q3",
+      "url": "https://data.ok.gov/dataset/5ffe1582-6389-40e6-b6d9-48d55c7fb595/resource/8c829767-1488-44d1-a4d9-e645e072d22f/download/state-of-oklahoma-vendor-payments-fy2017-q3.csv",
+      "bytes": 105144840,
+      "expected_bytes": 105144840,
+      "sha256": "0fa19ec5d501bb9ee6a310ba2e9d73dea458711c9060bc944779b84000533353",
+      "layout": "quarterly_29col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2017,
+      "file": "ok-fy2017-04.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2017 Q4",
+      "url": "https://data.ok.gov/dataset/5ffe1582-6389-40e6-b6d9-48d55c7fb595/resource/f463cb59-8545-479f-8b73-af70654061c7/download/state-of-oklahoma-vendor-payments-fy2017-q4.csv",
+      "bytes": 107755949,
+      "expected_bytes": 107755949,
+      "sha256": "bb0ca6059dde0eef9d1fb59d2f399f1e6e3416847288baa53db924c0ce5fed69",
+      "layout": "quarterly_29col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2018,
+      "file": "ok-fy2018-01.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2018 Q1",
+      "url": "https://data.ok.gov/dataset/976c2032-c70a-40d5-bdce-aa2fb08a88c4/resource/3deb1b89-7399-44df-90bc-8228a0dafd12/download/state-of-oklahoma-vendor-payments-fy2018-q1.csv",
+      "bytes": 101454409,
+      "expected_bytes": 101454409,
+      "sha256": "b3f2acd1361abe5400854c33d601e4aac6729b7c21a3256fdadaaf4b5eb7dd51",
+      "layout": "quarterly_29col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2018,
+      "file": "ok-fy2018-02.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2018 Q2",
+      "url": "https://data.ok.gov/dataset/976c2032-c70a-40d5-bdce-aa2fb08a88c4/resource/79d4b5fd-69f5-458d-949c-23d1f5b2ac83/download/state-of-oklahoma-vendor-payments-fy2018-q2.csv",
+      "bytes": 102658017,
+      "expected_bytes": 102658017,
+      "sha256": "e778cd80d11b4dc9c129906127475b7aa34307eab6f5fb42881c722924c6e5b6",
+      "layout": "quarterly_29col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2018,
+      "file": "ok-fy2018-03.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2018 Q3",
+      "url": "https://data.ok.gov/dataset/976c2032-c70a-40d5-bdce-aa2fb08a88c4/resource/7a275e08-e2d8-474f-8e92-408f101f4606/download/state-of-oklahoma-vendor-payments-fy2018-q3.csv",
+      "bytes": 100126641,
+      "expected_bytes": 100126641,
+      "sha256": "6c361332f7d55852ddd1946a2fcc457b5a536cf5fa80873620e777d2f65866e1",
+      "layout": "quarterly_29col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2018,
+      "file": "ok-fy2018-04.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2018 Q4",
+      "url": "https://data.ok.gov/dataset/976c2032-c70a-40d5-bdce-aa2fb08a88c4/resource/514b4252-6ca5-4a65-bfcc-a37f8f435a27/download/state-of-oklahoma-vendor-payments-fy2018-q4.csv",
+      "bytes": 106795454,
+      "expected_bytes": 106795454,
+      "sha256": "93f577da7796d82e44e9f00621d17a179def4a286337d58a8fa5881f13e4365f",
+      "layout": "quarterly_29col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2020,
+      "file": "ok-fy2020-01.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2020Q1.csv",
+      "url": "https://data.ok.gov/dataset/13ef5ae2-814c-42b0-a796-736f760bbd77/resource/3e65b38d-c42c-432e-9a30-da4bd3f5532a/download/vendor_public_2020q1.csv",
+      "bytes": 148261522,
+      "expected_bytes": 148261522,
+      "sha256": "3f75f915a7ac1ca5402775e5f2745a288c491bdaae4701fb318af5861a3fbcf9",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2020,
+      "file": "ok-fy2020-02.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2020Q2.csv",
+      "url": "https://data.ok.gov/dataset/13ef5ae2-814c-42b0-a796-736f760bbd77/resource/90e5895b-6175-4542-9904-ae2eadc4539d/download/vendor_public_2020q2.csv",
+      "bytes": 154965150,
+      "expected_bytes": 154965150,
+      "sha256": "880638b072a7b457520f2002c7882c82c413f0283f5b0e47dbe7942f7c9e685f",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2020,
+      "file": "ok-fy2020-03.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2020Q3.csv",
+      "url": "https://data.ok.gov/dataset/13ef5ae2-814c-42b0-a796-736f760bbd77/resource/63653ab3-c138-4951-8d16-694aa51632bf/download/vendor_public_2020q3.csv",
+      "bytes": 146830368,
+      "expected_bytes": 146830368,
+      "sha256": "d13ae65020b245940fed979575350a1a8702e12ede6513cd636aa65c3c2dd26a",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2020,
+      "file": "ok-fy2020-04.csv",
+      "source_name": "State of Oklahoma Vendor Payments FY2020Q4.csv",
+      "url": "https://data.ok.gov/dataset/13ef5ae2-814c-42b0-a796-736f760bbd77/resource/f34182c7-6536-4236-aaed-d67b49532e0b/download/vendor_public_2020q4.csv",
+      "bytes": 110987614,
+      "expected_bytes": 110987614,
+      "sha256": "967978dce1e41da7d3020333b9b407974c7545c9d38c151066c1d3bbd8bf4826",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2021,
+      "file": "ok-fy2021-01.csv",
+      "source_name": "Vendors_Public_2021q1.csv",
+      "url": "https://data.ok.gov/dataset/d58f70a8-1885-418b-8d6c-02bb38f5c1c2/resource/449f837d-d576-49af-8f6d-3a69e5289964/download/vendors_public_2021q1.csv",
+      "bytes": 113750289,
+      "expected_bytes": 113750289,
+      "sha256": "8cfc61174aec30f961d27706aeff193a2f760d46a425ff2dca8e0d12a6df0deb",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2021,
+      "file": "ok-fy2021-02.csv",
+      "source_name": "Vendors_public_2021q2.csv",
+      "url": "https://data.ok.gov/dataset/d58f70a8-1885-418b-8d6c-02bb38f5c1c2/resource/82ff6145-7791-4b89-a14e-032c56d7f5c6/download/vendors_public_2021q2.csv",
+      "bytes": 121956064,
+      "expected_bytes": 121956064,
+      "sha256": "22b5b0b77f2b07e6fb4209fc68c130c1c1ce4dc0a35ebcb63d699cfa32040e2f",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2021,
+      "file": "ok-fy2021-03.csv",
+      "source_name": "Vendors_Public_2021q3.csv",
+      "url": "https://data.ok.gov/dataset/d58f70a8-1885-418b-8d6c-02bb38f5c1c2/resource/a0e66732-2da7-440f-a6fb-fae0d19bf2d6/download/vendors_public_2021q3.csv",
+      "bytes": 119735709,
+      "expected_bytes": 119735709,
+      "sha256": "5f00e816ecf504f47be57dddbff2bab0a2db5a92d8a1a062c9de23fafc901174",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2021,
+      "file": "ok-fy2021-04.csv",
+      "source_name": "Vendors_Public_2021q4.csv",
+      "url": "https://data.ok.gov/dataset/d58f70a8-1885-418b-8d6c-02bb38f5c1c2/resource/038c9118-fa1e-4759-84f1-50dffcedb163/download/vendors_public_2021q4.csv",
+      "bytes": 115017048,
+      "expected_bytes": 115017048,
+      "sha256": "f4ecbe714b0a4e9e64b430795b607f402c19b90872ea7b33b4141460fe9c536d",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-01.csv",
+      "source_name": "Vendors_Public_202107.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/122e5791-08f7-4910-a133-c6447b0d3a3e/download/vendors_public_202107.csv",
+      "bytes": 38417049,
+      "expected_bytes": 38417049,
+      "sha256": "5477d0718f31ce732e33b459de041347eea0f74e38cedb878c86544e224a7474",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-02.csv",
+      "source_name": "Vendors_Public_202108.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/d7470a9b-5def-407d-9593-d7dfd2b8a1df/download/vendors_public_202108-09-08-2021-042542588-success.csv",
+      "bytes": 33229955,
+      "expected_bytes": 33229955,
+      "sha256": "018bf9ba835cb4104507ab349317fcb4502d045306ee66c94820f54a8dea4144",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-03.csv",
+      "source_name": "Vendors_Public_202109.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/4c44185f-2d13-4c59-a1ff-7e7d922ba2ce/download/vendors_public_202109.csv",
+      "bytes": 29336575,
+      "expected_bytes": 29336575,
+      "sha256": "9924813da93d1ec1514ce9be1b5d6cefdf8dae02ae21c61fe7c2fcfe38c61aa4",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-04.csv",
+      "source_name": "Vendors_Public_202110.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/6b9735fd-f83b-4728-9a65-0546dcab8a06/download/vendors_public_202110-11-02-2021-042136179-success.csv",
+      "bytes": 26498806,
+      "expected_bytes": 26498806,
+      "sha256": "69bbf0bd15286ad0d11246c516a3a0b9a926309a3d96e98a664b87b51b9bf329",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-05.csv",
+      "source_name": "Vendors_Public_202111.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/e5a9043b-28e0-4f97-a44c-f43421f34943/download/vendors_public_202111-12-07-2021-052244918-success.csv",
+      "bytes": 28365277,
+      "expected_bytes": 28365277,
+      "sha256": "9a1d845926daa4b64d31c927c79d54c6331460fc281e01aa41e868b6a0d1e8b5",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-06.csv",
+      "source_name": "Vendors_Public_202112.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/5bcdc16b-dbf5-45f3-b9a7-c323373c65b0/download/vendor_public_2021120.csv",
+      "bytes": 44147171,
+      "expected_bytes": 44147171,
+      "sha256": "245ef954dba74931e0c68b161c59200e2292fbe7d3d5d21caae6ba224eef6d66",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-07.csv",
+      "source_name": "Vendors_Public_202201.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/a73b7ae9-a805-459f-a70e-59313b61a5ec/download/vendor_public_202201.csv",
+      "bytes": 40094365,
+      "expected_bytes": 40094365,
+      "sha256": "0336d021b76a83db0233e11b1d9c46e243051848f427ac6cf723dd234cb2304b",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-08.csv",
+      "source_name": "Vendors_Public_202202.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/723d3e86-3f1f-4e17-8661-88469d5b74a5/download/vendor_public_202202.csv",
+      "bytes": 29102622,
+      "expected_bytes": 29102622,
+      "sha256": "b6c771f9e1348a65a267f53ae4aace104fa6499381b7d1e55d28a0b76309fb1e",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-09.csv",
+      "source_name": "Vendors_Public_202203.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/1e3f8b36-ee03-4543-80c2-0a9eb0bee84f/download/vendors_public_202203.csv",
+      "bytes": 39340571,
+      "expected_bytes": 39340571,
+      "sha256": "8be41c69c712ae9fa0b75739c6f1e007c8255fbe3f1a9611346094c7bcddb7a1",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-10.csv",
+      "source_name": "Vendors_Public_202204.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/e200e95e-860c-406d-aaf4-328537d41b58/download/vendors_public_202204.csv",
+      "bytes": 506948,
+      "expected_bytes": 506948,
+      "sha256": "480efa42820c05675fbfe9e41f376214262d0bff31d417156f9812ffadf94363",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-11.csv",
+      "source_name": "Vendors_Public_202205.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/bf8eb379-f998-4553-9e04-1a9bf34f6b6e/download/vendors_public_202205.csv",
+      "bytes": 473653,
+      "expected_bytes": 473653,
+      "sha256": "3b80640c84460512078c7af4fd46b007ea09c8a3cbe74c2fd2001200f999fa9b",
+      "layout": "wide_51col",
+      "state": "already present"
+    },
+    {
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-12.csv",
+      "source_name": "Vendors_Public_202206.csv",
+      "url": "https://data.ok.gov/dataset/03beebd2-0b79-4d4b-a047-147cd30c2e2b/resource/1db31865-c1dc-493d-b72b-bd9b7d4a608b/download/vendors_public_202206.csv",
+      "bytes": 819836,
+      "expected_bytes": 819836,
+      "sha256": "bfd076136b67b1e029ebe1c8c1b0ed575401937b929ace7a082aec2263c68acc",
+      "layout": "wide_51col",
+      "state": "already present"
+    }
+  ]
+}

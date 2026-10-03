@@ -1,0 +1,399 @@
+{
+  "per_year": [
+    {
+      "fiscal_year": 2017,
+      "invoices": 915914,
+      "payees": 74671,
+      "withheld_payee_share": 0.3741,
+      "late45_rate": 0.1195,
+      "late30_rate": 0.2197,
+      "days_median": 14.0,
+      "days_p90": 50.0,
+      "amt_median": 283.22,
+      "value_total": 7922848869.0
+    },
+    {
+      "fiscal_year": 2018,
+      "invoices": 889295,
+      "payees": 74352,
+      "withheld_payee_share": 0.3687,
+      "late45_rate": 0.1184,
+      "late30_rate": 0.2268,
+      "days_median": 14.0,
+      "days_p90": 50.0,
+      "amt_median": 282.69,
+      "value_total": 7732755548.0
+    },
+    {
+      "fiscal_year": 2019,
+      "invoices": 852604,
+      "payees": 61257,
+      "withheld_payee_share": 0.3133,
+      "late45_rate": 0.1291,
+      "late30_rate": 0.2406,
+      "days_median": 14.0,
+      "days_p90": 53.0,
+      "amt_median": 289.8,
+      "value_total": 7799241714.0
+    },
+    {
+      "fiscal_year": 2020,
+      "invoices": 801991,
+      "payees": 57946,
+      "withheld_payee_share": 0.3157,
+      "late45_rate": 0.1461,
+      "late30_rate": 0.2567,
+      "days_median": 14.0,
+      "days_p90": 58.0,
+      "amt_median": 303.65,
+      "value_total": 8291032587.0
+    },
+    {
+      "fiscal_year": 2021,
+      "invoices": 730988,
+      "payees": 44737,
+      "withheld_payee_share": 0.3157,
+      "late45_rate": 0.1439,
+      "late30_rate": 0.2412,
+      "days_median": 13.0,
+      "days_p90": 59.0,
+      "amt_median": 344.89,
+      "value_total": 11417044791.0
+    }
+  ],
+  "drift": {
+    "late45_min": 0.1184,
+    "late45_max": 0.1461,
+    "late45_range_pts": 2.77,
+    "yoy_abs_change_pts": [
+      -0.11,
+      1.07,
+      1.7,
+      -0.22
+    ],
+    "yoy_relative_change": [
+      -0.009,
+      0.09,
+      0.132,
+      -0.015
+    ],
+    "mean_abs_yoy_pts": 0.78,
+    "max_abs_yoy_pts": 1.7,
+    "monotone": false,
+    "quarter_drop_measured_in_fy2019": 0.031000000000000014
+  },
+  "layout_boundary": {
+    "between": "FY2019 and FY2020",
+    "change_at_boundary_pts": 1.7,
+    "mean_change_elsewhere_pts": 0.47,
+    "max_change_elsewhere_pts": 1.07,
+    "boundary_is_an_outlier": true,
+    "reading": "the change across the layout boundary is larger than every other year-on-year move, so it cannot be separated from the publication change and must be reported as such"
+  },
+  "auc_matrix": [
+    {
+      "trained_on": 2017,
+      "2017": 0.81,
+      "2018": 0.686,
+      "2019": 0.688,
+      "2020": 0.696,
+      "2021": 0.685
+    },
+    {
+      "trained_on": 2018,
+      "2017": 0.68,
+      "2018": 0.82,
+      "2019": 0.71,
+      "2020": 0.713,
+      "2021": 0.695
+    },
+    {
+      "trained_on": 2019,
+      "2017": 0.524,
+      "2018": 0.633,
+      "2019": 0.832,
+      "2020": 0.708,
+      "2021": 0.677
+    },
+    {
+      "trained_on": 2020,
+      "2017": 0.563,
+      "2018": 0.665,
+      "2019": 0.652,
+      "2020": 0.835,
+      "2021": 0.687
+    },
+    {
+      "trained_on": 2021,
+      "2017": 0.539,
+      "2018": 0.692,
+      "2019": 0.671,
+      "2020": 0.634,
+      "2021": 0.866
+    }
+  ],
+  "top_decile_gap_matrix": [
+    {
+      "trained_on": 2017,
+      "2017": 0.015,
+      "2018": -0.045,
+      "2019": -0.059,
+      "2020": -0.059,
+      "2021": -0.044
+    },
+    {
+      "trained_on": 2018,
+      "2017": 0.757,
+      "2018": 0.001,
+      "2019": 0.067,
+      "2020": 0.125,
+      "2021": 0.182
+    },
+    {
+      "trained_on": 2019,
+      "2017": 0.221,
+      "2018": 0.739,
+      "2019": -0.012,
+      "2020": 0.07,
+      "2021": 0.103
+    },
+    {
+      "trained_on": 2020,
+      "2017": 0.2,
+      "2018": 0.542,
+      "2019": 0.71,
+      "2020": -0.023,
+      "2021": 0.095
+    },
+    {
+      "trained_on": 2021,
+      "2017": 0.217,
+      "2018": 0.164,
+      "2019": 0.319,
+      "2020": 0.714,
+      "2021": -0.04
+    }
+  ],
+  "decay_by_model_age_years": {
+    "auc": {
+      "0": {
+        "n": 5,
+        "mean_auc": 0.833
+      },
+      "1": {
+        "n": 4,
+        "mean_auc": 0.698
+      },
+      "2": {
+        "n": 3,
+        "mean_auc": 0.693
+      },
+      "3": {
+        "n": 2,
+        "mean_auc": 0.696
+      },
+      "4": {
+        "n": 1,
+        "mean_auc": 0.685
+      }
+    },
+    "top_decile_gap": {
+      "0": {
+        "n": 5,
+        "mean_gap": -0.012
+      },
+      "1": {
+        "n": 4,
+        "mean_gap": 0.047
+      },
+      "2": {
+        "n": 3,
+        "mean_gap": 0.056
+      },
+      "3": {
+        "n": 2,
+        "mean_gap": 0.061
+      },
+      "4": {
+        "n": 1,
+        "mean_gap": -0.044
+      }
+    }
+  },
+  "payer_turnover": [
+    {
+      "fiscal_year": 2017,
+      "payees": 74671,
+      "new_payees": 74671,
+      "new_payee_share_of_payees": 1.0,
+      "invoice_share_from_new_payees": 1.0,
+      "late45_rate_new_payees": 0.1356,
+      "late45_rate_returning": null
+    },
+    {
+      "fiscal_year": 2018,
+      "payees": 74352,
+      "new_payees": 39876,
+      "new_payee_share_of_payees": 0.536,
+      "invoice_share_from_new_payees": 0.129,
+      "late45_rate_new_payees": 0.129,
+      "late45_rate_returning": 0.1358
+    },
+    {
+      "fiscal_year": 2019,
+      "payees": 61257,
+      "new_payees": 24965,
+      "new_payee_share_of_payees": 0.408,
+      "invoice_share_from_new_payees": 0.139,
+      "late45_rate_new_payees": 0.151,
+      "late45_rate_returning": 0.1501
+    },
+    {
+      "fiscal_year": 2020,
+      "payees": 57946,
+      "new_payees": 20136,
+      "new_payee_share_of_payees": 0.347,
+      "invoice_share_from_new_payees": 0.101,
+      "late45_rate_new_payees": 0.1957,
+      "late45_rate_returning": 0.1713
+    },
+    {
+      "fiscal_year": 2021,
+      "payees": 44737,
+      "new_payees": 17288,
+      "new_payee_share_of_payees": 0.386,
+      "invoice_share_from_new_payees": 0.083,
+      "late45_rate_new_payees": 0.16,
+      "late45_rate_returning": 0.1745
+    }
+  ],
+  "recommendations": {
+    "base_rate_alert_relative": 0.119,
+    "base_rate_alert_basis": "the 90th percentile of observed year-on-year relative change over 4 transitions, floored at 10 %",
+    "recalibration_interval": "annual at the outside; the FY2019 within-year measurement showed a 23 % relative drop in one quarter, so a quarterly refresh on a matured cohort remains the right default and this series does not contradict it",
+    "retrain_interval_years": 1,
+    "retrain_basis": "mean AUC falls from 0.833 on the training year to 0.698 a year later",
+    "calibration_is_the_binding_constraint": true,
+    "calibration_basis": "top-decile over-statement goes from -0.012 in-year to 0.047 after one year, about 6 points, while AUC falls 14 points over the same step. Both degrade, and ranking degrades harder -- the opposite of the within-year pattern in F-1, where the order held and only the numbers were wrong"
+  },
+  "feature_design": {
+    "expanding_history": {
+      "in_year_auc": 0.833,
+      "one_year_later_auc": 0.698,
+      "auc_lost_after_one_year": 0.135,
+      "one_year_later_top_decile_gap": 0.046
+    },
+    "trailing_3_month_shrunk": {
+      "in_year_auc": 0.818,
+      "one_year_later_auc": 0.682,
+      "auc_lost_after_one_year": 0.136,
+      "one_year_later_top_decile_gap": 0.121
+    },
+    "auc_retained_better_by_trailing": -0.001,
+    "verdict": "trailing-window history transfers no better, so the expanding-window level is not the cause. D8 below isolates it to the agency features rather than to the world"
+  },
+  "what_decays": {
+    "by_feature_set": {
+      "exogenous_only": {
+        "in_year_auc": 0.602,
+        "one_year_later_auc": 0.549,
+        "auc_lost": 0.053
+      },
+      "exogenous_plus_agency": {
+        "in_year_auc": 0.784,
+        "one_year_later_auc": 0.59,
+        "auc_lost": 0.195
+      },
+      "exogenous_plus_payee": {
+        "in_year_auc": 0.751,
+        "one_year_later_auc": 0.697,
+        "auc_lost": 0.054
+      },
+      "everything": {
+        "in_year_auc": 0.833,
+        "one_year_later_auc": 0.698,
+        "auc_lost": 0.135
+      }
+    },
+    "identifier_overlap_between_adjacent_years": {
+      "agency": {
+        "FY2017->FY2018": 1.0,
+        "FY2018->FY2019": 1.0,
+        "FY2019->FY2020": 1.0,
+        "FY2020->FY2021": 1.0
+      },
+      "payee": {
+        "FY2017->FY2018": 0.871,
+        "FY2018->FY2019": 0.847,
+        "FY2019->FY2020": 0.884,
+        "FY2020->FY2021": 0.878
+      }
+    },
+    "agency_history_lost": 0.195,
+    "payee_history_lost": 0.054,
+    "reading": "payee history transfers across years and agency history does not. Agency features add about 18 AUC points within a year and about 4 a year later, while payee features add about 15 within a year and about 15 a year later. Agency identifiers are stable across every boundary including the layout change, so this is not a renamed key: agency-level late rates are genuinely year-specific. The project's premise -- that payer behaviour persists -- survives; the single-year headline does not transfer in full, because a large part of it rests on a within-year agency effect."
+  },
+  "cleaning": {
+    "2017": {
+      "payment_lines": 1239279,
+      "dropped_cancelled": 10905,
+      "dropped_missing_dates": 26592,
+      "dropped_nonpositive_amount": 47873,
+      "dropped_non_regular_voucher": 21905,
+      "payee_name_withheld": 429525,
+      "dropped_unrepresentable_inv_dt": 24,
+      "dropped_days_out_of_range": 3991,
+      "invoices_kept": 915914
+    },
+    "2018": {
+      "payment_lines": 1205366,
+      "dropped_cancelled": 10797,
+      "dropped_missing_dates": 29622,
+      "dropped_nonpositive_amount": 46762,
+      "dropped_non_regular_voucher": 23571,
+      "payee_name_withheld": 411924,
+      "dropped_unrepresentable_inv_dt": 13,
+      "dropped_days_out_of_range": 3784,
+      "invoices_kept": 889295
+    },
+    "2019": {
+      "payment_lines": 1172092,
+      "dropped_cancelled": 20095,
+      "dropped_missing_dates": 29154,
+      "dropped_nonpositive_amount": 43051,
+      "dropped_non_regular_voucher": 19492,
+      "payee_name_withheld": 313408,
+      "dropped_unrepresentable_inv_dt": 32,
+      "dropped_days_out_of_range": 3563,
+      "invoices_kept": 852604
+    },
+    "2020": {
+      "payment_lines": 1081702,
+      "dropped_cancelled": 3865,
+      "dropped_missing_dates": 18402,
+      "dropped_nonpositive_amount": 31642,
+      "dropped_non_regular_voucher": 17493,
+      "payee_name_withheld": 282454,
+      "dropped_unrepresentable_inv_dt": 27,
+      "dropped_days_out_of_range": 3000,
+      "invoices_kept": 801991
+    },
+    "2021": {
+      "payment_lines": 908303,
+      "dropped_cancelled": 3148,
+      "dropped_missing_dates": 13273,
+      "dropped_nonpositive_amount": 20939,
+      "dropped_non_regular_voucher": 12026,
+      "payee_name_withheld": 248428,
+      "dropped_unrepresentable_inv_dt": 16,
+      "dropped_days_out_of_range": 2737,
+      "invoices_kept": 730988
+    }
+  },
+  "runtime_s": 514.2,
+  "span": {
+    "first": 2017,
+    "last": 2021,
+    "years": 5
+  }
+}

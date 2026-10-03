@@ -98,5 +98,14 @@
         }
       ]
     }
+  },
+  "related": {
+    "us_ap_series": {
+      "path": "us_ap_series/MANIFEST.json",
+      "what": "Oklahoma vendor payments FY2017-FY2021, the comparable back-series acquired in Roadmap 02 phase A2",
+      "bytes": 2180000000,
+      "files": 28,
+      "note": "FY2019 is not duplicated there -- the series loader reads it from us_ap/. FY2022 was downloaded and then excluded; its files are kept as evidence."
+    }
   }
 }

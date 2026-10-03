@@ -29,6 +29,11 @@ Project Shironeko/data/raw/*
 Project Shironeko/data/raw/b2b7/*
 !Project Shironeko/data/raw/b2b7/README.md
 !Project Shironeko/data/raw/b2b7/MANIFEST.json
+# the back-series provenance: 28 checksums and the discovery record, not the 2.18 GB itself
+!Project Shironeko/data/raw/b2b7/us_ap_series/
+Project Shironeko/data/raw/b2b7/us_ap_series/*
+!Project Shironeko/data/raw/b2b7/us_ap_series/MANIFEST.json
+!Project Shironeko/data/raw/b2b7/us_ap_series/DISCOVERY.json
 Project Shironeko/data/interim/*
 !Project Shironeko/data/interim/.gitkeep
 Project Shironeko/data/processed/*

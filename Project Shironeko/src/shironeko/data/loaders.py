@@ -1,5 +1,5 @@
 # ruff: noqa: E501
-"""Loaders for the three B2B-7 datasets. Each returns a cleaned, schema-validated frame.
+"""Loaders for the B2B-7 datasets. Each returns a cleaned, schema-validated frame.
 
 The cleaning rules are the ones used in Feasibility 01 and Behaviour 01, moved here so the
 scripts and the tests share one definition. Every loader records how many rows it dropped
@@ -7,6 +7,9 @@ and why, in the frame's ``.attrs["cleaning"]`` dict.
 """
 
 from __future__ import annotations
+
+import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -224,6 +227,219 @@ def load_ok(validate: bool = True, use_cache: bool = True) -> tuple[int, pd.Data
     return n_lines, (OK_SCHEMA.validate(inv) if validate else inv)
 
 
+# ---------------------------------------------------------------- Oklahoma back-series (A2)
+
+# Two published layouts over FY2017-FY2022, mapped to the same columns. The differences are not
+# cosmetic: the agency key, the payee column, the invoice-date column and the date format all
+# change at FY2020, and a date read with the wrong format silently becomes NaT and the row is
+# silently dropped. Each layout therefore states its format explicitly and the loader asserts
+# that nothing was lost to parsing.
+OK_SERIES_LAYOUTS = {
+    "quarterly_29col": {
+        "years": (2017, 2018, 2019),
+        "date_format": "%d-%b-%Y",
+        "date_shape": r"^\d{1,2}-[A-Za-z]{3}-\d{4}$",
+        "rename": {
+            "TO_CHAR(A.INVOICE_DT,'DD-MON-YYYY')": "inv_dt",
+            "TO_CHAR(A.PYMNT_DT,'DD-MON-YYYY')": "pay_dt",
+            "TO_CHAR(A.CANCEL_DT,'DD-MON-YYYY')": "cancel_dt",
+            "OCP_AGNCY_NAME": "agency",
+            "NAME1": "vendor",
+            "PYMNT_AMT": "amt",
+            "VOUCHER_ID": "voucher",
+            "VOUCHER_STYLE": "style",
+            "ACCOUNT_DESCR": "acct",
+            "BUSINESS_UNIT": "bu",
+        },
+    },
+    "wide_51col": {
+        "years": (2020, 2021, 2022),
+        "date_format": "%m/%d/%Y",
+        "date_shape": r"^\d{1,2}/\d{1,2}/\d{4}$",
+        "rename": {
+            "INVOICE_DT": "inv_dt",
+            "PYMNT_DT": "pay_dt",
+            "CANCEL_DT": "cancel_dt",
+            "AGENCYNAME": "agency",
+            "VENDOR_NAME": "vendor",
+            "PYMNT_AMT": "amt",
+            "VOUCHER_ID": "voucher",
+            "VOUCHER_STYLE": "style",
+            "ACCTDESCR": "acct",
+            "AGENCYNBR": "bu",
+        },
+    },
+}
+
+
+def _ok_series_files() -> list[tuple[int, Path, str]]:
+    """(fiscal_year, path, layout) for every file in the series, FY2019 from its own folder."""
+    out: list[tuple[int, Path, str]] = []
+    series_man = RAW / "us_ap_series" / "MANIFEST.json"
+    if series_man.exists():
+        man = json.loads(series_man.read_text(encoding="utf-8"))
+        # only the comparable span. FY2022's files are held but three of its months are stubs
+        # and one is a capped export in a third format, so the manifest keeps it out.
+        keep = set(man.get("comparable_years") or [2017, 2018, 2019, 2020, 2021])
+        for f in man["files"]:
+            if int(f["fiscal_year"]) not in keep:
+                continue
+            out.append((int(f["fiscal_year"]), RAW / "us_ap_series" / f["file"], f["layout"]))
+    # FY2019 was acquired first and lives in the main raw folder; it is not downloaded twice
+    for q in (1, 2, 3, 4):
+        p = RAW / "us_ap" / f"ok-vendor-payments-fy2019-q{q}.csv"
+        if p.exists():
+            out.append((2019, p, "quarterly_29col"))
+    return sorted(out, key=lambda r: (r[0], r[1].name))
+
+
+def load_ok_series(validate: bool = True, use_cache: bool = True) -> pd.DataFrame:
+    """Oklahoma vendor payments FY2017-FY2021, one row per invoice, layouts harmonised.
+
+    Roadmap 02 phase A2. Five complete fiscal years rather than one, so base-rate drift can be
+    measured instead of assumed. The span is an output of inspecting the data, not a choice:
+
+      * FY2025-FY2027 carry no licence statement on the package.
+      * FY2023 and FY2024 hold about 2 % and 6 % of FY2019's monthly volume -- partial
+        publications, not a ninetyfold fall in a state's payment activity.
+      * FY2022 was downloaded and then excluded: three of its twelve months are stubs of
+        1,200-2,300 rows against 58,000-82,000 for the rest, and one month is a separately
+        generated export with title-case headers, a BOM, ISO-8601 dates and exactly 200,000
+        rows -- an export cap.
+
+    Every exclusion and its reason is in us_ap_series/MANIFEST.json.
+
+    Cleaning follows load_ok exactly, so a year in this series is comparable with the single
+    year that produced every earlier real-data result: cancelled vouchers, missing dates,
+    non-positive amounts and non-regular vouchers dropped, days-to-pay held to 0-365, and a
+    withheld payee name given its own key so no history forms across unrelated payees.
+
+    Returns a frame with fiscal_year plus the columns load_ok returns. Cached as
+    data/interim/ok_series.parquet, with a per-year cleaning ledger in ``.attrs["cleaning"]``.
+    """
+    cache = INTERIM_DATA / "ok_series.parquet"
+    if use_cache and cache.exists():
+        inv = pd.read_parquet(cache)
+        if {
+            "fiscal_year",
+            "agency",
+            "vendor",
+            "vendor_masked",
+            "inv_dt",
+            "pay_dt",
+            "amt",
+            "days",
+        }.issubset(inv.columns):
+            return OK_SCHEMA.validate(inv) if validate else inv
+
+    files = _ok_series_files()
+    if not files:
+        raise FileNotFoundError("no series files found; run scripts/ok_series_download.py first")
+    parts, ledger = [], {}
+    for fy, path, layout in files:
+        spec = OK_SERIES_LAYOUTS[layout]
+        ren = spec["rename"]
+        d = pd.read_csv(
+            path,
+            usecols=list(ren),
+            dtype=str,
+            low_memory=False,
+            encoding="latin-1",
+        ).rename(columns=ren)
+        for c in ("voucher", "bu", "vendor", "agency"):
+            d[c] = d[c].astype(str).str.strip()
+        pending_drops: dict[str, int] = {}
+        d["vendor_masked"] = d.vendor.str.upper().str.contains("PROTECTED", na=False)
+        m = d.vendor_masked
+        # The key carries the fiscal year because Oklahoma reuses voucher ids across years:
+        # without it, 11 pairs of unrelated withheld payees shared a key over FY2017-FY2021 and
+        # would have formed history across each other -- the D-1 defect in miniature, and only
+        # visible once there was more than one year to collide.
+        d.loc[m, "vendor"] = f"MASKED:{fy}:" + d.loc[m, "bu"] + ":" + d.loc[m, "voucher"]
+        for c in ("inv_dt", "pay_dt", "cancel_dt"):
+            raw = d[c].astype(str).str.strip().replace({"": None, "nan": None})
+            parsed = pd.to_datetime(raw, format=spec["date_format"], errors="coerce")
+            failed = raw.notna() & parsed.isna()
+            if failed.any():
+                # Two different things fail here and only one is an emergency. A value that does
+                # not even match the layout's shape means the layout map is wrong, and every row
+                # in the file is suspect -- raise. A value that matches the shape but will not
+                # parse is a source data-entry error outside the representable range: FY2017 Q1
+                # carries one invoice dated "06-Sep-0146". Drop those, and count them, because a
+                # silent NaT is how a row disappears without anyone noticing.
+                shaped = raw.where(failed).str.match(spec["date_shape"], na=False)
+                unshaped = int((failed & ~shaped).sum())
+                if unshaped:
+                    examples = raw[failed & ~shaped].head(3).tolist()
+                    raise ValueError(
+                        f"{path.name}: {unshaped} {c} values do not match the layout shape "
+                        f"{spec['date_shape']} (e.g. {examples}); the layout map is wrong and "
+                        "rows would have been dropped silently"
+                    )
+                ledger_key = f"dropped_unrepresentable_{c}"
+                pending_drops[ledger_key] = pending_drops.get(ledger_key, 0) + int(shaped.sum())
+            d[c] = parsed
+        d["amt"] = pd.to_numeric(d.amt, errors="coerce")
+        d["fiscal_year"] = fy
+        y = ledger.setdefault(
+            str(fy),
+            dict.fromkeys(
+                [
+                    "payment_lines",
+                    "dropped_cancelled",
+                    "dropped_missing_dates",
+                    "dropped_nonpositive_amount",
+                    "dropped_non_regular_voucher",
+                    "payee_name_withheld",
+                ],
+                0,
+            ),
+        )
+        y["payment_lines"] += len(d)
+        y["dropped_cancelled"] += int(d.cancel_dt.notna().sum())
+        y["dropped_missing_dates"] += int((d.inv_dt.isna() | d.pay_dt.isna()).sum())
+        y["dropped_nonpositive_amount"] += int((~(d.amt > 0)).sum())
+        y["dropped_non_regular_voucher"] += int((d["style"] != "REG").sum())
+        y["payee_name_withheld"] += int(d.vendor_masked.sum())
+        for k, n in pending_drops.items():
+            y[k] = y.get(k, 0) + n
+        parts.append(
+            d[
+                d.cancel_dt.isna()
+                & d.inv_dt.notna()
+                & d.pay_dt.notna()
+                & (d.amt > 0)
+                & (d["style"] == "REG")
+            ].drop(columns="cancel_dt")
+        )
+
+    df = pd.concat(parts, ignore_index=True)
+    inv = df.groupby(["fiscal_year", "bu", "voucher"], as_index=False).agg(
+        agency=("agency", "first"),
+        vendor=("vendor", "first"),
+        vendor_masked=("vendor_masked", "first"),
+        inv_dt=("inv_dt", "min"),
+        pay_dt=("pay_dt", "max"),
+        amt=("amt", "sum"),
+        acct=("acct", "first"),
+        n_lines=("amt", "size"),
+    )
+    inv["days"] = (inv.pay_dt - inv.inv_dt).dt.days
+    for fy, n in inv.loc[~inv.days.between(0, 365), "fiscal_year"].value_counts().items():
+        ledger[str(fy)]["dropped_days_out_of_range"] = int(n)
+    inv = inv[inv.days.between(0, 365)].copy()
+    inv["late30"] = (inv.days > 30).astype(int)
+    inv["late45"] = (inv.days > 45).astype(int)
+    for fy, n in inv.fiscal_year.value_counts().items():
+        ledger[str(fy)]["invoices_kept"] = int(n)
+    inv.attrs["cleaning"] = ledger
+    if validate:
+        inv = OK_SCHEMA.validate(inv)
+    INTERIM_DATA.mkdir(parents=True, exist_ok=True)
+    inv.to_parquet(cache, index=False)
+    return inv
+
+
 AU_XLSX = "19082026-Payment-Times-Reports-Register.xlsx"
 
 
@@ -330,4 +546,13 @@ def load_au(validate: bool = True, use_cache: bool = True) -> pd.DataFrame:
     return df
 
 
-__all__ = ["load_ibm", "load_uk", "load_ok", "load_au", "UK_RENAME", "OK_RENAME"]
+__all__ = [
+    "load_ibm",
+    "load_uk",
+    "load_ok",
+    "load_ok_series",
+    "load_au",
+    "UK_RENAME",
+    "OK_RENAME",
+    "OK_SERIES_LAYOUTS",
+]
