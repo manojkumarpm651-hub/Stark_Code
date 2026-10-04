@@ -174,11 +174,16 @@ def clauses() -> dict[int, dict[str, bool]]:
     }
 
 
-# why a step cannot be answered from this repository, where that is the case
+# Why a step cannot start. Kept apart from a step that could start and has been put off, because
+# the two answer different questions and conflating them made the register report no next phase
+# at all once phase A4 closed: A5 is a choice, not a blockage.
 BLOCKED = {
     1: "needs a partner ledger (gate G3), so the predicate is the absence of partner data",
     6: "needs a partner trial design agreed with the partner (gate G3)",
     7: "needs the partner to record contact events (gate G3)",
+}
+# Startable today, and deliberately not started.
+DEFERRED = {
     10: "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk",
 }
 
@@ -196,6 +201,7 @@ def step_status() -> dict[int, dict]:
             "unmet": [k for k, v in parts.items() if not v],
             "phase": PHASE_OF_STEP.get(sid),
             "blocked": BLOCKED.get(sid, ""),
+            "deferred": DEFERRED.get(sid, ""),
         }
     return out
 
@@ -220,6 +226,7 @@ def phase_status() -> dict[str, dict]:
             else ("part done" if any(s != "not done" for s in st) else "not done")
         )
         rec["blocked"] = all(BLOCKED.get(s) for s in rec["steps"])
+        rec["deferred"] = all(DEFERRED.get(s) for s in rec["steps"])
     return dict(sorted(phases.items()))
 
 
@@ -232,10 +239,21 @@ def summary() -> dict:
         "steps_not_done": sorted(s for s, v in steps.items() if v["status"] == "not done"),
         "phases_done": [p for p, v in phases.items() if v["status"] == "done"],
         "phases_open": [p for p, v in phases.items() if v["status"] != "done"],
+        "phases_blocked": [p for p, v in phases.items() if v["blocked"]],
+        "phases_deferred": [p for p, v in phases.items() if v.get("deferred")],
+        # the next phase that could actually be started: open, and not waiting on a partner
         "next_phase": next(
             (p for p, v in phases.items() if v["status"] != "done" and not v["blocked"]), None
         ),
     }
 
 
-__all__ = ["clauses", "step_status", "phase_status", "summary", "BLOCKED", "PHASE_OF_STEP"]
+__all__ = [
+    "clauses",
+    "step_status",
+    "phase_status",
+    "summary",
+    "BLOCKED",
+    "DEFERRED",
+    "PHASE_OF_STEP",
+]

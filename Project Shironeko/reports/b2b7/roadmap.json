@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-03",
+  "generated": "2026-10-04",
   "history": [
     {
       "commit": "00d2fae",
@@ -122,6 +122,14 @@
       "files_changed": 14,
       "insertions": 1866,
       "deletions": 3
+    },
+    {
+      "commit": "0e75961",
+      "date": "2026-10-03",
+      "subject": "Audit 03: the registers had stopped telling the truth, so status is now measured",
+      "files_changed": 36,
+      "insertions": 4361,
+      "deletions": 104
     }
   ],
   "corrections": [
@@ -179,6 +187,7 @@
     "package_modules": [
       "data/loaders.py",
       "data/schemas.py",
+      "economics.py",
       "features/history.py",
       "features/ledger.py",
       "models/late_payment.py",
@@ -193,6 +202,7 @@
       "b2b7_audit2.py",
       "b2b7_audit3.py",
       "b2b7_behaviour.py",
+      "b2b7_cost.py",
       "b2b7_data_manifest.py",
       "b2b7_drift.py",
       "b2b7_evidence.py",
@@ -216,6 +226,7 @@
       "build_audit_03.py",
       "build_behaviour_01.py",
       "build_brainstorm_01.py",
+      "build_costcase_01.py",
       "build_feasibility_01.py",
       "build_roadmap_01.py",
       "build_roadmap_02.py",
@@ -230,6 +241,7 @@
       "Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
       "Behaviour-01-Payer-Psychology-Matrix.docx",
       "Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
+      "Costcase-01-What-the-Work-List-Is-Worth.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
       "Roadmap-02-Execution-Plan.docx",
@@ -242,18 +254,19 @@
       "test_ci_fixture.py": 7,
       "test_data_contracts.py": 5,
       "test_docs_build.py": 1,
+      "test_economics.py": 13,
       "test_leakage.py": 5,
       "test_ledger_features.py": 5,
       "test_monitoring.py": 13,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
-      "test_progress.py": 6,
+      "test_progress.py": 7,
       "test_solution.py": 11,
       "test_environment.py": 11
     },
-    "test_functions": 84,
-    "tests_collected": 114,
-    "figures": 14
+    "test_functions": 98,
+    "tests_collected": 129,
+    "figures": 15
   },
   "state": {
     "datasets": {
@@ -525,16 +538,13 @@
       "effort": "a day",
       "risk_if_skipped": "There is no business case, and the trial has no primary endpoint worth measuring.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named": false,
-        "the assumptions are varied and the break-even is explicit": false
+        "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named": true,
+        "the assumptions are varied and the break-even is explicit": true
       },
-      "unmet": [
-        "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named",
-        "the assumptions are varied and the break-even is explicit"
-      ],
+      "unmet": [],
       "phase": "A4",
       "blocked_because": ""
     },
@@ -680,7 +690,7 @@
         "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage"
       ],
       "phase": "A5",
-      "blocked_because": "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk"
+      "blocked_because": ""
     }
   ],
   "removed": [

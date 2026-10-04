@@ -12,7 +12,15 @@ import json
 
 import pytest
 from shironeko.paths import REPORTS
-from shironeko.progress import BLOCKED, PHASE_OF_STEP, clauses, phase_status, step_status, summary
+from shironeko.progress import (
+    BLOCKED,
+    DEFERRED,
+    PHASE_OF_STEP,
+    clauses,
+    phase_status,
+    step_status,
+    summary,
+)
 
 ROADMAP = REPORTS / "b2b7" / "roadmap.json"
 
@@ -57,11 +65,24 @@ def test_the_measured_status_agrees_with_the_roadmap_the_pipeline_wrote():
         )
 
 
-def test_a_blocked_step_says_why():
+def test_a_blocked_step_says_why_and_is_not_merely_deferred():
+    """Blocked means it cannot start; deferred means it could and was put off. Conflating the
+    two left the register reporting no next phase at all once phase A4 closed."""
     for sid, s in step_status().items():
         if s["status"] == "not done" and sid in BLOCKED:
             assert s["blocked"], sid
+        if sid in DEFERRED:
+            assert s["deferred"] and not s["blocked"], sid
     assert set(BLOCKED) <= set(clauses())
+    assert set(DEFERRED) <= set(clauses())
+    assert not (set(BLOCKED) & set(DEFERRED)), "a step cannot be both"
+
+
+def test_a_deferred_phase_is_still_offered_as_next():
+    """A5 is a decision, not a blockage, so it must still be reachable as the next phase."""
+    s = summary()
+    if s["phases_deferred"] and s["next_phase"]:
+        assert s["next_phase"] not in s["phases_blocked"]
 
 
 def test_summary_names_a_next_phase_that_is_not_blocked():

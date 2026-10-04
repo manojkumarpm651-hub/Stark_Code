@@ -28,6 +28,7 @@ HAVE_REPORTS = all(
         "plan.json",
         "timeline.json",
         "audit3.json",
+        "cost.json",
     )
 )
 
@@ -44,6 +45,7 @@ BUILDERS = [
     "build_roadmap_02",
     "build_runbook_01",
     "build_audit_03",
+    "build_costcase_01",
 ]
 
 

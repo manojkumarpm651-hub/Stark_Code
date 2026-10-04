@@ -243,6 +243,14 @@ EVENTS = [
         "outcome": "Eleven confirmed. Five of the roadmap's ten steps were finished and all five were still marked open, because status was a string somebody had to remember to change. The evidence folder covered 19.6 % of the data the project holds and none of the series every finding since A1 rests on. The five-year study had no document. Four smaller defects in print, including a shipped JSON file that named a different training year from the one it recorded using. Status is now measured from the repository, and the scheduler no longer re-books work that is done.",
         "evidence": "Audit 03; audit3.json; src/shironeko/progress.py",
     },
+    {
+        "date": "2026-10-03",
+        "kind": "finding",
+        "title": "Phase A4: the gate that was meant to be failable, and what it caught instead",
+        "what": "The cost model behind the work list, with nine named assumptions, each ranged and varied, and gate G2 answered on the cross-year edge rather than the within-year one. A first pass found the edge turning slightly negative a year after training and concluded the commercial case was dead. A second check held the trees fixed and varied only the calibrator.",
+        "outcome": "The edge loss is calibration drift, not ranking decay, and it is fully recoverable: the same trees score -0.012 stale and +0.015 recalibrated, with AUC identical to three decimals, because the list orders by probability times amount and a monotone recalibration moves the scale without touching the ranking. G2 came out split. The cash case fails everywhere -- one chase pays for itself only above a GBP 6,387 invoice, against medians of GBP 237 and GBP 2,520 -- and the capacity case pays above roughly 290,000 invoices a year, with a 240,000 to 430,000 spread across the three year pairs. One correction found on the way out: the first reading took the curve crossing off a 1 % grid, which quantised it and understated the saving by more than a factor of two. The project is a collector-time product for high-volume payables, not a working-capital product, and the monitoring built in A3 is not hygiene around it but the thing that keeps the edge positive.",
+        "evidence": "Costcase 01; cost.json; src/shironeko/economics.py",
+    },
 ]
 
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-03",
+  "generated": "2026-10-04",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -107,7 +107,7 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "timeline_last_day": "2026-10-03",
-        "timeline_events": 26,
+        "timeline_events": 27,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -158,12 +158,12 @@
           {
             "id": 4,
             "title": "An explicit cost model",
-            "recorded_status": "not done",
+            "recorded_status": "done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "done",
             "clauses": {
-              "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named": false,
-              "the assumptions are varied and the break-even is explicit": false
+              "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named": true,
+              "the assumptions are varied and the break-even is explicit": true
             },
             "agrees": true
           },
@@ -271,16 +271,18 @@
         "phases_measured_done": [
           "A1",
           "A2",
-          "A3"
+          "A3",
+          "A4"
         ],
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 11,
-        "track_a_work_days_remaining": 5,
-        "track_a_finishes": "2026-10-09",
+        "track_a_work_days_remaining": 4,
+        "track_a_finishes": "2026-10-08",
         "readme_states_done_for": [
           "A1",
           "A2",
-          "A3"
+          "A3",
+          "A4"
         ]
       }
     },
@@ -317,7 +319,7 @@
         "builders_embedding_the_drift_figure": [
           "build_audit_03.py"
         ],
-        "figures_total": 14,
+        "figures_total": 15,
         "figures_no_document_shows": []
       }
     },
@@ -326,12 +328,13 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 16,
+        "stages": 17,
         "reports": [
           "au.json",
           "audit2.json",
           "audit3.json",
           "behaviour.json",
+          "cost.json",
           "drift.json",
           "hardening.json",
           "monitor.json",
@@ -465,16 +468,16 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 26,
+          "timeline events": 27,
           "timeline span": 17,
-          "releases": 13,
+          "releases": 14,
           "raw files verified": 35,
           "raw bytes": 2.7,
-          "documents": 12
+          "documents": 13
         },
         "counts_the_readme_does_not_state": {},
         "status_line": "3 October 2026",
-        "newest_report_generated": "2026-10-03"
+        "newest_report_generated": "2026-10-04"
       }
     }
   ],
@@ -483,9 +486,9 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "..........................................                               [100%]",
+      "summary": ".........................................................                [100%]",
       "counts": {},
-      "seconds": 63.2
+      "seconds": 25.2
     },
     {
       "id": "H-2",
@@ -495,7 +498,7 @@
         "All checks passed!"
       ],
       "format": [
-        "66 files already formatted"
+        "70 files already formatted"
       ]
     },
     {
@@ -510,15 +513,15 @@
       "id": "H-4",
       "states": "every figure a document or script names exists on disk",
       "verdict": "PASS",
-      "figures_on_disk": 14,
-      "referenced": 14,
+      "figures_on_disk": 15,
+      "referenced": 15,
       "named_but_missing": []
     },
     {
       "id": "H-5",
       "states": "no source module is unreachable from a script, test or document",
       "verdict": "PASS",
-      "modules": 10,
+      "modules": 11,
       "orphans": []
     },
     {
@@ -536,7 +539,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 127,
+      "tracked_files": 135,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -561,10 +564,11 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-03",
+      "measured": "2026-10-04",
       "steps_done": [
         2,
         3,
+        4,
         5,
         8,
         9
@@ -572,7 +576,6 @@
       "steps_part_done": [],
       "steps_not_done": [
         1,
-        4,
         6,
         7,
         10
@@ -580,15 +583,22 @@
       "phases_done": [
         "A1",
         "A2",
-        "A3"
+        "A3",
+        "A4"
       ],
       "phases_open": [
-        "A4",
         "A5",
         "B1",
         "B2"
       ],
-      "next_phase": "A4"
+      "phases_blocked": [
+        "B1",
+        "B2"
+      ],
+      "phases_deferred": [
+        "A5"
+      ],
+      "next_phase": "A5"
     },
     "phases": {
       "A1": {
@@ -615,7 +625,7 @@
         "blocked": false
       },
       "A4": {
-        "status": "not done",
+        "status": "done",
         "steps": [
           4
         ],
@@ -626,7 +636,7 @@
         "steps": [
           10
         ],
-        "blocked": true
+        "blocked": false
       },
       "B1": {
         "status": "not done",
@@ -647,27 +657,12 @@
     "done": [
       2,
       3,
+      4,
       5,
       8,
       9
     ],
     "remaining": [
-      {
-        "step": 4,
-        "phase": "A4",
-        "title": "An explicit cost model",
-        "why": "The project can say the top fifth of the list covers 85 % of the value that will go late. It cannot say what that is worth, and the gap over amount-first ordering has no monetary interpretation at all.",
-        "done_when": "Cost per chase, uplift per chase, cost of capital and the cost of chasing someone who would have paid anyway are stated as named assumptions and varied, with the break-even made explicit.",
-        "unmet": [
-          "cost per chase, uplift per chase, cost of capital and the cost of a wasted chase are named",
-          "the assumptions are varied and the break-even is explicit"
-        ],
-        "needs_data": "assumptions, not data",
-        "effort": "a day",
-        "risk_if_skipped": "There is no business case, and the trial has no primary endpoint worth measuring.",
-        "disposition": "active",
-        "blocked_because": ""
-      },
       {
         "step": 10,
         "phase": "A5",
@@ -681,7 +676,7 @@
         "effort": "a few days",
         "risk_if_skipped": "Reproducibility stays manual. Nothing about the conclusions changes.",
         "disposition": "deferred",
-        "blocked_because": "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk"
+        "blocked_because": ""
       },
       {
         "step": 1,
@@ -729,9 +724,9 @@
         "blocked_because": "needs the partner to record contact events (gate G3)"
       }
     ],
-    "next_phase": "A4",
+    "next_phase": "A5",
     "next_phase_steps": [
-      4
+      10
     ],
     "next_gate": {
       "gate": "G2",
@@ -767,9 +762,9 @@
         "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
       }
     ],
-    "track_a_finishes": "2026-10-09",
-    "track_a_work_days_remaining": 5
+    "track_a_finishes": "2026-10-08",
+    "track_a_work_days_remaining": 4
   },
   "done_when_clauses_measured": 18,
-  "runtime_s": 65.2
+  "runtime_s": 27.2
 }
