@@ -46,6 +46,13 @@ PHASE_OF_STEP = {
     5: "A3",
     8: "A3",
     4: "A4",
+    # A6 is what phases A4 and A5 generated. Track A read as complete with all four of these
+    # outstanding, because a finding does not become a step by itself and nothing in the process
+    # made it one.
+    11: "A6",
+    12: "A6",
+    13: "A6",
+    14: "A6",
     10: "A5",
     1: "B1",
     6: "B2",
@@ -166,6 +173,36 @@ def clauses() -> dict[int, dict[str, bool]]:
             in behaviour,
             "M10 is reclassified as selection-dominated": "selection" in behaviour.lower(),
         },
+        11: {
+            "the work list can be built on either ordering": "ORDERINGS" in worklist
+            or "rank_by" in worklist,
+            "each ordering carries its cross-year evidence and the choice is recorded": bool(
+                _json(B / "ranking.json").get("decision")
+            ),
+        },
+        12: {
+            "the search is repeated over at least three seeds and two tuning years": len(
+                _json(B / "validation.json").get("search", {}).get("repeats", [])
+            )
+            >= 6,
+            "the effects are reported as spreads with a stated adoption decision": bool(
+                _json(B / "validation.json").get("adoption_decision")
+            ),
+        },
+        13: {
+            "a second copy exists off this machine, or the limit is stated in print": bool(
+                _json(B / "provenance.json").get("retention")
+            ),
+        },
+        14: {
+            "the guard runs across every year of the series with intervals": len(
+                _json(B / "validation.json").get("payer_disjoint", {})
+            )
+            >= 5,
+            "the trend is confirmed or dismissed in writing": bool(
+                _json(B / "validation.json").get("payer_identity_verdict")
+            ),
+        },
         10: {
             # Four clauses, because the done_when names four capabilities. The first version was
             # one clause matching any of dvc, mlflow or optuna, which an unused import would have
@@ -189,7 +226,9 @@ def clauses() -> dict[int, dict[str, bool]]:
 # at all once phase A4 closed: A5 is a choice, not a blockage.
 BLOCKED = {
     1: "needs a partner ledger (gate G3), so the predicate is the absence of partner data",
-    6: "needs a partner trial design agreed with the partner (gate G3)",
+    # 6 is not here any more: its done_when is a protocol document -- a rate primary endpoint, a
+    # capped value secondary, within-payer randomisation, three cycles -- and that can be written
+    # and reviewed before a partner exists. Only running it needs one, which is step 7.
     7: "needs the partner to record contact events (gate G3)",
 }
 # Startable today, and deliberately not started.

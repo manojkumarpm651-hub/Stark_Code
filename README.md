@@ -20,7 +20,7 @@ in this repository's manifest; nothing is typed in by hand.
 | **Audit 01** | 26 data issues and 16 methodological loopholes catalogued; most closed with validation, leakage tests, bootstrap intervals, rolling cutoffs, calibration, survival analysis, cross-fitting and a difference-in-differences design. |
 | **Audit 02** | The feasibility verdict and the roadmap re-examined as 15 falsifiable claims. 11 confirmed, 4 did not. The verdict survives. One shipped defect found (the model over-predicts by 12.6 points in the top decile on real data, and v0.1's own calibration step makes it worse) with a tested fix, since applied; two roadmap items built, measured, and removed. |
 | **Solution v0.1** | Built: calibrated synthetic B2B ledger → leak-tested feature pipeline → calibrated model with per-invoice reasons, recalibrated on a matured cohort before scoring → ranked collections work list. On unseen months: AUC 0.79, calibration error 0.02; the top fifth of the list captures 85 % of eventually-late value among not-yet-due invoices vs 80 % for largest-first. Those figures are measured on the generated ledger — read them with Audit 02, F-3. |
-| **Roadmap 01** | The change record (15 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
+| **Roadmap 01** | The change record (16 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
 | **Timeline 01** | 29 dated events over 19 days — 4 decisions, 3 acquisitions, 6 builds, 7 findings and 9 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
 | **Repository** | Pruned 2 October 2026: the dependency stack cut to what the project imports (1.98 GiB and 181 packages → **0.58 GiB and 53**), plus a regenerated 573 KB work list, a config template nothing read, two docstring-only packages and four unused directories. |
 | **Phase A1** | Done. Behaviour 01's M10 is reclassified as selection-dominated (the builder never read `hardening.json`, which is why the correction sat unpublished for twelve days), and the work list now labels every row `prediction` or `prior` and routes payers without history to a credit-control rule. |
@@ -31,7 +31,7 @@ in this repository's manifest; nothing is typed in by hand.
 | **Phase A4** | Done, and it changed what the project is. Nine named cost assumptions, each ranged and varied, and **Gate G2 answered**. The cash case fails by one to two orders of magnitude: one chase pays for itself only above a **£6,387** invoice, against medians of £237 and £2,520. The capacity case pays above roughly **290,000 invoices a year** (240k–430k across the three year pairs). On the way there, a check that held the trees fixed and varied only the calibrator found that the cross-year edge loss is **calibration drift, not ranking decay** — the same trees score −0.012 stale and **+0.015 recalibrated** at identical AUC. |
 | **Phase A5** | Done. **Track A is complete.** Step 10's title names four tools; its definition of done names four capabilities, so the capabilities were built and each tool had to earn its place. Tuned against a rolling-origin objective the model came out **0.021 worse in its own year and 0.025 better a year later** — the opposite of the usual tuning story, because the objective selects for transfer and picks a smaller, more regularised model. Optuna **kept** (+0.016 over random search on the same budget); MLflow **declined** for an append-only ledger that commits; DVC **declined for now**, with the exposure recorded. |
 | **Data provenance** | Verification is not versioning. All 35 files hash-check, and only **10 of 12 sampled can actually be fetched back**: the UK register is a live export and the Australian file is gone from a publisher that is still up. Both sit behind the persistence correlations the project rests on. |
-| **Next** | Nothing in Track A remains, and both open phases are blocked on a partner (gate G3), so the register now reports no startable next phase — correctly. The cheapest unrun experiment is still G2's: the list is ranked on expected late value, and ordering by probability alone reaches 40.4 % of late invoices against 21.7 % for largest-first, a year after training. |
+| **Next** | **Phase A6**, four steps, four working days, no partner needed. Declaring Track A complete was premature: phases A4 and A5 each produced a named, cheap, startable piece of work and neither became a roadmap step, because a finding does not turn into one by itself. Re-rank the list on the objective that survives the year; establish the size of the tuning effect rather than its direction; close or declare the data-retention exposure; confirm or dismiss the payer-identity signal. Then gate **G3** — is a partner available? — which is a decision, not a task. |
 
 ## Results at a glance
 
@@ -135,9 +135,11 @@ roadmap: they are hygiene, not the thing standing between the project and a defe
 ## Roadmap
 
 Full detail in **Roadmap 01**: what finishes each step, what it would change, and what data it
-needs; the schedule is in **Roadmap 02** and what remains is in **Audit 03**, Section 5. Ten
-steps, of which seven are measured done and three are blocked on a partner. Track A is
-finished. Status is computed from the repository by
+needs; the schedule is in **Roadmap 02** and what remains is in **Audit 03**, Section 5. Fourteen
+steps, of which seven are measured done. Four more were added on 5 October: they came out of
+phases A4 and A5, needed no partner, and had been sitting in the findings rather than in the
+register. Of the three that remain after those, one is a trial protocol that can be written
+today and two are blocked on a partner at gate G3. Status is computed from the repository by
 `shironeko.progress`, not recorded by hand — Audit 03 (V-2) found five finished steps still
 marked open.
 

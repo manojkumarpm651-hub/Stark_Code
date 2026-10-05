@@ -130,6 +130,44 @@
       "end": "complete"
     },
     {
+      "phase": "A6",
+      "track": "A",
+      "name": "Finish what A4 and A5 started",
+      "steps": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "entry": "Nothing. All four use data the project already holds.",
+      "exit": "The list can be ranked on the objective that survives the year, the tuning effect has a size rather than a direction, the two irretrievable datasets are either copied or declared, and the payer-identity signal is confirmed or dismissed.",
+      "why_first": "Because Track A was declared complete with all four outstanding. Each came out of a measurement in phase A4 or A5, and none became a step, because a finding does not turn into one by itself. They are cheap, they need no partner, and three of the four are about not leaving a loose claim in print.",
+      "step_titles": [
+        "Re-rank the work list on the objective whose edge survives",
+        "Establish the size of the tuning effect",
+        "Close the data-retention exposure, or state it in print",
+        "Confirm or dismiss the payer-identity signal"
+      ],
+      "work_days": 4,
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "closes": [
+        "A5 exposure",
+        "A5 flagged signal",
+        "A5 open question",
+        "G2 recommendation"
+      ],
+      "remaining_work_days": 4,
+      "start": "2026-10-06",
+      "end": "2026-10-09"
+    },
+    {
       "phase": "B1",
       "track": "B",
       "name": "A real partner ledger",
@@ -202,7 +240,11 @@
     "steps_not_done": [
       1,
       6,
-      7
+      7,
+      11,
+      12,
+      13,
+      14
     ],
     "phases_done": [
       "A1",
@@ -212,15 +254,15 @@
       "A5"
     ],
     "phases_open": [
+      "A6",
       "B1",
       "B2"
     ],
     "phases_blocked": [
-      "B1",
-      "B2"
+      "B1"
     ],
     "phases_deferred": [],
-    "next_phase": null
+    "next_phase": "A6"
   },
   "gates": [
     {
@@ -302,12 +344,12 @@
       "mitigation": "This plan reads its steps from roadmap.json rather than restating them, and refuses to build if any step is unscheduled or any dependency is violated. Building it this way found a wrong dependency in Roadmap 01 on the first run."
     }
   ],
-  "track_a_work_days": 11,
-  "track_a_work_days_remaining": 0,
+  "track_a_work_days": 15,
+  "track_a_work_days_remaining": 4,
   "track_b_work_days": 9,
-  "track_a_finishes": "complete",
-  "steps_total": 10,
-  "steps_in_track_a": 7,
+  "track_a_finishes": "2026-10-09",
+  "steps_total": 14,
+  "steps_in_track_a": 11,
   "steps_in_track_b": 3,
   "checks_passed": [
     "every step in roadmap.json is scheduled exactly once",

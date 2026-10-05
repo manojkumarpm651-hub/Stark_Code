@@ -239,12 +239,59 @@
               "payer-disjoint evaluation is a pipeline stage rather than an audit script": true
             },
             "agrees": true
+          },
+          {
+            "id": 11,
+            "title": "Re-rank the work list on the objective whose edge survives",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "the work list can be built on either ordering": false,
+              "each ordering carries its cross-year evidence and the choice is recorded": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 12,
+            "title": "Establish the size of the tuning effect",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "the search is repeated over at least three seeds and two tuning years": false,
+              "the effects are reported as spreads with a stated adoption decision": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 13,
+            "title": "Close the data-retention exposure, or state it in print",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "a second copy exists off this machine, or the limit is stated in print": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 14,
+            "title": "Confirm or dismiss the payer-identity signal",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "the guard runs across every year of the series with intervals": false,
+              "the trend is confirmed or dismissed in writing": false
+            },
+            "agrees": true
           }
         ],
         "disagreeing_step_ids": [],
         "steps_still_carrying_a_typed_status": 0,
         "status_source": "shironeko.progress, measured from the repository",
-        "n_steps": 10
+        "n_steps": 14
       }
     },
     {
@@ -270,7 +317,7 @@
           "why_first",
           "work_days"
         ],
-        "phases_with_a_status": 7,
+        "phases_with_a_status": 8,
         "phases_measured_done": [
           "A1",
           "A2",
@@ -279,9 +326,9 @@
           "A5"
         ],
         "completed_phases_still_scheduled": [],
-        "track_a_work_days": 11,
-        "track_a_work_days_remaining": 0,
-        "track_a_finishes": "complete",
+        "track_a_work_days": 15,
+        "track_a_work_days_remaining": 4,
+        "track_a_finishes": "2026-10-09",
         "readme_states_done_for": [
           "A1",
           "A2",
@@ -478,7 +525,7 @@
         "checked": {
           "timeline events": 29,
           "timeline span": 19,
-          "releases": 15,
+          "releases": 16,
           "raw files verified": 35,
           "raw bytes": 2.7,
           "documents": 14
@@ -496,7 +543,7 @@
       "verdict": "PASS",
       "summary": ".......                                                                  [100%]",
       "counts": {},
-      "seconds": 33.2
+      "seconds": 33.4
     },
     {
       "id": "H-2",
@@ -547,7 +594,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 142,
+      "tracked_files": 155,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -556,8 +603,8 @@
       "states": "the registers and the repository give one answer, not two",
       "verdict": "PASS",
       "disagreements": [],
-      "steps_measured": 10,
-      "phases_measured": 7
+      "steps_measured": 14,
+      "phases_measured": 8
     }
   ],
   "counts": {
@@ -586,7 +633,11 @@
       "steps_not_done": [
         1,
         6,
-        7
+        7,
+        11,
+        12,
+        13,
+        14
       ],
       "phases_done": [
         "A1",
@@ -596,15 +647,15 @@
         "A5"
       ],
       "phases_open": [
+        "A6",
         "B1",
         "B2"
       ],
       "phases_blocked": [
-        "B1",
-        "B2"
+        "B1"
       ],
       "phases_deferred": [],
-      "next_phase": null
+      "next_phase": "A6"
     },
     "phases": {
       "A1": {
@@ -644,6 +695,16 @@
         ],
         "blocked": false
       },
+      "A6": {
+        "status": "not done",
+        "steps": [
+          11,
+          12,
+          13,
+          14
+        ],
+        "blocked": false
+      },
       "B1": {
         "status": "not done",
         "steps": [
@@ -657,7 +718,7 @@
           6,
           7
         ],
-        "blocked": true
+        "blocked": false
       }
     },
     "done": [
@@ -670,6 +731,69 @@
       10
     ],
     "remaining": [
+      {
+        "step": 11,
+        "phase": "A6",
+        "title": "Re-rank the work list on the objective whose edge survives",
+        "why": "The list ranks by expected late value -- probability times amount -- and phase A4 measured that ordering's advantage over sorting by invoice size decaying to nothing across a year. Ordering by probability alone does not decay: a year after training it reaches 40.4 % of late invoices at a fifth of the list against 21.7 % for size-ordering, while the shipped ordering reaches 25.4 %. The product is ranked for the objective that fails and the one that survives is unused.",
+        "done_when": "The work list can be built on either ordering, each carries its cross-year evidence, and the choice between them is recorded as a decision about what a collections team is trying to reach rather than left as a default.",
+        "unmet": [
+          "the work list can be built on either ordering",
+          "each ordering carries its cross-year evidence and the choice is recorded"
+        ],
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "the product ships ranked for value capture, which phase A4 showed is the commercial framing that fails, while the objective that transfers goes unused.",
+        "disposition": "active",
+        "blocked_because": ""
+      },
+      {
+        "step": 12,
+        "phase": "A6",
+        "title": "Establish the size of the tuning effect",
+        "why": "Phase A5 found that tuning against a rolling-origin objective trades in-year fit for cross-year transfer: 0.021 AUC worse in its own year, 0.025 better a year later. One seed, one tuning year. The direction and the mechanism are clear and the size is not, and a configuration change justified by a single draw is the kind of thing this project audits other people for.",
+        "done_when": "The search is repeated over at least three seeds and two tuning years, and the in-year and next-year effects are reported as spreads rather than points, with a stated decision on whether to adopt the tuned configuration.",
+        "unmet": [
+          "the search is repeated over at least three seeds and two tuning years",
+          "the effects are reported as spreads with a stated adoption decision"
+        ],
+        "needs_data": "have",
+        "effort": "half a day, mostly compute",
+        "risk_if_skipped": "either a real improvement is left on the table or a noise result becomes the shipped configuration.",
+        "disposition": "active",
+        "blocked_because": ""
+      },
+      {
+        "step": 13,
+        "phase": "A6",
+        "title": "Close the data-retention exposure, or state it in print",
+        "why": "Phase A5 tested whether the raw data can be fetched again, not merely verified. Two of the four original datasets cannot: the UK register is a live export that serves current data, and the Australian file is gone from a publisher that is still up. Both carry the payer-persistence correlations that are the premise of the whole project, and this disk holds the only copy.",
+        "done_when": "A second copy of the irretrievable files exists off this machine with its checksum recorded in the manifest, or the documents that cite those findings say in print that they rest on a single copy that cannot be re-obtained.",
+        "unmet": [
+          "a second copy exists off this machine, or the limit is stated in print"
+        ],
+        "needs_data": "have",
+        "effort": "hours",
+        "risk_if_skipped": "losing one disk makes two published findings unreproducible, and nobody would know until they tried.",
+        "disposition": "active",
+        "blocked_because": ""
+      },
+      {
+        "step": 14,
+        "phase": "A6",
+        "title": "Confirm or dismiss the payer-identity signal",
+        "why": "The payer-disjoint guard built in phase A5 found the cost of an unseen payer roughly tripling between FY2019 and FY2021, and the interesting part is which side moved: the disjoint figures are close across the years while the random-split figure rises. That is the shape of the model leaning harder on payer identity. One run, and the folds within each year overlap.",
+        "done_when": "The guard runs across every year of the series with intervals, and the trend is either confirmed as a real change in what payer identity is worth or dismissed as sampling, in writing.",
+        "unmet": [
+          "the guard runs across every year of the series with intervals",
+          "the trend is confirmed or dismissed in writing"
+        ],
+        "needs_data": "have",
+        "effort": "hours",
+        "risk_if_skipped": "either a drift signal the guard was built to catch is ignored on its first firing, or a sampling artefact becomes folklore.",
+        "disposition": "active",
+        "blocked_because": ""
+      },
       {
         "step": 1,
         "phase": "B1",
@@ -694,11 +818,11 @@
         "unmet": [
           "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles"
         ],
-        "needs_data": "partner",
+        "needs_data": "none for the design, partner to run it",
         "effort": "design now, run with step 1",
         "risk_if_skipped": "The one experiment that could settle the value question produces an uninterpretable result.",
         "disposition": "active",
-        "blocked_because": "needs a partner trial design agreed with the partner (gate G3)"
+        "blocked_because": ""
       },
       {
         "step": 7,
@@ -716,8 +840,13 @@
         "blocked_because": "needs the partner to record contact events (gate G3)"
       }
     ],
-    "next_phase": null,
-    "next_phase_steps": [],
+    "next_phase": "A6",
+    "next_phase_steps": [
+      11,
+      12,
+      13,
+      14
+    ],
     "next_gate": {
       "gate": "G2",
       "when": "End of Phase A4",
@@ -752,9 +881,9 @@
         "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
       }
     ],
-    "track_a_finishes": "complete",
-    "track_a_work_days_remaining": 0
+    "track_a_finishes": "2026-10-09",
+    "track_a_work_days_remaining": 4
   },
-  "done_when_clauses_measured": 21,
-  "runtime_s": 34.9
+  "done_when_clauses_measured": 28,
+  "runtime_s": 35.1
 }

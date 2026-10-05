@@ -28,7 +28,7 @@ OUT = REPORTS / "b2b7"
 # measurements, and they are stated here rather than in prose so the schedule is one number
 # per step and can be argued with. Partner steps carry the work days only -- the waiting is
 # modelled separately, because it is not effort.
-DAYS = {1: 3, 2: 2, 3: 1, 4: 1, 5: 1, 6: 2, 7: 4, 8: 1, 9: 1, 10: 4}
+DAYS = {1: 3, 2: 2, 3: 1, 4: 1, 5: 1, 6: 2, 7: 4, 8: 1, 9: 1, 10: 4, 11: 1, 12: 1, 13: 1, 14: 1}
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
 PHASES = [
@@ -76,6 +76,15 @@ PHASES = [
         "entry": "Phases A1 to A4 complete.",
         "exit": "Raw data versioned, runs tracked, the hyperparameter search uses the rolling-origin objective, and payer-disjoint evaluation is a pipeline stage rather than an audit script.",
         "why_first": "Last on purpose. It is worth doing and changes no conclusion, which is exactly why Audit 02 found it ranked above the items that carry risk.",
+    },
+    {
+        "phase": "A6",
+        "track": "A",
+        "name": "Finish what A4 and A5 started",
+        "steps": [11, 12, 13, 14],
+        "entry": "Nothing. All four use data the project already holds.",
+        "exit": "The list can be ranked on the objective that survives the year, the tuning effect has a size rather than a direction, the two irretrievable datasets are either copied or declared, and the payer-identity signal is confirmed or dismissed.",
+        "why_first": "Because Track A was declared complete with all four outstanding. Each came out of a measurement in phase A4 or A5, and none became a step, because a finding does not turn into one by itself. They are cheap, they need no partner, and three of the four are about not leaving a loose claim in print.",
     },
     {
         "phase": "B1",
