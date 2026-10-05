@@ -1,0 +1,406 @@
+{
+  "generated": "2026-10-05",
+  "what": "Phase A5: payer-disjoint evaluation as a standing pipeline stage, and a hyperparameter search against the rolling-origin objective -- including whether the search was worth running.",
+  "model_definition": {
+    "params": {
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 63,
+      "min_child_samples": 100,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 1.0
+    },
+    "features": [
+      "log_amt",
+      "n_lines",
+      "month",
+      "dow",
+      "ag_n",
+      "ag_mean_days",
+      "ag_late_rate",
+      "ve_n",
+      "ve_mean_days",
+      "ve_late_rate"
+    ],
+    "defined_in": "shironeko.tuning.OK_PARAMS",
+    "why_it_matters": "before A5 this configuration was copy-pasted into five scripts with nothing checking they agreed, so a tuned configuration would have had five places to land."
+  },
+  "search": {
+    "objective": "mean AUC over rolling-origin cutoffs within the tuning year",
+    "tuning_fiscal_year": 2019,
+    "cutoffs": [
+      "2018-11-15",
+      "2019-01-16",
+      "2019-03-12"
+    ],
+    "n_trials_each": 20,
+    "baseline": {
+      "params": {
+        "n_estimators": 300,
+        "learning_rate": 0.05,
+        "num_leaves": 63,
+        "min_child_samples": 100,
+        "subsample": 0.8,
+        "subsample_freq": 1,
+        "colsample_bytree": 0.8,
+        "reg_lambda": 1.0
+      },
+      "mean_auc": 0.6588358703005384,
+      "min_auc": 0.6187988919211347,
+      "spread": 0.0668002541127406,
+      "folds_scored": 3,
+      "folds": [
+        {
+          "cutoff": "2018-11-15",
+          "auc": 0.6187988919211347,
+          "n_train": 22362,
+          "n_test": 27638
+        },
+        {
+          "cutoff": "2019-01-16",
+          "auc": 0.6721095729466052,
+          "n_train": 29862,
+          "n_test": 20138
+        },
+        {
+          "cutoff": "2019-03-12",
+          "auc": 0.6855991460338753,
+          "n_train": 37362,
+          "n_test": 12638
+        }
+      ]
+    },
+    "random_search": {
+      "best_mean_auc": 0.6863285229093464,
+      "best_params": {
+        "n_estimators": 324,
+        "learning_rate": 0.018200636152335015,
+        "num_leaves": 105,
+        "min_child_samples": 22,
+        "subsample": 0.9147697510008553,
+        "colsample_bytree": 0.8324254282960161,
+        "reg_lambda": 2.1270224156748885
+      },
+      "seconds": 151.5,
+      "history": [
+        {
+          "trial": 0,
+          "mean_auc": 0.6818196188474778
+        },
+        {
+          "trial": 1,
+          "mean_auc": 0.6487317716201131
+        },
+        {
+          "trial": 2,
+          "mean_auc": 0.6690427707826849
+        },
+        {
+          "trial": 3,
+          "mean_auc": 0.641678130826644
+        },
+        {
+          "trial": 4,
+          "mean_auc": 0.6531687149846566
+        },
+        {
+          "trial": 5,
+          "mean_auc": 0.6347729078496879
+        },
+        {
+          "trial": 6,
+          "mean_auc": 0.6486568526380524
+        },
+        {
+          "trial": 7,
+          "mean_auc": 0.6451662316958352
+        },
+        {
+          "trial": 8,
+          "mean_auc": 0.6408633748654431
+        },
+        {
+          "trial": 9,
+          "mean_auc": 0.6863285229093464
+        },
+        {
+          "trial": 10,
+          "mean_auc": 0.6662991894668703
+        },
+        {
+          "trial": 11,
+          "mean_auc": 0.6521786928898593
+        },
+        {
+          "trial": 12,
+          "mean_auc": 0.6775242888039807
+        },
+        {
+          "trial": 13,
+          "mean_auc": 0.6720587218948134
+        },
+        {
+          "trial": 14,
+          "mean_auc": 0.6603304571931774
+        },
+        {
+          "trial": 15,
+          "mean_auc": 0.6605388552036972
+        },
+        {
+          "trial": 16,
+          "mean_auc": 0.6446523011437942
+        },
+        {
+          "trial": 17,
+          "mean_auc": 0.68001401603484
+        },
+        {
+          "trial": 18,
+          "mean_auc": 0.6458685108650161
+        },
+        {
+          "trial": 19,
+          "mean_auc": 0.6587029638301477
+        }
+      ]
+    },
+    "optuna": {
+      "version": "5.0.0",
+      "sampler": "TPE",
+      "n_trials": 20,
+      "best_mean_auc": 0.7027001217537818,
+      "best_params": {
+        "n_estimators": 170,
+        "learning_rate": 0.010732883340203015,
+        "num_leaves": 38,
+        "min_child_samples": 173,
+        "subsample": 0.8868398250390057,
+        "colsample_bytree": 0.5484055268213254,
+        "reg_lambda": 3.947943224651055
+      },
+      "seconds": 35.9,
+      "history": [
+        {
+          "trial": 0,
+          "mean_auc": 0.6571161819354909
+        },
+        {
+          "trial": 1,
+          "mean_auc": 0.6592641462086427
+        },
+        {
+          "trial": 2,
+          "mean_auc": 0.68880742370501
+        },
+        {
+          "trial": 3,
+          "mean_auc": 0.6810776811077023
+        },
+        {
+          "trial": 4,
+          "mean_auc": 0.6305434380700969
+        },
+        {
+          "trial": 5,
+          "mean_auc": 0.649800187553952
+        },
+        {
+          "trial": 6,
+          "mean_auc": 0.6503538254760665
+        },
+        {
+          "trial": 7,
+          "mean_auc": 0.6511736763899569
+        },
+        {
+          "trial": 8,
+          "mean_auc": 0.6893923672409438
+        },
+        {
+          "trial": 9,
+          "mean_auc": 0.6862922910747882
+        },
+        {
+          "trial": 10,
+          "mean_auc": 0.6554912493257259
+        },
+        {
+          "trial": 11,
+          "mean_auc": 0.6685172831427707
+        },
+        {
+          "trial": 12,
+          "mean_auc": 0.6833363203321969
+        },
+        {
+          "trial": 13,
+          "mean_auc": 0.7027001217537818
+        },
+        {
+          "trial": 14,
+          "mean_auc": 0.6922579260511817
+        },
+        {
+          "trial": 15,
+          "mean_auc": 0.7000354513083907
+        },
+        {
+          "trial": 16,
+          "mean_auc": 0.6871423408165528
+        },
+        {
+          "trial": 17,
+          "mean_auc": 0.7013408143315604
+        },
+        {
+          "trial": 18,
+          "mean_auc": 0.695726047116478
+        },
+        {
+          "trial": 19,
+          "mean_auc": 0.6813373462186721
+        }
+      ]
+    },
+    "winner": {
+      "sampler": "optuna-tpe",
+      "params": {
+        "n_estimators": 170,
+        "learning_rate": 0.010732883340203015,
+        "num_leaves": 38,
+        "min_child_samples": 173,
+        "subsample": 0.8868398250390057,
+        "colsample_bytree": 0.5484055268213254,
+        "reg_lambda": 3.947943224651055,
+        "subsample_freq": 1
+      },
+      "mean_auc": 0.7027001217537818
+    },
+    "gain_over_baseline": 0.0439,
+    "search_space": {
+      "n_estimators": [
+        "int",
+        150,
+        600
+      ],
+      "learning_rate": [
+        "logfloat",
+        0.01,
+        0.2
+      ],
+      "num_leaves": [
+        "int",
+        15,
+        127
+      ],
+      "min_child_samples": [
+        "int",
+        20,
+        400
+      ],
+      "subsample": [
+        "float",
+        0.6,
+        1.0
+      ],
+      "colsample_bytree": [
+        "float",
+        0.5,
+        1.0
+      ],
+      "reg_lambda": [
+        "logfloat",
+        0.01,
+        20.0
+      ]
+    }
+  },
+  "sampler_comparison": {
+    "question": "does Optuna's TPE sampler beat a random search over the same space on the same budget?",
+    "random_best": 0.6863285229093464,
+    "optuna_best": 0.7027001217537818,
+    "difference": 0.01637,
+    "random_seconds": 151.5,
+    "optuna_seconds": 35.9
+  },
+  "gain_survival": {
+    "cells": [
+      {
+        "trained_on": 2018,
+        "scored_on": 2019,
+        "baseline_in_year": 0.8007,
+        "baseline_next_year": 0.7154,
+        "tuned_in_year": 0.781,
+        "tuned_next_year": 0.7314,
+        "in_year_gain": -0.0197,
+        "next_year_gain": 0.016,
+        "decay_baseline": 0.0853
+      },
+      {
+        "trained_on": 2019,
+        "scored_on": 2020,
+        "baseline_in_year": 0.8236,
+        "baseline_next_year": 0.7102,
+        "tuned_in_year": 0.8046,
+        "tuned_next_year": 0.7344,
+        "in_year_gain": -0.019,
+        "next_year_gain": 0.0242,
+        "decay_baseline": 0.1134
+      },
+      {
+        "trained_on": 2020,
+        "scored_on": 2021,
+        "baseline_in_year": 0.828,
+        "baseline_next_year": 0.6761,
+        "tuned_in_year": 0.8051,
+        "tuned_next_year": 0.7093,
+        "in_year_gain": -0.0229,
+        "next_year_gain": 0.0332,
+        "decay_baseline": 0.1519
+      }
+    ],
+    "mean_in_year_gain": -0.0205,
+    "mean_next_year_gain": 0.0245,
+    "mean_cross_year_decay": 0.1169,
+    "next_year_gain_as_share_of_decay": 0.209,
+    "in_year_gain_as_share_of_decay": -0.176,
+    "survives_the_year": true,
+    "reading": "tuned against a rolling-origin objective the model gets worse in its own year and better a year later. The configuration it selects is smaller and more regularised than the hand-set one on every parameter, which is the mechanism: an objective that trains on the past and scores on the future penalises fitting the recent past closely. The expectation going in was that tuning would buy nothing worth having; that was refuted, but not by making the model better."
+  },
+  "payer_disjoint": {
+    "2019": {
+      "n_rows": 34456,
+      "n_payers": 12985,
+      "payer_disjoint_auc_mean": 0.8114,
+      "payer_disjoint_auc_folds": [
+        0.8206,
+        0.8401,
+        0.8132,
+        0.7828,
+        0.8003
+      ],
+      "payer_shared_random_split_auc": 0.8285,
+      "cost_of_an_unseen_payer": 0.0171,
+      "watch": "the gap, not the levels. Audit 02 (F-2) measured 0.021 on FY2019 after the withheld-payee fix; a materially larger gap means the model has started leaning on payer identity rather than payer behaviour."
+    },
+    "2021": {
+      "n_rows": 34278,
+      "n_payers": 10244,
+      "payer_disjoint_auc_mean": 0.8196,
+      "payer_disjoint_auc_folds": [
+        0.8402,
+        0.8026,
+        0.8126,
+        0.8442,
+        0.7986
+      ],
+      "payer_shared_random_split_auc": 0.8729,
+      "cost_of_an_unseen_payer": 0.0533,
+      "watch": "the gap, not the levels. Audit 02 (F-2) measured 0.021 on FY2019 after the withheld-payee fix; a materially larger gap means the model has started leaning on payer identity rather than payer behaviour."
+    }
+  },
+  "runtime_s": 405.0
+}

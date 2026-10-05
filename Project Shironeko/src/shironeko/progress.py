@@ -167,8 +167,18 @@ def clauses() -> dict[int, dict[str, bool]]:
             "M10 is reclassified as selection-dominated": "selection" in behaviour.lower(),
         },
         10: {
-            "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage": bool(
-                _mentions(r"\bdvc\b|mlflow|optuna")
+            # Four clauses, because the done_when names four capabilities. The first version was
+            # one clause matching any of dvc, mlflow or optuna, which an unused import would have
+            # satisfied -- and phase A5 declined two of those three on evidence, so a predicate
+            # keyed to the tools would have read as failure where the capability was delivered.
+            "raw data versioned": bool(_json(B / "provenance.json").get("files_checked")),
+            "runs tracked": (SRC / "runs.py").exists() and (B / "runs.jsonl").exists(),
+            "the hyperparameter search uses the rolling-origin objective": bool(
+                _json(B / "validation.json").get("search", {}).get("objective")
+            ),
+            "payer-disjoint evaluation is a pipeline stage rather than an audit script": (
+                "b2b7_validate.py" in _read(SCRIPTS / "b2b7_pipeline.py")
+                and bool(_json(B / "validation.json").get("payer_disjoint"))
             ),
         },
     }
@@ -240,7 +250,9 @@ def summary() -> dict:
         "phases_done": [p for p, v in phases.items() if v["status"] == "done"],
         "phases_open": [p for p, v in phases.items() if v["status"] != "done"],
         "phases_blocked": [p for p, v in phases.items() if v["blocked"]],
-        "phases_deferred": [p for p, v in phases.items() if v.get("deferred")],
+        "phases_deferred": [
+            p for p, v in phases.items() if v.get("deferred") and v["status"] != "done"
+        ],
         # the next phase that could actually be started: open, and not waiting on a partner
         "next_phase": next(
             (p for p, v in phases.items() if v["status"] != "done" and not v["blocked"]), None

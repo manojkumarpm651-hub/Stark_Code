@@ -58,6 +58,7 @@ from shironeko.economics import (  # noqa: E402
 )
 from shironeko.features.history import attach_history  # noqa: E402
 from shironeko.paths import FIGURES, PROCESSED_DATA, REPORTS  # noqa: E402
+from shironeko.tuning import OK_FEATURES, OK_PARAMS
 from sklearn.isotonic import IsotonicRegression  # noqa: E402
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
@@ -70,18 +71,7 @@ CAP_Q = 0.95  # amounts capped the way every published capture figure in this pr
 # A market rate, stated so it can be disagreed with. Oklahoma publishes in dollars and the cost
 # assumptions are in pounds; mixing them silently would be the X-5 mistake in another currency.
 USD_PER_GBP = 1.27
-FEATS = [
-    "log_amt",
-    "n_lines",
-    "month",
-    "dow",
-    "ag_n",
-    "ag_mean_days",
-    "ag_late_rate",
-    "ve_n",
-    "ve_mean_days",
-    "ve_late_rate",
-]
+FEATS = OK_FEATURES
 
 
 def orderings(p: np.ndarray, amt: np.ndarray, rng: np.random.Generator) -> dict:
@@ -254,14 +244,7 @@ def fit_year(frame: pd.DataFrame):
     calib = year0.iloc[int(0.45 * n) : int(0.60 * n)]
     holdout = year0.iloc[int(0.60 * n) :]
     model = lgb.LGBMClassifier(
-        n_estimators=300,
-        learning_rate=0.05,
-        num_leaves=63,
-        min_child_samples=100,
-        subsample=0.8,
-        subsample_freq=1,
-        colsample_bytree=0.8,
-        reg_lambda=1.0,
+        **OK_PARAMS,
         random_state=SEED,
         verbose=-1,
     ).fit(fit[FEATS], fit.late45)

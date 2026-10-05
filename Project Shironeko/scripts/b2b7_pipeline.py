@@ -18,6 +18,9 @@ Stages (each is its own script and can be run alone once its inputs exist):
  10. b2b7_plan           reports/b2b7/plan.json                (schedules roadmap.json's steps)
  10b. b2b7_audit3        reports/b2b7/audit3.json              (audits the registers, ~10 min)
  10c. b2b7_cost          reports/b2b7/cost.json + cost1*.png   (the cost model, gate G2)
+ 10d. b2b7_validate      reports/b2b7/validation.json          (payer-disjoint guard + search)
+ 10e. b2b7_provenance    reports/b2b7/provenance.json          (can the raw data be re-fetched?)
+ 10f. b2b7_reproducibility reports/b2b7/reproducibility.json   (the A5 tool decisions)
  11. b2b7_evidence       evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
  12. b2b7_evidence_readme evidence/README.md + VERIFICATION.md
  13. docs/build_*         the .docx documents (only with --docs)
@@ -29,6 +32,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+from shironeko.runs import record, summary
 
 HERE = Path(__file__).resolve().parent
 DOCS = HERE.parent / "docs"
@@ -49,6 +54,9 @@ STAGES = [
     HERE / "b2b7_plan.py",
     HERE / "b2b7_audit3.py",
     HERE / "b2b7_cost.py",
+    HERE / "b2b7_validate.py",
+    HERE / "b2b7_provenance.py",
+    HERE / "b2b7_reproducibility.py",
     HERE / "b2b7_evidence.py",
     HERE / "b2b7_evidence_readme.py",
 ]
@@ -66,6 +74,7 @@ DOC_STAGES = [
     DOCS / "build_runbook_01.py",
     DOCS / "build_audit_03.py",
     DOCS / "build_costcase_01.py",
+    DOCS / "build_reproducibility_01.py",
 ]
 
 
@@ -73,12 +82,20 @@ def run(script: Path) -> None:
     t0 = time.time()
     print(f"--- {script.name}")
     proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+    elapsed = time.time() - t0
     tail = "\n".join(proc.stdout.strip().splitlines()[-3:])
+    # One ledger line per stage per run (phase A5). The reports say what a run produced; until
+    # this existed nothing said what the run before it produced, because each report overwrites
+    # the last. Failures are recorded too -- a stage that has started failing is exactly what a
+    # history is for.
+    record(
+        script.stem, {"ok": proc.returncode == 0, "returncode": proc.returncode}, seconds=elapsed
+    )
     if proc.returncode != 0:
         print(proc.stdout[-2000:])
         print(proc.stderr[-4000:])
         raise SystemExit(f"{script.name} failed with exit code {proc.returncode}")
-    print(f"{tail}\n    ok in {time.time() - t0:.0f}s")
+    print(f"{tail}\n    ok in {elapsed:.0f}s")
 
 
 def main() -> None:
@@ -88,7 +105,11 @@ def main() -> None:
             run(s)
         else:
             print(f"--- {s.name}: not present, skipped")
-    print("pipeline complete")
+    s = summary()
+    print(
+        f"pipeline complete; the run ledger holds {s['records']} records "
+        f"over {len(s['stages'])} stages"
+    )
 
 
 if __name__ == "__main__":

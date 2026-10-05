@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-04",
+  "generated": "2026-10-05",
   "history": [
     {
       "commit": "00d2fae",
@@ -130,6 +130,14 @@
       "files_changed": 36,
       "insertions": 4361,
       "deletions": 104
+    },
+    {
+      "commit": "73cf727",
+      "date": "2026-10-04",
+      "subject": "Phase A4: the cost model, and a gate that changed what the project is",
+      "files_changed": 21,
+      "insertions": 12112,
+      "deletions": 95
     }
   ],
   "corrections": [
@@ -195,7 +203,9 @@
       "monitoring.py",
       "paths.py",
       "progress.py",
-      "synth/ledger.py"
+      "runs.py",
+      "synth/ledger.py",
+      "tuning.py"
     ],
     "scripts": [
       "b2b7_au.py",
@@ -212,8 +222,11 @@
       "b2b7_monitor.py",
       "b2b7_pipeline.py",
       "b2b7_plan.py",
+      "b2b7_provenance.py",
+      "b2b7_reproducibility.py",
       "b2b7_roadmap.py",
       "b2b7_timeline.py",
+      "b2b7_validate.py",
       "build_ci_fixture.py",
       "ok_series_discover.py",
       "ok_series_download.py",
@@ -228,6 +241,7 @@
       "build_brainstorm_01.py",
       "build_costcase_01.py",
       "build_feasibility_01.py",
+      "build_reproducibility_01.py",
       "build_roadmap_01.py",
       "build_roadmap_02.py",
       "build_runbook_01.py",
@@ -243,6 +257,7 @@
       "Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
       "Costcase-01-What-the-Work-List-Is-Worth.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
+      "Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx",
       "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
       "Roadmap-02-Execution-Plan.docx",
       "Runbook-01-Monitoring-and-Retraining.docx",
@@ -261,11 +276,13 @@
       "test_ok_series.py": 9,
       "test_paths.py": 4,
       "test_progress.py": 7,
+      "test_runs.py": 10,
       "test_solution.py": 11,
+      "test_tuning.py": 9,
       "test_environment.py": 11
     },
-    "test_functions": 98,
-    "tests_collected": 129,
+    "test_functions": 117,
+    "tests_collected": 151,
     "figures": 15
   },
   "state": {
@@ -681,14 +698,15 @@
       "effort": "a few days",
       "risk_if_skipped": "Reproducibility stays manual. Nothing about the conclusions changes.",
       "disposition": "deferred",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage": false
+        "raw data versioned": true,
+        "runs tracked": true,
+        "the hyperparameter search uses the rolling-origin objective": true,
+        "payer-disjoint evaluation is a pipeline stage rather than an audit script": true
       },
-      "unmet": [
-        "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage"
-      ],
+      "unmet": [],
       "phase": "A5",
       "blocked_because": ""
     }

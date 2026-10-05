@@ -33,6 +33,7 @@ from shironeko.data.loaders import load_ok_series
 from shironeko.features.history import attach_history
 from shironeko.monitoring import PROVENANCE, monitor, thresholds
 from shironeko.paths import REPORTS
+from shironeko.tuning import OK_FEATURES, OK_PARAMS
 from sklearn.isotonic import IsotonicRegression
 from sklearn.metrics import roc_auc_score
 
@@ -40,18 +41,7 @@ warnings.filterwarnings("ignore")
 OUT = REPORTS / "b2b7"
 SEED = 42
 CAP = 120_000
-FEATS = [
-    "log_amt",
-    "n_lines",
-    "month",
-    "dow",
-    "ag_n",
-    "ag_mean_days",
-    "ag_late_rate",
-    "ve_n",
-    "ve_mean_days",
-    "ve_late_rate",
-]
+FEATS = OK_FEATURES
 PAYEE_FEATS = ["ve_late_rate", "ve_mean_days", "ve_n"]
 AGENCY_FEATS = ["ag_late_rate", "ag_mean_days", "ag_n"]
 
@@ -95,14 +85,7 @@ def main() -> None:
     calib_slice = year0.iloc[int(0.45 * n) : int(0.60 * n)]
     holdout = year0.iloc[int(0.60 * n) :]
     model = lgb.LGBMClassifier(
-        n_estimators=300,
-        learning_rate=0.05,
-        num_leaves=63,
-        min_child_samples=100,
-        subsample=0.8,
-        subsample_freq=1,
-        colsample_bytree=0.8,
-        reg_lambda=1.0,
+        **OK_PARAMS,
         random_state=SEED,
         verbose=-1,
     ).fit(fit_slice[FEATS], fit_slice.late45)

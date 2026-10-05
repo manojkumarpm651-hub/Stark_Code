@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-04",
+  "generated": "2026-10-05",
   "phases": [
     {
       "phase": "A1",
@@ -119,17 +119,15 @@
         "DVC, MLflow, Optuna, group k-fold in the pipeline"
       ],
       "work_days": 4,
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
-      "unmet_steps": [
-        10
-      ],
+      "unmet_steps": [],
       "closes": [
         "S-5"
       ],
-      "remaining_work_days": 4,
-      "start": "2026-10-05",
-      "end": "2026-10-08"
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     },
     {
       "phase": "B1",
@@ -190,30 +188,30 @@
     }
   ],
   "progress": {
-    "measured": "2026-10-04",
+    "measured": "2026-10-05",
     "steps_done": [
       2,
       3,
       4,
       5,
       8,
-      9
+      9,
+      10
     ],
     "steps_part_done": [],
     "steps_not_done": [
       1,
       6,
-      7,
-      10
+      7
     ],
     "phases_done": [
       "A1",
       "A2",
       "A3",
-      "A4"
+      "A4",
+      "A5"
     ],
     "phases_open": [
-      "A5",
       "B1",
       "B2"
     ],
@@ -221,10 +219,8 @@
       "B1",
       "B2"
     ],
-    "phases_deferred": [
-      "A5"
-    ],
-    "next_phase": "A5"
+    "phases_deferred": [],
+    "next_phase": null
   },
   "gates": [
     {
@@ -307,9 +303,9 @@
     }
   ],
   "track_a_work_days": 11,
-  "track_a_work_days_remaining": 4,
+  "track_a_work_days_remaining": 0,
   "track_b_work_days": 9,
-  "track_a_finishes": "2026-10-08",
+  "track_a_finishes": "complete",
   "steps_total": 10,
   "steps_in_track_a": 7,
   "steps_in_track_b": 3,

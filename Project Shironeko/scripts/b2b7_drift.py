@@ -32,6 +32,7 @@ import numpy as np  # noqa: E402
 from shironeko.data.loaders import load_ok_series  # noqa: E402
 from shironeko.features.history import attach_history  # noqa: E402
 from shironeko.paths import FIGURES, REPORTS  # noqa: E402
+from shironeko.tuning import OK_FEATURES, OK_PARAMS
 from sklearn.metrics import roc_auc_score  # noqa: E402
 
 warnings.filterwarnings("ignore")
@@ -41,18 +42,7 @@ SEED = 42
 NAVY, GREY, GOLD, RED = "#1F3864", "#8A8A8A", "#C99A2E", "#B3392F"
 # one model per year over every year: cap the rows per year so the matrix is tractable
 PER_YEAR_CAP = 120_000
-FEATS = [
-    "log_amt",
-    "n_lines",
-    "month",
-    "dow",
-    "ag_n",
-    "ag_mean_days",
-    "ag_late_rate",
-    "ve_n",
-    "ve_mean_days",
-    "ve_late_rate",
-]
+FEATS = OK_FEATURES
 R: dict = {}
 
 
@@ -72,14 +62,7 @@ def top_decile_gap(y, p, frac=0.1):
 
 def gbm(seed=SEED):
     return lgb.LGBMClassifier(
-        n_estimators=300,
-        learning_rate=0.05,
-        num_leaves=63,
-        min_child_samples=100,
-        subsample=0.8,
-        subsample_freq=1,
-        colsample_bytree=0.8,
-        reg_lambda=1.0,
+        **OK_PARAMS,
         random_state=seed,
         verbose=-1,
     )

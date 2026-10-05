@@ -54,28 +54,36 @@
           "bytes": 98266326,
           "rows": 286185,
           "sha256": "caade1a9025e24315359261f27b64b95ecd473f10417f15ed59009b0495014a6",
-          "downloaded": "2026-09-18"
+          "downloaded": "2026-09-18",
+          "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/cc443616-15eb-4a1f-8d87-93e5711ac43c/download/state-of-oklahoma-vendor-payments-fy2019-q1.csv",
+          "url_source": "data.ok.gov resource listing, recorded during phase A2 discovery"
         },
         {
           "file": "ok-vendor-payments-fy2019-q2.csv",
           "bytes": 100926942,
           "rows": 295407,
           "sha256": "c292825d4bb093077919403764a33e4908ce6fc3207f93d33aa5ca079cf6c2c7",
-          "downloaded": "2026-09-18"
+          "downloaded": "2026-09-18",
+          "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/b34df7ae-1105-4610-bf1d-5a1f38e5a887/download/state-of-oklahoma-vendor-payments-fy2019-q2.csv",
+          "url_source": "data.ok.gov resource listing, recorded during phase A2 discovery"
         },
         {
           "file": "ok-vendor-payments-fy2019-q3.csv",
           "bytes": 98315413,
           "rows": 284847,
           "sha256": "05d44c36b885300f5c9aa8c34504320defddc87578fd4b9a6bb6446396d2a44d",
-          "downloaded": "2026-09-18"
+          "downloaded": "2026-09-18",
+          "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/ec659a74-0ded-453e-96d9-219a06f49b2b/download/state-of-oklahoma-vendor-payments-fy2019-q3.csv",
+          "url_source": "data.ok.gov resource listing, recorded during phase A2 discovery"
         },
         {
           "file": "ok-vendor-payments-fy2019-q4.csv",
           "bytes": 104431101,
           "rows": 305653,
           "sha256": "6d785bab32d78339457fdf0957b1c54d793c3b92f627d60279b23d74a3037a5b",
-          "downloaded": "2026-09-18"
+          "downloaded": "2026-09-18",
+          "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/d4cc70f7-3d2f-4bd3-9291-fa205cdbb75e/download/state-of-oklahoma-vendor-payments-fy2019-q4.csv",
+          "url_source": "data.ok.gov resource listing, recorded during phase A2 discovery"
         }
       ]
     },
@@ -107,5 +115,10 @@
       "files": 28,
       "note": "FY2019 is not duplicated there -- the series loader reads it from us_ap/. FY2022 was downloaded and then excluded; its files are kept as evidence."
     }
+  },
+  "url_backfill": {
+    "when": "2026-10-05",
+    "what": "per-file source URLs added for 4 files from the phase A2 discovery listing",
+    "why": "a sha256 proves a file has not changed; a URL is what lets it be fetched again. Phase A5 found the manifest recorded only a dataset landing page for these."
   }
 }

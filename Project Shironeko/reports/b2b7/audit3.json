@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-04",
+  "generated": "2026-10-05",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-03",
-        "timeline_events": 27,
+        "timeline_last_day": "2026-10-05",
+        "timeline_events": 29,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -229,11 +229,14 @@
           {
             "id": 10,
             "title": "DVC, MLflow, Optuna, group k-fold in the pipeline",
-            "recorded_status": "not done",
+            "recorded_status": "done",
             "recorded_disposition": "deferred",
-            "measured_status": "not done",
+            "measured_status": "done",
             "clauses": {
-              "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage": false
+              "raw data versioned": true,
+              "runs tracked": true,
+              "the hyperparameter search uses the rolling-origin objective": true,
+              "payer-disjoint evaluation is a pipeline stage rather than an audit script": true
             },
             "agrees": true
           }
@@ -272,17 +275,19 @@
           "A1",
           "A2",
           "A3",
-          "A4"
+          "A4",
+          "A5"
         ],
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 11,
-        "track_a_work_days_remaining": 4,
-        "track_a_finishes": "2026-10-08",
+        "track_a_work_days_remaining": 0,
+        "track_a_finishes": "complete",
         "readme_states_done_for": [
           "A1",
           "A2",
           "A3",
-          "A4"
+          "A4",
+          "A5"
         ]
       }
     },
@@ -328,7 +333,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 17,
+        "stages": 20,
         "reports": [
           "au.json",
           "audit2.json",
@@ -339,10 +344,13 @@
           "hardening.json",
           "monitor.json",
           "plan.json",
+          "provenance.json",
+          "reproducibility.json",
           "results.json",
           "roadmap.json",
           "solution.json",
-          "timeline.json"
+          "timeline.json",
+          "validation.json"
         ],
         "reports_no_stage_produces": [],
         "scripts_outside_the_pipeline": [
@@ -468,16 +476,16 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 27,
-          "timeline span": 17,
-          "releases": 14,
+          "timeline events": 29,
+          "timeline span": 19,
+          "releases": 15,
           "raw files verified": 35,
           "raw bytes": 2.7,
-          "documents": 13
+          "documents": 14
         },
         "counts_the_readme_does_not_state": {},
-        "status_line": "3 October 2026",
-        "newest_report_generated": "2026-10-04"
+        "status_line": "5 October 2026",
+        "newest_report_generated": "2026-10-05"
       }
     }
   ],
@@ -486,9 +494,9 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": ".........................................................                [100%]",
+      "summary": ".......                                                                  [100%]",
       "counts": {},
-      "seconds": 25.2
+      "seconds": 33.2
     },
     {
       "id": "H-2",
@@ -498,7 +506,7 @@
         "All checks passed!"
       ],
       "format": [
-        "70 files already formatted"
+        "78 files already formatted"
       ]
     },
     {
@@ -521,7 +529,7 @@
       "id": "H-5",
       "states": "no source module is unreachable from a script, test or document",
       "verdict": "PASS",
-      "modules": 11,
+      "modules": 13,
       "orphans": []
     },
     {
@@ -539,7 +547,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 135,
+      "tracked_files": 142,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -564,30 +572,30 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-04",
+      "measured": "2026-10-05",
       "steps_done": [
         2,
         3,
         4,
         5,
         8,
-        9
+        9,
+        10
       ],
       "steps_part_done": [],
       "steps_not_done": [
         1,
         6,
-        7,
-        10
+        7
       ],
       "phases_done": [
         "A1",
         "A2",
         "A3",
-        "A4"
+        "A4",
+        "A5"
       ],
       "phases_open": [
-        "A5",
         "B1",
         "B2"
       ],
@@ -595,10 +603,8 @@
         "B1",
         "B2"
       ],
-      "phases_deferred": [
-        "A5"
-      ],
-      "next_phase": "A5"
+      "phases_deferred": [],
+      "next_phase": null
     },
     "phases": {
       "A1": {
@@ -632,7 +638,7 @@
         "blocked": false
       },
       "A5": {
-        "status": "not done",
+        "status": "done",
         "steps": [
           10
         ],
@@ -660,24 +666,10 @@
       4,
       5,
       8,
-      9
+      9,
+      10
     ],
     "remaining": [
-      {
-        "step": 10,
-        "phase": "A5",
-        "title": "DVC, MLflow, Optuna, group k-fold in the pipeline",
-        "why": "Worth doing. Not what stands between the project and a defensible claim, which is where the previous roadmap had them.",
-        "done_when": "Raw data versioned, runs tracked, the hyperparameter search uses the rolling-origin objective, and payer-disjoint evaluation is a pipeline stage rather than an audit script.",
-        "unmet": [
-          "raw data versioned, runs tracked, the search uses the rolling objective, payer-disjoint evaluation is a stage"
-        ],
-        "needs_data": "have",
-        "effort": "a few days",
-        "risk_if_skipped": "Reproducibility stays manual. Nothing about the conclusions changes.",
-        "disposition": "deferred",
-        "blocked_because": ""
-      },
       {
         "step": 1,
         "phase": "B1",
@@ -724,10 +716,8 @@
         "blocked_because": "needs the partner to record contact events (gate G3)"
       }
     ],
-    "next_phase": "A5",
-    "next_phase_steps": [
-      10
-    ],
+    "next_phase": null,
+    "next_phase_steps": [],
     "next_gate": {
       "gate": "G2",
       "when": "End of Phase A4",
@@ -762,9 +752,9 @@
         "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
       }
     ],
-    "track_a_finishes": "2026-10-08",
-    "track_a_work_days_remaining": 4
+    "track_a_finishes": "complete",
+    "track_a_work_days_remaining": 0
   },
-  "done_when_clauses_measured": 18,
-  "runtime_s": 27.2
+  "done_when_clauses_measured": 21,
+  "runtime_s": 34.9
 }

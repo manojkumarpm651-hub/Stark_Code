@@ -251,6 +251,22 @@ EVENTS = [
         "outcome": "The edge loss is calibration drift, not ranking decay, and it is fully recoverable: the same trees score -0.012 stale and +0.015 recalibrated, with AUC identical to three decimals, because the list orders by probability times amount and a monotone recalibration moves the scale without touching the ranking. G2 came out split. The cash case fails everywhere -- one chase pays for itself only above a GBP 6,387 invoice, against medians of GBP 237 and GBP 2,520 -- and the capacity case pays above roughly 290,000 invoices a year, with a 240,000 to 430,000 spread across the three year pairs. One correction found on the way out: the first reading took the curve crossing off a 1 % grid, which quantised it and understated the saving by more than a factor of two. The project is a collector-time product for high-volume payables, not a working-capital product, and the monitoring built in A3 is not hygiene around it but the thing that keeps the edge positive.",
         "evidence": "Costcase 01; cost.json; src/shironeko/economics.py",
     },
+    {
+        "date": "2026-10-05",
+        "kind": "finding",
+        "title": "Phase A5 finished Track A, and the tuning result went the other way",
+        "what": "Step 10 is titled after four tools and its done_when names four capabilities, so the capabilities were built and each tool was made to earn its place against a measurement. Building the search turned up something that had to be fixed first: the Oklahoma model was copy-pasted into three scripts with nothing checking they agreed, so there was no single definition to tune. The search was then scored on a rolling-origin objective -- train on the past, score on the future -- rather than one cutoff, because Audit 01 had already measured AUC moving 0.807 to 0.816 across five cutoffs of the same year.",
+        "outcome": "The expectation written down going in was that tuning would buy nothing worth having. It was refuted, but not by making the model better: the tuned configuration is 0.021 AUC worse in its own year and 0.025 better a year later, recovering about a fifth of the 0.117 cross-year decay. The configuration the search picked is smaller and more regularised on every parameter, which is the mechanism -- an objective that scores on the future penalises fitting the recent past closely. Optuna beat a random search over the identical space by 0.016 and was kept; MLflow was declined for an append-only ledger that commits and diffs; DVC was declined for now with the exposure written down.",
+        "evidence": "Reproducibility 01; validation.json; src/shironeko/tuning.py",
+    },
+    {
+        "date": "2026-10-05",
+        "kind": "correction",
+        "title": "Two of the four original datasets can no longer be fetched back",
+        "what": "The project's answer to data versioning had been its manifest: a sha256 per raw file, re-hashed on every run, all 35 passing. That is verification. Phase A5 asked the other question -- can the exact bytes be obtained again -- per file, against the live publishers.",
+        "outcome": "Ten of twelve files sampled are retrievable, one is a live export and one is superseded. The UK register's URL streams current data, so the September snapshot cannot be asked for; the Australian register's dated file is gone while its site is up. Both carry the persistence correlations that are the premise of the project. Four of the five remaining gaps closed on inspection: the Oklahoma FY2019 quarters had direct URLs sitting in the phase A2 discovery file, found in October and never written back to the manifest that is supposed to say where the data came from. Writing them where they belong took the retrievable share from six of twelve to ten.",
+        "evidence": "provenance.json; data/raw/b2b7/MANIFEST.json",
+    },
 ]
 
 

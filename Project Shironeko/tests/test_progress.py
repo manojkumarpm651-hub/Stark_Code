@@ -89,7 +89,11 @@ def test_summary_names_a_next_phase_that_is_not_blocked():
     s = summary()
     nxt = s["next_phase"]
     if nxt is None:
-        assert not s["phases_open"], "there are open phases but no next one named"
+        # Track A finishing is exactly this case: phases remain, and every one of them is waiting
+        # on a partner. "No next phase" must mean "nothing startable", not "nothing left".
+        assert all(p in s["phases_blocked"] for p in s["phases_open"]), (
+            "no next phase was named but something open is not blocked"
+        )
         return
     assert nxt in s["phases_open"]
     assert not phase_status()[nxt]["blocked"], "the next phase must not be one that is gated"

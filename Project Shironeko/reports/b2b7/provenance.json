@@ -1,0 +1,204 @@
+{
+  "generated": "2026-10-05",
+  "what": "Phase A5: whether the raw data is versioned or only verified -- per file, can the exact bytes the results were computed from be fetched again?",
+  "distinction": {
+    "verified": "the manifest records a sha256 and the evidence stage re-hashes every file on every run, so a change is detectable. All 35 files pass.",
+    "versioned": "the exact bytes can be fetched again. That needs a direct URL that still serves the recorded file, and it is what this checks."
+  },
+  "states_meaning": {
+    "retrievable": "a direct URL still serves the recorded file -- this is versioning",
+    "landing page only": "the manifest records where the dataset lives, not where the file is",
+    "superseded": "the publisher is up and the exact file is gone; the local copy is the only copy",
+    "live export": "the URL serves current data, so the snapshot cannot be re-fetched",
+    "unreachable": "no response at all"
+  },
+  "files_checked": 12,
+  "states": {
+    "retrievable": 10,
+    "live export": 1,
+    "superseded": 1
+  },
+  "retrievable_share": 0.833,
+  "bytes_held": {
+    "four_datasets": 529706067,
+    "series": 2175223421,
+    "total": 2704929488
+  },
+  "rows": [
+    {
+      "dataset": "ibm_ar",
+      "file": "WA_Fn-UseC_-Accounts-Receivable.csv",
+      "recorded_bytes": 220450,
+      "recorded_sha256": "f5d488eaa4c1cc84",
+      "url_recorded_at": "dataset",
+      "url": "https://raw.githubusercontent.com/pthiagu2/DataMining/master/WA_Fn-UseC_-Accounts-Receivable.csv",
+      "probe": {
+        "ok": true,
+        "bytes": 220450,
+        "sha256": "f5d488eaa4c1cc843b478b6f1068c553c5394aab4b64d587e4b9ad811d845c19"
+      },
+      "state": "retrievable",
+      "why": "re-downloaded and the hash matches the manifest"
+    },
+    {
+      "dataset": "uk_ppr",
+      "file": "uk-payment-practices-reports.csv",
+      "recorded_bytes": 102679245,
+      "recorded_sha256": "a294f0209db09cc3",
+      "url_recorded_at": "dataset",
+      "url": "https://check-payment-practices.service.gov.uk/export/csv/",
+      "probe": {
+        "ok": true,
+        "bytes": null,
+        "how": "Content-Length"
+      },
+      "state": "live export",
+      "why": "the endpoint answers and streams without a length, so it generates current data on request and the recorded snapshot cannot be asked for"
+    },
+    {
+      "dataset": "us_ap",
+      "file": "ok-vendor-payments-fy2019-q1.csv",
+      "recorded_bytes": 98266326,
+      "recorded_sha256": "caade1a9025e2431",
+      "url_recorded_at": "file",
+      "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/cc443616-15eb-4a1f-8d87-93e5711ac43c/download/state-of-oklahoma-vendor-payments-fy2019-q1.csv",
+      "probe": {
+        "ok": true,
+        "bytes": 98266326,
+        "how": "Content-Range"
+      },
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size"
+    },
+    {
+      "dataset": "us_ap",
+      "file": "ok-vendor-payments-fy2019-q2.csv",
+      "recorded_bytes": 100926942,
+      "recorded_sha256": "c292825d4bb09307",
+      "url_recorded_at": "file",
+      "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/b34df7ae-1105-4610-bf1d-5a1f38e5a887/download/state-of-oklahoma-vendor-payments-fy2019-q2.csv",
+      "probe": {
+        "ok": true,
+        "bytes": 100926942,
+        "how": "Content-Range"
+      },
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size"
+    },
+    {
+      "dataset": "us_ap",
+      "file": "ok-vendor-payments-fy2019-q3.csv",
+      "recorded_bytes": 98315413,
+      "recorded_sha256": "05d44c36b885300f",
+      "url_recorded_at": "file",
+      "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/ec659a74-0ded-453e-96d9-219a06f49b2b/download/state-of-oklahoma-vendor-payments-fy2019-q3.csv",
+      "probe": {
+        "ok": true,
+        "bytes": 98315413,
+        "how": "Content-Range"
+      },
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size"
+    },
+    {
+      "dataset": "us_ap",
+      "file": "ok-vendor-payments-fy2019-q4.csv",
+      "recorded_bytes": 104431101,
+      "recorded_sha256": "6d785bab32d78339",
+      "url_recorded_at": "file",
+      "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/d4cc70f7-3d2f-4bd3-9291-fa205cdbb75e/download/state-of-oklahoma-vendor-payments-fy2019-q4.csv",
+      "probe": {
+        "ok": true,
+        "bytes": 104431101,
+        "how": "Content-Range"
+      },
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size"
+    },
+    {
+      "dataset": "au_ptrs",
+      "file": "19082026-Payment-Times-Reports-Register.xlsx",
+      "recorded_bytes": 24866590,
+      "recorded_sha256": "cbe3957ca3527f2d",
+      "url_recorded_at": "dataset",
+      "url": "https://register.paymenttimes.gov.au/files/downloads/19082026-Payment-Times-Reports-Register.xlsx",
+      "probe": {
+        "ok": false,
+        "error": "redirect: HTTP Error 404: Not Found"
+      },
+      "state": "superseded",
+      "why": "the publisher is up and this file is gone, so the snapshot cannot be re-obtained from source"
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2017,
+      "file": "ok-fy2017-01.csv",
+      "recorded_bytes": 105916293,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 105916293,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2018,
+      "file": "ok-fy2018-01.csv",
+      "recorded_bytes": 101454409,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 101454409,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2020,
+      "file": "ok-fy2020-01.csv",
+      "recorded_bytes": 148261522,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 148261522,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2021,
+      "file": "ok-fy2021-01.csv",
+      "recorded_bytes": 113750289,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 113750289,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2022,
+      "file": "ok-fy2022-01.csv",
+      "recorded_bytes": 38417049,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 38417049,
+        "how": "Content-Range"
+      }
+    }
+  ],
+  "runtime_s": 20.8
+}
