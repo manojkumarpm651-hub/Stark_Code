@@ -22,6 +22,7 @@ Stages (each is its own script and can be run alone once its inputs exist):
  10e. b2b7_provenance    reports/b2b7/provenance.json          (can the raw data be re-fetched?)
  10f. b2b7_reproducibility reports/b2b7/reproducibility.json   (the A5 tool decisions)
  10g. b2b7_ranking       reports/b2b7/ranking.json             (the ranking objective)
+ 10h. b2b7_trial         reports/b2b7/trial.json               (the partner trial protocol)
  11. b2b7_evidence       evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
  12. b2b7_evidence_readme evidence/README.md + VERIFICATION.md
  13. docs/build_*         the .docx documents (only with --docs)
@@ -59,6 +60,7 @@ STAGES = [
     HERE / "b2b7_provenance.py",
     HERE / "b2b7_reproducibility.py",
     HERE / "b2b7_ranking.py",
+    HERE / "b2b7_trial.py",
     HERE / "b2b7_evidence.py",
     HERE / "b2b7_evidence_readme.py",
 ]
@@ -77,6 +79,7 @@ DOC_STAGES = [
     DOCS / "build_audit_03.py",
     DOCS / "build_costcase_01.py",
     DOCS / "build_reproducibility_01.py",
+    DOCS / "build_trial_01.py",
 ]
 
 

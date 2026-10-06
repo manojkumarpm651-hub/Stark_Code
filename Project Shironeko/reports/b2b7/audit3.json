@@ -107,7 +107,7 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "timeline_last_day": "2026-10-06",
-        "timeline_events": 31,
+        "timeline_events": 32,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -182,11 +182,14 @@
           {
             "id": 6,
             "title": "Redesign the partner trial",
-            "recorded_status": "not done",
+            "recorded_status": "done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "done",
             "clauses": {
-              "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles": false
+              "a rate primary endpoint": true,
+              "value capped at the 95th percentile as an underpowered secondary": true,
+              "randomisation within payer rather than between collectors": true,
+              "at least three collections cycles": true
             },
             "agrees": true
           },
@@ -382,7 +385,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 21,
+        "stages": 22,
         "reports": [
           "au.json",
           "audit2.json",
@@ -400,6 +403,7 @@
           "roadmap.json",
           "solution.json",
           "timeline.json",
+          "trial.json",
           "validation.json"
         ],
         "reports_no_stage_produces": [],
@@ -526,12 +530,12 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 31,
+          "timeline events": 32,
           "timeline span": 20,
-          "releases": 17,
+          "releases": 18,
           "raw files verified": 35,
           "raw bytes": 2.7,
-          "documents": 14
+          "documents": 15
         },
         "counts_the_readme_does_not_state": {},
         "status_line": "6 October 2026",
@@ -544,9 +548,9 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "..........                                                               [100%]",
+      "summary": "..........................                                               [100%]",
       "counts": {},
-      "seconds": 67.2
+      "seconds": 69.0
     },
     {
       "id": "H-2",
@@ -556,7 +560,7 @@
         "All checks passed!"
       ],
       "format": [
-        "79 files already formatted"
+        "82 files already formatted"
       ]
     },
     {
@@ -597,7 +601,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 155,
+      "tracked_files": 157,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -628,6 +632,7 @@
         3,
         4,
         5,
+        6,
         8,
         9,
         10,
@@ -639,7 +644,6 @@
       "steps_part_done": [],
       "steps_not_done": [
         1,
-        6,
         7
       ],
       "phases_done": [
@@ -716,7 +720,7 @@
         "blocked": true
       },
       "B2": {
-        "status": "not done",
+        "status": "part done",
         "steps": [
           6,
           7
@@ -729,6 +733,7 @@
       3,
       4,
       5,
+      6,
       8,
       9,
       10,
@@ -752,21 +757,6 @@
         "risk_if_skipped": "Every performance number stays a statement about generated data or about payments to a US state government.",
         "disposition": "active",
         "blocked_because": "needs a partner ledger (gate G3), so the predicate is the absence of partner data"
-      },
-      {
-        "step": 6,
-        "phase": "B2",
-        "title": "Redesign the partner trial",
-        "why": "As written -- one supplier, one cycle, the team split across two lists -- it can only detect effects above 15.7 points. A null result would mean nothing and would be read as meaning something.",
-        "done_when": "A rate primary endpoint, value capped at the 95th percentile as an underpowered secondary, randomisation within payer rather than between collectors, and at least three collections cycles.",
-        "unmet": [
-          "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles"
-        ],
-        "needs_data": "none for the design, partner to run it",
-        "effort": "design now, run with step 1",
-        "risk_if_skipped": "The one experiment that could settle the value question produces an uninterpretable result.",
-        "disposition": "active",
-        "blocked_because": ""
       },
       {
         "step": 7,
@@ -826,6 +816,6 @@
     "track_a_finishes": "complete",
     "track_a_work_days_remaining": 0
   },
-  "done_when_clauses_measured": 28,
-  "runtime_s": 69.5
+  "done_when_clauses_measured": 31,
+  "runtime_s": 71.4
 }

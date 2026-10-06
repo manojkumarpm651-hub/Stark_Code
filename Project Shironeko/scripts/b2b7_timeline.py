@@ -283,6 +283,14 @@ EVENTS = [
         "outcome": "Declared instead, next to the findings rather than only in a report. The UK register's export serves current data and the Australian file is gone from a publisher that is still up; together they are 127.5 MB behind the 0.86 and 0.87 payer-persistence correlations that are the premise of the project. Feasibility 01, Summary 01 and the README now say so where the numbers appear, reading the limit from provenance.json so the note disappears by itself if a copy is ever made.",
         "evidence": "provenance.json, retention; Feasibility 01; Summary 01",
     },
+    {
+        "date": "2026-10-06",
+        "kind": "build",
+        "title": "The partner trial redesigned, and sized against the question it exists to answer",
+        "what": "Step 6, which phase A6 found mis-gated: its definition of done is a protocol, and a protocol can be written before a partner exists. Audit 02 (S-4) had shown the original sketch could distinguish only a 15.8-point difference in the late rate from noise, so it would have returned a null whatever was true. The redesign puts the rate first because value needs twenty-five times the sample, caps the value secondary and declares it underpowered in advance, assigns within payer because payers vary far more than their invoices do, and sets three cycles as a floor.",
+        "outcome": "The useful part is what the power calculation says about the roadmap's own wording. Three cycles detect phase A4's central assumption about how often a chase works -- 12.3 points on the chased population, reachable in two -- and cannot distinguish its pessimistic case of 4.9 points from no effect, which needs eleven. Three cycles can find a good result and cannot rule out the bad one, and the bad one is where the commercial argument dies. The protocol also names the threat the design creates for itself: assigning within payer removes payer variance and invites spillover, which biases toward zero and costs 56 % more sample at twenty per cent leakage. Nothing in the definition of done mentioned it.",
+        "evidence": "Trial 01; trial.json; Audit 02, S-4",
+    },
 ]
 
 

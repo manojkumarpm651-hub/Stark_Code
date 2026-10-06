@@ -1,0 +1,234 @@
+{
+  "generated": "2026-10-06",
+  "what": "Phase B2, step 6: the partner trial redesigned so that it could detect the effect it is meant to measure. A protocol, written before a partner exists.",
+  "why": "the partner trial as designed cannot detect the effect it is meant to measure",
+  "what_the_original_could_detect": {
+    "cycles": 1,
+    "n_per_arm": 158,
+    "mde_pts": 0.158,
+    "reading": "a 15.8-point effect, which is larger than chasing plausibly achieves, so the trial would have returned a null result whatever was true"
+  },
+  "assumptions": {
+    "alpha": 0.05,
+    "power": 0.8,
+    "control_rate": 0.494,
+    "invoices_per_arm_per_cycle": 158,
+    "value_coefficient_of_variation": 7.95,
+    "source": "Audit 02, S-4, measured on the generated ledger at the scale the work list runs at",
+    "caveat": "the generated ledger sets the scale. A partner's book will differ, and the first thing to do with one is re-run this file against their numbers rather than inherit these."
+  },
+  "rate_endpoint_power": [
+    {
+      "effect_pts": 0.03,
+      "control_rate": 0.494,
+      "treated_rate": 0.464,
+      "n_per_arm": 4349,
+      "cycles_at_this_list_size": 28
+    },
+    {
+      "effect_pts": 0.05,
+      "control_rate": 0.494,
+      "treated_rate": 0.444,
+      "n_per_arm": 1560,
+      "cycles_at_this_list_size": 10
+    },
+    {
+      "effect_pts": 0.075,
+      "control_rate": 0.494,
+      "treated_rate": 0.419,
+      "n_per_arm": 689,
+      "cycles_at_this_list_size": 5
+    },
+    {
+      "effect_pts": 0.1,
+      "control_rate": 0.494,
+      "treated_rate": 0.394,
+      "n_per_arm": 384,
+      "cycles_at_this_list_size": 3
+    },
+    {
+      "effect_pts": 0.15,
+      "control_rate": 0.494,
+      "treated_rate": 0.344,
+      "n_per_arm": 166,
+      "cycles_at_this_list_size": 2
+    }
+  ],
+  "mde_by_cycles": [
+    {
+      "cycles": 1,
+      "n_per_arm": 158,
+      "mde_pts": 0.1535
+    },
+    {
+      "cycles": 2,
+      "n_per_arm": 316,
+      "mde_pts": 0.1099
+    },
+    {
+      "cycles": 3,
+      "n_per_arm": 474,
+      "mde_pts": 0.0901
+    },
+    {
+      "cycles": 4,
+      "n_per_arm": 632,
+      "mde_pts": 0.0782
+    },
+    {
+      "cycles": 6,
+      "n_per_arm": 948,
+      "mde_pts": 0.064
+    },
+    {
+      "cycles": 8,
+      "n_per_arm": 1264,
+      "mde_pts": 0.0555
+    },
+    {
+      "cycles": 12,
+      "n_per_arm": 1896,
+      "mde_pts": 0.0454
+    }
+  ],
+  "value_endpoint_power": [
+    {
+      "relative_shift": 0.05,
+      "n_per_arm_uncapped": 396856,
+      "n_per_arm_capped_p95": 15722
+    },
+    {
+      "relative_shift": 0.1,
+      "n_per_arm_uncapped": 99214,
+      "n_per_arm_capped_p95": 3931
+    },
+    {
+      "relative_shift": 0.2,
+      "n_per_arm_uncapped": 24804,
+      "n_per_arm_capped_p95": 983
+    }
+  ],
+  "spillover": [
+    {
+      "leakage": 0.0,
+      "sample_multiplier": 1.0,
+      "cycles_for_a_10pt_effect": 3
+    },
+    {
+      "leakage": 0.1,
+      "sample_multiplier": 1.2346,
+      "cycles_for_a_10pt_effect": 3
+    },
+    {
+      "leakage": 0.2,
+      "sample_multiplier": 1.5625,
+      "cycles_for_a_10pt_effect": 4
+    },
+    {
+      "leakage": 0.3,
+      "sample_multiplier": 2.0408,
+      "cycles_for_a_10pt_effect": 5
+    },
+    {
+      "leakage": 0.5,
+      "sample_multiplier": 4.0,
+      "cycles_for_a_10pt_effect": 10
+    }
+  ],
+  "would_it_settle_a4s_question": {
+    "the_question": "whether a chase moves a payment date at all, which Audit 02 (S-7) found nothing measures and phase A4 found is the only input that could rescue the cash framing",
+    "how_a_success_probability_becomes_a_rate_effect": "on the chased population a chase that works moves an invoice out of the late class, so the effect on the late rate is the control rate times the success probability",
+    "scenarios": [
+      {
+        "scenario": "pessimistic",
+        "chase_success_prob": 0.1,
+        "implied_rate_effect_pts": 0.0494,
+        "n_per_arm": 1599,
+        "cycles_needed": 11,
+        "within_a_three_cycle_trial": false
+      },
+      {
+        "scenario": "central",
+        "chase_success_prob": 0.25,
+        "implied_rate_effect_pts": 0.1235,
+        "n_per_arm": 249,
+        "cycles_needed": 2,
+        "within_a_three_cycle_trial": true
+      },
+      {
+        "scenario": "optimistic",
+        "chase_success_prob": 0.45,
+        "implied_rate_effect_pts": 0.2223,
+        "n_per_arm": 72,
+        "cycles_needed": 1,
+        "within_a_three_cycle_trial": true
+      },
+      {
+        "scenario": "lower_bound_of_the_stated_range",
+        "chase_success_prob": 0.0,
+        "implied_rate_effect_pts": 0.0,
+        "n_per_arm": null,
+        "cycles_needed": null,
+        "within_a_three_cycle_trial": false
+      }
+    ],
+    "reading": "a three-cycle trial can tell phase A4's central assumption apart from no effect. It cannot tell the pessimistic case apart from no effect, and that is the case that matters, because it is the one under which the commercial argument fails. A null result from three cycles would mean the effect is smaller than A4 assumed and would not establish that it is near zero. Sizing on the effect that would change the decision rather than on the one that is hoped for is the fix, and it costs cycles."
+  },
+  "protocol": {
+    "estimand": "the effect of a collections contact on whether an invoice is paid late, among invoices the work list ranks highly enough to be worth contacting. Not the effect of the model, and not the effect of chasing in general: the effect of chasing the invoices this list selects, which is the only quantity that bears on whether the list is worth having.",
+    "unit_of_assignment": "the invoice, stratified by payer",
+    "why_within_payer": "payers differ from each other far more than the invoices of one payer differ among themselves, so assigning within payer removes the larger source of variance and the contrast is read inside a stratum. Assigning by collector instead would confound the treatment with the person applying it, and collectors are few, so their differences would not average out.",
+    "primary_endpoint": {
+      "measure": "share of selected invoices paid later than terms plus the partner's own grace period",
+      "test": "two-proportion, two-sided",
+      "alpha": 0.05,
+      "power": 0.8,
+      "control_rate_assumed": 0.494,
+      "where_that_came_from": "the realised precision of the top of the work list, so it is what a collector would actually meet rather than the ledger's base rate"
+    },
+    "secondary_endpoint": {
+      "measure": "mean invoice value paid on time, amounts capped at the 95th percentile",
+      "status": "declared underpowered in advance",
+      "why_capped": "uncapped amounts have a coefficient of variation of 7.95, which puts the required sample beyond any trial. Capping cuts it by a factor of 25, and it is still too large.",
+      "n_per_arm_for_a_10pct_shift_capped": 3931,
+      "cycles_that_would_need": 25,
+      "why_report_it_at_all": "because the commercial question is about money and refusing to measure it would look like avoidance. It is reported with its own power stated so that a null result cannot be read as evidence of no effect, which is the specific way an underpowered secondary endpoint misleads."
+    },
+    "duration": {
+      "minimum_cycles": 3,
+      "basis": "at 158 invoices per arm per cycle, 3 cycles bring the minimum detectable rate effect to 0.090",
+      "note": "a cycle is whatever the partner already runs, not something invented for the trial. Changing their cadence would change the thing being measured.",
+      "what_three_cycles_is_sized_for": "the effect phase A4 hoped for, not the one that would change the decision. Three cycles detect A4's central case (12.3% on the chased population) and cannot distinguish its pessimistic case (4.9%) from no effect, which would take 11.",
+      "cycles_to_rule_out_the_case_that_kills_the_business": 11,
+      "the_decision_this_forces": "three cycles is enough to find an effect worth having and not enough to conclude there is none. Whoever commissions this has to choose: run three and accept that a null is ambiguous in the direction that matters, or run the longer trial and learn something either way. The roadmap's 'at least three cycles' is a floor and was being read as a target.",
+      "spillover_adjusted": {
+        "0.0": 3,
+        "0.1": 3,
+        "0.2": 4,
+        "0.3": 5,
+        "0.5": 10
+      }
+    },
+    "principal_threat": {
+      "threat": "spillover within payer",
+      "why": "the design removes payer variance by splitting a payer's invoices across arms, and the same property makes leakage likely: a payer contacted about one invoice may settle another. The measured contrast is then smaller than the true effect.",
+      "direction_of_bias": "toward zero, so a positive result survives it and a null one is ambiguous",
+      "how_it_would_be_detected": "hold a random tenth of payers entirely out of the chasing list. Their invoices give an untreated comparison that no leakage can reach, so the difference between control invoices of treated payers and invoices of held-out payers is an estimate of the spillover itself.",
+      "cost": "the held-out tenth does not contribute to the primary contrast, so the trial runs about a tenth longer"
+    },
+    "analysis_plan_fixed_in_advance": [
+      "the primary test is the two-proportion comparison above, stratified by payer, and nothing else is promoted to primary afterwards",
+      "the secondary is reported with its power, whatever it shows",
+      "invoices disputed or credited before the contact window are excluded, and the exclusion rule is written before the data arrives",
+      "no subgroup is tested unless it was named here: segment, size band and payer tenure are the three that may be, and they are exploratory",
+      "the analysis is run once, at the end of the final cycle, with no interim look that could stop it early"
+    ],
+    "what_this_trial_cannot_answer": [
+      "whether chasing works in general, as opposed to chasing the invoices this list selects",
+      "whether a different contact method would do better, since only one is being tested",
+      "anything about payers the partner does not already have, which is the unseen-payer question and needs a different design",
+      "whether the freed collector time is redeployed, which phase A4 found the capacity case depends on and which is a question for the partner's managers rather than for a trial"
+    ]
+  },
+  "runtime_s": 0.0
+}

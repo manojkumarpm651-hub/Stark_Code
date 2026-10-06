@@ -205,10 +205,9 @@
         "Make the first partner engagement an intervention test"
       ],
       "work_days": 6,
-      "status": "not done",
+      "status": "part done",
       "status_is": "measured from the repository by shironeko.progress",
       "unmet_steps": [
-        6,
         7
       ],
       "closes": [
@@ -227,6 +226,7 @@
       3,
       4,
       5,
+      6,
       8,
       9,
       10,
@@ -238,7 +238,6 @@
     "steps_part_done": [],
     "steps_not_done": [
       1,
-      6,
       7
     ],
     "phases_done": [

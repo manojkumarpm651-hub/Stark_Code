@@ -154,6 +154,14 @@
       "files_changed": 9,
       "insertions": 421,
       "deletions": 42
+    },
+    {
+      "commit": "3394091",
+      "date": "2026-10-06",
+      "subject": "Phase A6: re-test what A4 and A5 concluded on one draw, and take three of it back",
+      "files_changed": 28,
+      "insertions": 1177,
+      "deletions": 206
     }
   ],
   "corrections": [
@@ -243,6 +251,7 @@
       "b2b7_reproducibility.py",
       "b2b7_roadmap.py",
       "b2b7_timeline.py",
+      "b2b7_trial.py",
       "b2b7_validate.py",
       "build_ci_fixture.py",
       "ok_series_discover.py",
@@ -263,7 +272,8 @@
       "build_roadmap_02.py",
       "build_runbook_01.py",
       "build_summary_01.py",
-      "build_timeline_01.py"
+      "build_timeline_01.py",
+      "build_trial_01.py"
     ],
     "documents": [
       "Analysis-01-Pain-Point-Prioritisation.docx",
@@ -279,7 +289,8 @@
       "Roadmap-02-Execution-Plan.docx",
       "Runbook-01-Monitoring-and-Retraining.docx",
       "Summary-01-Project-Record-in-Plain-Terms.docx",
-      "Timeline-01-What-Happened-When.docx"
+      "Timeline-01-What-Happened-When.docx",
+      "Trial-01-Protocol-for-the-Partner-Engagement.docx"
     ],
     "tests_by_file": {
       "test_audit2.py": 7,
@@ -295,11 +306,12 @@
       "test_progress.py": 7,
       "test_runs.py": 10,
       "test_solution.py": 14,
+      "test_trial.py": 12,
       "test_tuning.py": 9,
       "test_environment.py": 11
     },
-    "test_functions": 120,
-    "tests_collected": 154,
+    "test_functions": 132,
+    "tests_collected": 170,
     "figures": 15
   },
   "state": {
@@ -620,14 +632,15 @@
       "effort": "design now, run with step 1",
       "risk_if_skipped": "The one experiment that could settle the value question produces an uninterpretable result.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles": false
+        "a rate primary endpoint": true,
+        "value capped at the 95th percentile as an underpowered secondary": true,
+        "randomisation within payer rather than between collectors": true,
+        "at least three collections cycles": true
       },
-      "unmet": [
-        "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles"
-      ],
+      "unmet": [],
       "phase": "B2",
       "blocked_because": ""
     },

@@ -156,7 +156,29 @@ def clauses() -> dict[int, dict[str, bool]]:
             and bool(monitor.get("threshold_provenance")),
         },
         6: {
-            "a rate primary endpoint, a capped value secondary, within-payer randomisation and three cycles": False,
+            # Four clauses, one per thing the done_when names, because a single flag could be
+            # satisfied by a protocol that had three of the four. Hardcoded False until phase A6
+            # found the step mis-gated: the protocol is a document and needed no partner.
+            "a rate primary endpoint": _json(B / "trial.json")
+            .get("protocol", {})
+            .get("primary_endpoint", {})
+            .get("measure", "")
+            .startswith("share"),
+            "value capped at the 95th percentile as an underpowered secondary": "underpowered"
+            in _json(B / "trial.json")
+            .get("protocol", {})
+            .get("secondary_endpoint", {})
+            .get("status", ""),
+            "randomisation within payer rather than between collectors": "payer"
+            in _json(B / "trial.json").get("protocol", {}).get("unit_of_assignment", ""),
+            "at least three collections cycles": (
+                _json(B / "trial.json")
+                .get("protocol", {})
+                .get("duration", {})
+                .get("minimum_cycles")
+                or 0
+            )
+            >= 3,
         },
         7: {
             "the partner records contact events against invoices": False,
