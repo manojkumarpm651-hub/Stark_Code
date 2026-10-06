@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-05",
+  "generated": "2026-10-06",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-05",
-        "timeline_events": 29,
+        "timeline_last_day": "2026-10-06",
+        "timeline_events": 31,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -243,47 +243,47 @@
           {
             "id": 11,
             "title": "Re-rank the work list on the objective whose edge survives",
-            "recorded_status": "not done",
+            "recorded_status": "done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "done",
             "clauses": {
-              "the work list can be built on either ordering": false,
-              "each ordering carries its cross-year evidence and the choice is recorded": false
+              "the work list can be built on either ordering": true,
+              "each ordering carries its cross-year evidence and the choice is recorded": true
             },
             "agrees": true
           },
           {
             "id": 12,
             "title": "Establish the size of the tuning effect",
-            "recorded_status": "not done",
+            "recorded_status": "done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "done",
             "clauses": {
-              "the search is repeated over at least three seeds and two tuning years": false,
-              "the effects are reported as spreads with a stated adoption decision": false
+              "the search is repeated over at least three seeds and two tuning years": true,
+              "the effects are reported as spreads with a stated adoption decision": true
             },
             "agrees": true
           },
           {
             "id": 13,
             "title": "Close the data-retention exposure, or state it in print",
-            "recorded_status": "not done",
+            "recorded_status": "done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "done",
             "clauses": {
-              "a second copy exists off this machine, or the limit is stated in print": false
+              "a second copy exists off this machine, or the limit is stated in print": true
             },
             "agrees": true
           },
           {
             "id": 14,
             "title": "Confirm or dismiss the payer-identity signal",
-            "recorded_status": "not done",
+            "recorded_status": "done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "done",
             "clauses": {
-              "the guard runs across every year of the series with intervals": false,
-              "the trend is confirmed or dismissed in writing": false
+              "the guard runs across every year of the series with intervals": true,
+              "the trend is confirmed or dismissed in writing": true
             },
             "agrees": true
           }
@@ -323,18 +323,20 @@
           "A2",
           "A3",
           "A4",
-          "A5"
+          "A5",
+          "A6"
         ],
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 15,
-        "track_a_work_days_remaining": 4,
-        "track_a_finishes": "2026-10-09",
+        "track_a_work_days_remaining": 0,
+        "track_a_finishes": "complete",
         "readme_states_done_for": [
           "A1",
           "A2",
           "A3",
           "A4",
-          "A5"
+          "A5",
+          "A6"
         ]
       }
     },
@@ -380,7 +382,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 20,
+        "stages": 21,
         "reports": [
           "au.json",
           "audit2.json",
@@ -392,6 +394,7 @@
           "monitor.json",
           "plan.json",
           "provenance.json",
+          "ranking.json",
           "reproducibility.json",
           "results.json",
           "roadmap.json",
@@ -523,16 +526,16 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 29,
-          "timeline span": 19,
-          "releases": 16,
+          "timeline events": 31,
+          "timeline span": 20,
+          "releases": 17,
           "raw files verified": 35,
           "raw bytes": 2.7,
           "documents": 14
         },
         "counts_the_readme_does_not_state": {},
-        "status_line": "5 October 2026",
-        "newest_report_generated": "2026-10-05"
+        "status_line": "6 October 2026",
+        "newest_report_generated": "2026-10-06"
       }
     }
   ],
@@ -541,9 +544,9 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": ".......                                                                  [100%]",
+      "summary": "..........                                                               [100%]",
       "counts": {},
-      "seconds": 33.4
+      "seconds": 67.2
     },
     {
       "id": "H-2",
@@ -553,7 +556,7 @@
         "All checks passed!"
       ],
       "format": [
-        "78 files already formatted"
+        "79 files already formatted"
       ]
     },
     {
@@ -619,7 +622,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-05",
+      "measured": "2026-10-06",
       "steps_done": [
         2,
         3,
@@ -627,27 +630,27 @@
         5,
         8,
         9,
-        10
+        10,
+        11,
+        12,
+        13,
+        14
       ],
       "steps_part_done": [],
       "steps_not_done": [
         1,
         6,
-        7,
-        11,
-        12,
-        13,
-        14
+        7
       ],
       "phases_done": [
         "A1",
         "A2",
         "A3",
         "A4",
-        "A5"
+        "A5",
+        "A6"
       ],
       "phases_open": [
-        "A6",
         "B1",
         "B2"
       ],
@@ -655,7 +658,7 @@
         "B1"
       ],
       "phases_deferred": [],
-      "next_phase": "A6"
+      "next_phase": "B2"
     },
     "phases": {
       "A1": {
@@ -696,7 +699,7 @@
         "blocked": false
       },
       "A6": {
-        "status": "not done",
+        "status": "done",
         "steps": [
           11,
           12,
@@ -728,72 +731,13 @@
       5,
       8,
       9,
-      10
+      10,
+      11,
+      12,
+      13,
+      14
     ],
     "remaining": [
-      {
-        "step": 11,
-        "phase": "A6",
-        "title": "Re-rank the work list on the objective whose edge survives",
-        "why": "The list ranks by expected late value -- probability times amount -- and phase A4 measured that ordering's advantage over sorting by invoice size decaying to nothing across a year. Ordering by probability alone does not decay: a year after training it reaches 40.4 % of late invoices at a fifth of the list against 21.7 % for size-ordering, while the shipped ordering reaches 25.4 %. The product is ranked for the objective that fails and the one that survives is unused.",
-        "done_when": "The work list can be built on either ordering, each carries its cross-year evidence, and the choice between them is recorded as a decision about what a collections team is trying to reach rather than left as a default.",
-        "unmet": [
-          "the work list can be built on either ordering",
-          "each ordering carries its cross-year evidence and the choice is recorded"
-        ],
-        "needs_data": "have",
-        "effort": "a day",
-        "risk_if_skipped": "the product ships ranked for value capture, which phase A4 showed is the commercial framing that fails, while the objective that transfers goes unused.",
-        "disposition": "active",
-        "blocked_because": ""
-      },
-      {
-        "step": 12,
-        "phase": "A6",
-        "title": "Establish the size of the tuning effect",
-        "why": "Phase A5 found that tuning against a rolling-origin objective trades in-year fit for cross-year transfer: 0.021 AUC worse in its own year, 0.025 better a year later. One seed, one tuning year. The direction and the mechanism are clear and the size is not, and a configuration change justified by a single draw is the kind of thing this project audits other people for.",
-        "done_when": "The search is repeated over at least three seeds and two tuning years, and the in-year and next-year effects are reported as spreads rather than points, with a stated decision on whether to adopt the tuned configuration.",
-        "unmet": [
-          "the search is repeated over at least three seeds and two tuning years",
-          "the effects are reported as spreads with a stated adoption decision"
-        ],
-        "needs_data": "have",
-        "effort": "half a day, mostly compute",
-        "risk_if_skipped": "either a real improvement is left on the table or a noise result becomes the shipped configuration.",
-        "disposition": "active",
-        "blocked_because": ""
-      },
-      {
-        "step": 13,
-        "phase": "A6",
-        "title": "Close the data-retention exposure, or state it in print",
-        "why": "Phase A5 tested whether the raw data can be fetched again, not merely verified. Two of the four original datasets cannot: the UK register is a live export that serves current data, and the Australian file is gone from a publisher that is still up. Both carry the payer-persistence correlations that are the premise of the whole project, and this disk holds the only copy.",
-        "done_when": "A second copy of the irretrievable files exists off this machine with its checksum recorded in the manifest, or the documents that cite those findings say in print that they rest on a single copy that cannot be re-obtained.",
-        "unmet": [
-          "a second copy exists off this machine, or the limit is stated in print"
-        ],
-        "needs_data": "have",
-        "effort": "hours",
-        "risk_if_skipped": "losing one disk makes two published findings unreproducible, and nobody would know until they tried.",
-        "disposition": "active",
-        "blocked_because": ""
-      },
-      {
-        "step": 14,
-        "phase": "A6",
-        "title": "Confirm or dismiss the payer-identity signal",
-        "why": "The payer-disjoint guard built in phase A5 found the cost of an unseen payer roughly tripling between FY2019 and FY2021, and the interesting part is which side moved: the disjoint figures are close across the years while the random-split figure rises. That is the shape of the model leaning harder on payer identity. One run, and the folds within each year overlap.",
-        "done_when": "The guard runs across every year of the series with intervals, and the trend is either confirmed as a real change in what payer identity is worth or dismissed as sampling, in writing.",
-        "unmet": [
-          "the guard runs across every year of the series with intervals",
-          "the trend is confirmed or dismissed in writing"
-        ],
-        "needs_data": "have",
-        "effort": "hours",
-        "risk_if_skipped": "either a drift signal the guard was built to catch is ignored on its first firing, or a sampling artefact becomes folklore.",
-        "disposition": "active",
-        "blocked_because": ""
-      },
       {
         "step": 1,
         "phase": "B1",
@@ -840,12 +784,10 @@
         "blocked_because": "needs the partner to record contact events (gate G3)"
       }
     ],
-    "next_phase": "A6",
+    "next_phase": "B2",
     "next_phase_steps": [
-      11,
-      12,
-      13,
-      14
+      6,
+      7
     ],
     "next_gate": {
       "gate": "G2",
@@ -881,9 +823,9 @@
         "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
       }
     ],
-    "track_a_finishes": "2026-10-09",
-    "track_a_work_days_remaining": 4
+    "track_a_finishes": "complete",
+    "track_a_work_days_remaining": 0
   },
   "done_when_clauses_measured": 28,
-  "runtime_s": 35.1
+  "runtime_s": 69.5
 }

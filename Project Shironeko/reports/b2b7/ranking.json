@@ -1,0 +1,61 @@
+{
+  "generated": "2026-10-06",
+  "what": "Which objective the collections work list is ranked on, the trade between the alternatives, and why the default is the default.",
+  "orderings_available": {
+    "expected_late_value": {
+      "by": "expected_late_value",
+      "reaches": "the money: the invoices carrying the most late value",
+      "use_when": "the aim is working capital, and a collector's time is not the binding cost"
+    },
+    "probability": {
+      "by": "p_late",
+      "reaches": "the problems: the most invoices that will actually go late",
+      "use_when": "the aim is collector time or resolving disputes, which phase A4 found is the framing that pays"
+    }
+  },
+  "default": "expected_late_value",
+  "trade": {
+    "depth": 0.2,
+    "condition": "a year after training, recalibrated, mean over the year pairs phase A4 measured",
+    "n_year_pairs": 3,
+    "by_ordering": {
+      "expected_late_value": {
+        "capture": 0.8873,
+        "recall": 0.2565,
+        "precision": 0.1765
+      },
+      "probability": {
+        "capture": 0.4816,
+        "recall": 0.4067,
+        "precision": 0.2804
+      },
+      "largest_first": {
+        "capture": 0.8728,
+        "recall": 0.2195,
+        "precision": 0.1512
+      },
+      "random": {
+        "capture": 0.2003,
+        "recall": 0.2013,
+        "precision": 0.1391
+      }
+    },
+    "source": "reports/b2b7/cost.json"
+  },
+  "the_trade_in_one_line": "ranking by probability instead of expected late value costs 40.6% of the late value reached and gains 15.0% of the late invoices found, at a fifth of the list, a year after training",
+  "neither_dominates": true,
+  "both_beat_the_heuristic_on_their_own_objective": {
+    "expected_late_value_on_value": 0.0145,
+    "probability_on_invoices": 0.1872
+  },
+  "decision": {
+    "default_is": "expected_late_value",
+    "why": "it is what every published figure in this project was computed on, and changing the default would silently re-scope results that are already in print. The alternative is now available and documented rather than absent, which is what step 11 asked for.",
+    "when_to_switch": "when the buyer's case is collector time rather than working capital. Phase A4 found the cash framing fails on both books by one to two orders of magnitude while the capacity framing pays above roughly 290,000 invoices a year -- and the capacity framing is about invoices worked, not value reached. For that buyer, ranking by probability is the better list by the measure that pays them: it finds 40.7% of late invoices against 25.7%, at 28.0% precision against 17.6%.",
+    "what_would_change_it": "a partner whose collections team is paid for cash released rather than for accounts worked, or a book of large enough invoices that the carry channel stops being two orders of magnitude short. Both are measurable and neither is known.",
+    "not_decided_here": "which to ship to a given customer. That needs the customer, and it is step 1."
+  },
+  "why_this_was_not_obvious": "the two objectives agree in the year the model is trained and come apart afterwards. In its own year the expected-late-value ordering beats the heuristic by 4.5 points of value capture and the question of what else it might be ranked on does not arise. It only arises once the cross-year number is in hand, which is why phase A4 produced it and the three phases before it did not.",
+  "g2_context": "ordering by probability alone reaches 40.4% of late invoices at 20% depth a year after training, against 21.7% for sorting by size. Whatever happens to the value objective, the model's ability to find late invoices transfers, and that is the objective a dispute, a lost invoice or a credit-control intervention is actually about.",
+  "runtime_s": 0.0
+}

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-05",
+  "generated": "2026-10-06",
   "what": "Phase A5: payer-disjoint evaluation as a standing pipeline stage, and a hyperparameter search against the rolling-origin objective -- including whether the search was worth running.",
   "model_definition": {
     "params": {
@@ -83,7 +83,7 @@
         "colsample_bytree": 0.8324254282960161,
         "reg_lambda": 2.1270224156748885
       },
-      "seconds": 151.5,
+      "seconds": 58.1,
       "history": [
         {
           "trial": 0,
@@ -181,7 +181,7 @@
         "colsample_bytree": 0.5484055268213254,
         "reg_lambda": 3.947943224651055
       },
-      "seconds": 35.9,
+      "seconds": 34.0,
       "history": [
         {
           "trial": 0,
@@ -323,8 +323,8 @@
     "random_best": 0.6863285229093464,
     "optuna_best": 0.7027001217537818,
     "difference": 0.01637,
-    "random_seconds": 151.5,
-    "optuna_seconds": 35.9
+    "random_seconds": 58.1,
+    "optuna_seconds": 34.0
   },
   "gain_survival": {
     "cells": [
@@ -371,6 +371,36 @@
     "reading": "tuned against a rolling-origin objective the model gets worse in its own year and better a year later. The configuration it selects is smaller and more regularised than the hand-set one on every parameter, which is the mechanism: an objective that trains on the past and scores on the future penalises fitting the recent past closely. The expectation going in was that tuning would buy nothing worth having; that was refuted, but not by making the model better."
   },
   "payer_disjoint": {
+    "2017": {
+      "n_rows": 31056,
+      "n_payers": 13028,
+      "payer_disjoint_auc_mean": 0.8083,
+      "payer_disjoint_auc_folds": [
+        0.8129,
+        0.824,
+        0.8205,
+        0.7869,
+        0.797
+      ],
+      "payer_shared_random_split_auc": 0.8197,
+      "cost_of_an_unseen_payer": 0.0114,
+      "watch": "the gap, not the levels. Audit 02 (F-2) measured 0.021 on FY2019 after the withheld-payee fix; a materially larger gap means the model has started leaning on payer identity rather than payer behaviour."
+    },
+    "2018": {
+      "n_rows": 31480,
+      "n_payers": 13023,
+      "payer_disjoint_auc_mean": 0.7983,
+      "payer_disjoint_auc_folds": [
+        0.7727,
+        0.8235,
+        0.7837,
+        0.807,
+        0.8043
+      ],
+      "payer_shared_random_split_auc": 0.8397,
+      "cost_of_an_unseen_payer": 0.0414,
+      "watch": "the gap, not the levels. Audit 02 (F-2) measured 0.021 on FY2019 after the withheld-payee fix; a materially larger gap means the model has started leaning on payer identity rather than payer behaviour."
+    },
     "2019": {
       "n_rows": 34456,
       "n_payers": 12985,
@@ -384,6 +414,21 @@
       ],
       "payer_shared_random_split_auc": 0.8285,
       "cost_of_an_unseen_payer": 0.0171,
+      "watch": "the gap, not the levels. Audit 02 (F-2) measured 0.021 on FY2019 after the withheld-payee fix; a materially larger gap means the model has started leaning on payer identity rather than payer behaviour."
+    },
+    "2020": {
+      "n_rows": 34197,
+      "n_payers": 12365,
+      "payer_disjoint_auc_mean": 0.8014,
+      "payer_disjoint_auc_folds": [
+        0.7807,
+        0.8004,
+        0.7998,
+        0.798,
+        0.8281
+      ],
+      "payer_shared_random_split_auc": 0.8361,
+      "cost_of_an_unseen_payer": 0.0347,
       "watch": "the gap, not the levels. Audit 02 (F-2) measured 0.021 on FY2019 after the withheld-payee fix; a materially larger gap means the model has started leaning on payer identity rather than payer behaviour."
     },
     "2021": {
@@ -402,5 +447,149 @@
       "watch": "the gap, not the levels. Audit 02 (F-2) measured 0.021 on FY2019 after the withheld-payee fix; a materially larger gap means the model has started leaning on payer identity rather than payer behaviour."
     }
   },
-  "runtime_s": 405.0
+  "payer_identity_verdict": {
+    "years": [
+      2017,
+      2018,
+      2019,
+      2020,
+      2021
+    ],
+    "cost_of_an_unseen_payer": [
+      0.0114,
+      0.0414,
+      0.0171,
+      0.0347,
+      0.0533
+    ],
+    "payer_shared_random_split_auc": [
+      0.8197,
+      0.8397,
+      0.8285,
+      0.8361,
+      0.8729
+    ],
+    "payer_disjoint_auc_mean": [
+      0.8083,
+      0.7983,
+      0.8114,
+      0.8014,
+      0.8196
+    ],
+    "change_in_cost": 0.0419,
+    "change_in_shared": 0.0532,
+    "change_in_disjoint": 0.0113,
+    "typical_within_year_fold_spread": 0.0476,
+    "verdict": "dismissed as sampling",
+    "reading": "the movement is no larger than the spread between folds within a single year, or both sides moved together, which is the year changing rather than identity mattering more. A5 flagged it rather than concluding, and it is dismissed here."
+  },
+  "search_repeats": {
+    "repeats": [
+      {
+        "tuning_year": 2018,
+        "seed": 42,
+        "objective_gain": 0.0386,
+        "baseline_in_year": 0.7981,
+        "baseline_next_year": 0.7147,
+        "tuned_in_year": 0.7912,
+        "tuned_next_year": 0.732,
+        "in_year_gain": -0.0069,
+        "next_year_gain": 0.0173,
+        "winner_n_estimators": 232,
+        "winner_num_leaves": 49
+      },
+      {
+        "tuning_year": 2018,
+        "seed": 7,
+        "objective_gain": 0.0408,
+        "baseline_in_year": 0.7981,
+        "baseline_next_year": 0.7147,
+        "tuned_in_year": 0.789,
+        "tuned_next_year": 0.7293,
+        "in_year_gain": -0.0091,
+        "next_year_gain": 0.0146,
+        "winner_n_estimators": 244,
+        "winner_num_leaves": 88
+      },
+      {
+        "tuning_year": 2018,
+        "seed": 1234,
+        "objective_gain": 0.0403,
+        "baseline_in_year": 0.7981,
+        "baseline_next_year": 0.7147,
+        "tuned_in_year": 0.7852,
+        "tuned_next_year": 0.7364,
+        "in_year_gain": -0.0129,
+        "next_year_gain": 0.0217,
+        "winner_n_estimators": 231,
+        "winner_num_leaves": 26
+      },
+      {
+        "tuning_year": 2019,
+        "seed": 42,
+        "objective_gain": 0.0439,
+        "baseline_in_year": 0.8126,
+        "baseline_next_year": 0.7062,
+        "tuned_in_year": 0.7974,
+        "tuned_next_year": 0.7283,
+        "in_year_gain": -0.0152,
+        "next_year_gain": 0.0221,
+        "winner_n_estimators": 170,
+        "winner_num_leaves": 38
+      },
+      {
+        "tuning_year": 2019,
+        "seed": 7,
+        "objective_gain": 0.0238,
+        "baseline_in_year": 0.8126,
+        "baseline_next_year": 0.7062,
+        "tuned_in_year": 0.8009,
+        "tuned_next_year": 0.7279,
+        "in_year_gain": -0.0117,
+        "next_year_gain": 0.0217,
+        "winner_n_estimators": 202,
+        "winner_num_leaves": 60
+      },
+      {
+        "tuning_year": 2019,
+        "seed": 1234,
+        "objective_gain": 0.0297,
+        "baseline_in_year": 0.8126,
+        "baseline_next_year": 0.7062,
+        "tuned_in_year": 0.8125,
+        "tuned_next_year": 0.7009,
+        "in_year_gain": -0.0001,
+        "next_year_gain": -0.0053,
+        "winner_n_estimators": 555,
+        "winner_num_leaves": 37
+      }
+    ],
+    "n_repeats": 6,
+    "seeds": [
+      42,
+      7,
+      1234
+    ],
+    "tuning_years": [
+      2018,
+      2019
+    ],
+    "in_year_gain": {
+      "mean": -0.0093,
+      "min": -0.0152,
+      "max": -0.0001
+    },
+    "next_year_gain": {
+      "mean": 0.0153,
+      "min": -0.0053,
+      "max": 0.0221
+    },
+    "every_repeat_worse_in_year": true,
+    "every_repeat_better_next_year": false,
+    "repeats_choosing_a_smaller_model": 4,
+    "decision": "do not adopt: the trade is not consistent across seeds and years",
+    "reading": "the trade does not hold across seeds and years, so A5's single draw was not a stable result and nothing should be adopted on it."
+  },
+  "adoption_decision": "do not adopt: the trade is not consistent across seeds and years",
+  "runtime_s": 552.1
 }

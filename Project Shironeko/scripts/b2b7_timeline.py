@@ -267,6 +267,22 @@ EVENTS = [
         "outcome": "Ten of twelve files sampled are retrievable, one is a live export and one is superseded. The UK register's URL streams current data, so the September snapshot cannot be asked for; the Australian register's dated file is gone while its site is up. Both carry the persistence correlations that are the premise of the project. Four of the five remaining gaps closed on inspection: the Oklahoma FY2019 quarters had direct URLs sitting in the phase A2 discovery file, found in October and never written back to the manifest that is supposed to say where the data came from. Writing them where they belong took the retrievable share from six of twelve to ten.",
         "evidence": "provenance.json; data/raw/b2b7/MANIFEST.json",
     },
+    {
+        "date": "2026-10-06",
+        "kind": "finding",
+        "title": "Phase A6 took back three of the four things A4 and A5 had concluded",
+        "what": "Track A had been declared complete with four pieces of work outstanding -- each named in a measurement from phase A4 or A5, none of them turned into a step, because nothing in the process does that. They were added as steps 11 to 14 and run. Three were there to test something the earlier phases had asserted on one draw.",
+        "outcome": "Step 11 found the re-ranking recommendation wrong in shape: ordering by probability reaches 40.7 % of late invoices against 25.7 % but only 48.2 % of the late value against 88.7 %, so the two objectives trade rather than one being better, and the list can now be built either way with the switching condition written down. Step 12 repeated the tuning search over three seeds and two tuning years: the in-year cost appeared in all six repeats and the cross-year benefit in five, with a mean whose range includes zero -- so A5's clean result was one draw, and the decision is not to adopt. Step 14 ran the payer-identity guard across all five years and dismissed its own first signal: the costs are 0.011, 0.041, 0.017, 0.035, 0.053, not a trend, and the movement is smaller than the spread between folds inside a single year. The tripling A5 flagged was two points chosen from a noisy series.",
+        "evidence": "ranking.json; validation.json; Reproducibility 01; Costcase 01",
+    },
+    {
+        "date": "2026-10-06",
+        "kind": "correction",
+        "title": "Two findings are reproducible from this project's copy and not from their publishers",
+        "what": "Step 13 offered two ways to close the retention exposure phase A5 measured: a second copy off this machine, or the limit said in print. There is no remote to put a copy on, and where someone's data goes is not a decision for a script.",
+        "outcome": "Declared instead, next to the findings rather than only in a report. The UK register's export serves current data and the Australian file is gone from a publisher that is still up; together they are 127.5 MB behind the 0.86 and 0.87 payer-persistence correlations that are the premise of the project. Feasibility 01, Summary 01 and the README now say so where the numbers appear, reading the limit from provenance.json so the note disappears by itself if a copy is ever made.",
+        "evidence": "provenance.json, retention; Feasibility 01; Summary 01",
+    },
 ]
 
 

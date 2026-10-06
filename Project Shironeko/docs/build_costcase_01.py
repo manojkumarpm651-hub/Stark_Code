@@ -41,6 +41,38 @@ STANDING = {
 }
 
 
+RANK_PATH = REPORTS / "b2b7" / "ranking.json"
+RANK = json.loads(RANK_PATH.read_text(encoding="utf-8")) if RANK_PATH.exists() else {}
+
+
+def _ranking_note() -> str:
+    """What became of this document's own recommendation, read from where it was resolved.
+
+    Costcase 01 raised re-ranking as an unrun experiment. Phase A6 ran it, and the answer was not
+    the one this section implied: the two objectives trade against each other rather than one
+    being simply better. Read from ranking.json so this paragraph cannot outlive the decision.
+    """
+    if not RANK:
+        return (
+            "Ordering by probability alone nearly doubles the late invoices reached and keeps "
+            "doing so a year on. If what a collections team wants is to find the problems rather "
+            "than the pounds, the list may be ranked on the wrong objective. Not yet run."
+        )
+    by = RANK["trade"]["by_ordering"]
+    elv, prob = by["expected_late_value"], by["probability"]
+    d = RANK["decision"]
+    return (
+        f"Phase A6 ran it, and this section had the shape of the answer wrong. Ordering by "
+        f"probability does find far more late invoices -- {prob['recall']:.1%} against "
+        f"{elv['recall']:.1%} at a fifth of the list, a year on -- but it reaches only "
+        f"{prob['capture']:.1%} of the late value against {elv['capture']:.1%}. Neither ordering "
+        f"dominates: {RANK['the_trade_in_one_line']}. So it is a trade about what a collections "
+        f"team is for, not a defect. The list can now be built either way, the default stays "
+        f"{d['default_is']} because every published figure was computed on it, and the condition "
+        f"for switching is written down: {d['when_to_switch'][:220]}"
+    )
+
+
 def gbp(x: float, dp: int = 0) -> str:
     if x in (float("inf"), float("-inf")):
         return "no value works"
@@ -473,8 +505,8 @@ def build() -> None:
                 "Without the recalibration the edge is negative. A customer who buys the model and not the upkeep is worse off than one who sorts by invoice size.",
             ),
             (
-                "Consider re-ranking. ",
-                "Ordering by probability alone nearly doubles the late invoices reached and keeps doing so a year on. If what a collections team wants is to find the problems rather than the pounds, the list is currently ranked on the wrong objective. That experiment is cheap and has not been run.",
+                "Re-ranking is now a choice rather than a default. ",
+                _ranking_note(),
             ),
         ]
     )

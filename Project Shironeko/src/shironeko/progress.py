@@ -181,13 +181,18 @@ def clauses() -> dict[int, dict[str, bool]]:
             ),
         },
         12: {
-            "the search is repeated over at least three seeds and two tuning years": len(
-                _json(B / "validation.json").get("search", {}).get("repeats", [])
-            )
-            >= 6,
+            "the search is repeated over at least three seeds and two tuning years": (
+                len(_json(B / "validation.json").get("search_repeats", {}).get("seeds", [])) >= 3
+                and len(
+                    _json(B / "validation.json").get("search_repeats", {}).get("tuning_years", [])
+                )
+                >= 2
+            ),
             "the effects are reported as spreads with a stated adoption decision": bool(
                 _json(B / "validation.json").get("adoption_decision")
-            ),
+            )
+            and "min"
+            in _json(B / "validation.json").get("search_repeats", {}).get("next_year_gain", {}),
         },
         13: {
             "a second copy exists off this machine, or the limit is stated in print": bool(

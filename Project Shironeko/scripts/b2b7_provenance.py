@@ -244,6 +244,78 @@ def check_series(sample_per_year: int = 1) -> list[dict]:
     return rows
 
 
+def retention(rows: list[dict]) -> dict:
+    """What rests on the files that cannot be fetched again, stated rather than left implicit.
+
+    Step 13 offers two ways to close: a second copy off this machine with its checksum recorded,
+    or the limit said in print. The first needs a remote this project does not have, and putting
+    the data somewhere is a decision for whoever owns it rather than for this script. So this is
+    the second, built so a reader meets the limit next to the finding instead of having to go
+    looking for it.
+
+    The figures come from the reports rather than from this file, so a corrected number cannot
+    leave a stale one behind here.
+    """
+    res = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
+    au_path = REPORTS / "b2b7" / "au.json"
+    au = json.loads(au_path.read_text(encoding="utf-8")) if au_path.exists() else {}
+    hard_path = REPORTS / "b2b7" / "hardening.json"
+    hard = json.loads(hard_path.read_text(encoding="utf-8")) if hard_path.exists() else {}
+    uk = res.get("uk", {})
+
+    rests_on = {
+        "uk_ppr": [
+            f"payer persistence {uk.get('persistence_corr_late')} across consecutive reporting periods",
+            f"the payment-code reform effect {hard.get('uk', {}).get('did', {}).get('fe_did_coef')} points (SE {hard.get('uk', {}).get('did', {}).get('fe_did_se')})",
+            "every terms, company-size and transparency result in Behaviour 01",
+        ],
+        "au_ptrs": [
+            f"payer persistence {au.get('persistence_corr_pct30')} across consecutive reporting periods",
+            "the second-country corroboration that the persistence result is not a UK artefact",
+        ],
+    }
+    at_risk = [r for r in rows if r["state"] in {"live export", "superseded"}]
+    return {
+        "declared": str(date.today()),
+        "position": (
+            "stated in print rather than mitigated. A second copy off this machine would close it "
+            "properly; there is no remote to put one on, and where the data goes is a decision for "
+            "whoever owns it."
+        ),
+        "files_that_cannot_be_refetched": [
+            {
+                "dataset": r["dataset"],
+                "file": r["file"],
+                "bytes": r["recorded_bytes"],
+                "state": r["state"],
+                "why": r["why"],
+                "what_rests_on_it": rests_on.get(r["dataset"], []),
+                "copies_known_to_exist": 1,
+            }
+            for r in at_risk
+        ],
+        "bytes_at_risk": sum(r["recorded_bytes"] or 0 for r in at_risk),
+        "what_would_close_it": (
+            "one copy of these two files on storage that is not this disk, with its checksum "
+            "recorded in the manifest so the copy can be checked against what the results were "
+            "computed from. That is also the point at which DVC with a remote would start paying, "
+            "which is why phase A5 declined it 'for now' rather than outright."
+        ),
+        "what_it_means_if_the_disk_is_lost": (
+            "the Oklahoma work is unaffected: every file is still served by the publisher and the "
+            "manifest records a URL for each. The UK and Australian findings would become "
+            "unreproducible -- not wrong, but no longer checkable, and a reader would have to take "
+            "the persistence correlations on trust. Those correlations are the premise of the "
+            "project, so this is the exposure that matters."
+        ),
+        "stated_in": [
+            "README, the provenance row and the persistence answer",
+            "Feasibility 01, where the persistence tests are reported",
+            "Summary 01, where they are explained in plain terms",
+        ],
+    }
+
+
 def main() -> None:
     t0 = time.time()
     print("main manifest")
@@ -286,6 +358,7 @@ def main() -> None:
             "total": main_bytes + series_bytes,
         },
         "rows": rows,
+        "retention": retention(rows),
         "runtime_s": round(time.time() - t0, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
@@ -301,6 +374,11 @@ def main() -> None:
     )
     print(f"\n{json.dumps(counts)}")
     print(f"retrievable: {retrievable}/{len(rows)} files checked")
+    ret = doc["retention"]
+    print(
+        f"retention: {len(ret['files_that_cannot_be_refetched'])} files cannot be re-fetched "
+        f"({ret['bytes_at_risk'] / 1e6:.1f} MB), declared rather than mitigated"
+    )
     print(f"wrote {OUT / 'provenance.json'} in {doc['runtime_s']}s")
 
 

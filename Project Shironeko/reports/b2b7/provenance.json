@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-05",
+  "generated": "2026-10-06",
   "what": "Phase A5: whether the raw data is versioned or only verified -- per file, can the exact bytes the results were computed from be fetched again?",
   "distinction": {
     "verified": "the manifest records a sha256 and the evidence stage re-hashes every file on every run, so a change is detectable. All 35 files pass.",
@@ -200,5 +200,44 @@
       }
     }
   ],
-  "runtime_s": 20.8
+  "retention": {
+    "declared": "2026-10-06",
+    "position": "stated in print rather than mitigated. A second copy off this machine would close it properly; there is no remote to put one on, and where the data goes is a decision for whoever owns it.",
+    "files_that_cannot_be_refetched": [
+      {
+        "dataset": "uk_ppr",
+        "file": "uk-payment-practices-reports.csv",
+        "bytes": 102679245,
+        "state": "live export",
+        "why": "the endpoint answers and streams without a length, so it generates current data on request and the recorded snapshot cannot be asked for",
+        "what_rests_on_it": [
+          "payer persistence 0.859 across consecutive reporting periods",
+          "the payment-code reform effect -2.41 points (SE 0.53)",
+          "every terms, company-size and transparency result in Behaviour 01"
+        ],
+        "copies_known_to_exist": 1
+      },
+      {
+        "dataset": "au_ptrs",
+        "file": "19082026-Payment-Times-Reports-Register.xlsx",
+        "bytes": 24866590,
+        "state": "superseded",
+        "why": "the publisher is up and this file is gone, so the snapshot cannot be re-obtained from source",
+        "what_rests_on_it": [
+          "payer persistence 0.872 across consecutive reporting periods",
+          "the second-country corroboration that the persistence result is not a UK artefact"
+        ],
+        "copies_known_to_exist": 1
+      }
+    ],
+    "bytes_at_risk": 127545835,
+    "what_would_close_it": "one copy of these two files on storage that is not this disk, with its checksum recorded in the manifest so the copy can be checked against what the results were computed from. That is also the point at which DVC with a remote would start paying, which is why phase A5 declined it 'for now' rather than outright.",
+    "what_it_means_if_the_disk_is_lost": "the Oklahoma work is unaffected: every file is still served by the publisher and the manifest records a URL for each. The UK and Australian findings would become unreproducible -- not wrong, but no longer checkable, and a reader would have to take the persistence correlations on trust. Those correlations are the premise of the project, so this is the exposure that matters.",
+    "stated_in": [
+      "README, the provenance row and the persistence answer",
+      "Feasibility 01, where the persistence tests are reported",
+      "Summary 01, where they are explained in plain terms"
+    ]
+  },
+  "runtime_s": 22.6
 }

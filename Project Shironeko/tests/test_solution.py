@@ -7,7 +7,12 @@ import pandas as pd
 import pytest
 from shironeko.features.ledger import build_ledger_features
 from shironeko.models.late_payment import LatePaymentModel
-from shironeko.models.worklist import SEGMENT_ACTIONS, build_worklist
+from shironeko.models.worklist import (
+    DEFAULT_ORDERING,
+    ORDERINGS,
+    SEGMENT_ACTIONS,
+    build_worklist,
+)
 from shironeko.synth.ledger import LedgerParams, calibration_report, generate_ledger
 
 
@@ -47,6 +52,49 @@ def test_explanations_are_sentences(fitted):
     reasons = model.explain(te.head(5))
     assert len(reasons) == 5 and all(isinstance(s, str) and len(s) > 10 for s in reasons)
     assert any("risk" in s for s in reasons)
+
+
+def test_the_list_can_be_ranked_on_either_objective(fitted):
+    """Phase A6, step 11. The two objectives are not the same list, and the project had been
+    choosing between them in a sort key without the trade being stated anywhere."""
+    inv, X, _, _, model = fitted
+    as_of = pd.Timestamp("2024-10-15")
+    open_mask = (X.inv_dt <= as_of) & (X.pay_dt.isna() | (X.pay_dt > as_of))
+    openi = X[open_mask]
+
+    by_value = build_worklist(openi, model, as_of, rank_by="expected_late_value")
+    by_prob = build_worklist(openi, model, as_of, rank_by="probability")
+
+    assert len(by_value) == len(by_prob) == int(open_mask.sum())
+    assert set(by_value.ranked_by) == {"expected_late_value"}
+    assert set(by_prob.ranked_by) == {"probability"}
+
+    # each is sorted on its own key within the non-giants
+    ngv = by_value[~by_value.giant]
+    ngp = by_prob[~by_prob.giant]
+    assert (np.diff(ngv.expected_late_value.values) <= 1e-9).all()
+    assert (np.diff(ngp.p_late.values) <= 1e-9).all()
+
+    # and they are genuinely different lists, or there would be nothing to decide
+    top_v = set(by_value.head(max(5, len(by_value) // 5)).invoice_id)
+    top_p = set(by_prob.head(max(5, len(by_prob) // 5)).invoice_id)
+    assert top_v != top_p, "the two objectives produced the same list"
+
+
+def test_an_unknown_ordering_is_refused_rather_than_silently_defaulted(fitted):
+    inv, X, _, _, model = fitted
+    as_of = pd.Timestamp("2024-10-15")
+    openi = X[(X.inv_dt <= as_of) & (X.pay_dt.isna() | (X.pay_dt > as_of))]
+    with pytest.raises(ValueError, match="rank_by"):
+        build_worklist(openi, model, as_of, rank_by="whatever_is_cheapest")
+
+
+def test_every_ordering_names_what_it_reaches_and_when_to_use_it():
+    """An ordering without a stated purpose is a sort key, which is what step 11 was about."""
+    assert DEFAULT_ORDERING in ORDERINGS
+    for name, spec in ORDERINGS.items():
+        assert {"by", "reaches", "use_when"} <= set(spec), name
+        assert len(spec["use_when"]) > 30, name
 
 
 def test_worklist_invariants(fitted):

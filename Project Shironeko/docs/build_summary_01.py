@@ -30,6 +30,33 @@ IBM, UK, OK = R["ibm"], R["uk"], R["ok"]
 ib, ok = IBM["model_lightgbm"], OK["model_lightgbm"]
 
 
+PROV_PATH = REPORTS / "b2b7" / "provenance.json"
+PROV = json.loads(PROV_PATH.read_text(encoding="utf-8")) if PROV_PATH.exists() else {}
+RETENTION = PROV.get("retention", {})
+
+
+def retention_note(dataset: str) -> str:
+    """The one-line limit for a dataset, or nothing once it stops being true.
+
+    Read from provenance.json so this cannot outlive the exposure it describes.
+    """
+    for f in RETENTION.get("files_that_cannot_be_refetched", []):
+        if f["dataset"] == dataset:
+            what = {
+                "live export": (
+                    "The source is a live export that serves current data, so this exact file "
+                    "cannot be requested again"
+                ),
+                "superseded": ("The publisher has replaced this file and no longer serves it"),
+            }.get(f["state"], "This file can no longer be obtained from its publisher")
+            return (
+                f"A note on checking this. {what}: the copy the figure was computed from is held "
+                "only by this project, and its checksum is recorded in the manifest. The finding "
+                "is reproducible from that copy and not from the publisher."
+            )
+    return ""
+
+
 def pct(x, d=0):
     return f"{x * 100:.{d}f}%"
 
@@ -225,6 +252,13 @@ def build() -> None:
     doc.p(
         f"We took every UK company's report and compared it with that company's next report six months later. The link is very strong. On a scale where 0 means 'no connection at all' and 1 means 'perfectly predictable', it scores {UK['persistence_corr_late']:.2f}."
     )
+    if note := retention_note("uk_ppr"):
+        doc.p(
+            "One honest caveat about checking our work. " + note.split(". ", 1)[1],
+            size=9,
+            italic=True,
+            color=GREY,
+        )
     doc.p(
         f"Put more simply: we sorted companies into four groups by how late they paid in one period, then looked at the next period. The best group paid {UK['persistence_quartiles'][0]:.0f}% of invoices late. The worst group paid {UK['persistence_quartiles'][3]:.0f}% late. The same pattern showed up in all three datasets."
     )

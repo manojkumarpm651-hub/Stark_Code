@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-05",
+  "generated": "2026-10-06",
   "history": [
     {
       "commit": "00d2fae",
@@ -146,6 +146,14 @@
       "files_changed": 32,
       "insertions": 2885,
       "deletions": 173
+    },
+    {
+      "commit": "0ebcc81",
+      "date": "2026-10-05",
+      "subject": "Add the four steps phases A4 and A5 generated, and correct a mis-gated one",
+      "files_changed": 9,
+      "insertions": 421,
+      "deletions": 42
     }
   ],
   "corrections": [
@@ -231,6 +239,7 @@
       "b2b7_pipeline.py",
       "b2b7_plan.py",
       "b2b7_provenance.py",
+      "b2b7_ranking.py",
       "b2b7_reproducibility.py",
       "b2b7_roadmap.py",
       "b2b7_timeline.py",
@@ -285,12 +294,12 @@
       "test_paths.py": 4,
       "test_progress.py": 7,
       "test_runs.py": 10,
-      "test_solution.py": 11,
+      "test_solution.py": 14,
       "test_tuning.py": 9,
       "test_environment.py": 11
     },
-    "test_functions": 117,
-    "tests_collected": 151,
+    "test_functions": 120,
+    "tests_collected": 154,
     "figures": 15
   },
   "state": {
@@ -731,16 +740,13 @@
       "effort": "a day",
       "risk_if_skipped": "the product ships ranked for value capture, which phase A4 showed is the commercial framing that fails, while the objective that transfers goes unused.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "the work list can be built on either ordering": false,
-        "each ordering carries its cross-year evidence and the choice is recorded": false
+        "the work list can be built on either ordering": true,
+        "each ordering carries its cross-year evidence and the choice is recorded": true
       },
-      "unmet": [
-        "the work list can be built on either ordering",
-        "each ordering carries its cross-year evidence and the choice is recorded"
-      ],
+      "unmet": [],
       "phase": "A6",
       "blocked_because": ""
     },
@@ -757,16 +763,13 @@
       "effort": "half a day, mostly compute",
       "risk_if_skipped": "either a real improvement is left on the table or a noise result becomes the shipped configuration.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "the search is repeated over at least three seeds and two tuning years": false,
-        "the effects are reported as spreads with a stated adoption decision": false
+        "the search is repeated over at least three seeds and two tuning years": true,
+        "the effects are reported as spreads with a stated adoption decision": true
       },
-      "unmet": [
-        "the search is repeated over at least three seeds and two tuning years",
-        "the effects are reported as spreads with a stated adoption decision"
-      ],
+      "unmet": [],
       "phase": "A6",
       "blocked_because": ""
     },
@@ -783,14 +786,12 @@
       "effort": "hours",
       "risk_if_skipped": "losing one disk makes two published findings unreproducible, and nobody would know until they tried.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "a second copy exists off this machine, or the limit is stated in print": false
+        "a second copy exists off this machine, or the limit is stated in print": true
       },
-      "unmet": [
-        "a second copy exists off this machine, or the limit is stated in print"
-      ],
+      "unmet": [],
       "phase": "A6",
       "blocked_because": ""
     },
@@ -807,16 +808,13 @@
       "effort": "hours",
       "risk_if_skipped": "either a drift signal the guard was built to catch is ignored on its first firing, or a sampling artefact becomes folklore.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "the guard runs across every year of the series with intervals": false,
-        "the trend is confirmed or dismissed in writing": false
+        "the guard runs across every year of the series with intervals": true,
+        "the trend is confirmed or dismissed in writing": true
       },
-      "unmet": [
-        "the guard runs across every year of the series with intervals",
-        "the trend is confirmed or dismissed in writing"
-      ],
+      "unmet": [],
       "phase": "A6",
       "blocked_because": ""
     }

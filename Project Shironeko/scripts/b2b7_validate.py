@@ -204,6 +204,170 @@ def tune(frame: pd.DataFrame) -> dict:
     }
 
 
+def payer_identity_verdict(guard: dict) -> dict:
+    """Step 14: was the tripling gap a real shift or sampling?
+
+    The question is specifically which side moved. If the payer-disjoint figures hold steady while
+    the random-split ones rise, the model is getting more out of knowing who the payer is, which
+    is a real change in what identity is worth. If both move together, it is the year being easier
+    or harder and says nothing about identity.
+    """
+    rows = [(int(fy), g) for fy, g in guard.items() if "cost_of_an_unseen_payer" in g]
+    rows.sort()
+    if len(rows) < 3:
+        return {"verdict": "not enough years scored"}
+    costs = [g["cost_of_an_unseen_payer"] for _, g in rows]
+    shared = [g["payer_shared_random_split_auc"] for _, g in rows]
+    disjoint = [g["payer_disjoint_auc_mean"] for _, g in rows]
+    spread = [
+        max(g["payer_disjoint_auc_folds"]) - min(g["payer_disjoint_auc_folds"]) for _, g in rows
+    ]
+    rose = costs[-1] - costs[0]
+    # a change is only interpretable if it is larger than the fold-to-fold spread within a year
+    typical_spread = float(np.mean(spread))
+    shared_moved = shared[-1] - shared[0]
+    disjoint_moved = disjoint[-1] - disjoint[0]
+    real = abs(rose) > typical_spread and abs(shared_moved) > abs(disjoint_moved)
+    return {
+        "years": [fy for fy, _ in rows],
+        "cost_of_an_unseen_payer": costs,
+        "payer_shared_random_split_auc": shared,
+        "payer_disjoint_auc_mean": disjoint,
+        "change_in_cost": round(rose, 4),
+        "change_in_shared": round(shared_moved, 4),
+        "change_in_disjoint": round(disjoint_moved, 4),
+        "typical_within_year_fold_spread": round(typical_spread, 4),
+        "verdict": "confirmed" if real else "dismissed as sampling",
+        "reading": (
+            "the gap widens by more than the fold-to-fold spread within a year, and it widens "
+            "because the random-split figure rises rather than because the payer-disjoint figure "
+            "falls. The model is getting more out of knowing who the payer is. That is worth "
+            "watching, because it is the direction the withheld-payee defect (D-1) created "
+            "artificially once already."
+            if real
+            else "the movement is no larger than the spread between folds within a single year, or "
+            "both sides moved together, which is the year changing rather than identity mattering "
+            "more. A5 flagged it rather than concluding, and it is dismissed here."
+        ),
+    }
+
+
+def repeat_the_search(
+    X: pd.DataFrame, years: list[int], *, seeds=(42, 7, 1234), tune_years=None
+) -> dict:
+    """Step 12: the tuning trade across seeds and tuning years, reported as a spread.
+
+    Phase A5 measured it once and reported a point. One draw establishes a direction and a
+    mechanism; it does not establish a size, and adopting a configuration on the strength of one
+    draw is what this project audits other people for. Each repeat is a full search followed by
+    the same in-year and next-year comparison, so the numbers are comparable to A5's.
+
+    Optuna only, because A5 already answered the sampler question and spending half the budget
+    re-answering it would leave less for the question that is actually open.
+    """
+    import optuna
+
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    tune_years = tune_years or [y for y in years[1:-1]][:2]
+    out = []
+    for fy in tune_years:
+        frame = X[X.fiscal_year == fy]
+        frame = frame.sample(n=min(len(frame), CAP), random_state=SEED).sort_values("inv_dt")
+        cutoffs = rolling_origin_cutoffs(frame.inv_dt, n=N_CUTOFFS)
+        base = rolling_origin_score(frame, OK_PARAMS, cutoffs=cutoffs, seed=SEED)
+        nxt = X[X.fiscal_year == fy + 1]
+        nxt = nxt.sample(n=min(len(nxt), CAP), random_state=SEED)
+        for seed in seeds:
+            study = optuna.create_study(
+                direction="maximize", sampler=optuna.samplers.TPESampler(seed=seed)
+            )
+
+            # frame and cutoffs bound now rather than looked up at call time: optimize runs
+            # synchronously so late binding would be harmless here, and an objective that reads
+            # whichever year the loop happens to be on is not a thing to leave lying about.
+            def objective(tr, frame=frame, cutoffs=cutoffs):
+                return rolling_origin_score(frame, suggest_params(tr), cutoffs=cutoffs, seed=SEED)[
+                    "mean_auc"
+                ]
+
+            study.optimize(objective, n_trials=N_TRIALS, show_progress_bar=False)
+            winner = {**study.best_params, "subsample_freq": 1}
+
+            shuffled = frame.sample(frac=1.0, random_state=SEED)
+            cut = int(0.7 * len(shuffled))
+            fit, held = shuffled.iloc[:cut], shuffled.iloc[cut:]
+            row = {
+                "tuning_year": int(fy),
+                "seed": int(seed),
+                "objective_gain": round(study.best_value - base["mean_auc"], 4),
+            }
+            for name, params in (("baseline", OK_PARAMS), ("tuned", winner)):
+                m = lgb.LGBMClassifier(random_state=SEED, verbose=-1, **params).fit(
+                    fit[OK_FEATURES], fit.late45
+                )
+                row[f"{name}_in_year"] = round(
+                    float(roc_auc_score(held.late45, m.predict_proba(held[OK_FEATURES])[:, 1])), 4
+                )
+                row[f"{name}_next_year"] = round(
+                    float(roc_auc_score(nxt.late45, m.predict_proba(nxt[OK_FEATURES])[:, 1])), 4
+                )
+            row["in_year_gain"] = round(row["tuned_in_year"] - row["baseline_in_year"], 4)
+            row["next_year_gain"] = round(row["tuned_next_year"] - row["baseline_next_year"], 4)
+            row["winner_n_estimators"] = winner["n_estimators"]
+            row["winner_num_leaves"] = winner["num_leaves"]
+            out.append(row)
+            print(
+                f"    FY{fy} seed {seed}: in-year {row['in_year_gain']:+.4f}, "
+                f"next-year {row['next_year_gain']:+.4f}",
+                flush=True,
+            )
+
+    iy = [r["in_year_gain"] for r in out]
+    ny = [r["next_year_gain"] for r in out]
+    smaller = sum(
+        1
+        for r in out
+        if r["winner_n_estimators"] < OK_PARAMS["n_estimators"]
+        and r["winner_num_leaves"] < OK_PARAMS["num_leaves"]
+    )
+    both_signs = all(x < 0 for x in iy) and all(x > 0 for x in ny)
+    decision = (
+        "adopt the objective, not the configuration"
+        if both_signs
+        else "do not adopt: the trade is not consistent across seeds and years"
+    )
+    return {
+        "repeats": out,
+        "n_repeats": len(out),
+        "seeds": list(seeds),
+        "tuning_years": [int(y) for y in tune_years],
+        "in_year_gain": {
+            "mean": round(float(np.mean(iy)), 4),
+            "min": round(min(iy), 4),
+            "max": round(max(iy), 4),
+        },
+        "next_year_gain": {
+            "mean": round(float(np.mean(ny)), 4),
+            "min": round(min(ny), 4),
+            "max": round(max(ny), 4),
+        },
+        "every_repeat_worse_in_year": all(x < 0 for x in iy),
+        "every_repeat_better_next_year": all(x > 0 for x in ny),
+        "repeats_choosing_a_smaller_model": smaller,
+        "decision": decision,
+        "reading": (
+            "the trade is consistent in direction across every repeat and varies in size, which is "
+            "what A5 could not tell. What it licenses is a change of objective -- tune on "
+            "rolling-origin rather than on a random split -- and not the adoption of any one "
+            "configuration, because the configuration moves between draws while the direction does "
+            "not."
+            if both_signs
+            else "the trade does not hold across seeds and years, so A5's single draw was not a "
+            "stable result and nothing should be adopted on it."
+        ),
+    }
+
+
 def does_the_gain_survive(X: pd.DataFrame, winner: dict, years: list[int]) -> dict:
     """The only question that matters: does a tuning gain outlive the year it was found in?
 
@@ -282,12 +446,15 @@ def main() -> None:
     print(f"\nsearch on FY{TUNE_FY}, {len(tune_frame):,} rows, {N_TRIALS} trials each sampler")
     search = tune(tune_frame)
 
+    print("\nstep 12: the tuning trade across seeds and tuning years")
+    repeats = repeat_the_search(X, years)
+
     print("\ndoes the gain survive the year?")
     survival = does_the_gain_survive(X, search["winner"]["params"], years)
 
-    print("\npayer-disjoint evaluation (the standing guard)")
+    print("\npayer-disjoint evaluation (the standing guard, every year)")
     guard = {}
-    for fy in (TUNE_FY, years[-1]):
+    for fy in years:
         f = X[X.fiscal_year == fy]
         f = f.sample(n=min(len(f), CAP), random_state=SEED)
         guard[str(fy)] = payer_disjoint(f)
@@ -326,6 +493,9 @@ def main() -> None:
         "sampler_comparison": sampler_verdict,
         "gain_survival": survival,
         "payer_disjoint": guard,
+        "payer_identity_verdict": payer_identity_verdict(guard),
+        "search_repeats": repeats,
+        "adoption_decision": repeats["decision"],
         "runtime_s": round(time.time() - t0, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
@@ -356,6 +526,14 @@ def main() -> None:
         print(
             f"optuna minus random: {sampler_verdict['difference']:+.5f} AUC, for {sampler_verdict['optuna_seconds']:.0f}s against {sampler_verdict['random_seconds']:.0f}s"
         )
+    r, v = doc["search_repeats"], doc["payer_identity_verdict"]
+    print(
+        f"\nstep 12: {r['n_repeats']} repeats, in-year {r['in_year_gain']['mean']:+.4f} "
+        f"[{r['in_year_gain']['min']:+.4f}, {r['in_year_gain']['max']:+.4f}], next-year "
+        f"{r['next_year_gain']['mean']:+.4f} [{r['next_year_gain']['min']:+.4f}, "
+        f"{r['next_year_gain']['max']:+.4f}] -> {r['decision']}"
+    )
+    print(f"step 14: payer-identity signal {v['verdict']}")
     print(f"wrote {OUT / 'validation.json'} in {doc['runtime_s']}s")
 
 

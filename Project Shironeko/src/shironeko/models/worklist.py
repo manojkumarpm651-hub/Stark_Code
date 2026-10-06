@@ -22,6 +22,34 @@ import pandas as pd
 
 from shironeko.models.late_payment import LatePaymentModel
 
+# The two objectives a collections list can be ranked on, and they are not the same list.
+# Measured cross-year on real invoices at a fifth of the list (phase A4, reports/b2b7/cost.json),
+# a year after training and recalibrated:
+#
+#                              late value reached   late invoices found   precision
+#   expected_late_value              0.890                 0.285            0.183
+#   probability                      0.500                 0.430            0.276
+#   amount (the heuristic)           0.874                 0.239            0.153
+#
+# Neither dominates. Ordering by expected late value reaches the money; ordering by probability
+# reaches the problems, nearly twice as many of them, and is half again as precise. Thirty-nine
+# points of value against fourteen of invoices is a trade, not an improvement, and which side of
+# it to take is a question about what a collections team is for -- which is why the default is
+# recorded in reports/b2b7/ranking.json with its evidence rather than left implicit here.
+ORDERINGS = {
+    "expected_late_value": {
+        "by": "expected_late_value",
+        "reaches": "the money: the invoices carrying the most late value",
+        "use_when": "the aim is working capital, and a collector's time is not the binding cost",
+    },
+    "probability": {
+        "by": "p_late",
+        "reaches": "the problems: the most invoices that will actually go late",
+        "use_when": "the aim is collector time or resolving disputes, which phase A4 found is the framing that pays",
+    },
+}
+DEFAULT_ORDERING = "expected_late_value"
+
 # settled invoices a payer needs before its score is treated as a prediction rather than a prior
 MIN_HISTORY = 3
 
@@ -56,13 +84,19 @@ def build_worklist(
     model: LatePaymentModel,
     as_of: pd.Timestamp,
     giant_quantile: float = 0.99,
+    rank_by: str = DEFAULT_ORDERING,
 ) -> pd.DataFrame:
     """Rank open invoices as of ``as_of``.
 
     ``open_inv`` must carry the ledger features. Returns one row per invoice with rank,
     status, scores, segment, action and reason; giants (amount above ``giant_quantile`` of
-    open amounts) come first by amount, then the rest by expected late value.
+    open amounts) come first by amount, then the rest by ``rank_by``.
+
+    ``rank_by`` selects the objective: ``expected_late_value`` reaches the money and
+    ``probability`` reaches the problems. See ORDERINGS for what each costs the other.
     """
+    if rank_by not in ORDERINGS:
+        raise ValueError(f"rank_by must be one of {sorted(ORDERINGS)}, got {rank_by!r}")
     w = open_inv.copy()
     w["p_late"] = model.predict_proba(w)
     w["expected_days_late"] = model.predict_days_late(w)
@@ -84,9 +118,11 @@ def build_worklist(
     )
     cut = w.amount.quantile(giant_quantile) if len(w) > 20 else np.inf
     w["giant"] = w.amount >= cut
-    w = w.sort_values(["giant", "amount", "expected_late_value"], ascending=[False, False, False])
-    # within non-giants, order by expected late value, overdue first
-    non = w[~w.giant].sort_values(["expected_late_value"], ascending=False)
+    w["ranked_by"] = rank_by
+    key = ORDERINGS[rank_by]["by"]
+    w = w.sort_values(["giant", "amount", key], ascending=[False, False, False])
+    # within non-giants, order by whichever objective was chosen
+    non = w[~w.giant].sort_values([key], ascending=False)
     w = pd.concat([w[w.giant], non])
     w.insert(0, "rank", np.arange(1, len(w) + 1))
     cols = [
@@ -103,6 +139,7 @@ def build_worklist(
         "segment",
         "giant",
         "basis",
+        "ranked_by",
         "payer_history_n",
         "known_payer",
         "action",

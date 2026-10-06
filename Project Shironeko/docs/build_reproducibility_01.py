@@ -38,6 +38,8 @@ SEARCH = V.get("search", {})
 SAMPLER = V.get("sampler_comparison", {})
 SURV = V.get("gain_survival", {})
 GUARD = V.get("payer_disjoint", {})
+REPEATS = V.get("search_repeats", {})
+IDENTITY = V.get("payer_identity_verdict", {})
 ENV = R.get("environment", {})
 
 
@@ -249,6 +251,60 @@ def build() -> None:
             size=9.5,
         )
 
+    if REPEATS:
+        doc.h2("3.1 How big is it, actually")
+        doc.p(
+            f"Phase A5 measured the trade once and reported a point. Phase A6 repeated it over "
+            f"{len(REPEATS.get('seeds', []))} seeds and {len(REPEATS.get('tuning_years', []))} "
+            f"tuning years -- {REPEATS.get('n_repeats')} searches in all -- because a direction "
+            "and a mechanism are not a size, and adopting a configuration on one draw is what "
+            "this project audits other people for."
+        )
+        doc.table(
+            ["Tuning year", "Seed", "Gain on the objective", "In-year", "Next year"],
+            [
+                [
+                    f"FY{r['tuning_year']}",
+                    str(r["seed"]),
+                    f"{r['objective_gain']:+.4f}",
+                    f"{r['in_year_gain']:+.4f}",
+                    f"{r['next_year_gain']:+.4f}",
+                ]
+                for r in REPEATS.get("repeats", [])
+            ],
+            widths_cm=(3.0, 2.2, 4.4, 3.2, 3.2),
+            font_pt=8.5,
+        )
+        doc.p()
+        iy, ny = REPEATS["in_year_gain"], REPEATS["next_year_gain"]
+        doc.callout(
+            f"In-year {iy['mean']:+.4f} (range {iy['min']:+.4f} to {iy['max']:+.4f}); next year "
+            f"{ny['mean']:+.4f} ({ny['min']:+.4f} to {ny['max']:+.4f}). "
+            f"{REPEATS['reading']}",
+            label=f"Decision: {REPEATS['decision']}",
+        )
+        doc.p(
+            f"The two halves of the trade did not repeat equally well. The in-year cost appeared "
+            f"in {'every' if REPEATS['every_repeat_worse_in_year'] else 'some'} repeat; the "
+            f"cross-year benefit appeared in "
+            f"{sum(1 for r in REPEATS['repeats'] if r['next_year_gain'] > 0)} of "
+            f"{REPEATS['n_repeats']}, and the mean carries a range that includes zero. Five of six "
+            "pointing the same way is suggestive and is not the clean result phase A5's single "
+            "draw looked like.",
+            size=9.5,
+        )
+        doc.p(
+            f"One observation, offered as an observation. {REPEATS['repeats_choosing_a_smaller_model']} "
+            f"of {REPEATS['n_repeats']} searches chose a model smaller than the hand-set one on "
+            "both trees and leaves, and the single repeat whose cross-year gain came out negative "
+            "is the only one that chose a substantially larger one. That is consistent with the "
+            "mechanism -- less capacity transfers better -- but it is one case out of six, noticed "
+            "after the fact, and it is recorded here rather than argued from.",
+            size=9,
+            italic=True,
+            color=GREY,
+        )
+
     # ---------------------------------------------------------------- 4
     doc.h1("4. Is the raw data versioned, or only checked?")
     doc.p(
@@ -381,13 +437,43 @@ def build() -> None:
             size=9.5,
         )
 
+    if IDENTITY.get("verdict") in {"confirmed", "dismissed as sampling"}:
+        doc.h2("6.1 The signal the guard found on its first run")
+        doc.p(
+            "Phase A5 flagged the gap tripling between FY2019 and FY2021 and declined to conclude "
+            "from one run with overlapping folds. Phase A6 ran the guard across every year of the "
+            "series. The test is not whether the gap moved but which side of it moved: if the "
+            "payer-disjoint figures hold while the random-split ones rise, the model is getting "
+            "more out of knowing who the payer is, and that is a real change in what identity is "
+            "worth. If both move together it is the year being easier, and says nothing."
+        )
+        doc.table(
+            ["Fiscal year"] + [f"FY{y}" for y in IDENTITY["years"]],
+            [
+                ["Random split"] + [f"{x:.4f}" for x in IDENTITY["payer_shared_random_split_auc"]],
+                ["Payer-disjoint"] + [f"{x:.4f}" for x in IDENTITY["payer_disjoint_auc_mean"]],
+                ["Cost of an unseen payer"]
+                + [f"{x:+.4f}" for x in IDENTITY["cost_of_an_unseen_payer"]],
+            ],
+            widths_cm=tuple([4.6] + [2.4] * len(IDENTITY["years"])),
+            font_pt=8.5,
+        )
+        doc.p()
+        doc.callout(
+            f"Change in the gap {IDENTITY['change_in_cost']:+.4f}, of which the random-split side "
+            f"moved {IDENTITY['change_in_shared']:+.4f} and the payer-disjoint side "
+            f"{IDENTITY['change_in_disjoint']:+.4f}, against a typical within-year fold spread of "
+            f"{IDENTITY['typical_within_year_fold_spread']:.4f}. {IDENTITY['reading']}",
+            label=f"Verdict: {IDENTITY['verdict']}",
+        )
+
     # ---------------------------------------------------------------- 7
     doc.h1("7. Limits")
     doc.bullets(
         [
             (
                 "The search was small. ",
-                f"{SEARCH.get('n_trials_each', '?')} trials per sampler over seven hyperparameters, on a sample of one fiscal year, one seed. That is enough to show a direction and a mechanism and not enough to fix a number. A larger budget on more seeds is the obvious follow-up, and it is cheap.",
+                f"{SEARCH.get('n_trials_each', '?')} trials per sampler over seven hyperparameters. Phase A6 repeated it across seeds and tuning years and the clean story did not survive: the in-year cost appeared in every repeat, the cross-year benefit in five of six. Section 3.1, and the decision is not to adopt.",
             ),
             (
                 "The first search did not finish. ",

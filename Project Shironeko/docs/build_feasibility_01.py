@@ -30,6 +30,33 @@ AU_PATH = REPORTS / "b2b7" / "au.json"
 AU = json.loads(AU_PATH.read_text(encoding="utf-8")) if AU_PATH.exists() else None
 
 
+PROV_PATH = REPORTS / "b2b7" / "provenance.json"
+PROV = json.loads(PROV_PATH.read_text(encoding="utf-8")) if PROV_PATH.exists() else {}
+RETENTION = PROV.get("retention", {})
+
+
+def retention_note(dataset: str) -> str:
+    """The one-line limit for a dataset, or nothing once it stops being true.
+
+    Read from provenance.json so this cannot outlive the exposure it describes.
+    """
+    for f in RETENTION.get("files_that_cannot_be_refetched", []):
+        if f["dataset"] == dataset:
+            what = {
+                "live export": (
+                    "The source is a live export that serves current data, so this exact file "
+                    "cannot be requested again"
+                ),
+                "superseded": ("The publisher has replaced this file and no longer serves it"),
+            }.get(f["state"], "This file can no longer be obtained from its publisher")
+            return (
+                f"A note on checking this. {what}: the copy the figure was computed from is held "
+                "only by this project, and its checksum is recorded in the manifest. The finding "
+                "is reproducible from that copy and not from the publisher."
+            )
+    return ""
+
+
 def pct(x, d=0):
     return f"{x * 100:.{d}f}%"
 
@@ -309,6 +336,10 @@ def build() -> None:
     doc.p(
         f"The UK result is the important one because it is real and B2B. A company's late-payment rate correlates {UK['persistence_corr_late']:.2f} with its own next report, six months later, and the median absolute change between consecutive reports is {UK['persistence_abs_change_median']:.0f} percentage points. Late payers stay late payers. That is the entire premise of the project, and it holds."
     )
+    if note := retention_note("uk_ppr"):
+        doc.p(note, size=9, italic=True, color=GREY)
+    if note := retention_note("au_ptrs"):
+        doc.p(note, size=9, italic=True, color=GREY)
 
     # ---------------- 5 invoice-level
     doc.h1("5. Test 2: can invoices be ranked before they fall due?")
