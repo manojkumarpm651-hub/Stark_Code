@@ -34,6 +34,7 @@ HAVE_REPORTS = all(
         "reproducibility.json",
         "ranking.json",
         "trial.json",
+        "closure.json",
     )
 )
 
@@ -53,6 +54,7 @@ BUILDERS = [
     "build_costcase_01",
     "build_reproducibility_01",
     "build_trial_01",
+    "build_closure_01",
 ]
 
 

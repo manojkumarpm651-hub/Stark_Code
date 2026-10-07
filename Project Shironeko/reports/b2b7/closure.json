@@ -1,0 +1,346 @@
+{
+  "what": "the no-partner branch made specific: what the project becomes if gate G3 closes",
+  "why": "The branch was written before the answer was known, which is the right time to write it and the wrong time to leave it as four bullets. Asked on 7 October 2026 with no partner available, this resolves it against the registers.",
+  "generated": "2026-10-07",
+  "status_of_the_gate": "open and unanswered, not closed. No partner is available yet; the branch is documented against the possibility, not executed.",
+  "the_gate_cannot_close_as_written": {
+    "problem": "G3 asks whether a partner is available 'within the horizon the project is willing to wait'. The horizon is never given a value, so the gate has no condition that can be met or missed. It cannot close; it can only stay open.",
+    "checked": {
+      "gate_when": "Entry to Phase B1",
+      "gate_when_is_a_phase_reference_not_a_date": true,
+      "gate_has_a_field_holding_a_horizon": false,
+      "gate_fields_that_invoke_a_horizon": [
+        "G3.question"
+      ],
+      "where_it_is_given_a_value": "nowhere. The condition is invoked and never set.",
+      "verdict": "the gate has no closeable condition",
+      "risk_register_corrected": "Until 7 October 2026 the mitigation for 'no partner ever materialises' read that G3 'forces the decision at a date instead of letting it drift'. No date existed. The wording now says so, which was a repair rather than a decision."
+    },
+    "consequence": "The risk register's mitigation for 'no partner ever materialises' is that G3 'forces the decision at a date instead of letting it drift'. With no date, the mitigation is the drift it was written to prevent. This is the same shape as the defects Audit 03 found: the project's account of itself describing a control that the repository does not contain.",
+    "candidate_horizons": [
+      {
+        "horizon": "one Track A again",
+        "working_days": 15,
+        "expires": "2026-10-28",
+        "argument": "the time it took to build everything the gate is waiting to use. Symmetrical, and short enough that the answer is still about this project."
+      },
+      {
+        "horizon": "the project's own span so far",
+        "working_days": null,
+        "expires": "2026-10-28",
+        "argument": "21 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+      },
+      {
+        "horizon": "one quarter",
+        "working_days": null,
+        "expires": "2027-01-05",
+        "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
+      }
+    ],
+    "where_the_anchors_agree": "Two of the three arrive at the same date by different routes. Track A's 15 working days is about 21 calendar days, and the project's entire span from first acquisition to Track A complete is 21. The build time and the elapsed time agree, which is a mild argument for that date: it is both as long as the work took and as long as the project has existed.",
+    "recommendation": "Set a date and write it into the gate. Which date is a judgement about how much a partner is worth waiting for, which is the owner's to make and not a thing to derive from a register. What is not a judgement is that the field should hold a value: an open-ended gate is indistinguishable from an abandoned one, and the difference matters only if it is written down.",
+    "whose_decision": "the owner's. This file states the defect and the options, and does not pick one.",
+    "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."
+  },
+  "claim_register": [
+    {
+      "ref": "C-1",
+      "claim": "Payers persist: how late a company paid last period predicts how late it pays next.",
+      "figure": 0.859,
+      "source": "results.json: uk.persistence_corr_late",
+      "evidence": "public",
+      "evidence_means": "measured on real public data",
+      "survives_closure": true,
+      "note": "The strongest single result in the project, on 105,445 usable reports from 9,546 companies in the UK register. Nothing about a partner changes it."
+    },
+    {
+      "ref": "C-2",
+      "claim": "The same persistence appears in a second national register, collected under different law.",
+      "figure": 0.872,
+      "source": "au.json: persistence_corr_pct30",
+      "evidence": "public",
+      "evidence_means": "measured on real public data",
+      "survives_closure": true,
+      "note": "0.872 across 55,107 consecutive report pairs in the Australian register, against 0.859 in the UK one. Two independent registers under different law agreeing is the premise the whole project rests on, and the reason it was judged feasible at all."
+    },
+    {
+      "ref": "C-3",
+      "claim": "A payment-terms reform moved reported lateness by a measurable amount.",
+      "figure": -2.41,
+      "source": "hardening.json: uk.did.fe_did_coef",
+      "evidence": "public",
+      "evidence_means": "measured on real public data",
+      "survives_closure": true,
+      "note": "A natural experiment already in hand. The one causal estimate the project owns, and it is about disclosure rules rather than about chasing."
+    },
+    {
+      "ref": "C-4",
+      "claim": "Invoice-level lateness is predictable a year ahead of time on a real ledger: AUC 0.833 in-year, 0.698 one year later.",
+      "figure": 0.698,
+      "source": "drift.json: decay_by_model_age_years.auc.1.mean_auc",
+      "evidence": "public_government",
+      "evidence_means": "measured on real public data from a government payer",
+      "survives_closure": true,
+      "note": "Five fiscal years, 4.19 million invoices. The headline result of the project if the gate closes, and the version a reader can check."
+    },
+    {
+      "ref": "C-5",
+      "claim": "What decays is the payer-side history, not the model: agency history loses 0.195 AUC across a year while payee history loses 0.054.",
+      "figure": 0.195,
+      "source": "drift.json: what_decays.by_feature_set.exogenous_plus_agency.auc_lost",
+      "evidence": "public_government",
+      "evidence_means": "measured on real public data from a government payer",
+      "survives_closure": true,
+      "note": "The finding that explains the decay rather than reporting it, and it is what makes the recalibration cadence an engineering decision instead of a guess."
+    },
+    {
+      "ref": "C-6",
+      "claim": "The ranking beats sorting by size on real data, and the two orderings trade against each other rather than one dominating.",
+      "figure": "ranking by probability instead of expected late value costs 40.6% of the late value reached and gains 15.0% of the late invoices found, at a fifth of the list, a year after training",
+      "source": "ranking.json: the_trade_in_one_line",
+      "evidence": "public_government",
+      "evidence_means": "measured on real public data from a government payer",
+      "survives_closure": true,
+      "note": "Step 11 took back A4's cleaner claim. The trade is the honest form and it survives intact, because it was measured on Oklahoma rather than on the generator."
+    },
+    {
+      "ref": "C-7",
+      "claim": "Ten of twelve acquired files can still be re-obtained from their publishers. Two cannot.",
+      "figure": 0.833,
+      "source": "provenance.json: retrievable_share",
+      "evidence": "public",
+      "evidence_means": "measured on real public data",
+      "survives_closure": true,
+      "note": "A fact about the sources, and the most time-sensitive item in this file. It gets worse while the project waits, not better."
+    },
+    {
+      "ref": "C-8",
+      "claim": "The work list's headline performance on a B2B ledger.",
+      "figure": 0.791,
+      "source": "solution.json: test.auc",
+      "evidence": "generated",
+      "evidence_means": "measured on the generated ledger",
+      "survives_closure": false,
+      "note": "Audit 02 (F-3) found this circular and it has been reported as such since. It is in this register to be retired explicitly, not to be defended."
+    },
+    {
+      "ref": "C-9",
+      "claim": "The product pays for itself as collector time saved above roughly 293,500 invoices a year.",
+      "figure": 293542.0743639922,
+      "source": "cost.json: cases.oklahoma.breakeven_invoice_count_cross_year",
+      "evidence": "assumed",
+      "evidence_means": "computed from assumptions, not measured",
+      "survives_closure": false,
+      "note": "Gate G2's answer, and the reason the project is a collector-time product rather than a working-capital one. It rests on four unmeasured inputs; see the loss below."
+    },
+    {
+      "ref": "C-10",
+      "claim": "Chasing an invoice changes when it is paid.",
+      "figure": "the effect of a collections contact on whether an invoice is paid late, among invoices the work list ranks highly enough to be worth contacting. Not the effect of the model, and not the effect of chasing in general: the effect of chasing the invoices this list selects, which is the only quantity that bears on whether the list is worth having.",
+      "source": "trial.json: protocol.estimand",
+      "evidence": "assumed",
+      "evidence_means": "computed from assumptions, not measured",
+      "survives_closure": false,
+      "note": "S-7. Never claimed and still not claimed. The only reason the cost model has a benefit term at all, and the thing step 7 existed to measure."
+    },
+    {
+      "ref": "C-11",
+      "claim": "A trial that could detect the effect, if anyone ran it.",
+      "figure": 3,
+      "source": "trial.json: protocol.duration.minimum_cycles",
+      "evidence": "design",
+      "evidence_means": "a design, not a measurement",
+      "survives_closure": true,
+      "note": "Step 6, finished 6 October. Publishable as a protocol with its power analysis, and more useful to a reader than a result would have been from the trial as first drawn."
+    }
+  ],
+  "evidence_classes": {
+    "public": {
+      "label": "measured on real public data",
+      "survives": true,
+      "because": "a fact about the world, true whether or not a partner appears"
+    },
+    "public_government": {
+      "label": "measured on real public data from a government payer",
+      "survives": true,
+      "because": "true as measured, and generalises to commercial B2B only by assumption -- the gap F-6 names"
+    },
+    "generated": {
+      "label": "measured on the generated ledger",
+      "survives": false,
+      "because": "a fact about the generator, not about invoices. F-3: the ledger cannot exhibit the defect real data shows, so agreement with it is not evidence"
+    },
+    "assumed": {
+      "label": "computed from assumptions, not measured",
+      "survives": false,
+      "because": "stands as arithmetic and not as a finding. The inputs a partner would measure are the ones the conclusion is most sensitive to"
+    },
+    "design": {
+      "label": "a design, not a measurement",
+      "survives": true,
+      "because": "publishable as a protocol. It simply never runs"
+    }
+  },
+  "survival": {
+    "claims": 11,
+    "survive": 8,
+    "retired": 3,
+    "in_one_line": "8 of 11 headline claims outlive the gate closing. The ones that do not are the synthetic headline and the commercial case -- which is to say the project keeps what it measured and loses what it hoped."
+  },
+  "what_closure_costs": {
+    "steps_abandoned": [
+      {
+        "id": 1,
+        "title": "A real partner ledger",
+        "effort": "weeks, mostly not engineering",
+        "risk_if_skipped": "Every performance number stays a statement about generated data or about payments to a US state government."
+      },
+      {
+        "id": 7,
+        "title": "Make the first partner engagement an intervention test",
+        "effort": "one collections cycle to instrument, three to measure",
+        "risk_if_skipped": "The project can rank invoices and still not know whether ranking them is worth anything."
+      }
+    ],
+    "findings_that_stay_open": [
+      "F-3",
+      "F-6",
+      "S-7"
+    ],
+    "findings_meaning": {
+      "F-3": "the generated headline is circular -- the ledger cannot show the defect real data shows",
+      "F-6": "no source is an invoice-level commercial B2B ledger, and the sources disagree on the base rate",
+      "S-7": "nothing tests whether chasing an invoice changes when it is paid"
+    },
+    "unmeasured_cost_inputs": {
+      "chase_success_prob": "the probability that a chase changes the payment date at all. Audit 02 (S-7) found nothing in this project tests it, and no public source measures it per invoice. The lower bound is zero because zero is possible.",
+      "days_saved_when_it_works": "how much earlier a successful chase brings payment. The Oklahoma ledger's own median invoice-to-payment is 14 days and its 90th percentile 53, so ten days is of the right order and is not evidence.",
+      "writeoff_recovery_share": "late value that arrives only because somebody chased, which would otherwise have been written off. Defaults to zero so that no headline depends on it. The synthetic ledger generates write-offs at 5 % of long-overdue invoices, which is a generator parameter and not evidence.",
+      "goodwill_cost_per_wasted_chase": "the cost of chasing a customer who would have paid anyway. Defaults to zero, which is the assumption least favourable to the model, because the model is the more precise ordering and so gains from this term."
+    },
+    "why_that_matters": "The cost model has 9 inputs and 4 of them are unmeasured, including the one the whole benefit term is proportional to. Gate G2's verdict -- sell collector time, not released cash -- is arithmetic on numbers only a partner can supply. It is not wrong; it is conditional, and closure makes the condition permanent.",
+    "the_honest_summary": "Closure costs the project its commercial claim and none of its findings. What is lost is the ability to say the product is worth money. What is kept is everything about how B2B payment lateness behaves, which is the larger part of the work and the part a reader can verify."
+  },
+  "what_the_project_becomes": {
+    "headline": "A multi-year, invoice-level study of payment lateness on a real ledger, with a ranking that beats the obvious heuristic and a measured account of what decays and why.",
+    "scale": {
+      "fiscal_years": 5,
+      "first": 2017,
+      "last": 2021,
+      "invoices": 4190792,
+      "value_total_usd": 43162923509.0
+    },
+    "why_this_is_the_headline": "After Phase A2 the project had a real-data study it did not need a partner for, and it kept presenting that study as scaffolding for a synthetic headline that Audit 02 then found circular. Closure removes the circular one and promotes what was always the stronger claim. A reader can download the same files and check it.",
+    "what_it_is_not": "A study of commercial B2B trade credit. The payer is a US state government, its terms are statutory rather than negotiated, and its median invoice is small. F-6 stays open and the generalisation stays an assumption, stated next to the number rather than in a footnote.",
+    "claims_retired": [
+      "C-8"
+    ]
+  },
+  "startable_now": {
+    "the_observation": "Three of the four no-partner actions are writing. The fourth -- make the work list runnable on a reader's own ledger -- is engineering, and nothing about it needs a partner. It could have been started at any point in Track A.",
+    "what_exists": [
+      "four source-specific pandera schemas and their loaders, validated",
+      "the leakage tests, the payer-disjoint guard and the rolling-origin evaluation",
+      "calibration maintenance with thresholds that cite measurements (Runbook 01)",
+      "a run ledger, a pinned environment and a lockfile"
+    ],
+    "what_is_missing": [
+      "a generic ledger schema. The four that exist are shaped to IBM, the UK register, Oklahoma and the Australian register; none of them is the shape a supplier's accounts-receivable export arrives in",
+      "a loader that takes that schema rather than a named source",
+      "a single entry point that runs the loader, the leakage tests, the model and the calibration check against a file the reader supplies and reports the result",
+      "a worked example on one of the public datasets, so the reader can see the expected output before trusting it on their own data"
+    ],
+    "the_field_problem": {
+      "groups_specified": 8,
+      "groups_missing_from_every_public_source": 4,
+      "detail": [
+        {
+          "fields": "agreed payment terms per customer and per invoice",
+          "availability": "MISSING everywhere",
+          "why": "Terms are the strongest lever found in both registers, and Oklahoma does not publish them."
+        },
+        {
+          "fields": "contact events: reminder sent, call made, escalation, promise to pay",
+          "availability": "MISSING everywhere",
+          "why": "The only way to answer S-7 -- whether chasing changes the payment date. No public dataset records it."
+        },
+        {
+          "fields": "credit limit, credit hold, order block",
+          "availability": "MISSING everywhere",
+          "why": "Turns a prediction into an action that is already available to the business."
+        },
+        {
+          "fields": "purchase order present, goods-receipt date, invoice-approval date",
+          "availability": "MISSING everywhere",
+          "why": "Separates the payer's deliberate delay from the buyer's own approval backlog, which Behaviour 01 could not distinguish."
+        }
+      ],
+      "why_it_matters": "a generic schema has to decide what is required and what is optional, and the fields that are missing everywhere are the ones the model would most like to have. Making them optional is the difference between a schema a supplier can satisfy and one that rejects their export."
+    },
+    "why_it_is_the_best_move_under_closure": "It converts the project from something that needs a partner into something a partner could try without an agreement, which is both the useful outcome and, as the branch itself argues, the most likely way of eventually getting one. It is also the only item here whose completion is measurable."
+  },
+  "cost_of_waiting": {
+    "the_only_thing_that_decays": "Not the findings -- they are measurements and they keep. What decays is the ability to re-obtain the inputs.",
+    "files_that_cannot_be_refetched": 2,
+    "copies_known_to_exist": [
+      1,
+      1
+    ],
+    "bytes_held_in_one_place": 2704929488,
+    "what_rests_on_them": [
+      "payer persistence 0.859 across consecutive reporting periods",
+      "the payment-code reform effect -2.41 points (SE 0.53)",
+      "every terms, company-size and transparency result in Behaviour 01",
+      "payer persistence 0.872 across consecutive reporting periods",
+      "the second-country corroboration that the persistence result is not a UK artefact"
+    ],
+    "position": "stated in print rather than mitigated. A second copy off this machine would close it properly; there is no remote to put one on, and where the data goes is a decision for whoever owns it.",
+    "the_argument_for_a_date": "An open gate costs nothing per day except the standing risk that the two unretrievable datasets are lost from the one machine holding them, taking the persistence correlations and the reform effect with them. That risk is flat in time, so waiting is cheap and waiting indefinitely is not. It is a reason to set a horizon rather than a reason to make it short."
+  },
+  "re_entry": {
+    "principle": "If a partner appears after closure, most of the work is still good and a specific part of it is not. Writing down which is which now is cheaper than deciding it under the enthusiasm of a signed agreement.",
+    "still_valid_without_rework": [
+      "every public-data finding in the claim register, C-1 to C-7",
+      "the loaders, schemas, leakage tests and the payer-disjoint guard",
+      "the trial protocol's structure: rate primary, within-payer assignment, value secondary and underpowered, spillover held out"
+    ],
+    "must_be_re_run_before_being_quoted": [
+      {
+        "item": "every number in the trial protocol",
+        "why": "all of them are sized on the generated ledger's dispersion. The caveat is already in trial.json: the first thing to do with a partner's book is re-run that file against their numbers rather than inherit these.",
+        "source": "trial.json: assumptions.caveat"
+      },
+      {
+        "item": "the cost model's break-even",
+        "why": "the four unmeasured inputs become measurable, and the capacity case is the one G2 answered on. A partner's own chase cost and success rate replace assumptions, and the verdict can move either way.",
+        "source": "cost.json: gate_g2.verdict"
+      },
+      {
+        "item": "the calibration cadence",
+        "why": "measured on a government payer whose base rate moved with a statutory regime. A commercial book's drift has no reason to match it.",
+        "source": "drift.json: recommendations"
+      }
+    ],
+    "what_closure_does_not_do": "It does not delete the partner steps or the trial protocol. Steps 1 and 7 stay in the roadmap as not done with the reason recorded, which is what makes re-entry a resumption rather than a restart."
+  },
+  "do": [
+    [
+      "Publish what is evidenced, and say exactly what is not. ",
+      "Payer persistence in two national registers, a ranking that beats the obvious heuristic on real data with an interval excluding zero, and calibration that holds once refreshed. Then the three limits with their numbers: no invoice-level commercial ledger, no cost model validated against reality, and no evidence that chasing changes a payment date."
+    ],
+    [
+      "Make the Oklahoma series the headline result rather than the synthetic one. ",
+      "After Phase A2 the project has a multi-year real-data study of payment lateness at invoice level. That is a defensible contribution on its own, and it is the version a reader can check."
+    ],
+    [
+      "Convert the work list into something a reader can run on their own ledger. ",
+      "A documented schema, the loader, the leakage tests and the calibration maintenance, so a supplier can evaluate it without a data-sharing agreement. The project stops needing a partner to be useful, which is also the most likely way of eventually finding one."
+    ],
+    [
+      "Leave the intervention question open and labelled. ",
+      "Not as a gap to be filled by cleverness, but as the one claim the project does not make. S-7 is the honest boundary of what public data can establish."
+    ]
+  ],
+  "principle": "The temptation at that point is to improve the model on generated data. Audit 02 established why that fails: the synthetic ledger cannot exhibit the one defect real data shows, and two roadmap items were built and deleted after being measured against gaps it had manufactured. More synthetic work would buy nothing and look like progress.",
+  "runtime_s": 0.0
+}

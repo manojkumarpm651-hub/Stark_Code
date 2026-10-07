@@ -1,0 +1,183 @@
+"""Contract tests for Closure 01, the no-partner branch.
+
+The register's whole design is that a claim carries the address of the figure that evidences it
+rather than a copy of the figure, so the main job here is to re-resolve every address
+independently and check it still agrees. That is the guard the project keeps rediscovering it
+needs: a document whose numbers were right when it was written and wrong by the time anyone
+read it.
+
+The second job is the gate finding. It asserts that G3 has no closeable condition, which is a
+claim about the repository, and a claim about the repository should fail loudly if the
+repository changes -- including if somebody fixes it, which is the outcome this document asks
+for.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+
+import pytest
+from shironeko.paths import PROJECT_ROOT, REPORTS
+
+CLOSURE = REPORTS / "b2b7" / "closure.json"
+
+
+def _load_closure_script():
+    path = PROJECT_ROOT / "scripts" / "b2b7_closure.py"
+    spec = importlib.util.spec_from_file_location("b2b7_closure", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["b2b7_closure"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def mod():
+    return _load_closure_script()
+
+
+@pytest.fixture(scope="module")
+def c():
+    if not CLOSURE.exists():
+        pytest.skip("closure.json not present")
+    return json.loads(CLOSURE.read_text(encoding="utf-8"))
+
+
+# ------------------------------------------------------------------ the addresses resolve
+def test_every_claim_resolves_to_the_figure_it_names(mod, c):
+    """Re-resolve each address against the registers and compare. This is the one test that
+    would catch the document drifting from its evidence, which has happened seven times."""
+    for claim in c["claim_register"]:
+        live = mod.at(claim["source"])
+        assert live == claim["figure"], (
+            f"{claim['ref']}: closure.json says {claim['figure']!r} but "
+            f"{claim['source']} now holds {live!r}"
+        )
+
+
+def test_every_source_names_a_register_that_exists(c):
+    for claim in c["claim_register"]:
+        fname = claim["source"].split(":")[0].strip()
+        assert (REPORTS / "b2b7" / fname).exists(), f"{claim['ref']} cites missing {fname}"
+
+
+def test_survival_counts_match_the_register(c):
+    survive = [x for x in c["claim_register"] if x["survives_closure"]]
+    assert c["survival"]["claims"] == len(c["claim_register"])
+    assert c["survival"]["survive"] == len(survive)
+    assert c["survival"]["retired"] == len(c["claim_register"]) - len(survive)
+    assert f"{len(survive)} of {len(c['claim_register'])}" in c["survival"]["in_one_line"]
+
+
+def test_survival_follows_from_the_evidence_class_not_from_opinion(c):
+    """Whether a claim outlives the gate is decided by what it rests on, uniformly. A row that
+    disagreed with its own class would mean the classification was being applied selectively."""
+    classes = c["evidence_classes"]
+    for claim in c["claim_register"]:
+        assert claim["survives_closure"] == classes[claim["evidence"]]["survives"], claim["ref"]
+        assert claim["evidence_means"] == classes[claim["evidence"]]["label"], claim["ref"]
+
+
+def test_the_register_is_not_all_good_news(c):
+    """A closure assessment where everything survives has assessed nothing. The synthetic
+    headline and the commercial case in particular have to be on the retired side."""
+    retired = {x["ref"] for x in c["claim_register"] if not x["survives_closure"]}
+    assert len(retired) >= 3
+    by_ref = {x["ref"]: x for x in c["claim_register"]}
+    assert by_ref["C-8"]["evidence"] == "generated"
+    assert not by_ref["C-8"]["survives_closure"], "the synthetic headline must not survive"
+    assert not by_ref["C-9"]["survives_closure"], "the commercial case must not survive"
+
+
+# ------------------------------------------------------------------ the gate finding
+def test_the_gate_still_has_no_closeable_condition(c):
+    """The finding this document leads on, stated as a testable claim about plan.json.
+
+    If somebody sets a horizon on G3 -- which is what Closure 01 asks for -- this test fails and
+    the document needs rewriting. That is correct behaviour, not a brittle test: the finding is
+    about a state of the repository, and the whole point of writing it as a predicate is that it
+    stops being true when the state changes.
+    """
+    checked = c["the_gate_cannot_close_as_written"]["checked"]
+    assert checked["gate_when_is_a_phase_reference_not_a_date"] is True
+    assert checked["gate_has_a_field_holding_a_horizon"] is False
+    assert checked["verdict"] == "the gate has no closeable condition"
+    assert checked["gate_fields_that_invoke_a_horizon"] == ["G3.question"]
+
+
+def test_the_verdict_does_not_depend_on_parsing_prose(mod):
+    """An earlier version decided the verdict by string-matching the risk register for the
+    phrase it used to assert, and then fired on the corrected text that disclaims it. The
+    verdict must follow from the gate's own fields."""
+    gate = next(g for g in mod.at("plan.json: gates") if g["gate"] == "G3")
+    assert not [k for k in gate if "horizon" in k.lower() or "deadline" in k.lower()]
+
+
+def test_candidate_horizons_are_dated_and_argued(c):
+    hs = c["the_gate_cannot_close_as_written"]["candidate_horizons"]
+    assert len(hs) >= 3
+    for h in hs:
+        assert len(h["expires"]) == 10 and h["expires"].count("-") == 2
+        assert len(h["argument"]) > 40, h["horizon"]
+
+
+def test_the_horizon_is_left_to_the_owner(c):
+    """The project's standing rule: a decision about what the work is worth is not derived from
+    a register. The document must state the options and decline to pick."""
+    g = c["the_gate_cannot_close_as_written"]
+    assert "owner" in g["whose_decision"].lower()
+    assert "does not pick one" in g["whose_decision"]
+
+
+# ------------------------------------------------------------------ the loss
+def test_the_loss_is_read_from_the_roadmap_not_typed(c):
+    """Steps 1 and 7 are the partner steps, and the findings they would have closed are the ones
+    that stay open. Both are derived, so neither can be quietly understated."""
+    cost = c["what_closure_costs"]
+    assert {s["id"] for s in cost["steps_abandoned"]} == {1, 7}
+    assert set(cost["findings_that_stay_open"]) == {"F-3", "F-6", "S-7"}
+    assert set(cost["findings_meaning"]) == set(cost["findings_that_stay_open"])
+
+
+def test_the_unmeasured_cost_inputs_are_the_ones_the_cost_model_flags(mod, c):
+    register = mod.at("cost.json: assumption_register")
+    expected = {k for k, v in register.items() if v.get("standing") == "unmeasured"}
+    assert set(c["what_closure_costs"]["unmeasured_cost_inputs"]) == expected
+    assert "chase_success_prob" in expected, "the input the benefit term is proportional to"
+
+
+def test_the_oklahoma_scale_is_summed_from_the_series(mod, c):
+    years = mod.at("drift.json: per_year")
+    scale = c["what_the_project_becomes"]["scale"]
+    assert scale["invoices"] == sum(y["invoices"] for y in years)
+    assert scale["fiscal_years"] == len(years)
+
+
+# ------------------------------------------------------------------ the forward work
+def test_the_startable_work_is_separated_from_the_writing(c):
+    """The useful distinction in this document: three of the four branch actions are publishing
+    and one is engineering that G3 does not block."""
+    now = c["startable_now"]
+    assert len(now["what_is_missing"]) >= 3
+    assert len(now["what_exists"]) >= 3
+    fp = now["the_field_problem"]
+    assert 0 < fp["groups_missing_from_every_public_source"] < fp["groups_specified"]
+
+
+def test_re_entry_names_what_expires(c):
+    """Closure must not read as permanent, and the things that would be wrong to quote after a
+    partner arrives have to be listed with where that is already written down."""
+    back = c["re_entry"]
+    assert len(back["must_be_re_run_before_being_quoted"]) >= 3
+    for item in back["must_be_re_run_before_being_quoted"]:
+        assert ":" in item["source"], item["item"]
+    assert "does not delete" in back["what_closure_does_not_do"]
+
+
+def test_the_gate_is_documented_as_open_not_closed(c):
+    """The branch is written against the possibility. Recording it as executed would make the
+    repository claim a decision the owner has not made."""
+    assert "open" in c["status_of_the_gate"].lower()
+    assert "not closed" in c["status_of_the_gate"].lower()

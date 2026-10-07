@@ -291,6 +291,14 @@ EVENTS = [
         "outcome": "The useful part is what the power calculation says about the roadmap's own wording. Three cycles detect phase A4's central assumption about how often a chase works -- 12.3 points on the chased population, reachable in two -- and cannot distinguish its pessimistic case of 4.9 points from no effect, which needs eleven. Three cycles can find a good result and cannot rule out the bad one, and the bad one is where the commercial argument dies. The protocol also names the threat the design creates for itself: assigning within payer removes payer variance and invites spillover, which biases toward zero and costs 56 % more sample at twenty per cent leakage. Nothing in the definition of done mentioned it.",
         "evidence": "Trial 01; trial.json; Audit 02, S-4",
     },
+    {
+        "date": "2026-10-07",
+        "kind": "decision",
+        "title": "No partner yet, so the no-partner branch was resolved against the registers",
+        "what": "Roadmap 02 carried a four-bullet no-partner branch written on 2 October, before the answer to gate G3 was known. Asked with no partner available, the bullets turned out to be directions rather than a plan. Closure 01 resolves them: every headline claim classified by what it rests on, the loss named from the roadmap rather than regretted in general, and the Oklahoma five-year series promoted from supporting evidence to the headline result it had been all along.",
+        "outcome": "Eight of eleven headline claims outlive the gate closing; the three that do not are the synthetic headline, the commercial case and the chase assumption under it. Closure costs the project its commercial claim and none of its findings. Two further things came out of writing it. The gate cannot close as written -- it asks whether a partner arrives within a horizon the plan never gives a value, while the risk register claimed it forced the decision by a deadline, so the mitigation was the drift it was written to prevent; the register has been corrected and setting the date is the owner's. And of the branch's four actions, three are publishing and the fourth is engineering that G3 never blocked: a generic ledger schema so a supplier can evaluate the model without a data-sharing agreement, which the branch itself argues is the likeliest way of eventually getting one.",
+        "evidence": "Closure 01; closure.json; plan.json, risks",
+    },
 ]
 
 

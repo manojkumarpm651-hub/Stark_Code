@@ -574,7 +574,14 @@ def _words(n: int) -> str:
         13: "thirteen",
         14: "fourteen",
         15: "fifteen",
+        16: "sixteen",
+        17: "seventeen",
+        18: "eighteen",
+        19: "nineteen",
+        20: "twenty",
     }
+    # Falling back to the numeral makes this check look for a phrase the README's prose style
+    # never writes, so it fires on correct text. It did exactly that at sixteen documents.
     return names.get(n, str(n))
 
 

@@ -161,7 +161,7 @@ RISKS = [
         "risk": "No partner ever materialises",
         "likelihood": "moderate to high",
         "impact": "The value claim stays unmeasurable; three of ten steps never start.",
-        "mitigation": "The no-partner branch is written and does not depend on hope. Track A delivers a complete real-data study without it, and Gate G3 forces the decision at a date instead of letting it drift.",
+        "mitigation": "The no-partner branch is written and does not depend on hope, and Closure 01 resolves it against the registers rather than leaving it as four bullets. Track A delivers a complete real-data study without a partner. One correction, 7 October 2026: this mitigation used to say the gate forced the decision by a deadline. It does not. G3 asks whether a partner arrives within a horizon the plan never gives a value, so as written the gate cannot close -- it can only stay open, which is the drift the mitigation claimed to prevent. Setting that horizon is outstanding and is the owner's call.",
     },
     {
         "risk": "The Oklahoma back-series is not comparable across years",

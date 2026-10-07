@@ -10,7 +10,7 @@ Python 3.13, CPU-only, one shared environment in `Dependencies/`, one project in
 `Project Shironeko/`. Every number in every document is produced by a script from the data
 in this repository's manifest; nothing is typed in by hand.
 
-## Status — 6 October 2026
+## Status — 7 October 2026
 
 | | |
 |---|---|
@@ -21,7 +21,7 @@ in this repository's manifest; nothing is typed in by hand.
 | **Audit 02** | The feasibility verdict and the roadmap re-examined as 15 falsifiable claims. 11 confirmed, 4 did not. The verdict survives. One shipped defect found (the model over-predicts by 12.6 points in the top decile on real data, and v0.1's own calibration step makes it worse) with a tested fix, since applied; two roadmap items built, measured, and removed. |
 | **Solution v0.1** | Built: calibrated synthetic B2B ledger → leak-tested feature pipeline → calibrated model with per-invoice reasons, recalibrated on a matured cohort before scoring → ranked collections work list. On unseen months: AUC 0.79, calibration error 0.02; the top fifth of the list captures 85 % of eventually-late value among not-yet-due invoices vs 80 % for largest-first. Those figures are measured on the generated ledger — read them with Audit 02, F-3. |
 | **Roadmap 01** | The change record (18 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
-| **Timeline 01** | 32 dated events over 20 days — 4 decisions, 3 acquisitions, 7 builds, 8 findings and 10 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
+| **Timeline 01** | 33 dated events over 21 days — 5 decisions, 3 acquisitions, 7 builds, 8 findings and 10 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
 | **Repository** | Pruned 2 October 2026: the dependency stack cut to what the project imports (1.98 GiB and 181 packages → **0.58 GiB and 53**), plus a regenerated 573 KB work list, a config template nothing read, two docstring-only packages and four unused directories. |
 | **Phase A1** | Done. Behaviour 01's M10 is reclassified as selection-dominated (the builder never read `hardening.json`, which is why the correction sat unpublished for twelve days), and the work list now labels every row `prediction` or `prior` and routes payers without history to a credit-control rule. |
 | **Evidence** | `Project Shironeko/evidence/` — all 35 raw files re-hashed and verified against their manifests (2.70 GB), a column profile of each dataset and of the five-year series after loading, and a licensed extract from the four sources whose licence permits one. No extract of the IBM sample: our manifest classes it as not for redistribution. |
@@ -33,7 +33,8 @@ in this repository's manifest; nothing is typed in by hand.
 | **Data provenance** | Verification is not versioning. All 35 files hash-check, and only **10 of 12 sampled can actually be fetched back**: the UK register is a live export and the Australian file is gone from a publisher that is still up. Both sit behind the persistence correlations the project rests on. |
 | **Phase A6** | Done, and it took back three of the four things A4 and A5 had concluded. **Re-ranking** is a trade, not a fix: probability-ordering finds 40.7 % of late invoices against 25.7 % but reaches 48.2 % of late value against 88.7 %, so the list can now be built either way and the switching condition is written down. **Tuning** does not repeat: across three seeds and two tuning years the in-year cost showed in all six runs and the cross-year benefit in five, mean range including zero — **do not adopt**. The **payer-identity signal** is dismissed; across five years the gap is 0.011, 0.041, 0.017, 0.035, 0.053, which is noise and not a trend. |
 | **Step 6** | Done. The partner trial redesigned and **sized against the question it exists to answer**. Rate primary (value needs 25× the sample), capped value secondary declared underpowered, within-payer assignment, three cycles as a floor. The finding: three cycles detect A4's central assumption about chase effectiveness (12.3 pts, reachable in two) and **cannot distinguish its pessimistic case from no effect** — that needs **eleven**. Three cycles can find a good result and cannot rule out the bad one. |
-| **Next** | Gate **G3** — is a partner available within the horizon the project will wait? A decision, not a task, and the plan wrote both branches before the answer was known. Only steps 1 and 7 remain, and both need one. |
+| **Closure 01** | No partner yet, so the no-partner branch was resolved against the registers instead of left as four bullets. **8 of 11 headline claims outlive the gate closing** — what is lost is the commercial claim, not the findings: the synthetic headline (already retired as circular), the cost case (4 of its 9 inputs are unmeasured) and the chase assumption under it. The five-year Oklahoma series becomes the headline it had been all along. Two things came out of writing it. **The gate cannot close as written** — it asks about a horizon the plan never gives a value, while the risk register claimed it forced the decision by a deadline, so the mitigation was the drift it was written to prevent; corrected, and setting the date is the owner's call. And three of the branch's four actions are publishing, while **the fourth is engineering G3 never blocked**: a generic ledger schema so a supplier can evaluate the model without a data-sharing agreement. |
+| **Next** | Gate **G3** — open and unanswered, not closed. A decision, not a task. Steps 1 and 7 both need a partner; everything else is done. The one outstanding decision is **how long to wait**, which the gate currently does not ask in a form that can be answered. |
 
 ## Results at a glance
 
@@ -61,13 +62,14 @@ All in `Project Shironeko/docs/`, each generated by the script beside it.
 | Audit 01 | Leftovers, data-issue register, loophole register, what changed, software topology |
 | Audit 02 | The feasibility verdict and the roadmap as 15 falsifiable claims, each tested; the revised verdict and the re-ranked roadmap |
 | Roadmap 01 | The change record, the remaining steps with their definitions of done, and the data audit — what exists, what each step needs, and what only a partner can supply |
-| Timeline 01 | The project as a chronology: 32 dated events over 20 days, the corrections in order, and what the sequence shows |
+| Timeline 01 | The project as a chronology: 33 dated events over 21 days, the corrections in order, and what the sequence shows |
 | Roadmap 02 | The execution plan: Track A (no partner, 11 working days), Track B (partner-gated), three decision gates, and what to do if no partner appears |
 | Runbook 01 | Monitoring and retraining: five checks with thresholds traced to measurements, what to do when each fires, what deliberately does not alarm, and the CI guard |
 | Audit 03 | Every step taken in order, the project's account of itself audited against the repository, the five-year study that had no document, and what is left with status measured rather than recorded |
 | Costcase 01 | What the work list is worth: nine named assumptions varied, the break-even made explicit, the calibration diagnosis, and gate G2 answered both ways it can be |
 | Reproducibility 01 | What was adopted and what was declined: the four capabilities step 10 asks for, each tool judged against a measurement, and what each decision gives up |
 | Trial 01 | The protocol for the first partner engagement: what is measured, how long it must run, why the money is a secondary endpoint, and the threat the design creates for itself |
+| Closure 01 | What the project becomes if the partner gate closes: which claims outlive it, what is permanently lost, what is still worth building, and what expires if a partner arrives later |
 
 ## Getting started
 
@@ -111,11 +113,12 @@ Stark_Code/
 │   ├── src/shironeko/       paths · progress (status, measured) · data (validated loaders,
 │   │                        schemas) · features (known-at-time) · synth (calibrated ledger)
 │   │                        · models (late payment, work list) · monitoring (per-retrain checks)
-│   ├── scripts/             b2b7_pipeline runs the 16 stages in order: manifest, feasibility,
+│   ├── scripts/             b2b7_pipeline runs the 23 stages in order: manifest, feasibility,
 │   │                        drift, monitor, ci_fixture, behaviour, au, hardening, solution_run,
-│   │                        audit2, roadmap, timeline, plan, audit3, evidence, evidence_readme.
+│   │                        audit2, roadmap, timeline, plan, audit3, cost, validate, provenance,
+│   │                        reproducibility, ranking, trial, closure, evidence, evidence_readme.
 │   │                        ok_series_discover/_download sit outside it: they reach the network
-│   ├── docs/                the fifteen documents and their generators
+│   ├── docs/                the sixteen documents and their generators
 │   ├── evidence/            checksums, profiles, licensed extracts, per-phase figure tracing
 │   ├── reports/             the JSON every document is built from + figures
 │   ├── models/              late_payment_v0.1.joblib (ignored)
@@ -140,7 +143,8 @@ roadmap: they are hygiene, not the thing standing between the project and a defe
 Full detail in **Roadmap 01**: what finishes each step, what it would change, and what data it
 needs; the schedule is in **Roadmap 02** and what remains is in **Audit 03**, Section 5. Fourteen
 steps, twelve measured done. The two that remain -- a real partner ledger and the intervention
-test -- both need a partner, and the protocol for the second is already written. Status is computed from the repository by
+test -- both need a partner, and the protocol for the second is already written. What the project
+becomes if no partner arrives is in **Closure 01**, written while the gate was still open. Status is computed from the repository by
 `shironeko.progress`, not recorded by hand — Audit 03 (V-2) found five finished steps still
 marked open.
 
