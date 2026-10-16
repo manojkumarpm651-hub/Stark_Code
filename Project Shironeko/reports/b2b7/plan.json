@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-07",
+  "generated": "2026-10-15",
   "phases": [
     {
       "phase": "A1",
@@ -220,7 +220,7 @@
     }
   ],
   "progress": {
-    "measured": "2026-10-07",
+    "measured": "2026-10-15",
     "steps_done": [
       2,
       3,
@@ -311,7 +311,7 @@
       "risk": "No partner ever materialises",
       "likelihood": "moderate to high",
       "impact": "The value claim stays unmeasurable; three of ten steps never start.",
-      "mitigation": "The no-partner branch is written and does not depend on hope, and Closure 01 resolves it against the registers: 8 of 11 headline claims outlive the gate closing, and the work it leaves is specified. Track A delivers a complete real-data study without a partner. What this mitigation claimed until 7 October 2026 -- that G3 forces the decision at a date -- was false: the gate asks about a horizon it never gives a value, so it cannot close and can only stay open. Setting that date is outstanding and is the owner's call."
+      "mitigation": "The no-partner branch is written and does not depend on hope, and Closure 01 resolves it against the registers rather than leaving it as four bullets. Track A delivers a complete real-data study without a partner. One correction, 7 October 2026: this mitigation used to say the gate forced the decision by a deadline. It does not. G3 asks whether a partner arrives within a horizon the plan never gives a value, so as written the gate cannot close -- it can only stay open, which is the drift the mitigation claimed to prevent. Setting that horizon is outstanding and is the owner's call."
     },
     {
       "risk": "The Oklahoma back-series is not comparable across years",

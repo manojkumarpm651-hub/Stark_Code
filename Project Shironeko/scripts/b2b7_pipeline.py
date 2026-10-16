@@ -24,6 +24,7 @@ Stages (each is its own script and can be run alone once its inputs exist):
  10g. b2b7_ranking       reports/b2b7/ranking.json             (the ranking objective)
  10h. b2b7_trial         reports/b2b7/trial.json               (the partner trial protocol)
  10i. b2b7_closure       reports/b2b7/closure.json             (the no-partner branch, gate G3)
+ 10j. b2b7_evaluate_ledger --demo  reports/b2b7/ledger_demo.json  (the generic schema, ~3 min)
  11. b2b7_evidence       evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
  12. b2b7_evidence_readme evidence/README.md + VERIFICATION.md
  13. docs/build_*         the .docx documents (only with --docs)
@@ -36,6 +37,7 @@ import sys
 import time
 from pathlib import Path
 
+from shironeko.paths import REPORTS
 from shironeko.runs import record, summary
 
 HERE = Path(__file__).resolve().parent
@@ -63,6 +65,7 @@ STAGES = [
     HERE / "b2b7_ranking.py",
     HERE / "b2b7_trial.py",
     HERE / "b2b7_closure.py",
+    HERE / "b2b7_evaluate_ledger.py",
     HERE / "b2b7_evidence.py",
     HERE / "b2b7_evidence_readme.py",
 ]
@@ -86,10 +89,19 @@ DOC_STAGES = [
 ]
 
 
+# A stage that needs arguments. Only the ledger evaluator does: it is a tool a reader points at
+# their own file, and the pipeline runs it against the public worked example so that the output
+# committed as the reference stays regenerable.
+STAGE_ARGS: dict[str, list[str]] = {
+    "b2b7_evaluate_ledger": ["--demo", "--out", str(REPORTS / "b2b7" / "ledger_demo.json")],
+}
+
+
 def run(script: Path) -> None:
     t0 = time.time()
     print(f"--- {script.name}")
-    proc = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+    cmd = [sys.executable, str(script), *STAGE_ARGS.get(script.stem, [])]
+    proc = subprocess.run(cmd, capture_output=True, text=True)
     elapsed = time.time() - t0
     tail = "\n".join(proc.stdout.strip().splitlines()[-3:])
     # One ledger line per stage per run (phase A5). The reports say what a run produced; until

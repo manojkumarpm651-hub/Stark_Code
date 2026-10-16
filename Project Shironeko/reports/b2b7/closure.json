@@ -27,8 +27,8 @@
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "expires": "2026-10-28",
-        "argument": "21 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "expires": "2026-11-05",
+        "argument": "29 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
@@ -37,7 +37,7 @@
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "Two of the three arrive at the same date by different routes. Track A's 15 working days is about 21 calendar days, and the project's entire span from first acquisition to Track A complete is 21. The build time and the elapsed time agree, which is a mild argument for that date: it is both as long as the work took and as long as the project has existed.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 15 working days is about 21 calendar days against the project's 29.",
     "recommendation": "Set a date and write it into the gate. Which date is a judgement about how much a partner is worth waiting for, which is the owner's to make and not a thing to derive from a register. What is not a judgement is that the field should hold a value: an open-ended gate is indistinguishable from an abandoned one, and the difference matters only if it is written down.",
     "whose_decision": "the owner's. This file states the defect and the options, and does not pick one.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."
@@ -244,11 +244,31 @@
       "calibration maintenance with thresholds that cite measurements (Runbook 01)",
       "a run ledger, a pinned environment and a lockfile"
     ],
-    "what_is_missing": [
-      "a generic ledger schema. The four that exist are shaped to IBM, the UK register, Oklahoma and the Australian register; none of them is the shape a supplier's accounts-receivable export arrives in",
-      "a loader that takes that schema rather than a named source",
-      "a single entry point that runs the loader, the leakage tests, the model and the calibration check against a file the reader supplies and reports the result",
-      "a worked example on one of the public datasets, so the reader can see the expected output before trusting it on their own data"
+    "the_four_pieces": [
+      {
+        "piece": "a generic ledger schema",
+        "path": "src/shironeko/data/ledger_schema.py",
+        "built": true,
+        "why": "the four that exist are shaped to IBM, the UK register, Oklahoma and the Australian register; none is the shape an accounts-receivable export arrives in"
+      },
+      {
+        "piece": "a loader that takes the schema rather than a named source",
+        "path": "src/shironeko/data/ledger_adapter.py",
+        "built": true,
+        "why": "maps a reader's columns, derives what it can, and reports what it had to assume"
+      },
+      {
+        "piece": "one entry point from file to answer",
+        "path": "scripts/b2b7_evaluate_ledger.py",
+        "built": true,
+        "why": "loader, leakage check on their own data, features, model, and the comparison against sorting by size that a supplier actually wants"
+      },
+      {
+        "piece": "a worked example on public data",
+        "path": "reports/b2b7/ledger_demo.json",
+        "built": true,
+        "why": "so the output can be read before anybody trusts it on their own ledger"
+      }
     ],
     "the_field_problem": {
       "groups_specified": 8,

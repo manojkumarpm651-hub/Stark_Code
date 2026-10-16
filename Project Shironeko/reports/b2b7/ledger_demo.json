@@ -1,0 +1,252 @@
+{
+  "ledger": "Oklahoma public payment file (worked example)",
+  "load": {
+    "rows_in": 852604,
+    "rows_out": 852604,
+    "supplied": [
+      "amount",
+      "customer_id",
+      "inv_dt",
+      "invoice_id",
+      "pay_dt"
+    ],
+    "derived": [
+      {
+        "field": "due_dt",
+        "how": "inv_dt + declared net_terms_default of 30 days"
+      },
+      {
+        "field": "days_late",
+        "how": "(pay_dt - due_dt) in days, clipped at 0"
+      },
+      {
+        "field": "late",
+        "how": "days_late > 0, or written_off == 1"
+      }
+    ],
+    "filled": [
+      {
+        "field": "currency",
+        "with": "a single implied currency",
+        "cost": "single currency cannot be verified, only assumed. A book that is in fact mixed would compare unlike amounts in every value-ranked result and pass undetected; supplied, the column is checked and a mixed file is refused",
+        "severity": "unverified"
+      },
+      {
+        "field": "terms",
+        "with": "the declared default of 30 days on every row",
+        "cost": "the `terms` feature becomes a constant and the terms effect -- the strongest lever found in both registers -- cannot be measured on this book",
+        "severity": "signal"
+      },
+      {
+        "field": "written_off",
+        "with": "0 on every row",
+        "cost": "write-offs look like permanently open invoices, which removes them from the label base and understates the late rate. The cost model's write-off recovery term cannot be estimated at all",
+        "severity": "label"
+      },
+      {
+        "field": "disputed",
+        "with": "0 on every row",
+        "cost": "`disputed` and `h_dispute_rate` become constants. Disputes roughly double the late rate on the one source that records them, so this is a real loss of signal rather than a cosmetic one",
+        "severity": "signal"
+      }
+    ],
+    "dropped": [],
+    "unmapped_columns": [],
+    "label_rows": 852604,
+    "open_rows": 0,
+    "currency": null,
+    "net_terms_default": 30.0,
+    "warnings": [],
+    "degraded": [
+      {
+        "field": "currency",
+        "with": "a single implied currency",
+        "cost": "single currency cannot be verified, only assumed. A book that is in fact mixed would compare unlike amounts in every value-ranked result and pass undetected; supplied, the column is checked and a mixed file is refused",
+        "severity": "unverified"
+      },
+      {
+        "field": "terms",
+        "with": "the declared default of 30 days on every row",
+        "cost": "the `terms` feature becomes a constant and the terms effect -- the strongest lever found in both registers -- cannot be measured on this book",
+        "severity": "signal"
+      },
+      {
+        "field": "written_off",
+        "with": "0 on every row",
+        "cost": "write-offs look like permanently open invoices, which removes them from the label base and understates the late rate. The cost model's write-off recovery term cannot be estimated at all",
+        "severity": "label"
+      },
+      {
+        "field": "disputed",
+        "with": "0 on every row",
+        "cost": "`disputed` and `h_dispute_rate` become constants. Disputes roughly double the late rate on the one source that records them, so this is a real loss of signal rather than a cosmetic one",
+        "severity": "signal"
+      }
+    ],
+    "usable_for": "training, evaluation and scoring"
+  },
+  "leakage": {
+    "ran": true,
+    "perturbed": "the latest settlement, moved 365 days later",
+    "rows_held_fixed": 513403,
+    "features_unchanged": true,
+    "features_that_moved": [],
+    "verdict": "no leakage detected on this ledger"
+  },
+  "maturity": {
+    "observation_end": "2019-06-28",
+    "maturity_days": 118,
+    "rows_unlabelled": 307193,
+    "late_rate_unlabelled": 0.1568,
+    "late_rate_remaining": 0.2878,
+    "kept_in_feature_build": true,
+    "why": "their outcome window had not closed when the extract was taken, so a late payment would not yet appear in the file. They still count toward their payer's history and open exposure",
+    "chosen_because": "the 95th percentile of days late on this book (118 days), capped at 180"
+  },
+  "evaluated": true,
+  "split_date": "2018-12-10",
+  "split": {
+    "n_train": 434845,
+    "n_test": 110566
+  },
+  "base_rate_train": 0.302,
+  "base_rate_test": 0.2317,
+  "auc": 0.4849,
+  "ece_calibrated": 0.5377,
+  "feature_sets": {
+    "published_feature_set": {
+      "n_features": 23,
+      "auc": 0.4849,
+      "ece_calibrated": 0.5377,
+      "mean_predicted": 0.7694
+    },
+    "transferable_subset": {
+      "n_features": 15,
+      "auc": 0.7492,
+      "ece_calibrated": 0.0213,
+      "mean_predicted": 0.2531
+    }
+  },
+  "feature_drift": {
+    "features_with_test_outside_training_range": 2,
+    "worst": [
+      {
+        "feature": "h_n",
+        "share_of_test_outside_training_range": 0.0581,
+        "train_max": 5303.0,
+        "test_max": 7880.0,
+        "named_transfer_unsafe": true
+      },
+      {
+        "feature": "rel_age_days",
+        "share_of_test_outside_training_range": 0.031,
+        "train_max": 494.0,
+        "test_max": 549.0,
+        "named_transfer_unsafe": true
+      },
+      {
+        "feature": "h_days_since_last_settle",
+        "share_of_test_outside_training_range": 0.006,
+        "train_max": 158.0,
+        "test_max": 210.0,
+        "named_transfer_unsafe": false
+      },
+      {
+        "feature": "t_n",
+        "share_of_test_outside_training_range": 0.0057,
+        "train_max": 3646.0,
+        "test_max": 3716.0,
+        "named_transfer_unsafe": true
+      },
+      {
+        "feature": "trend_late",
+        "share_of_test_outside_training_range": 0.0001,
+        "train_max": 0.8,
+        "test_max": 0.9,
+        "named_transfer_unsafe": false
+      },
+      {
+        "feature": "h_late_rate",
+        "share_of_test_outside_training_range": 0.0,
+        "train_max": 1.0,
+        "test_max": 1.0,
+        "named_transfer_unsafe": false
+      }
+    ],
+    "reading": "some features put the test period beyond anything the model was fitted on, so its score there is an extrapolation rather than a prediction"
+  },
+  "comparison_at_20pct_depth": {
+    "model_expected_late_value": {
+      "auc": 0.5421,
+      "late_invoices_found_at_20pct": 0.2173,
+      "late_value_reached_at_20pct": 0.9496
+    },
+    "model_probability": {
+      "auc": 0.4849,
+      "late_invoices_found_at_20pct": 0.1863,
+      "late_value_reached_at_20pct": 0.1728
+    },
+    "transferable_expected_late_value": {
+      "auc": 0.6286,
+      "late_invoices_found_at_20pct": 0.2738,
+      "late_value_reached_at_20pct": 0.9634
+    },
+    "transferable_probability": {
+      "auc": 0.7492,
+      "late_invoices_found_at_20pct": 0.4518,
+      "late_value_reached_at_20pct": 0.4509
+    },
+    "amount_largest_first": {
+      "auc": 0.5402,
+      "late_invoices_found_at_20pct": 0.2209,
+      "late_value_reached_at_20pct": 0.9544
+    },
+    "payer_history_only": {
+      "auc": 0.723,
+      "late_invoices_found_at_20pct": 0.442,
+      "late_value_reached_at_20pct": 0.4409
+    },
+    "random": {
+      "auc": 0.4978,
+      "late_invoices_found_at_20pct": 0.1995,
+      "late_value_reached_at_20pct": 0.2088
+    }
+  },
+  "verdict": "on this book the most late value at a fifth of the list comes from transferable_expected_late_value (96.3%), and the most late invoices from transferable_probability (45.2%). The transferable subset scores 0.749 against 0.485 for the published set, a gap of +0.264. That gap is the calendar-growing features failing to transfer across the split, not a better model. Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+  "by_payer_history": {
+    "min_history": 3,
+    "known_payer": {
+      "n": 64459,
+      "scorable": true,
+      "base_rate": 0.2576,
+      "auc": 0.4931,
+      "recall_at_20": 0.1834,
+      "basis": "prediction"
+    },
+    "no_payer_history": {
+      "n": 46107,
+      "scorable": true,
+      "base_rate": 0.1956,
+      "auc": 0.4808,
+      "recall_at_20": 0.1934,
+      "basis": "prior (< 3 settled)"
+    },
+    "gap_auc": 0.0123,
+    "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+  },
+  "model_meta": {
+    "n_fit": 369619,
+    "n_calibration": 65226,
+    "n_late_for_regressor": 131336,
+    "train_late_rate": 0.3020294587726661,
+    "calibration_rate": 0.2545
+  },
+  "worklist": {
+    "rows": 307193,
+    "as_of": "2019-06-28",
+    "ranked_by": "expected_late_value",
+    "overdue": 263745
+  },
+  "runtime_s": 154.0,
+  "what_this_does_not_answer": "whether contacting an invoice changes when it is paid. Nothing in this file measures that, no public dataset records it, and the cost case depends on it -- see Trial 01 for the experiment that would settle it."
+}

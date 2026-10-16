@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-06",
+  "generated": "2026-10-15",
   "history": [
     {
       "commit": "00d2fae",
@@ -162,6 +162,22 @@
       "files_changed": 28,
       "insertions": 1177,
       "deletions": 206
+    },
+    {
+      "commit": "2f6a8e9",
+      "date": "2026-10-06",
+      "subject": "Step 6: the partner trial, sized against the question it exists to answer",
+      "files_changed": 19,
+      "insertions": 1125,
+      "deletions": 52
+    },
+    {
+      "commit": "3281652",
+      "date": "2026-10-07",
+      "subject": "Closure 01: the no-partner branch resolved, and a gate that cannot close",
+      "files_changed": 19,
+      "insertions": 1473,
+      "deletions": 32
     }
   ],
   "corrections": [
@@ -217,6 +233,8 @@
   ],
   "inventory": {
     "package_modules": [
+      "data/ledger_adapter.py",
+      "data/ledger_schema.py",
       "data/loaders.py",
       "data/schemas.py",
       "economics.py",
@@ -236,9 +254,11 @@
       "b2b7_audit2.py",
       "b2b7_audit3.py",
       "b2b7_behaviour.py",
+      "b2b7_closure.py",
       "b2b7_cost.py",
       "b2b7_data_manifest.py",
       "b2b7_drift.py",
+      "b2b7_evaluate_ledger.py",
       "b2b7_evidence.py",
       "b2b7_evidence_readme.py",
       "b2b7_feasibility.py",
@@ -265,6 +285,7 @@
       "build_audit_03.py",
       "build_behaviour_01.py",
       "build_brainstorm_01.py",
+      "build_closure_01.py",
       "build_costcase_01.py",
       "build_feasibility_01.py",
       "build_reproducibility_01.py",
@@ -282,6 +303,7 @@
       "Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
       "Behaviour-01-Payer-Psychology-Matrix.docx",
       "Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
+      "Closure-01-If-the-Partner-Gate-Closes.docx",
       "Costcase-01-What-the-Work-List-Is-Worth.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx",
@@ -295,11 +317,13 @@
     "tests_by_file": {
       "test_audit2.py": 7,
       "test_ci_fixture.py": 7,
+      "test_closure.py": 15,
       "test_data_contracts.py": 5,
       "test_docs_build.py": 1,
       "test_economics.py": 13,
       "test_leakage.py": 5,
       "test_ledger_features.py": 5,
+      "test_ledger_schema.py": 24,
       "test_monitoring.py": 13,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
@@ -310,8 +334,8 @@
       "test_tuning.py": 9,
       "test_environment.py": 11
     },
-    "test_functions": 132,
-    "tests_collected": 170,
+    "test_functions": 171,
+    "tests_collected": 210,
     "figures": 15
   },
   "state": {

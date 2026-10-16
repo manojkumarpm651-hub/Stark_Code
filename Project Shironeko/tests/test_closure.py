@@ -160,8 +160,13 @@ def test_the_startable_work_is_separated_from_the_writing(c):
     """The useful distinction in this document: three of the four branch actions are publishing
     and one is engineering that G3 does not block."""
     now = c["startable_now"]
-    assert len(now["what_is_missing"]) >= 3
     assert len(now["what_exists"]) >= 3
+    pieces = now["the_four_pieces"]
+    assert len(pieces) == 4
+    # Measured from the repository, so the register cannot claim a piece exists that does not.
+    for x in pieces:
+        assert isinstance(x["built"], bool)
+        assert (REPORTS.parent / x["path"]).exists() == x["built"], x["path"]
     fp = now["the_field_problem"]
     assert 0 < fp["groups_missing_from_every_public_source"] < fp["groups_specified"]
 

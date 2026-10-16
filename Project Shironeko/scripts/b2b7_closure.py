@@ -414,6 +414,48 @@ def what_the_project_becomes() -> dict[str, Any]:
     }
 
 
+def _pieces() -> list[dict[str, Any]]:
+    """The four pieces the branch's engineering action needs, each tested against the repository."""
+    from shironeko.paths import PROJECT_ROOT
+
+    spec = [
+        (
+            "a generic ledger schema",
+            "src/shironeko/data/ledger_schema.py",
+            "the four that exist are shaped to IBM, the UK register, Oklahoma and the Australian "
+            "register; none is the shape an accounts-receivable export arrives in",
+        ),
+        (
+            "a loader that takes the schema rather than a named source",
+            "src/shironeko/data/ledger_adapter.py",
+            "maps a reader's columns, derives what it can, and reports what it had to assume",
+        ),
+        (
+            "one entry point from file to answer",
+            "scripts/b2b7_evaluate_ledger.py",
+            "loader, leakage check on their own data, features, model, and the comparison against "
+            "sorting by size that a supplier actually wants",
+        ),
+        (
+            "a worked example on public data",
+            "reports/b2b7/ledger_demo.json",
+            "so the output can be read before anybody trusts it on their own ledger",
+        ),
+    ]
+    out = []
+    for what, path, why in spec:
+        p = PROJECT_ROOT / path
+        out.append(
+            {
+                "piece": what,
+                "path": path,
+                "built": p.exists(),
+                "why": why,
+            }
+        )
+    return out
+
+
 def startable_now() -> dict[str, Any]:
     """The part of the branch that is work rather than writing.
 
@@ -436,16 +478,10 @@ def startable_now() -> dict[str, Any]:
             "calibration maintenance with thresholds that cite measurements (Runbook 01)",
             "a run ledger, a pinned environment and a lockfile",
         ],
-        "what_is_missing": [
-            "a generic ledger schema. The four that exist are shaped to IBM, the UK register, "
-            "Oklahoma and the Australian register; none of them is the shape a supplier's "
-            "accounts-receivable export arrives in",
-            "a loader that takes that schema rather than a named source",
-            "a single entry point that runs the loader, the leakage tests, the model and the "
-            "calibration check against a file the reader supplies and reports the result",
-            "a worked example on one of the public datasets, so the reader can see the expected "
-            "output before trusting it on their own data",
-        ],
+        # Measured, not listed. The four pieces were specified here on 7 October and built on
+        # 15 October, and a hand-written "still missing" list would have gone stale the moment
+        # they landed -- which is the defect Audit 03 exists to catch, in this very file.
+        "the_four_pieces": _pieces(),
         "the_field_problem": {
             "groups_specified": len(fields),
             "groups_missing_from_every_public_source": len(missing),

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-07",
+  "generated": "2026-10-15",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-07",
-        "timeline_events": 33,
+        "timeline_last_day": "2026-10-15",
+        "timeline_events": 34,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -383,9 +383,9 @@
     {
       "id": "V-6",
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
-      "verdict": "NOT CONFIRMED",
+      "verdict": "CONFIRMED",
       "evidence": {
-        "stages": 23,
+        "stages": 24,
         "reports": [
           "au.json",
           "audit2.json",
@@ -395,6 +395,7 @@
           "cost.json",
           "drift.json",
           "hardening.json",
+          "ledger_demo.json",
           "monitor.json",
           "plan.json",
           "provenance.json",
@@ -407,7 +408,9 @@
           "trial.json",
           "validation.json"
         ],
-        "reports_no_stage_produces": [],
+        "reports_no_stage_produces": [
+          "ledger_demo.json"
+        ],
         "scripts_outside_the_pipeline": [
           "b2b7_pipeline.py",
           "ok_series_discover.py",
@@ -531,16 +534,16 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 33,
-          "timeline span": 21,
-          "releases": 18,
+          "timeline events": 34,
+          "timeline span": 29,
+          "releases": 20,
           "raw files verified": 35,
           "raw bytes": 2.7,
           "documents": 16
         },
         "counts_the_readme_does_not_state": {},
-        "status_line": "7 October 2026",
-        "newest_report_generated": "2026-10-07"
+        "status_line": "15 October 2026",
+        "newest_report_generated": "2026-10-15"
       }
     }
   ],
@@ -549,9 +552,9 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "..........................................                               [100%]",
+      "summary": "..................................................................       [100%]",
       "counts": {},
-      "seconds": 85.9
+      "seconds": 35.2
     },
     {
       "id": "H-2",
@@ -561,7 +564,7 @@
         "All checks passed!"
       ],
       "format": [
-        "85 files already formatted"
+        "89 files already formatted"
       ]
     },
     {
@@ -584,7 +587,7 @@
       "id": "H-5",
       "states": "no source module is unreachable from a script, test or document",
       "verdict": "PASS",
-      "modules": 13,
+      "modules": 15,
       "orphans": []
     },
     {
@@ -602,7 +605,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 162,
+      "tracked_files": 167,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -619,7 +622,7 @@
     "claims_tested": 13,
     "confirmed_as_found": 12,
     "not_confirmed_as_found": 1,
-    "confirmed_on_recheck": 0,
+    "confirmed_on_recheck": 1,
     "repaired": 12,
     "still_open": [],
     "health_checks": 8,
@@ -627,7 +630,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-07",
+      "measured": "2026-10-15",
       "steps_done": [
         2,
         3,
@@ -818,5 +821,5 @@
     "track_a_work_days_remaining": 0
   },
   "done_when_clauses_measured": 31,
-  "runtime_s": 89.3
+  "runtime_s": 37.4
 }

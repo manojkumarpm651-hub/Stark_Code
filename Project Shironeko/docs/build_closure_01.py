@@ -200,8 +200,18 @@ def build() -> None:
     doc.p(NOW["the_observation"])
     doc.h2("5.1 What exists")
     doc.bullets(NOW["what_exists"])
-    doc.h2("5.2 What is missing")
-    doc.bullets(NOW["what_is_missing"])
+    doc.h2("5.2 The four pieces, and whether they are built")
+    doc.p(
+        "Specified here on 7 October and built on 15 October. The state is measured from the "
+        "repository rather than listed, so this table cannot go stale the way a hand-written "
+        "one would."
+    )
+    doc.table(
+        ["Piece", "Built", "Why it is needed"],
+        [[x["piece"], "yes" if x["built"] else "no", x["why"]] for x in NOW["the_four_pieces"]],
+        widths_cm=(4.6, 1.8, 10.2),
+        font_pt=8.5,
+    )
     doc.p()
     fp = NOW["the_field_problem"]
     doc.callout(

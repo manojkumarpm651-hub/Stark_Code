@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-07",
+  "generated": "2026-10-15",
   "first_day": "2026-09-17",
-  "last_day": "2026-10-07",
-  "span_days": 21,
-  "active_days": 8,
+  "last_day": "2026-10-15",
+  "span_days": 29,
+  "active_days": 9,
   "events": [
     {
       "date": "2026-09-17",
@@ -268,11 +268,19 @@
       "what": "Roadmap 02 carried a four-bullet no-partner branch written on 2 October, before the answer to gate G3 was known. Asked with no partner available, the bullets turned out to be directions rather than a plan. Closure 01 resolves them: every headline claim classified by what it rests on, the loss named from the roadmap rather than regretted in general, and the Oklahoma five-year series promoted from supporting evidence to the headline result it had been all along.",
       "outcome": "Eight of eleven headline claims outlive the gate closing; the three that do not are the synthetic headline, the commercial case and the chase assumption under it. Closure costs the project its commercial claim and none of its findings. Two further things came out of writing it. The gate cannot close as written -- it asks whether a partner arrives within a horizon the plan never gives a value, while the risk register claimed it forced the decision by a deadline, so the mitigation was the drift it was written to prevent; the register has been corrected and setting the date is the owner's. And of the branch's four actions, three are publishing and the fourth is engineering that G3 never blocked: a generic ledger schema so a supplier can evaluate the model without a data-sharing agreement, which the branch itself argues is the likeliest way of eventually getting one.",
       "evidence": "Closure 01; closure.json; plan.json, risks"
+    },
+    {
+      "date": "2026-10-15",
+      "kind": "build",
+      "title": "The work list made runnable on somebody else's ledger, which found a defect in its own features",
+      "what": "The one no-partner action that was engineering rather than publishing, and the one gate G3 never blocked. A generic schema stating the shape the model actually consumes, an adapter that maps an arbitrary export onto it, and one entry point from file to answer. Four columns are required and everything else is derived or optional with its cost stated, because four of the eight specified partner field groups are absent from every public source and a schema requiring them would reject every export in existence. It refuses two things rather than guessing: a file with no due date and no terms, since assuming a term invents the label, and a mixed-currency book, since the list is value-ranked.",
+      "outcome": "Running it on Oklahoma -- the first time the ledger feature set had met a long real file -- the published 23-feature set scored 0.485 against 0.749 for the subset excluding the features that grow with the calendar. Relationship age runs to 494 days in training and 549 in test, accumulated open exposure to 54.3 million and 34.4 million; a tree clamps at its last split rather than extrapolating, so the test rows collapse into one terminal region and the score stops discriminating. The 24-month synthetic ledger is too stationary to show it, which is F-3 in a place nobody had looked. FEATURES was left alone, since every published figure was computed on it, and the entry point now fits both sets and reports the gap. Two bugs of my own on the way: the label column was declared a non-nullable integer, so the schema rejected every file carrying an open invoice, and immature invoices were being deleted rather than unlabelled, which truncated the history of every payer appearing in the tail.",
+      "evidence": "ledger_demo.json; ledger_schema.py; test_ledger_schema.py, 24 tests"
     }
   ],
   "counts_by_kind": {
     "decision": 5,
-    "build": 7,
+    "build": 8,
     "finding": 8,
     "data": 3,
     "correction": 10
@@ -366,6 +374,12 @@
       {
         "commit": "2f6a8e9",
         "subject": "Step 6: the partner trial, sized against the question it exists to answer"
+      }
+    ],
+    "2026-10-07": [
+      {
+        "commit": "3281652",
+        "subject": "Closure 01: the no-partner branch resolved, and a gate that cannot close"
       }
     ]
   },
