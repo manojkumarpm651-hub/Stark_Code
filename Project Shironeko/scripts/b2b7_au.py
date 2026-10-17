@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import warnings
+from datetime import date
 
 import matplotlib
 
@@ -124,6 +125,8 @@ def main() -> None:
         "terms_median": r(df.terms.median(), 0),
         "cleaning": df.attrs.get("cleaning", {}),
     }
+    # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
+    res["generated"] = str(date.today())
     (OUT / "au.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
     plt.rcParams.update(

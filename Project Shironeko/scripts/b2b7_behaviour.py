@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import warnings
+from datetime import date
 
 import matplotlib
 
@@ -578,6 +579,8 @@ def main():
     run_uk()
     print("uk done")
     make_figures()
+    # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
+    RES["generated"] = str(date.today())
     (OUT / "behaviour.json").write_text(json.dumps(RES, indent=2), encoding="utf-8")
     print("saved behaviour.json")
     o = RES["ok"]

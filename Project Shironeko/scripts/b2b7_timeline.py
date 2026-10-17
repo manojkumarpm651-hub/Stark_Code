@@ -244,7 +244,7 @@ EVENTS = [
         "evidence": "Audit 03; audit3.json; src/shironeko/progress.py",
     },
     {
-        "date": "2026-10-03",
+        "date": "2026-10-04",
         "kind": "finding",
         "title": "Phase A4: the gate that was meant to be failable, and what it caught instead",
         "what": "The cost model behind the work list, with nine named assumptions, each ranged and varied, and gate G2 answered on the cross-year edge rather than the within-year one. A first pass found the edge turning slightly negative a year after training and concluded the commercial case was dead. A second check held the trees fixed and varied only the calibrator.",
@@ -300,12 +300,20 @@ EVENTS = [
         "evidence": "Closure 01; closure.json; plan.json, risks",
     },
     {
-        "date": "2026-10-15",
+        "date": "2026-10-16",
         "kind": "build",
         "title": "The work list made runnable on somebody else's ledger, which found a defect in its own features",
-        "what": "The one no-partner action that was engineering rather than publishing, and the one gate G3 never blocked. A generic schema stating the shape the model actually consumes, an adapter that maps an arbitrary export onto it, and one entry point from file to answer. Four columns are required and everything else is derived or optional with its cost stated, because four of the eight specified partner field groups are absent from every public source and a schema requiring them would reject every export in existence. It refuses two things rather than guessing: a file with no due date and no terms, since assuming a term invents the label, and a mixed-currency book, since the list is value-ranked.",
+        "what": "Built on 15 October and committed on the 16th, which is the date git can evidence. The one no-partner action that was engineering rather than publishing, and the one gate G3 never blocked. A generic schema stating the shape the model actually consumes, an adapter that maps an arbitrary export onto it, and one entry point from file to answer. Four columns are required and everything else is derived or optional with its cost stated, because four of the eight specified partner field groups are absent from every public source and a schema requiring them would reject every export in existence. It refuses two things rather than guessing: a file with no due date and no terms, since assuming a term invents the label, and a mixed-currency book, since the list is value-ranked.",
         "outcome": "Running it on Oklahoma -- the first time the ledger feature set had met a long real file -- the published 23-feature set scored 0.485 against 0.749 for the subset excluding the features that grow with the calendar. Relationship age runs to 494 days in training and 549 in test, accumulated open exposure to 54.3 million and 34.4 million; a tree clamps at its last split rather than extrapolating, so the test rows collapse into one terminal region and the score stops discriminating. The 24-month synthetic ledger is too stationary to show it, which is F-3 in a place nobody had looked. FEATURES was left alone, since every published figure was computed on it, and the entry point now fits both sets and reports the gap. Two bugs of my own on the way: the label column was declared a non-nullable integer, so the schema rejected every file carrying an open invoice, and immature invoices were being deleted rather than unlabelled, which truncated the history of every payer appearing in the tail.",
         "evidence": "ledger_demo.json; ledger_schema.py; test_ledger_schema.py, 24 tests",
+    },
+    {
+        "date": "2026-10-16",
+        "kind": "finding",
+        "title": "Everything audited, every material dated, and three steps the work had generated without becoming steps",
+        "what": "An inventory of every tracked material across every folder, dated from git, linked to whatever produces and consumes it, and compacted into the days on which the repository actually grew. Eight checks on whether the materials still form a connected whole -- a report nothing reads, a generator whose source has been renamed, a document that can no longer be regenerated. None of that fails a test suite, because every file involved is individually valid and the defect is in the edges between them.",
+        "outcome": "Three of the eight checks failed on the first run and two were defects in the checks themselves: a figure classified as a report has no generated date to state, and a test writing a temporary copy is not the producer of a tracked report. The third was real. Eight reports carried no generated date at all -- the five earliest, written before the convention existed, plus audit2, drift, and the ledger evaluator's own output written the day before -- so a report could not be told apart from a stale copy of itself. Fixed at the source in eight scripts rather than exempted. The forward work was then finalised as phase A7: re-test the transfer defect, because 0.485 against 0.749 is a single draw and phase A6 exists precisely because single draws do not hold; publish the five-year Oklahoma series as its own result; and close or formally accept the retention exposure. None needs a partner, so the next phase is startable today and gate G3 is no longer the only thing in front of the project.",
+        "evidence": "record.json; Record 01; roadmap.json, steps 15-17",
     },
 ]
 

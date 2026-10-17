@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-05",
+  "generated": "2026-10-17",
   "what": "Phase A5: the four capabilities step 10 asks for, and whether the four tools in its title are how to get them.",
   "reading": "the done_when names capabilities and the title names tools. The capabilities are the requirement; each tool had to earn its place against a measurement.",
   "capabilities": [
@@ -7,7 +7,7 @@
       "asked_for": "raw data versioned",
       "status": "partly, and now measured rather than assumed",
       "what_exists": "a manifest with a sha256 for all 35 raw files, re-hashed by the evidence stage on every run, plus a per-file source URL for the 28-file fiscal-year series.",
-      "evidence": "10 of 12 files sampled could actually be fetched again: {\"retrievable\": 10, \"live export\": 1, \"superseded\": 1}.",
+      "evidence": "6 of 12 files sampled could actually be fetched again: {\"retrievable\": 6, \"live export\": 1, \"landing page only\": 4, \"superseded\": 1}.",
       "the_gap": "a sha256 proves a file has not changed. It does not get the file back. The four datasets acquired in September record a dataset landing page rather than a file URL, and one of them -- the Australian register -- is gone from the publisher outright.",
       "decision": "close the recoverable part by recording a per-file URL where one exists, and accept the rest as a known exposure rather than adding a tool that does not fix it."
     },
@@ -15,7 +15,7 @@
       "asked_for": "runs tracked",
       "status": "done",
       "what_exists": "an append-only ledger at reports/b2b7/runs.jsonl: one JSON object per stage per run, carrying the commit, whether the tree was dirty, the runtime and the scalar metrics.",
-      "evidence": "the ledger holds 2 records over 2 stages.",
+      "evidence": "the ledger holds 48 records over 21 stages.",
       "the_gap": "it stores no artefacts and has no UI. Both are deliberate and recorded below.",
       "decision": "keep the ledger; do not adopt MLflow."
     },
@@ -45,8 +45,8 @@
         "random_best": 0.6863285229093464,
         "optuna_best": 0.7027001217537818,
         "difference": 0.01637,
-        "random_seconds": 151.5,
-        "optuna_seconds": 35.9
+        "random_seconds": 58.1,
+        "optuna_seconds": 34.0
       },
       "verdict": "kept",
       "cost": "about 25 MiB and eight packages on top of a 0.58 GiB environment.",
@@ -56,12 +56,31 @@
       "tool": "MLflow",
       "question": "what would it give that the reports and the ledger do not?",
       "measured": {
-        "ledger_records": 2,
+        "ledger_records": 48,
         "ledger_stages": [
+          "b2b7_au",
+          "b2b7_audit2",
+          "b2b7_audit3",
+          "b2b7_behaviour",
+          "b2b7_cost",
+          "b2b7_data_manifest",
+          "b2b7_drift",
+          "b2b7_feasibility",
+          "b2b7_hardening",
+          "b2b7_monitor",
+          "b2b7_plan",
           "b2b7_provenance",
-          "b2b7_validate"
+          "b2b7_ranking",
+          "b2b7_roadmap",
+          "b2b7_timeline",
+          "b2b7_trial",
+          "b2b7_validate",
+          "build_ci_fixture",
+          "closure",
+          "record",
+          "solution_run"
         ],
-        "ledger_bytes": 516
+        "ledger_bytes": 9304
       },
       "verdict": "declined",
       "cost": "roughly 200 MiB with its dependencies, plus a server or a local store that does not commit.",
@@ -73,11 +92,12 @@
       "question": "does it close the gap between verifying the data and being able to get it back?",
       "measured": {
         "states": {
-          "retrievable": 10,
+          "retrievable": 6,
           "live export": 1,
+          "landing page only": 4,
           "superseded": 1
         },
-        "retrievable_share": 0.833
+        "retrievable_share": 0.5
       },
       "verdict": "declined for now, with the exposure recorded",
       "cost": "roughly 150 MiB, plus a remote. Without a remote it is a second copy of 2.70 GB on the same disk, which is not a backup.",
@@ -101,17 +121,41 @@
     }
   },
   "run_ledger": {
-    "records": 2,
+    "records": 48,
     "stages": {
-      "b2b7_provenance": 1,
-      "b2b7_validate": 1
+      "b2b7_au": 2,
+      "b2b7_audit2": 1,
+      "b2b7_audit3": 1,
+      "b2b7_behaviour": 2,
+      "b2b7_cost": 1,
+      "b2b7_data_manifest": 2,
+      "b2b7_drift": 2,
+      "b2b7_feasibility": 2,
+      "b2b7_hardening": 1,
+      "b2b7_monitor": 2,
+      "b2b7_plan": 1,
+      "b2b7_provenance": 3,
+      "b2b7_ranking": 1,
+      "b2b7_roadmap": 1,
+      "b2b7_timeline": 1,
+      "b2b7_trial": 5,
+      "b2b7_validate": 2,
+      "build_ci_fixture": 2,
+      "closure": 12,
+      "record": 3,
+      "solution_run": 1
     },
     "first": "2026-10-05T07:07:47+00:00",
-    "last": "2026-10-05T07:14:48+00:00",
+    "last": "2026-10-17T08:43:33+00:00",
     "commits_seen": [
+      "0ebcc81",
+      "2f6a8e9",
+      "3281652",
+      "3394091",
+      "5b8694f",
       "73cf727"
     ],
-    "records_from_a_dirty_tree": 2
+    "records_from_a_dirty_tree": 48
   },
-  "runtime_s": 4.8
+  "runtime_s": 6.1
 }

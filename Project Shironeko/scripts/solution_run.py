@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import time
 import warnings
+from datetime import date
 
 import matplotlib
 
@@ -408,6 +409,8 @@ def main() -> None:
         "model_path": str(model_path),
         "runtime_s": r(time.time() - t0, 0),
     }
+    # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
+    res["generated"] = str(date.today())
     (OUT / "solution.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
 
     # figures

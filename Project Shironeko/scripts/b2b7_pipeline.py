@@ -18,7 +18,7 @@ Stages (each is its own script and can be run alone once its inputs exist):
  10. b2b7_plan           reports/b2b7/plan.json                (schedules roadmap.json's steps)
  10b. b2b7_audit3        reports/b2b7/audit3.json              (audits the registers, ~10 min)
  10c. b2b7_cost          reports/b2b7/cost.json + cost1*.png   (the cost model, gate G2)
- 10d. b2b7_validate      reports/b2b7/validation.json          (payer-disjoint guard + search)
+ 10d. b2b7_validate      reports/b2b7/validation.json          (OPT-IN: --search, hours)
  10e. b2b7_provenance    reports/b2b7/provenance.json          (can the raw data be re-fetched?)
  10f. b2b7_reproducibility reports/b2b7/reproducibility.json   (the A5 tool decisions)
  10g. b2b7_ranking       reports/b2b7/ranking.json             (the ranking objective)
@@ -27,7 +27,8 @@ Stages (each is its own script and can be run alone once its inputs exist):
  10j. b2b7_evaluate_ledger --demo  reports/b2b7/ledger_demo.json  (the generic schema, ~3 min)
  11. b2b7_evidence       evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
  12. b2b7_evidence_readme evidence/README.md + VERIFICATION.md
- 13. docs/build_*         the .docx documents (only with --docs)
+ 13. b2b7_record         reports/b2b7/record.json              (every material, dated and audited)
+ 14. docs/build_*         the .docx documents (only with --docs)
 """
 
 from __future__ import annotations
@@ -59,7 +60,6 @@ STAGES = [
     HERE / "b2b7_plan.py",
     HERE / "b2b7_audit3.py",
     HERE / "b2b7_cost.py",
-    HERE / "b2b7_validate.py",
     HERE / "b2b7_provenance.py",
     HERE / "b2b7_reproducibility.py",
     HERE / "b2b7_ranking.py",
@@ -68,7 +68,18 @@ STAGES = [
     HERE / "b2b7_evaluate_ledger.py",
     HERE / "b2b7_evidence.py",
     HERE / "b2b7_evidence_readme.py",
+    HERE / "b2b7_record.py",
 ]
+# Opt-in, behind --search. b2b7_validate runs six Optuna searches over the five-year series,
+# each trial fitting a model on real data, and it had always been run on its own before. Inside a
+# full run on 16 October 2026 it passed eighteen hours without finishing while the fifteen stages
+# before it took twenty minutes between them. A pipeline that cannot complete is a pipeline
+# nobody runs, and the stage it blocks hardest is the audit at the end of the queue -- so the
+# expensive search is now something asked for deliberately rather than something inherited.
+OPT_IN = {
+    "--search": [HERE / "b2b7_validate.py"],
+}
+
 DOC_STAGES = [
     DOCS / "build_brainstorm_01.py",
     DOCS / "build_analysis_01.py",
@@ -86,6 +97,7 @@ DOC_STAGES = [
     DOCS / "build_reproducibility_01.py",
     DOCS / "build_trial_01.py",
     DOCS / "build_closure_01.py",
+    DOCS / "build_record_01.py",
 ]
 
 
@@ -119,7 +131,11 @@ def run(script: Path) -> None:
 
 
 def main() -> None:
-    stages = STAGES + (DOC_STAGES if "--docs" in sys.argv else [])
+    stages = list(STAGES)
+    for flag, extra in OPT_IN.items():
+        if flag in sys.argv:
+            stages += extra
+    stages += DOC_STAGES if "--docs" in sys.argv else []
     for s in stages:
         if s.exists():
             run(s)

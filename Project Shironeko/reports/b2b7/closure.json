@@ -20,15 +20,15 @@
     "candidate_horizons": [
       {
         "horizon": "one Track A again",
-        "working_days": 15,
-        "expires": "2026-10-28",
+        "working_days": 18,
+        "expires": "2026-11-01",
         "argument": "the time it took to build everything the gate is waiting to use. Symmetrical, and short enough that the answer is still about this project."
       },
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "expires": "2026-11-05",
-        "argument": "29 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "expires": "2026-11-06",
+        "argument": "30 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
@@ -37,7 +37,7 @@
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "The anchors disagree: Track A's 15 working days is about 21 calendar days against the project's 29.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 18 working days is about 25 calendar days against the project's 30.",
     "recommendation": "Set a date and write it into the gate. Which date is a judgement about how much a partner is worth waiting for, which is the owner's to make and not a thing to derive from a register. What is not a judgement is that the field should hold a value: an open-ended gate is indistinguishable from an abandoned one, and the difference matters only if it is written down.",
     "whose_decision": "the owner's. This file states the defect and the options, and does not pick one.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."
@@ -106,7 +106,7 @@
     {
       "ref": "C-7",
       "claim": "Ten of twelve acquired files can still be re-obtained from their publishers. Two cannot.",
-      "figure": 0.833,
+      "figure": 0.5,
       "source": "provenance.json: retrievable_share",
       "evidence": "public",
       "evidence_means": "measured on real public data",

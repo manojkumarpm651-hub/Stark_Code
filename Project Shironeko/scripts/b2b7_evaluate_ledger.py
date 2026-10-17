@@ -32,6 +32,7 @@ import argparse
 import json
 import sys
 import time
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -587,6 +588,8 @@ def main() -> None:
                 **ev,
             }
 
+    # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
+    out["generated"] = str(date.today())
     out["runtime_s"] = round(time.time() - t0, 1)
     out["what_this_does_not_answer"] = (
         "whether contacting an invoice changes when it is paid. Nothing in this file measures "

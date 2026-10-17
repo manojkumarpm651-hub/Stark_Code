@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-15",
+  "generated": "2026-10-16",
   "phases": [
     {
       "phase": "A1",
@@ -163,6 +163,40 @@
       "end": "complete"
     },
     {
+      "phase": "A7",
+      "track": "A",
+      "name": "Finish what the generic ledger started",
+      "steps": [
+        15,
+        16,
+        17
+      ],
+      "entry": "Nothing. All three use data the project already holds, and none needs a partner.",
+      "exit": "The transfer defect has a spread rather than a single number and is confirmed or withdrawn; the five-year Oklahoma series is published as its own result; and the retention exposure is either closed by a second copy or formally accepted with its reason recorded.",
+      "why_first": "The same reason A6 existed: finishing a piece of work produced findings, and a finding does not become a step by itself. Making the work list runnable on somebody else's ledger found the published feature set scoring 0.485 against 0.749 on real data -- a defect in this project's own model, on one draw, already in print. Phase A6 took back three conclusions that each rested on a single draw, so re-testing this one is the discipline A6 established rather than a new idea. The other two are the no-partner branch's own publishing actions, which had been sitting in Closure 01 as prose.",
+      "step_titles": [
+        "Re-test the feature-transfer defect on a second draw",
+        "Publish the five-year Oklahoma study as its own result",
+        "Close or formally accept the data-retention exposure"
+      ],
+      "work_days": 3,
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [
+        15,
+        16,
+        17
+      ],
+      "closes": [
+        "C-8 by replacing it",
+        "the 16 October transfer finding",
+        "the retention exposure declared by step 13"
+      ],
+      "remaining_work_days": 3,
+      "start": "2026-10-19",
+      "end": "2026-10-21"
+    },
+    {
       "phase": "B1",
       "track": "B",
       "name": "A real partner ledger",
@@ -220,7 +254,7 @@
     }
   ],
   "progress": {
-    "measured": "2026-10-15",
+    "measured": "2026-10-16",
     "steps_done": [
       2,
       3,
@@ -238,7 +272,10 @@
     "steps_part_done": [],
     "steps_not_done": [
       1,
-      7
+      7,
+      15,
+      16,
+      17
     ],
     "phases_done": [
       "A1",
@@ -249,6 +286,7 @@
       "A6"
     ],
     "phases_open": [
+      "A7",
       "B1",
       "B2"
     ],
@@ -256,7 +294,7 @@
       "B1"
     ],
     "phases_deferred": [],
-    "next_phase": "B2"
+    "next_phase": "A7"
   },
   "gates": [
     {
@@ -338,12 +376,12 @@
       "mitigation": "This plan reads its steps from roadmap.json rather than restating them, and refuses to build if any step is unscheduled or any dependency is violated. Building it this way found a wrong dependency in Roadmap 01 on the first run."
     }
   ],
-  "track_a_work_days": 15,
-  "track_a_work_days_remaining": 0,
+  "track_a_work_days": 18,
+  "track_a_work_days_remaining": 3,
   "track_b_work_days": 9,
-  "track_a_finishes": "complete",
-  "steps_total": 14,
-  "steps_in_track_a": 11,
+  "track_a_finishes": "2026-10-21",
+  "steps_total": 17,
+  "steps_in_track_a": 14,
   "steps_in_track_b": 3,
   "checks_passed": [
     "every step in roadmap.json is scheduled exactly once",

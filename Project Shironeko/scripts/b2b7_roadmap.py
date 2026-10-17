@@ -282,6 +282,49 @@ STEPS = [
         "risk_if_skipped": "either a drift signal the guard was built to catch is ignored on its first firing, or a sampling artefact becomes folklore.",
         "disposition": "active",
     },
+    # ---------------------------------------------------------------- phase A7
+    #
+    # What building the generic ledger tool generated, on 16 October. The same shape as A6:
+    # finishing a piece of work produced findings, and a finding does not become a step by
+    # itself. Two of these three are the no-partner branch's own publishing actions, which had
+    # been sitting in Closure 01 as prose; the first is a defect in this project's own model that
+    # nothing had looked for until its features met a long real file.
+    {
+        "id": 15,
+        "title": "Re-test the feature-transfer defect on a second draw",
+        "why": "Running the ledger feature set on Oklahoma found the published 23 features scoring AUC 0.485 against 0.749 for the subset excluding the ones that grow with the calendar, and the published set predicting 77 % late where the base rate is 23 %. That is one ledger, one split, one seed. Phase A6 took back three conclusions that each rested on a single draw, and this one is mine and it is already in the README and a commit message.",
+        "closes": ["the 16 October transfer finding"],
+        "unblocks": [],
+        "done_when": "The comparison is run on a second real invoice-level ledger and across at least three Oklahoma year pairs, the spread is reported rather than a single number, and the direction is either confirmed with a range or withdrawn in writing.",
+        "needs_data": "have",
+        "effort": "hours",
+        "risk_if_skipped": "a single-draw claim about the project's own feature set stays in print, which is exactly what phase A6 existed to stop happening again.",
+        "disposition": "active",
+    },
+    {
+        "id": 16,
+        "title": "Publish the five-year Oklahoma study as its own result",
+        "why": "Closure 01 found that after phase A2 the project had a multi-year, invoice-level, real-data study it never needed a partner for, and that it kept presenting that study as scaffolding for a synthetic headline Audit 02 then found circular. It is the largest of the eight claims that outlive gate G3 closing and the only one with no document of its own.",
+        "closes": ["C-8 by replacing it"],
+        "unblocks": [],
+        "done_when": "A document reports the series as the result rather than as evidence for something else: its scale, the decay decomposition that explains it, the ranking trade, and F-6 stated beside the numbers rather than in a footnote -- generated from drift.json and results.json.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "the project's strongest defensible contribution stays unpublished while the circular one is the thing a reader meets first.",
+        "disposition": "active",
+    },
+    {
+        "id": 17,
+        "title": "Close or formally accept the data-retention exposure",
+        "why": "Two of twelve acquired files cannot be re-fetched: the UK register serves a live export and the Australian file is gone from a publisher that is still up. 127.5 MB sits behind the 0.859 and 0.872 persistence correlations that are the premise of the project, in one place, on one machine. Step 13 declared this in print rather than mitigating it, because the other branch needs a destination and where someone's data goes is not a decision for a script.",
+        "closes": ["the retention exposure declared by step 13"],
+        "unblocks": [],
+        "done_when": "Either the two files exist in a second location recorded in the manifest, or the owner's decision not to copy them is recorded with its reason.",
+        "needs_data": "have",
+        "effort": "minutes once a destination is chosen",
+        "risk_if_skipped": "the evidence under the project's premise is one disk failure from being unreproducible, and the claims would have to be withdrawn rather than re-measured.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [

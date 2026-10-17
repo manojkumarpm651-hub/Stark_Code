@@ -28,7 +28,12 @@ OUT = REPORTS / "b2b7"
 # measurements, and they are stated here rather than in prose so the schedule is one number
 # per step and can be argued with. Partner steps carry the work days only -- the waiting is
 # modelled separately, because it is not effort.
-DAYS = {1: 3, 2: 2, 3: 1, 4: 1, 5: 1, 6: 2, 7: 4, 8: 1, 9: 1, 10: 4, 11: 1, 12: 1, 13: 1, 14: 1}
+DAYS = {
+    1: 3, 2: 2, 3: 1, 4: 1, 5: 1, 6: 2, 7: 4, 8: 1, 9: 1, 10: 4, 11: 1, 12: 1, 13: 1, 14: 1,
+    # Phase A7. Step 16 is a document and a day; the other two are hours, but a step is never
+    # scheduled at less than a day because the unit here is a working day, not elapsed effort.
+    15: 1, 16: 1, 17: 1,
+}  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
 PHASES = [
@@ -85,6 +90,15 @@ PHASES = [
         "entry": "Nothing. All four use data the project already holds.",
         "exit": "The list can be ranked on the objective that survives the year, the tuning effect has a size rather than a direction, the two irretrievable datasets are either copied or declared, and the payer-identity signal is confirmed or dismissed.",
         "why_first": "Because Track A was declared complete with all four outstanding. Each came out of a measurement in phase A4 or A5, and none became a step, because a finding does not turn into one by itself. They are cheap, they need no partner, and three of the four are about not leaving a loose claim in print.",
+    },
+    {
+        "phase": "A7",
+        "track": "A",
+        "name": "Finish what the generic ledger started",
+        "steps": [15, 16, 17],
+        "entry": "Nothing. All three use data the project already holds, and none needs a partner.",
+        "exit": "The transfer defect has a spread rather than a single number and is confirmed or withdrawn; the five-year Oklahoma series is published as its own result; and the retention exposure is either closed by a second copy or formally accepted with its reason recorded.",
+        "why_first": "The same reason A6 existed: finishing a piece of work produced findings, and a finding does not become a step by itself. Making the work list runnable on somebody else's ledger found the published feature set scoring 0.485 against 0.749 on real data -- a defect in this project's own model, on one draw, already in print. Phase A6 took back three conclusions that each rested on a single draw, so re-testing this one is the discipline A6 established rather than a new idea. The other two are the no-partner branch's own publishing actions, which had been sitting in Closure 01 as prose.",
     },
     {
         "phase": "B1",

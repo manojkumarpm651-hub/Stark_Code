@@ -54,6 +54,12 @@ PHASE_OF_STEP = {
     13: "A6",
     14: "A6",
     10: "A5",
+    # A7 is what building the generic ledger tool generated on 16 October -- the same shape as
+    # A6, where finishing a piece of work produced findings and nothing in the process turned
+    # them into steps. None of the three needs a partner.
+    15: "A7",
+    16: "A7",
+    17: "A7",
     1: "B1",
     6: "B2",
     7: "B2",
@@ -228,6 +234,46 @@ def clauses() -> dict[int, dict[str, bool]]:
             >= 5,
             "the trend is confirmed or dismissed in writing": bool(
                 _json(B / "validation.json").get("payer_identity_verdict")
+            ),
+        },
+        15: {
+            # Deliberately keyed to the *spread*, not to the existence of a second run. A single
+            # extra draw reported as a point estimate would satisfy a laxer predicate while
+            # repeating the mistake the step exists to correct.
+            "run on a second real invoice-level ledger": len(
+                {
+                    r.get("ledger")
+                    for r in _json(B / "transfer.json").get("draws", [])
+                    if r.get("ledger")
+                }
+            )
+            >= 2,
+            "run across at least three Oklahoma year pairs": sum(
+                1 for r in _json(B / "transfer.json").get("draws", []) if r.get("year_pair")
+            )
+            >= 3,
+            "the spread is reported rather than a single number": bool(
+                _json(B / "transfer.json").get("spread")
+            ),
+            "the direction is confirmed or withdrawn in writing": bool(
+                _json(B / "transfer.json").get("verdict")
+            ),
+        },
+        16: {
+            "a document reports the series as its own result": (
+                DOCS / "build_okseries_01.py"
+            ).exists(),
+            "it is generated from drift.json and results.json": all(
+                s in _read(DOCS / "build_okseries_01.py") for s in ("drift.json", "results.json")
+            ),
+            "F-6 is stated beside the numbers": "F-6" in _read(DOCS / "build_okseries_01.py"),
+        },
+        17: {
+            # Either branch satisfies it: a copy made, or a decision recorded. What is not
+            # allowed is neither, which is the state step 13 left behind.
+            "the exposure is closed or formally accepted": bool(
+                _json(B / "provenance.json").get("retention", {}).get("second_copy")
+                or _json(B / "provenance.json").get("retention", {}).get("decision_not_to_copy")
             ),
         },
         10: {

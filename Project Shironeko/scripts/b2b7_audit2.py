@@ -44,6 +44,7 @@ import json
 import re
 import time
 import warnings
+from datetime import date
 
 import lightgbm as lgb
 import matplotlib
@@ -1020,6 +1021,8 @@ def main():
         for k, v in A.items()
         if isinstance(v, dict) and "verdict" in v
     }
+    # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
+    A["generated"] = str(date.today())
     (OUT / "audit2.json").write_text(json.dumps(A, indent=2), encoding="utf-8")
     print("\n--- register ---")
     for k, v in A["register"].items():

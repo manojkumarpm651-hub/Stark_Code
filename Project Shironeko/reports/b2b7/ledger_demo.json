@@ -247,6 +247,7 @@
     "ranked_by": "expected_late_value",
     "overdue": 263745
   },
-  "runtime_s": 154.0,
+  "generated": "2026-10-17",
+  "runtime_s": 619.5,
   "what_this_does_not_answer": "whether contacting an invoice changes when it is paid. Nothing in this file measures that, no public dataset records it, and the cost case depends on it -- see Trial 01 for the experiment that would settle it."
 }

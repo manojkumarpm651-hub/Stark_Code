@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-06",
+  "generated": "2026-10-17",
   "what": "Phase A5: whether the raw data is versioned or only verified -- per file, can the exact bytes the results were computed from be fetched again?",
   "distinction": {
     "verified": "the manifest records a sha256 and the evidence stage re-hashes every file on every run, so a change is detectable. All 35 files pass.",
@@ -14,11 +14,12 @@
   },
   "files_checked": 12,
   "states": {
-    "retrievable": 10,
+    "retrievable": 6,
     "live export": 1,
+    "landing page only": 4,
     "superseded": 1
   },
-  "retrievable_share": 0.833,
+  "retrievable_share": 0.5,
   "bytes_held": {
     "four_datasets": 529706067,
     "series": 2175223421,
@@ -60,60 +61,44 @@
       "file": "ok-vendor-payments-fy2019-q1.csv",
       "recorded_bytes": 98266326,
       "recorded_sha256": "caade1a9025e2431",
-      "url_recorded_at": "file",
-      "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/cc443616-15eb-4a1f-8d87-93e5711ac43c/download/state-of-oklahoma-vendor-payments-fy2019-q1.csv",
-      "probe": {
-        "ok": true,
-        "bytes": 98266326,
-        "how": "Content-Range"
-      },
-      "state": "retrievable",
-      "why": "the source still serves a file of exactly the recorded size"
+      "url_recorded_at": "dataset",
+      "url": null,
+      "probe": {},
+      "state": "landing page only",
+      "why": "the manifest records the dataset, not this file"
     },
     {
       "dataset": "us_ap",
       "file": "ok-vendor-payments-fy2019-q2.csv",
       "recorded_bytes": 100926942,
       "recorded_sha256": "c292825d4bb09307",
-      "url_recorded_at": "file",
-      "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/b34df7ae-1105-4610-bf1d-5a1f38e5a887/download/state-of-oklahoma-vendor-payments-fy2019-q2.csv",
-      "probe": {
-        "ok": true,
-        "bytes": 100926942,
-        "how": "Content-Range"
-      },
-      "state": "retrievable",
-      "why": "the source still serves a file of exactly the recorded size"
+      "url_recorded_at": "dataset",
+      "url": null,
+      "probe": {},
+      "state": "landing page only",
+      "why": "the manifest records the dataset, not this file"
     },
     {
       "dataset": "us_ap",
       "file": "ok-vendor-payments-fy2019-q3.csv",
       "recorded_bytes": 98315413,
       "recorded_sha256": "05d44c36b885300f",
-      "url_recorded_at": "file",
-      "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/ec659a74-0ded-453e-96d9-219a06f49b2b/download/state-of-oklahoma-vendor-payments-fy2019-q3.csv",
-      "probe": {
-        "ok": true,
-        "bytes": 98315413,
-        "how": "Content-Range"
-      },
-      "state": "retrievable",
-      "why": "the source still serves a file of exactly the recorded size"
+      "url_recorded_at": "dataset",
+      "url": null,
+      "probe": {},
+      "state": "landing page only",
+      "why": "the manifest records the dataset, not this file"
     },
     {
       "dataset": "us_ap",
       "file": "ok-vendor-payments-fy2019-q4.csv",
       "recorded_bytes": 104431101,
       "recorded_sha256": "6d785bab32d78339",
-      "url_recorded_at": "file",
-      "url": "https://data.ok.gov/dataset/ca132f48-b1fc-4eb4-ba7d-f6715a69c5fa/resource/d4cc70f7-3d2f-4bd3-9291-fa205cdbb75e/download/state-of-oklahoma-vendor-payments-fy2019-q4.csv",
-      "probe": {
-        "ok": true,
-        "bytes": 104431101,
-        "how": "Content-Range"
-      },
-      "state": "retrievable",
-      "why": "the source still serves a file of exactly the recorded size"
+      "url_recorded_at": "dataset",
+      "url": null,
+      "probe": {},
+      "state": "landing page only",
+      "why": "the manifest records the dataset, not this file"
     },
     {
       "dataset": "au_ptrs",
@@ -201,7 +186,7 @@
     }
   ],
   "retention": {
-    "declared": "2026-10-06",
+    "declared": "2026-10-17",
     "position": "stated in print rather than mitigated. A second copy off this machine would close it properly; there is no remote to put one on, and where the data goes is a decision for whoever owns it.",
     "files_that_cannot_be_refetched": [
       {
@@ -239,5 +224,5 @@
       "Summary 01, where they are explained in plain terms"
     ]
   },
-  "runtime_s": 22.6
+  "runtime_s": 17.1
 }

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import warnings
+from datetime import date
 
 import lightgbm as lgb
 import matplotlib
@@ -595,6 +596,8 @@ def main():
     run_ok()
     print("ok done")
     make_figures()
+    # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
+    RESULTS["generated"] = str(date.today())
     (OUT / "results.json").write_text(json.dumps(RESULTS, indent=2), encoding="utf-8")
     print(f"saved {OUT / 'results.json'}")
     for k in ("ibm", "uk", "ok"):

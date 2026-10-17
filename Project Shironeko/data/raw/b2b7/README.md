@@ -1,6 +1,6 @@
 # B2B-7 feasibility datasets
 
-Generated 2026-10-02 by `scripts/b2b7_data_manifest.py`. Raw files are git-ignored; this manifest is not.
+Generated 2026-10-16 by `scripts/b2b7_data_manifest.py`. Raw files are git-ignored; this manifest is not.
 
 ## ibm_ar: IBM Watson Analytics sample: Accounts Receivable (late payment histories)
 

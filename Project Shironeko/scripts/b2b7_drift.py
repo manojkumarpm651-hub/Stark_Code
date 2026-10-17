@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import time
 import warnings
+from datetime import date
 
 import lightgbm as lgb
 import matplotlib
@@ -442,6 +443,8 @@ def main() -> None:
     R["cleaning"] = inv.attrs.get("cleaning", {})
     R["runtime_s"] = round(time.time() - t0, 1)
     R["span"] = {"first": int(years[0]), "last": int(years[-1]), "years": len(years)}
+    # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
+    R["generated"] = str(date.today())
     (OUT / "drift.json").write_text(json.dumps(R, indent=2), encoding="utf-8")
     print(f"\nwrote {OUT / 'drift.json'} in {R['runtime_s']}s")
 

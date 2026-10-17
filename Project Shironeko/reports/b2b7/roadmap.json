@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-15",
+  "generated": "2026-10-16",
   "history": [
     {
       "commit": "00d2fae",
@@ -178,6 +178,14 @@
       "files_changed": 19,
       "insertions": 1473,
       "deletions": 32
+    },
+    {
+      "commit": "5b8694f",
+      "date": "2026-10-16",
+      "subject": "The work list made runnable on somebody else's ledger, which found a defect in its own features",
+      "files_changed": 22,
+      "insertions": 2101,
+      "deletions": 58
     }
   ],
   "corrections": [
@@ -268,6 +276,7 @@
       "b2b7_plan.py",
       "b2b7_provenance.py",
       "b2b7_ranking.py",
+      "b2b7_record.py",
       "b2b7_reproducibility.py",
       "b2b7_roadmap.py",
       "b2b7_timeline.py",
@@ -288,6 +297,7 @@
       "build_closure_01.py",
       "build_costcase_01.py",
       "build_feasibility_01.py",
+      "build_record_01.py",
       "build_reproducibility_01.py",
       "build_roadmap_01.py",
       "build_roadmap_02.py",
@@ -306,6 +316,7 @@
       "Closure-01-If-the-Partner-Gate-Closes.docx",
       "Costcase-01-What-the-Work-List-Is-Worth.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
+      "Record-01-Every-Material-in-Date-Order.docx",
       "Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx",
       "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
       "Roadmap-02-Execution-Plan.docx",
@@ -335,7 +346,7 @@
       "test_environment.py": 11
     },
     "test_functions": 171,
-    "tests_collected": 210,
+    "tests_collected": 211,
     "figures": 15
   },
   "state": {
@@ -853,6 +864,88 @@
       },
       "unmet": [],
       "phase": "A6",
+      "blocked_because": ""
+    },
+    {
+      "id": 15,
+      "title": "Re-test the feature-transfer defect on a second draw",
+      "why": "Running the ledger feature set on Oklahoma found the published 23 features scoring AUC 0.485 against 0.749 for the subset excluding the ones that grow with the calendar, and the published set predicting 77 % late where the base rate is 23 %. That is one ledger, one split, one seed. Phase A6 took back three conclusions that each rested on a single draw, and this one is mine and it is already in the README and a commit message.",
+      "closes": [
+        "the 16 October transfer finding"
+      ],
+      "unblocks": [],
+      "done_when": "The comparison is run on a second real invoice-level ledger and across at least three Oklahoma year pairs, the spread is reported rather than a single number, and the direction is either confirmed with a range or withdrawn in writing.",
+      "needs_data": "have",
+      "effort": "hours",
+      "risk_if_skipped": "a single-draw claim about the project's own feature set stays in print, which is exactly what phase A6 existed to stop happening again.",
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "run on a second real invoice-level ledger": false,
+        "run across at least three Oklahoma year pairs": false,
+        "the spread is reported rather than a single number": false,
+        "the direction is confirmed or withdrawn in writing": false
+      },
+      "unmet": [
+        "run on a second real invoice-level ledger",
+        "run across at least three Oklahoma year pairs",
+        "the spread is reported rather than a single number",
+        "the direction is confirmed or withdrawn in writing"
+      ],
+      "phase": "A7",
+      "blocked_because": ""
+    },
+    {
+      "id": 16,
+      "title": "Publish the five-year Oklahoma study as its own result",
+      "why": "Closure 01 found that after phase A2 the project had a multi-year, invoice-level, real-data study it never needed a partner for, and that it kept presenting that study as scaffolding for a synthetic headline Audit 02 then found circular. It is the largest of the eight claims that outlive gate G3 closing and the only one with no document of its own.",
+      "closes": [
+        "C-8 by replacing it"
+      ],
+      "unblocks": [],
+      "done_when": "A document reports the series as the result rather than as evidence for something else: its scale, the decay decomposition that explains it, the ranking trade, and F-6 stated beside the numbers rather than in a footnote -- generated from drift.json and results.json.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "the project's strongest defensible contribution stays unpublished while the circular one is the thing a reader meets first.",
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "a document reports the series as its own result": false,
+        "it is generated from drift.json and results.json": false,
+        "F-6 is stated beside the numbers": false
+      },
+      "unmet": [
+        "a document reports the series as its own result",
+        "it is generated from drift.json and results.json",
+        "F-6 is stated beside the numbers"
+      ],
+      "phase": "A7",
+      "blocked_because": ""
+    },
+    {
+      "id": 17,
+      "title": "Close or formally accept the data-retention exposure",
+      "why": "Two of twelve acquired files cannot be re-fetched: the UK register serves a live export and the Australian file is gone from a publisher that is still up. 127.5 MB sits behind the 0.859 and 0.872 persistence correlations that are the premise of the project, in one place, on one machine. Step 13 declared this in print rather than mitigating it, because the other branch needs a destination and where someone's data goes is not a decision for a script.",
+      "closes": [
+        "the retention exposure declared by step 13"
+      ],
+      "unblocks": [],
+      "done_when": "Either the two files exist in a second location recorded in the manifest, or the owner's decision not to copy them is recorded with its reason.",
+      "needs_data": "have",
+      "effort": "minutes once a destination is chosen",
+      "risk_if_skipped": "the evidence under the project's premise is one disk failure from being unreproducible, and the claims would have to be withdrawn rather than re-measured.",
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the exposure is closed or formally accepted": false
+      },
+      "unmet": [
+        "the exposure is closed or formally accepted"
+      ],
+      "phase": "A7",
       "blocked_because": ""
     }
   ],

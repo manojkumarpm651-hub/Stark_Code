@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import warnings
+from datetime import date
 
 import lightgbm as lgb
 import matplotlib
@@ -543,6 +544,8 @@ def main():
     run_uk()
     print("uk done")
     make_figures(calib, sf, rolling)
+    # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
+    RES["generated"] = str(date.today())
     (OUT / "hardening.json").write_text(json.dumps(RES, indent=2), encoding="utf-8")
     print("saved hardening.json")
     o = RES["ok"]
