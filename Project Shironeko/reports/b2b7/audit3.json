@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-17",
+  "generated": "2026-10-18",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,7 +106,7 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-16",
+        "timeline_last_day": "2026-10-17",
         "timeline_events": 35,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
@@ -574,7 +574,7 @@
       "evidence": {
         "checked": {
           "timeline events": 35,
-          "timeline span": 30,
+          "timeline span": 31,
           "releases": 21,
           "raw files verified": 35,
           "raw bytes": 2.7,
@@ -593,7 +593,7 @@
       "verdict": "PASS",
       "summary": "...................................................................      [100%]",
       "counts": {},
-      "seconds": 73.3
+      "seconds": 67.1
     },
     {
       "id": "H-2",
@@ -644,7 +644,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 172,
+      "tracked_files": 176,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -669,7 +669,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-17",
+      "measured": "2026-10-18",
       "steps_done": [
         2,
         3,
@@ -924,5 +924,5 @@
     "track_a_work_days_remaining": 3
   },
   "done_when_clauses_measured": 39,
-  "runtime_s": 76.5
+  "runtime_s": 69.3
 }

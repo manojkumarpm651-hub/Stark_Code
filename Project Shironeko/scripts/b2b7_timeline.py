@@ -308,7 +308,7 @@ EVENTS = [
         "evidence": "ledger_demo.json; ledger_schema.py; test_ledger_schema.py, 24 tests",
     },
     {
-        "date": "2026-10-16",
+        "date": "2026-10-17",
         "kind": "finding",
         "title": "Everything audited, every material dated, and three steps the work had generated without becoming steps",
         "what": "An inventory of every tracked material across every folder, dated from git, linked to whatever produces and consumes it, and compacted into the days on which the repository actually grew. Eight checks on whether the materials still form a connected whole -- a report nothing reads, a generator whose source has been renamed, a document that can no longer be regenerated. None of that fails a test suite, because every file involved is individually valid and the defect is in the edges between them.",
