@@ -240,11 +240,17 @@ def clauses() -> dict[int, dict[str, bool]]:
             # Deliberately keyed to the *spread*, not to the existence of a second run. A single
             # extra draw reported as a point estimate would satisfy a laxer predicate while
             # repeating the mistake the step exists to correct.
+            # Counts *real* ledgers, not ledger names. The first version counted distinct names,
+            # and IBM's accounts-receivable sample would have ticked it -- but the project's own
+            # manifest records IBM as demonstration data, "fine for feasibility, not for ...
+            # commercial claims". The step was written on 16 October believing IBM qualified;
+            # it does not, and the predicate was corrected on the 18th before any result existed
+            # so that the correction could not be shaped by what the result turned out to be.
             "run on a second real invoice-level ledger": len(
                 {
                     r.get("ledger")
                     for r in _json(B / "transfer.json").get("draws", [])
-                    if r.get("ledger")
+                    if r.get("ledger") and r.get("real") is True
                 }
             )
             >= 2,
@@ -260,9 +266,11 @@ def clauses() -> dict[int, dict[str, bool]]:
             ),
         },
         16: {
-            "a document reports the series as its own result": (
-                DOCS / "build_okseries_01.py"
-            ).exists(),
+            # The built document, not merely its generator. The first version of this predicate
+            # checked that build_okseries_01.py existed, and read the step as done the moment the
+            # source was written and before it had ever run -- a generator that crashed would
+            # still have counted.
+            "a document reports the series as its own result": any(DOCS.glob("OKSeries-01-*.docx")),
             "it is generated from drift.json and results.json": all(
                 s in _read(DOCS / "build_okseries_01.py") for s in ("drift.json", "results.json")
             ),
@@ -303,6 +311,14 @@ BLOCKED = {
     # capped value secondary, within-payer randomisation, three cycles -- and that can be written
     # and reviewed before a partner exists. Only running it needs one, which is step 7.
     7: "needs the partner to record contact events (gate G3)",
+    # The remainder is blocked, not the step. Three of step 15's four clauses were met on 18
+    # October on Oklahoma alone, and the finding was withdrawn on them. The fourth asks for a
+    # second *real* invoice-level ledger, and the only candidate the project holds -- IBM's
+    # accounts-receivable sample -- is demonstration data by its own manifest. So the next real
+    # ledger is the partner's, and this clause closes when step 1 does. Recorded as a dependency
+    # rather than resolved by rewriting the clause, because a done_when changed after the result
+    # is in is a bar moved to fit the result.
+    15: "remaining clause needs a second real invoice-level ledger; the next one is the partner's (step 1, gate G3)",
 }
 # Startable today, and deliberately not started.
 DEFERRED = {
@@ -341,14 +357,23 @@ def phase_status() -> dict[str, dict]:
         phases[ph]["statuses"].append(s["status"])
     for rec in phases.values():
         st = rec.pop("statuses")
+        # Blocked and deferred are judged on the steps that remain, not on all of them. The first
+        # version asked whether *every* step in a phase was blocked, so a phase with one step done
+        # and the rest waiting on a partner read as startable: B2 carried step 6 done and step 7
+        # partner-gated, and the summary named B2 as the next phase for days while nothing in it
+        # could be advanced. Found on 18 October by reasoning about step 15, whose last clause
+        # needs a second real ledger -- which is to say a partner -- and which would have made
+        # phase A7 read as startable for ever once its other two steps were done.
+        remaining = [sid for sid, s in zip(rec["steps"], st, strict=True) if s != "done"]
         rec["steps"] = sorted(rec["steps"])
         rec["status"] = (
             "done"
             if all(s == "done" for s in st)
             else ("part done" if any(s != "not done" for s in st) else "not done")
         )
-        rec["blocked"] = all(BLOCKED.get(s) for s in rec["steps"])
-        rec["deferred"] = all(DEFERRED.get(s) for s in rec["steps"])
+        rec["remaining"] = sorted(remaining)
+        rec["blocked"] = bool(remaining) and all(BLOCKED.get(s) for s in remaining)
+        rec["deferred"] = bool(remaining) and all(DEFERRED.get(s) for s in remaining)
     return dict(sorted(phases.items()))
 
 

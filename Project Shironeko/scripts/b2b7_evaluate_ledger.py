@@ -55,19 +55,29 @@ from sklearn.metrics import roc_auc_score  # noqa: E402
 SEED = 42
 DEPTH = 0.2  # the share of the list a team is assumed to work, matching A4's capacity_share
 
-# Features whose value grows with calendar time rather than with the payer's behaviour. On a
-# long real ledger the test period's values sit outside the training range -- a payer's
-# relationship age and accumulated open exposure only ever increase -- and a tree clamps at its
-# last split, so every test row lands in one terminal region and the score stops discriminating.
+# A robustness check, not a defect list. Read the history before trusting the name.
 #
-# Measured on Oklahoma, 15 October 2026: the full set scores 0.597 against 0.752 with these
-# removed, a cost of 0.155 AUC. The generated ledger cannot show this. It runs 24 stationary
-# months, so its relationship ages and exposures barely drift between train and test, which is
-# Audit 02's F-3 appearing in a place nobody had looked.
+# On 15 October these eight were called transfer-unsafe: features "growing with the calendar"
+# that put the test period outside the training range so that a tree clamped. The evidence was
+# the full set scoring 0.485 against 0.749 without them on Oklahoma's FY2019 file. Step 15
+# re-tested it on 18 October (transfer.json) and withdrew the explanation:
 #
-# Named here and reported rather than removed from FEATURES: every published figure in this
-# project was computed on the full set, and changing the model definition would silently
-# re-scope results already in print. The entry point measures both and says which is which.
+#   * removing the four accumulating features -- the ones that can actually leave the training
+#     range -- changed nothing (0.482). Removing the three cyclic ones, which cannot, recovered
+#     the whole gap (0.754). The mechanism given was backwards.
+#   * the FY2019 file is selected on payment date, so the invoices issued before its first
+#     payment are present only because they were paid late, every one from 2017 Q3 to 2018 Q1.
+#     The calendar features learned that position in the file means lateness. Remove that head
+#     and hold the test set fixed, and the published set scores 0.746 and beats the subset.
+#   * and the cleanest refutation came free: with the head removed, 44.1 % of test rows sit
+#     outside the training range on rel_age_days -- fourteen times the 3.1 % blamed on 15 October
+#     -- and the published model scores 0.756. Extrapolation was never the problem.
+#
+# So the defect was in the evaluation data, not in the features, and the fix is
+# drop_payment_selected_head below. The subset is kept because a large gap between it and the
+# full set is a useful symptom: on a clean ledger the two score alike, and a gap that size means
+# the file is selected in a way the loader has not caught. FEATURES was never changed, which is
+# the one decision from 15 October that survives the re-test.
 TRANSFER_UNSAFE = (
     "rel_age_days",
     "open_n",
@@ -171,6 +181,64 @@ def maturity_days(frame: pd.DataFrame, cap: int = WRITE_OFF_HORIZON_DAYS) -> tup
         return cap, f"too few late invoices to estimate; using the write-off horizon of {cap} days"
     q = int(min(cap, max(30, round(float(late.quantile(0.95))))))
     return q, f"the 95th percentile of days late on this book ({q} days), capped at {cap}"
+
+
+def drop_payment_selected_head(
+    frame: pd.DataFrame,
+    *,
+    min_share: float = 0.005,
+    min_head_rate: float = 0.5,
+    ratio: float = 2.0,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Remove the invoices a payment extract contains only because they were paid late.
+
+    The mirror of mask_immature, and the defect that cost the 15 October finding. An export of
+    *payments made* in a period, rather than of invoices issued in it, contains an old invoice
+    only if it was settled inside the window -- so the older it is, the later it must have been
+    paid. On Oklahoma's FY2019 file every invoice issued from 2017 Q3 to 2018 Q1 is late, a rate
+    of exactly 1.000, and a model fitted with that head learns that an early position in the file
+    means lateness. That alone took the published feature set from 0.746 to 0.485.
+
+    Removed rather than unlabelled, unlike the tail. An immature invoice is a real invoice whose
+    outcome is not yet known; a head invoice is present *because* of its outcome, so keeping it
+    as history would bias its payer's record toward the late payments that happened to survive
+    the window.
+
+    The rule is deliberately conservative, because an invoice-complete ledger also has invoices
+    issued before its first settlement -- the first month's, paid a few weeks later -- and those
+    are not selected. It fires only when the head is a material share of the file *and* far
+    later-paying than the rest. IBM's sample has 28 such invoices at an ordinary rate and is left
+    alone; the FY2019 file has 55,397 at 0.640 against 0.213 and is not.
+    """
+    settled = frame.pay_dt.notna()
+    if not settled.any():
+        return frame, {"dropped": False, "verdict": "no settlements, so no selection to test"}
+    first = frame.loc[settled, "pay_dt"].min()
+    head = (frame.inv_dt < first) & frame.late.notna()
+    body = (~head) & frame.late.notna()
+    share = float(head.mean())
+    hr = float(frame.loc[head, "late"].mean()) if head.any() else 0.0
+    br = float(frame.loc[body, "late"].mean()) if body.any() else 0.0
+    fires = share >= min_share and hr >= min_head_rate and hr >= ratio * max(br, 1e-9)
+    note = {
+        "first_settlement": str(pd.Timestamp(first).date()),
+        "head_rows": int(head.sum()),
+        "head_share": r(share),
+        "head_late_rate": r(hr),
+        "body_late_rate": r(br),
+        "rule": f"head at least {min_share:.1%} of rows, late rate at least {min_head_rate:.0%} "
+        f"and at least {ratio:g} times the rest",
+        "dropped": bool(fires),
+        "verdict": (
+            "this looks like a payment extract, not an invoice ledger -- the invoices issued "
+            "before its first settlement are there because they were paid late, and are removed"
+            if fires
+            else "no payment-date selection detected at the head of the file"
+        ),
+    }
+    if not fires:
+        return frame, note
+    return frame[~(frame.inv_dt < first)].copy(), note
 
 
 def mask_immature(frame: pd.DataFrame, days: int) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -392,14 +460,17 @@ def _verdict(comparison: dict[str, Any], fits: dict[str, Any]) -> str:
     ):
         parts.append(
             "Both are baselines, so the model is adding nothing here. Before concluding the "
-            "method fails, check the feature-drift block: a model extrapolating beyond its "
-            "training range scores like this whatever its features are worth."
+            "method fails, check how the file was selected: a payment extract evaluated as if it "
+            "were an invoice ledger scores like this whatever its features are worth."
         )
     if pub is not None and tsf is not None and tsf - pub > 0.02:
+        # Corrected 18 October. This line used to say the gap was "the calendar-growing features
+        # failing to transfer", which step 15 withdrew: the gap was a selected evaluation file.
         parts.append(
-            f"The transferable subset scores {tsf:.3f} against {pub:.3f} for the published set, "
-            f"a gap of {tsf - pub:+.3f}. That gap is the calendar-growing features failing to "
-            "transfer across the split, not a better model."
+            f"The robustness subset scores {tsf:.3f} against {pub:.3f} for the published set, a "
+            f"gap of {tsf - pub:+.3f}. On a clean ledger the two score alike, so a gap this size "
+            "says the file is selected in a way the loader did not catch -- the calendar features "
+            "are learning where an invoice sits in the extract, not how its payer behaves."
         )
     if val(best_value) > val("amount_largest_first") and best_value.startswith(
         ("model_", "transferable_")
@@ -496,6 +567,17 @@ def main() -> None:
     for line in rep.summary_lines():
         print("  " + line)
 
+    # Before anything that derives a threshold from the data: the head being removed is mostly
+    # very late, and leaving it in shifts the maturity percentile that the tail mask relies on.
+    frame, selection = drop_payment_selected_head(frame)
+    print(f"\npayment selection: {selection['verdict']}")
+    if selection["dropped"]:
+        print(
+            f"  removed {selection['head_rows']:,} invoices issued before the first settlement "
+            f"({selection['first_settlement']}): late rate {selection['head_late_rate']} against "
+            f"{selection['body_late_rate']} for the rest"
+        )
+
     leak = leakage_check(frame)
     print(f"\nleakage check: {leak.get('verdict', leak.get('why'))}")
     if leak.get("ran") and not leak["features_unchanged"]:
@@ -506,7 +588,13 @@ def main() -> None:
 
     if rep.label_rows < 200:
         print(f"\n{rep.label_rows:,} settled invoices is too few to evaluate. Scoring only.")
-        out = {"ledger": label, "load": rep.to_dict(), "leakage": leak, "evaluated": False}
+        out = {
+            "ledger": label,
+            "load": rep.to_dict(),
+            "leakage": leak,
+            "payment_selection": selection,
+            "evaluated": False,
+        }
     else:
         if a.maturity:
             mdays, mwhy = a.maturity, "declared on the command line"
@@ -526,7 +614,13 @@ def main() -> None:
         print(f"\nsplit at {cut}: train {len(tr):,}, test {len(te):,}")
         if len(tr) < 100 or len(te) < 50 or te.late.nunique() < 2:
             print("  too little on one side of the split to evaluate; try --split")
-            out = {"ledger": label, "load": rep.to_dict(), "leakage": leak, "evaluated": False}
+            out = {
+                "ledger": label,
+                "load": rep.to_dict(),
+                "leakage": leak,
+                "payment_selection": selection,
+                "evaluated": False,
+            }
         else:
             ev = evaluate(tr, te)
             model = ev.pop("model")
@@ -582,6 +676,7 @@ def main() -> None:
                 "ledger": label,
                 "load": rep.to_dict(),
                 "leakage": leak,
+                "payment_selection": selection,
                 "maturity": {**mature, "chosen_because": mwhy},
                 "evaluated": True,
                 "split_date": cut,

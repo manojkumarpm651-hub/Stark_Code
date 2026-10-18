@@ -19,6 +19,7 @@ Stages (each is its own script and can be run alone once its inputs exist):
  10b. b2b7_audit3        reports/b2b7/audit3.json              (audits the registers, ~10 min)
  10c. b2b7_cost          reports/b2b7/cost.json + cost1*.png   (the cost model, gate G2)
  10d. b2b7_validate      reports/b2b7/validation.json          (OPT-IN: --search, hours)
+ 10k. b2b7_transfer      reports/b2b7/transfer.json            (OPT-IN: --retest, ~4 min)
  10e. b2b7_provenance    reports/b2b7/provenance.json          (can the raw data be re-fetched?)
  10f. b2b7_reproducibility reports/b2b7/reproducibility.json   (the A5 tool decisions)
  10g. b2b7_ranking       reports/b2b7/ranking.json             (the ranking objective)
@@ -78,6 +79,10 @@ STAGES = [
 # expensive search is now something asked for deliberately rather than something inherited.
 OPT_IN = {
     "--search": [HERE / "b2b7_validate.py"],
+    # Step 15's re-test: 26 model fits over four designs, a feature build on the whole five-year
+    # series, about four minutes. Opt-in for the same reason as the search -- it re-derives a
+    # conclusion by repeated fitting, and its result changes only when its inputs do.
+    "--retest": [HERE / "b2b7_transfer.py"],
 }
 
 DOC_STAGES = [
@@ -98,6 +103,7 @@ DOC_STAGES = [
     DOCS / "build_trial_01.py",
     DOCS / "build_closure_01.py",
     DOCS / "build_record_01.py",
+    DOCS / "build_okseries_01.py",
 ]
 
 

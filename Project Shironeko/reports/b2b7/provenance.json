@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-17",
+  "generated": "2026-10-18",
   "what": "Phase A5: whether the raw data is versioned or only verified -- per file, can the exact bytes the results were computed from be fetched again?",
   "distinction": {
     "verified": "the manifest records a sha256 and the evidence stage re-hashes every file on every run, so a change is detectable. All 35 files pass.",
@@ -186,8 +186,10 @@
     }
   ],
   "retention": {
-    "declared": "2026-10-17",
-    "position": "stated in print rather than mitigated. A second copy off this machine would close it properly; there is no remote to put one on, and where the data goes is a decision for whoever owns it.",
+    "declared": "2026-10-18",
+    "position": "stated in print rather than mitigated. A second copy off this machine would close it properly, and where the data goes is a decision for whoever owns it -- b2b7_retention.py records either a verified copy or the decision not to make one.",
+    "second_copy": [],
+    "decision_not_to_copy": null,
     "files_that_cannot_be_refetched": [
       {
         "dataset": "uk_ppr",
@@ -217,12 +219,12 @@
     ],
     "bytes_at_risk": 127545835,
     "what_would_close_it": "one copy of these two files on storage that is not this disk, with its checksum recorded in the manifest so the copy can be checked against what the results were computed from. That is also the point at which DVC with a remote would start paying, which is why phase A5 declined it 'for now' rather than outright.",
-    "what_it_means_if_the_disk_is_lost": "the Oklahoma work is unaffected: every file is still served by the publisher and the manifest records a URL for each. The UK and Australian findings would become unreproducible -- not wrong, but no longer checkable, and a reader would have to take the persistence correlations on trust. Those correlations are the premise of the project, so this is the exposure that matters.",
+    "what_it_means_if_the_disk_is_lost": "the Oklahoma work survives, with one qualification: four of its five fiscal years are served by the URL the manifest recorded, and the FY2019 quarterly exports resolve to the publisher's landing page instead, so that year would have to be fetched through the portal by hand. (Corrected 18 October; this sentence used to say every Oklahoma file was still served, which the rows above contradict.) The UK and Australian findings would become unreproducible -- not wrong, but no longer checkable, and a reader would have to take the persistence correlations on trust. Those correlations are the premise of the project, so this is the exposure that matters.",
     "stated_in": [
       "README, the provenance row and the persistence answer",
       "Feasibility 01, where the persistence tests are reported",
       "Summary 01, where they are explained in plain terms"
     ]
   },
-  "runtime_s": 17.1
+  "runtime_s": 18.7
 }

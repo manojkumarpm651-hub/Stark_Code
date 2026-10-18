@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-17",
+  "generated": "2026-10-18",
   "first_day": "2026-09-17",
-  "last_day": "2026-10-17",
-  "span_days": 31,
-  "active_days": 11,
+  "last_day": "2026-10-18",
+  "span_days": 32,
+  "active_days": 12,
   "events": [
     {
       "date": "2026-09-17",
@@ -284,6 +284,14 @@
       "what": "An inventory of every tracked material across every folder, dated from git, linked to whatever produces and consumes it, and compacted into the days on which the repository actually grew. Eight checks on whether the materials still form a connected whole -- a report nothing reads, a generator whose source has been renamed, a document that can no longer be regenerated. None of that fails a test suite, because every file involved is individually valid and the defect is in the edges between them.",
       "outcome": "Three of the eight checks failed on the first run and two were defects in the checks themselves: a figure classified as a report has no generated date to state, and a test writing a temporary copy is not the producer of a tracked report. The third was real. Eight reports carried no generated date at all -- the five earliest, written before the convention existed, plus audit2, drift, and the ledger evaluator's own output written the day before -- so a report could not be told apart from a stale copy of itself. Fixed at the source in eight scripts rather than exempted. The forward work was then finalised as phase A7: re-test the transfer defect, because 0.485 against 0.749 is a single draw and phase A6 exists precisely because single draws do not hold; publish the five-year Oklahoma series as its own result; and close or formally accept the retention exposure. None needs a partner, so the next phase is startable today and gate G3 is no longer the only thing in front of the project.",
       "evidence": "record.json; Record 01; roadmap.json, steps 15-17"
+    },
+    {
+      "date": "2026-10-18",
+      "kind": "correction",
+      "title": "Phase A7 withdrew the finding phase A7 was created to re-test",
+      "what": "Step 15 existed because the 15 October transfer finding -- the published feature set scoring 0.485 against 0.749 on real data -- rested on one ledger, one split and one seed. Before writing the re-test, two things made its explanation doubtful: the FY2019 file is selected on payment date, so every invoice from 2017 Q3 to 2018 Q1 in it is late, and only 5.8 % of test rows had been outside the training range. So the re-test was built to tell the explanations apart, with its decision rule fixed before any number existed: the demo reproduced over three seeds, the same file with the payment-selected head removed on an identical test set, the five-year series in invoice-year cohorts with both selections removed, and IBM's sample reported but not counted.",
+      "outcome": "Withdrawn. The number reproduces at every seed, gap +0.264, and with the head removed on the same test rows it becomes -0.009; on clean cohorts the published set wins every year pair. The mechanism given on 15 October was backwards: removing the four accumulating features said to extrapolate changed nothing, and removing month and the December-January flag recovered the whole gap -- they had learned where an invoice sat in a payment file. So the defect was in the evaluation data, and the evaluator now detects and removes a payment-selected head. Three more of my own on the way: step 15 assumed IBM was a real ledger when the manifest says it is demonstration data, so its predicate was corrected before any result existed; the first run's controlled comparison was not controlled, because removing the head moved the data-derived maturity threshold and changed the test set; and progress.py judged a phase blocked only when every step was, so B2 had read as startable for days with its one remaining step waiting on a partner.",
+      "evidence": "transfer.json; Record 01; OKSeries 01; progress.py"
     }
   ],
   "counts_by_kind": {
@@ -291,7 +299,7 @@
     "build": 8,
     "finding": 9,
     "data": 3,
-    "correction": 10
+    "correction": 11
   },
   "commits_by_date": {
     "2026-09-17": [
@@ -400,6 +408,12 @@
       {
         "commit": "6cc0afc",
         "subject": "Audit everything: the materials registered, the chronology repaired, and phase A7 finalised"
+      }
+    ],
+    "2026-10-18": [
+      {
+        "commit": "679b8ae",
+        "subject": "A-10 fires on its first run after landing, and the chronology is repaired again"
       }
     ]
   },

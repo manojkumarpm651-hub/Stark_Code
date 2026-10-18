@@ -1,0 +1,497 @@
+{
+  "what": "step 15: the 15 October feature-transfer finding, re-tested across four designs and three seeds",
+  "why": "one ledger, one split and one seed went into the README and a commit message; phase A6 took back three conclusions that each rested on a single draw",
+  "generated": "2026-10-18",
+  "decision_rule": {
+    "written": "2026-10-18, before any result in this file existed",
+    "gap": "AUC of the transferable subset minus AUC of the published set, both calibrated",
+    "R1_reproduction": "Design A's gap must exceed 0.15 at every seed, or the published number is not reproducible and is withdrawn on that ground alone.",
+    "R2_selection": "If design B's gap is less than half of design A's, the payment-selected head carries most of the effect, and the extrapolation explanation is withdrawn.",
+    "R3_clean_transfer": "Across design C's year pairs: a gap above 0.05 in every pair means a transfer defect survives clean data; a gap below 0.02 in at least three of four means it does not; anything else is mixed and reported as such.",
+    "R4_component": "Whichever ablation recovers at least 80 % of the gap names the features that carry it. If none does, the effect is not attributable to one group.",
+    "R5_generalisation": "A second real invoice-level ledger is required to generalise. None is held: IBM is demonstration data by the project's own manifest and is reported but not counted."
+  },
+  "feature_sets": {
+    "published": 23,
+    "minus_accumulating": 19,
+    "minus_cyclic": 20,
+    "transferable": 15
+  },
+  "ablation_groups": {
+    "accumulating": [
+      "rel_age_days",
+      "open_n",
+      "open_amt",
+      "h_n"
+    ],
+    "cyclic": [
+      "month",
+      "due_dow",
+      "dec_jan"
+    ],
+    "bounded_window": [
+      "t_n"
+    ]
+  },
+  "designs": {
+    "A": {
+      "design": "A",
+      "what": "the demo exactly as published: FY2019 payment file, invoice-date split, censored tail masked, payment-selected head kept",
+      "ledger": "Oklahoma vendor payments",
+      "real": true,
+      "split_date": "2018-12-10",
+      "n_train": 434845,
+      "n_test": 110566,
+      "head_rows_in_training": 55397,
+      "head_late_rate_in_training": 0.6397,
+      "by_seed": {
+        "42": {
+          "published": {
+            "auc": 0.4849,
+            "auc_raw": 0.526,
+            "ece": 0.5377,
+            "mean_predicted": 0.7694,
+            "base_rate": 0.2317,
+            "share_tied_at_top": 0.6307
+          },
+          "minus_accumulating": {
+            "auc": 0.4819,
+            "auc_raw": 0.525,
+            "ece": 0.5361,
+            "mean_predicted": 0.7678,
+            "base_rate": 0.2317,
+            "share_tied_at_top": 0.6295
+          },
+          "minus_cyclic": {
+            "auc": 0.7538,
+            "auc_raw": 0.7542,
+            "ece": 0.023,
+            "mean_predicted": 0.2547,
+            "base_rate": 0.2317,
+            "share_tied_at_top": 0.0019
+          },
+          "transferable": {
+            "auc": 0.7492,
+            "auc_raw": 0.7494,
+            "ece": 0.0213,
+            "mean_predicted": 0.2531,
+            "base_rate": 0.2317,
+            "share_tied_at_top": 0.002
+          }
+        },
+        "7": {
+          "published": {
+            "auc": 0.4866,
+            "auc_raw": 0.5379,
+            "ece": 0.5386,
+            "mean_predicted": 0.7703,
+            "base_rate": 0.2317,
+            "share_tied_at_top": 0.6315
+          },
+          "transferable": {
+            "auc": 0.7495,
+            "auc_raw": 0.7496,
+            "ece": 0.0219,
+            "mean_predicted": 0.2536,
+            "base_rate": 0.2317,
+            "share_tied_at_top": 0.0021
+          }
+        },
+        "2026": {
+          "published": {
+            "auc": 0.4847,
+            "auc_raw": 0.5322,
+            "ece": 0.5382,
+            "mean_predicted": 0.7699,
+            "base_rate": 0.2317,
+            "share_tied_at_top": 0.6308
+          },
+          "transferable": {
+            "auc": 0.7492,
+            "auc_raw": 0.7492,
+            "ece": 0.0215,
+            "mean_predicted": 0.2532,
+            "base_rate": 0.2317,
+            "share_tied_at_top": 0.0137
+          }
+        }
+      },
+      "gap_by_seed": {
+        "42": 0.2643,
+        "7": 0.2629,
+        "2026": 0.2645
+      },
+      "recovered_by": {
+        "minus_accumulating": -0.011,
+        "minus_cyclic": 1.017
+      },
+      "rows_in": 852604,
+      "first_payment_in_file": "2018-07-02",
+      "maturity_days": 118,
+      "maturity_pinned": false,
+      "rows_unlabelled_immature": 307193
+    },
+    "B": {
+      "design": "B",
+      "what": "design A with the payment-selected head removed and the split date held fixed, so the test set is identical and only the training data differs",
+      "ledger": "Oklahoma vendor payments",
+      "real": true,
+      "split_date": "2018-12-10",
+      "n_train": 379448,
+      "n_test": 110566,
+      "results": {
+        "published": {
+          "auc": 0.7459,
+          "auc_raw": 0.7461,
+          "ece": 0.0387,
+          "mean_predicted": 0.2688,
+          "base_rate": 0.2317,
+          "share_tied_at_top": 0.001
+        },
+        "minus_accumulating": {
+          "auc": 0.7227,
+          "auc_raw": 0.7228,
+          "ece": 0.0472,
+          "mean_predicted": 0.2779,
+          "base_rate": 0.2317,
+          "share_tied_at_top": 0.0001
+        },
+        "minus_cyclic": {
+          "auc": 0.7547,
+          "auc_raw": 0.7551,
+          "ece": 0.0238,
+          "mean_predicted": 0.2555,
+          "base_rate": 0.2317,
+          "share_tied_at_top": 0.0057
+        },
+        "transferable": {
+          "auc": 0.7373,
+          "auc_raw": 0.7374,
+          "ece": 0.03,
+          "mean_predicted": 0.2617,
+          "base_rate": 0.2317,
+          "share_tied_at_top": 0.0
+        }
+      },
+      "gap": -0.0086,
+      "recovered_by": {
+        "minus_accumulating": null,
+        "minus_cyclic": null
+      },
+      "rows_in": 852604,
+      "first_payment_in_file": "2018-07-02",
+      "head_rows_removed": 55397,
+      "why": "issued before the first payment in the file (2018-07-02), so present only because paid late",
+      "maturity_days": 118,
+      "maturity_pinned": true,
+      "rows_unlabelled_immature": 307193
+    },
+    "C": [
+      {
+        "design": "C",
+        "ledger": "Oklahoma vendor payments",
+        "real": true,
+        "year_pair": "FY2017->FY2018",
+        "n_train": 120000,
+        "n_test": 120000,
+        "results": {
+          "published": {
+            "auc": 0.7395,
+            "auc_raw": 0.7402,
+            "ece": 0.0108,
+            "mean_predicted": 0.2292,
+            "base_rate": 0.2266,
+            "share_tied_at_top": 0.0015
+          },
+          "minus_accumulating": {
+            "auc": 0.7317,
+            "auc_raw": 0.7334,
+            "ece": 0.013,
+            "mean_predicted": 0.2394,
+            "base_rate": 0.2266,
+            "share_tied_at_top": 0.001
+          },
+          "minus_cyclic": {
+            "auc": 0.7277,
+            "auc_raw": 0.7264,
+            "ece": 0.0094,
+            "mean_predicted": 0.2191,
+            "base_rate": 0.2266,
+            "share_tied_at_top": 0.001
+          },
+          "transferable": {
+            "auc": 0.7163,
+            "auc_raw": 0.7162,
+            "ece": 0.009,
+            "mean_predicted": 0.2213,
+            "base_rate": 0.2266,
+            "share_tied_at_top": 0.0017
+          }
+        },
+        "gap": -0.0232,
+        "recovered_by": {
+          "minus_accumulating": 0.336,
+          "minus_cyclic": 0.509
+        }
+      },
+      {
+        "design": "C",
+        "ledger": "Oklahoma vendor payments",
+        "real": true,
+        "year_pair": "FY2018->FY2019",
+        "n_train": 120000,
+        "n_test": 120000,
+        "results": {
+          "published": {
+            "auc": 0.7638,
+            "auc_raw": 0.7651,
+            "ece": 0.015,
+            "mean_predicted": 0.2311,
+            "base_rate": 0.241,
+            "share_tied_at_top": 0.0027
+          },
+          "minus_accumulating": {
+            "auc": 0.7638,
+            "auc_raw": 0.7642,
+            "ece": 0.0126,
+            "mean_predicted": 0.2358,
+            "base_rate": 0.241,
+            "share_tied_at_top": 0.0012
+          },
+          "minus_cyclic": {
+            "auc": 0.7568,
+            "auc_raw": 0.757,
+            "ece": 0.0146,
+            "mean_predicted": 0.2342,
+            "base_rate": 0.241,
+            "share_tied_at_top": 0.0018
+          },
+          "transferable": {
+            "auc": 0.7528,
+            "auc_raw": 0.7537,
+            "ece": 0.0076,
+            "mean_predicted": 0.2359,
+            "base_rate": 0.241,
+            "share_tied_at_top": 0.0003
+          }
+        },
+        "gap": -0.011,
+        "recovered_by": {
+          "minus_accumulating": -0.0,
+          "minus_cyclic": 0.636
+        }
+      },
+      {
+        "design": "C",
+        "ledger": "Oklahoma vendor payments",
+        "real": true,
+        "year_pair": "FY2019->FY2020",
+        "n_train": 120000,
+        "n_test": 120000,
+        "results": {
+          "published": {
+            "auc": 0.7663,
+            "auc_raw": 0.7667,
+            "ece": 0.0255,
+            "mean_predicted": 0.2284,
+            "base_rate": 0.2539,
+            "share_tied_at_top": 0.005
+          },
+          "minus_accumulating": {
+            "auc": 0.7606,
+            "auc_raw": 0.7611,
+            "ece": 0.0288,
+            "mean_predicted": 0.2251,
+            "base_rate": 0.2539,
+            "share_tied_at_top": 0.0048
+          },
+          "minus_cyclic": {
+            "auc": 0.7583,
+            "auc_raw": 0.7587,
+            "ece": 0.0056,
+            "mean_predicted": 0.2499,
+            "base_rate": 0.2539,
+            "share_tied_at_top": 0.0069
+          },
+          "transferable": {
+            "auc": 0.7532,
+            "auc_raw": 0.7538,
+            "ece": 0.0084,
+            "mean_predicted": 0.2469,
+            "base_rate": 0.2539,
+            "share_tied_at_top": 0.0012
+          }
+        },
+        "gap": -0.0131,
+        "recovered_by": {
+          "minus_accumulating": 0.435,
+          "minus_cyclic": 0.611
+        }
+      },
+      {
+        "design": "C",
+        "ledger": "Oklahoma vendor payments",
+        "real": true,
+        "year_pair": "FY2020->FY2021",
+        "n_train": 120000,
+        "n_test": 120000,
+        "results": {
+          "published": {
+            "auc": 0.7656,
+            "auc_raw": 0.7664,
+            "ece": 0.015,
+            "mean_predicted": 0.2615,
+            "base_rate": 0.2635,
+            "share_tied_at_top": 0.0046
+          },
+          "minus_accumulating": {
+            "auc": 0.7644,
+            "auc_raw": 0.765,
+            "ece": 0.0176,
+            "mean_predicted": 0.257,
+            "base_rate": 0.2635,
+            "share_tied_at_top": 0.0027
+          },
+          "minus_cyclic": {
+            "auc": 0.7568,
+            "auc_raw": 0.7579,
+            "ece": 0.0126,
+            "mean_predicted": 0.2761,
+            "base_rate": 0.2635,
+            "share_tied_at_top": 0.0035
+          },
+          "transferable": {
+            "auc": 0.7557,
+            "auc_raw": 0.7564,
+            "ece": 0.0165,
+            "mean_predicted": 0.2684,
+            "base_rate": 0.2635,
+            "share_tied_at_top": 0.0034
+          }
+        },
+        "gap": -0.0099,
+        "recovered_by": {
+          "minus_accumulating": null,
+          "minus_cyclic": null
+        }
+      }
+    ],
+    "D": {
+      "design": "D",
+      "ledger": "IBM accounts-receivable sample",
+      "real": false,
+      "why_not_counted": "the project manifest records this file as IBM sample data distributed for demonstration and learning: fine for feasibility, not for commercial claims",
+      "split_date": "2013-07-12",
+      "n_train": 1966,
+      "n_test": 500,
+      "results": {
+        "published": {
+          "auc": 0.8924,
+          "auc_raw": 0.8935,
+          "ece": 0.0534,
+          "mean_predicted": 0.3017,
+          "base_rate": 0.284,
+          "share_tied_at_top": 0.012
+        },
+        "transferable": {
+          "auc": 0.885,
+          "auc_raw": 0.8847,
+          "ece": 0.0599,
+          "mean_predicted": 0.3162,
+          "base_rate": 0.284,
+          "share_tied_at_top": 0.028
+        }
+      },
+      "gap": -0.0074,
+      "gap_95ci": [
+        -0.0205,
+        0.0034
+      ],
+      "gap_interval_excludes_zero": false
+    }
+  },
+  "draws": [
+    {
+      "ledger": "Oklahoma vendor payments",
+      "real": true,
+      "design": "A"
+    },
+    {
+      "ledger": "Oklahoma vendor payments",
+      "real": true,
+      "design": "B"
+    },
+    {
+      "ledger": "Oklahoma vendor payments",
+      "real": true,
+      "design": "C",
+      "year_pair": "FY2017->FY2018"
+    },
+    {
+      "ledger": "Oklahoma vendor payments",
+      "real": true,
+      "design": "C",
+      "year_pair": "FY2018->FY2019"
+    },
+    {
+      "ledger": "Oklahoma vendor payments",
+      "real": true,
+      "design": "C",
+      "year_pair": "FY2019->FY2020"
+    },
+    {
+      "ledger": "Oklahoma vendor payments",
+      "real": true,
+      "design": "C",
+      "year_pair": "FY2020->FY2021"
+    },
+    {
+      "ledger": "IBM accounts-receivable sample",
+      "real": false,
+      "design": "D"
+    }
+  ],
+  "spread": {
+    "clean_year_pairs": 4,
+    "gap_min": -0.0232,
+    "gap_max": -0.0099,
+    "gap_mean": -0.0143,
+    "design_a_gap_by_seed": {
+      "42": 0.2643,
+      "7": 0.2629,
+      "2026": 0.2645
+    },
+    "design_b_gap": -0.0086,
+    "ibm_gap_95ci": [
+      -0.0205,
+      0.0034
+    ]
+  },
+  "verdict": {
+    "headline": "withdrawn",
+    "summary": "The 15 October finding is withdrawn. The number reproduces, but it is an artefact of evaluating on a payment-selected extract as if it were an invoice-complete ledger, not a defect in the published feature set: removing the selected head closes the whole gap and reverses it on an identical test set, and on clean cohorts the published set does not lose to the subset.",
+    "rules": {
+      "R1_reproduces": true,
+      "R2_selection_carries_it": true,
+      "R3_clean_transfer": "no transfer defect on clean data",
+      "R4_components_recovering_80pct": {
+        "A": {
+          "minus_cyclic": 1.017
+        },
+        "B": {},
+        "FY2017->FY2018": {},
+        "FY2018->FY2019": {},
+        "FY2019->FY2020": {},
+        "FY2020->FY2021": {}
+      }
+    },
+    "lines": [
+      "R1: the published number reproduces -- design A's gap is +0.264, +0.263, +0.265 across seeds 42, 7, 2026.",
+      "R2: removing the payment-selected head moves the gap from +0.264 to -0.009 on an identical test set, so the head carries most of the effect and the extrapolation explanation is withdrawn.",
+      "R3: on the five-year series in invoice-year cohorts with both selections removed, the gap is FY2017->FY2018 -0.023, FY2018->FY2019 -0.011, FY2019->FY2020 -0.013, FY2020->FY2021 -0.010 -- no transfer defect on clean data.",
+      "R4: on design A, removing the four accumulating features recovers -1% of the gap and removing the three cyclic ones recovers 102%. The cyclic features carry it -- the ones the 15 October explanation said could not extrapolate -- so the stated mechanism was backwards: month and the December-January flag learned where an invoice sat in a payment-selected file.",
+      "R5: no second real invoice-level ledger is held, so nothing here generalises beyond one state government's payments. IBM's demonstration sample gives -0.007 with a 95 % interval of [-0.021, +0.003], reported and not counted."
+    ]
+  },
+  "runtime_s": 245.2
+}

@@ -240,13 +240,59 @@ def test_immature_invoices_are_unlabelled_and_kept_in_the_feature_build(entry, e
     assert out.late.isna().sum() >= note["rows_unlabelled"]
 
 
-def test_the_transferable_subset_excludes_every_calendar_growing_feature(entry):
-    """The finding from the Oklahoma run: features whose values grow with the calendar put the
-    test period outside the training range, and a tree clamps rather than extrapolates."""
+def test_the_robustness_subset_is_disjoint_from_what_it_excludes(entry):
+    """Kept as a symptom check, not as a defect list.
+
+    This test's first docstring stated the 15 October mechanism as fact -- calendar-growing
+    features extrapolating beyond the training range. Step 15 withdrew it: the effect was a
+    payment-selected evaluation file, and the four accumulating features that could extrapolate
+    turned out to change nothing. The set arithmetic below is still true; the claim is not.
+    """
     assert set(entry.TRANSFER_UNSAFE).isdisjoint(entry.TRANSFERABLE)
     for name in ("rel_age_days", "open_n", "open_amt", "month"):
         assert name in entry.TRANSFER_UNSAFE, name
-    assert "h_late_rate" in entry.TRANSFERABLE, "payer history is what does transfer"
+    assert "h_late_rate" in entry.TRANSFERABLE, "payer history stays in the subset"
+
+
+def _selection_frame(head_rate: float, n_head: int, n_body: int = 2000, body_rate: float = 0.2):
+    """A minimal canonical frame with a controllable head before the first settlement."""
+    rng = np.random.default_rng(3)
+    first_pay = pd.Timestamp("2024-07-01")
+    head_inv = first_pay - pd.to_timedelta(rng.integers(40, 400, n_head), unit="D")
+    body_inv = first_pay + pd.to_timedelta(rng.integers(0, 300, n_body), unit="D")
+    inv = pd.DatetimeIndex(np.concatenate([head_inv.values, body_inv.values]))
+    late = np.concatenate([rng.random(n_head) < head_rate, rng.random(n_body) < body_rate])
+    pay = inv + pd.to_timedelta(np.where(late, 90, 20), unit="D")
+    pay = pay.where(pay >= first_pay, first_pay)  # nothing settles before the window opens
+    return pd.DataFrame({"inv_dt": inv, "pay_dt": pay, "late": late.astype(float)})
+
+
+def test_a_payment_extract_has_its_selected_head_removed(entry):
+    """The defect that cost the 15 October finding: an old invoice is in a payment file only
+    because it was paid late. A head that is material and far later-paying must be removed."""
+    f = _selection_frame(head_rate=0.95, n_head=300)
+    out, note = entry.drop_payment_selected_head(f)
+    assert note["dropped"] is True
+    assert note["head_rows"] == 300
+    assert len(out) == len(f) - 300
+    assert (out.inv_dt >= pd.Timestamp(note["first_settlement"])).all()
+
+
+def test_an_invoice_ledger_keeps_its_first_months(entry):
+    """An invoice-complete ledger also has invoices issued before its first settlement -- the
+    first month's, paid weeks later. At an ordinary late rate they are not a selection and must
+    stay, or the check would quietly delete the start of every honest export."""
+    f = _selection_frame(head_rate=0.2, n_head=300)
+    out, note = entry.drop_payment_selected_head(f)
+    assert note["dropped"] is False
+    assert len(out) == len(f)
+
+
+def test_a_trivially_small_head_is_left_alone(entry):
+    """IBM's sample has 28 invoices before its first settlement; a handful is not a selection."""
+    f = _selection_frame(head_rate=1.0, n_head=5)
+    _, note = entry.drop_payment_selected_head(f)
+    assert note["dropped"] is False, "five rows is below the material-share floor"
 
 
 def test_the_verdict_names_a_baseline_when_a_baseline_wins(entry):

@@ -88,88 +88,98 @@
   "leakage": {
     "ran": true,
     "perturbed": "the latest settlement, moved 365 days later",
-    "rows_held_fixed": 513403,
+    "rows_held_fixed": 480152,
     "features_unchanged": true,
     "features_that_moved": [],
     "verdict": "no leakage detected on this ledger"
   },
+  "payment_selection": {
+    "first_settlement": "2018-07-02",
+    "head_rows": 55397,
+    "head_share": 0.065,
+    "head_late_rate": 0.6397,
+    "body_late_rate": 0.2129,
+    "rule": "head at least 0.5% of rows, late rate at least 50% and at least 2 times the rest",
+    "dropped": true,
+    "verdict": "this looks like a payment extract, not an invoice ledger -- the invoices issued before its first settlement are there because they were paid late, and are removed"
+  },
   "maturity": {
     "observation_end": "2019-06-28",
-    "maturity_days": 118,
-    "rows_unlabelled": 307193,
-    "late_rate_unlabelled": 0.1568,
-    "late_rate_remaining": 0.2878,
+    "maturity_days": 96,
+    "rows_unlabelled": 257686,
+    "late_rate_unlabelled": 0.1483,
+    "late_rate_remaining": 0.2437,
     "kept_in_feature_build": true,
     "why": "their outcome window had not closed when the extract was taken, so a late payment would not yet appear in the file. They still count toward their payer's history and open exposure",
-    "chosen_because": "the 95th percentile of days late on this book (118 days), capped at 180"
+    "chosen_because": "the 95th percentile of days late on this book (96 days), capped at 180"
   },
   "evaluated": true,
-  "split_date": "2018-12-10",
+  "split_date": "2019-01-07",
   "split": {
-    "n_train": 434845,
-    "n_test": 110566
+    "n_train": 431308,
+    "n_test": 108213
   },
-  "base_rate_train": 0.302,
-  "base_rate_test": 0.2317,
-  "auc": 0.4849,
-  "ece_calibrated": 0.5377,
+  "base_rate_train": 0.2554,
+  "base_rate_test": 0.1972,
+  "auc": 0.7555,
+  "ece_calibrated": 0.0759,
   "feature_sets": {
     "published_feature_set": {
       "n_features": 23,
-      "auc": 0.4849,
-      "ece_calibrated": 0.5377,
-      "mean_predicted": 0.7694
+      "auc": 0.7555,
+      "ece_calibrated": 0.0759,
+      "mean_predicted": 0.2731
     },
     "transferable_subset": {
       "n_features": 15,
-      "auc": 0.7492,
-      "ece_calibrated": 0.0213,
-      "mean_predicted": 0.2531
+      "auc": 0.742,
+      "ece_calibrated": 0.0782,
+      "mean_predicted": 0.2754
     }
   },
   "feature_drift": {
-    "features_with_test_outside_training_range": 2,
+    "features_with_test_outside_training_range": 3,
     "worst": [
       {
-        "feature": "h_n",
-        "share_of_test_outside_training_range": 0.0581,
-        "train_max": 5303.0,
-        "test_max": 7880.0,
+        "feature": "rel_age_days",
+        "share_of_test_outside_training_range": 0.4411,
+        "train_max": 188.0,
+        "test_max": 235.0,
         "named_transfer_unsafe": true
       },
       {
-        "feature": "rel_age_days",
-        "share_of_test_outside_training_range": 0.031,
-        "train_max": 494.0,
-        "test_max": 549.0,
+        "feature": "h_n",
+        "share_of_test_outside_training_range": 0.0458,
+        "train_max": 6273.0,
+        "test_max": 8216.0,
+        "named_transfer_unsafe": true
+      },
+      {
+        "feature": "t_n",
+        "share_of_test_outside_training_range": 0.0153,
+        "train_max": 3699.0,
+        "test_max": 4196.0,
         "named_transfer_unsafe": true
       },
       {
         "feature": "h_days_since_last_settle",
-        "share_of_test_outside_training_range": 0.006,
-        "train_max": 158.0,
-        "test_max": 210.0,
+        "share_of_test_outside_training_range": 0.0034,
+        "train_max": 175.0,
+        "test_max": 226.0,
         "named_transfer_unsafe": false
       },
       {
-        "feature": "t_n",
-        "share_of_test_outside_training_range": 0.0057,
-        "train_max": 3646.0,
-        "test_max": 3716.0,
-        "named_transfer_unsafe": true
+        "feature": "t_dbt_mean",
+        "share_of_test_outside_training_range": 0.0003,
+        "train_max": 120.0,
+        "test_max": 181.0,
+        "named_transfer_unsafe": false
       },
       {
         "feature": "trend_late",
-        "share_of_test_outside_training_range": 0.0001,
-        "train_max": 0.8,
+        "share_of_test_outside_training_range": 0.0003,
+        "train_max": 0.9,
         "test_max": 0.9,
-        "named_transfer_unsafe": false
-      },
-      {
-        "feature": "h_late_rate",
-        "share_of_test_outside_training_range": 0.0,
-        "train_max": 1.0,
-        "test_max": 1.0,
         "named_transfer_unsafe": false
       }
     ],
@@ -177,77 +187,77 @@
   },
   "comparison_at_20pct_depth": {
     "model_expected_late_value": {
-      "auc": 0.5421,
-      "late_invoices_found_at_20pct": 0.2173,
-      "late_value_reached_at_20pct": 0.9496
+      "auc": 0.6168,
+      "late_invoices_found_at_20pct": 0.2619,
+      "late_value_reached_at_20pct": 0.9608
     },
     "model_probability": {
-      "auc": 0.4849,
-      "late_invoices_found_at_20pct": 0.1863,
-      "late_value_reached_at_20pct": 0.1728
+      "auc": 0.7555,
+      "late_invoices_found_at_20pct": 0.4602,
+      "late_value_reached_at_20pct": 0.4666
     },
     "transferable_expected_late_value": {
-      "auc": 0.6286,
-      "late_invoices_found_at_20pct": 0.2738,
-      "late_value_reached_at_20pct": 0.9634
+      "auc": 0.606,
+      "late_invoices_found_at_20pct": 0.259,
+      "late_value_reached_at_20pct": 0.9597
     },
     "transferable_probability": {
-      "auc": 0.7492,
-      "late_invoices_found_at_20pct": 0.4518,
-      "late_value_reached_at_20pct": 0.4509
+      "auc": 0.742,
+      "late_invoices_found_at_20pct": 0.453,
+      "late_value_reached_at_20pct": 0.5065
     },
     "amount_largest_first": {
-      "auc": 0.5402,
-      "late_invoices_found_at_20pct": 0.2209,
-      "late_value_reached_at_20pct": 0.9544
+      "auc": 0.5252,
+      "late_invoices_found_at_20pct": 0.2122,
+      "late_value_reached_at_20pct": 0.9506
     },
     "payer_history_only": {
-      "auc": 0.723,
-      "late_invoices_found_at_20pct": 0.442,
-      "late_value_reached_at_20pct": 0.4409
+      "auc": 0.7231,
+      "late_invoices_found_at_20pct": 0.4473,
+      "late_value_reached_at_20pct": 0.4244
     },
     "random": {
-      "auc": 0.4978,
-      "late_invoices_found_at_20pct": 0.1995,
-      "late_value_reached_at_20pct": 0.2088
+      "auc": 0.5006,
+      "late_invoices_found_at_20pct": 0.1991,
+      "late_value_reached_at_20pct": 0.1911
     }
   },
-  "verdict": "on this book the most late value at a fifth of the list comes from transferable_expected_late_value (96.3%), and the most late invoices from transferable_probability (45.2%). The transferable subset scores 0.749 against 0.485 for the published set, a gap of +0.264. That gap is the calendar-growing features failing to transfer across the split, not a better model. Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+  "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (96.1%), and the most late invoices from model_probability (46.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
   "by_payer_history": {
     "min_history": 3,
     "known_payer": {
-      "n": 64459,
+      "n": 61776,
       "scorable": true,
-      "base_rate": 0.2576,
-      "auc": 0.4931,
-      "recall_at_20": 0.1834,
+      "base_rate": 0.2097,
+      "auc": 0.7995,
+      "recall_at_20": 0.4995,
       "basis": "prediction"
     },
     "no_payer_history": {
-      "n": 46107,
+      "n": 46437,
       "scorable": true,
-      "base_rate": 0.1956,
-      "auc": 0.4808,
-      "recall_at_20": 0.1934,
+      "base_rate": 0.1806,
+      "auc": 0.6788,
+      "recall_at_20": 0.3758,
       "basis": "prior (< 3 settled)"
     },
-    "gap_auc": 0.0123,
+    "gap_auc": 0.1207,
     "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
   },
   "model_meta": {
-    "n_fit": 369619,
-    "n_calibration": 65226,
-    "n_late_for_regressor": 131336,
-    "train_late_rate": 0.3020294587726661,
-    "calibration_rate": 0.2545
+    "n_fit": 366612,
+    "n_calibration": 64696,
+    "n_late_for_regressor": 110137,
+    "train_late_rate": 0.25535580142264924,
+    "calibration_rate": 0.2758
   },
   "worklist": {
-    "rows": 307193,
+    "rows": 257686,
     "as_of": "2019-06-28",
     "ranked_by": "expected_late_value",
-    "overdue": 263745
+    "overdue": 214238
   },
-  "generated": "2026-10-17",
-  "runtime_s": 619.5,
+  "generated": "2026-10-18",
+  "runtime_s": 141.0,
   "what_this_does_not_answer": "whether contacting an invoice changes when it is paid. Nothing in this file measures that, no public dataset records it, and the cost case depends on it -- see Trial 01 for the experiment that would settle it."
 }

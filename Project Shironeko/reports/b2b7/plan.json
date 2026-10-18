@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-16",
+  "generated": "2026-10-18",
   "phases": [
     {
       "phase": "A1",
@@ -180,11 +180,10 @@
         "Close or formally accept the data-retention exposure"
       ],
       "work_days": 3,
-      "status": "not done",
+      "status": "part done",
       "status_is": "measured from the repository by shironeko.progress",
       "unmet_steps": [
         15,
-        16,
         17
       ],
       "closes": [
@@ -254,7 +253,7 @@
     }
   ],
   "progress": {
-    "measured": "2026-10-16",
+    "measured": "2026-10-18",
     "steps_done": [
       2,
       3,
@@ -267,14 +266,15 @@
       11,
       12,
       13,
-      14
+      14,
+      16
     ],
-    "steps_part_done": [],
+    "steps_part_done": [
+      15
+    ],
     "steps_not_done": [
       1,
       7,
-      15,
-      16,
       17
     ],
     "phases_done": [
@@ -291,7 +291,8 @@
       "B2"
     ],
     "phases_blocked": [
-      "B1"
+      "B1",
+      "B2"
     ],
     "phases_deferred": [],
     "next_phase": "A7"

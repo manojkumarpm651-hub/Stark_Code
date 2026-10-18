@@ -34,7 +34,7 @@ import urllib.error
 import urllib.request
 from datetime import date
 
-from shironeko.paths import RAW_DATA, REPORTS
+from shironeko.paths import PROJECT_ROOT, RAW_DATA, REPORTS
 from shironeko.runs import record
 
 OUT = REPORTS / "b2b7"
@@ -275,13 +275,40 @@ def retention(rows: list[dict]) -> dict:
         ],
     }
     at_risk = [r for r in rows if r["state"] in {"live export", "superseded"}]
+
+    # The owner's decision, if one has been made, lives in the manifest's retention record and is
+    # written by b2b7_retention.py. Read here rather than decided here: step 17 closes on either a
+    # verified second copy or a recorded reason for not making one, and this script makes neither.
+    man_path = PROJECT_ROOT / "data" / "raw" / "b2b7" / "MANIFEST.json"
+    recorded = (
+        json.loads(man_path.read_text(encoding="utf-8")).get("retention", {})
+        if man_path.exists()
+        else {}
+    )
+    copies = [c for c in recorded.get("second_copy", []) if c.get("verified")]
+    declined = recorded.get("decision_not_to_copy")
+    copied = {(c["dataset"], c["file"]) for c in copies}
+    if copies and all((r["dataset"], r["file"]) in copied for r in at_risk):
+        position = (
+            "closed. A verified second copy of each file that cannot be re-fetched is recorded in "
+            "the manifest, made at the owner's chosen destination."
+        )
+    elif declined:
+        position = (
+            f"formally accepted by the owner on {declined['date']}, with the reason recorded: "
+            f"{declined['reason']}"
+        )
+    else:
+        position = (
+            "stated in print rather than mitigated. A second copy off this machine would close it "
+            "properly, and where the data goes is a decision for whoever owns it -- "
+            "b2b7_retention.py records either a verified copy or the decision not to make one."
+        )
     return {
         "declared": str(date.today()),
-        "position": (
-            "stated in print rather than mitigated. A second copy off this machine would close it "
-            "properly; there is no remote to put one on, and where the data goes is a decision for "
-            "whoever owns it."
-        ),
+        "position": position,
+        "second_copy": copies,
+        "decision_not_to_copy": declined,
         "files_that_cannot_be_refetched": [
             {
                 "dataset": r["dataset"],
@@ -290,7 +317,7 @@ def retention(rows: list[dict]) -> dict:
                 "state": r["state"],
                 "why": r["why"],
                 "what_rests_on_it": rests_on.get(r["dataset"], []),
-                "copies_known_to_exist": 1,
+                "copies_known_to_exist": 1 + sum((r["dataset"], r["file"]) == k for k in copied),
             }
             for r in at_risk
         ],
@@ -302,8 +329,11 @@ def retention(rows: list[dict]) -> dict:
             "which is why phase A5 declined it 'for now' rather than outright."
         ),
         "what_it_means_if_the_disk_is_lost": (
-            "the Oklahoma work is unaffected: every file is still served by the publisher and the "
-            "manifest records a URL for each. The UK and Australian findings would become "
+            "the Oklahoma work survives, with one qualification: four of its five fiscal years are "
+            "served by the URL the manifest recorded, and the FY2019 quarterly exports resolve to "
+            "the publisher's landing page instead, so that year would have to be fetched through "
+            "the portal by hand. (Corrected 18 October; this sentence used to say every Oklahoma "
+            "file was still served, which the rows above contradict.) The UK and Australian findings would become "
             "unreproducible -- not wrong, but no longer checkable, and a reader would have to take "
             "the persistence correlations on trust. Those correlations are the premise of the "
             "project, so this is the exposure that matters."

@@ -78,6 +78,15 @@ def count_rows(p: Path) -> int:
 
 def main() -> None:
     manifest = {"generated": str(date.today()), "datasets": {}}
+    # Carried forward, not regenerated. Everything else in this file is measured from the disk
+    # and safe to rebuild; the retention record is a decision -- where a second copy went, or the
+    # owner's reason for not making one -- and b2b7_retention.py writes it here. A rebuild that
+    # dropped it would silently reopen step 17 and erase the only record of the decision.
+    old = RAW / "MANIFEST.json"
+    if old.exists():
+        prior = json.loads(old.read_text(encoding="utf-8")).get("retention")
+        if prior:
+            manifest["retention"] = prior
     for key, meta in SOURCES.items():
         d = RAW / key
         files = []

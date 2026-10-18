@@ -346,6 +346,15 @@ def v6_report_regenerability() -> dict:
         if f.exists():
             for j in re.findall(r"\"([a-z0-9_]+\.json)\"", f.read_text(encoding="utf-8")):
                 produced.setdefault(j, []).append(name)
+    # A stage that takes its output path as an argument names no filename in its own source, so
+    # the edge lives in the pipeline's STAGE_ARGS. Without this the check reported ledger_demo.json
+    # as unproducible from the day the ledger evaluator landed on 16 October -- a false positive,
+    # and one that sat in `confirmed_on_recheck` for two commits because the summary line printed
+    # only the claims still open from the original register. b2b7_record.py had the same blind
+    # spot and was fixed the same way.
+    for stem, args in re.findall(r'"(b2b7_[a-z_]+)":\s*\[([^\]]*)\]', pipeline):
+        for j in re.findall(r"\"([a-z0-9_]+\.json)\"", args):
+            produced.setdefault(j, []).append(f"{stem}.py --out")
     reports = sorted(p.name for p in B.glob("*.json"))
     unproduced = [r for r in reports if r not in produced]
     not_a_stage = [f.name for f in SCRIPTS.glob("*.py") if f.name not in stages]
@@ -854,6 +863,20 @@ def main() -> None:
     k = doc["counts"]
     print(
         f"{k['confirmed_as_found']} of {k['claims_tested']} claims confirmed as found; {k['repaired']} repaired, {len(k['still_open'])} still open"
+    )
+    # Printed separately because "still open" cannot see it. A claim found NOT CONFIRMED that
+    # turns CONFIRMED on recheck is a regression -- something that was fine and no longer is --
+    # and it is counted in confirmed_on_recheck, which this line used to leave out. V-6 sat there
+    # for two commits while every summary said nothing was open.
+    regressed = [
+        c["id"]
+        for c in doc["recheck"]
+        if c["verdict"] == "CONFIRMED"
+        and next(f for f in doc["found"] if f["id"] == c["id"])["verdict"] != "CONFIRMED"
+    ]
+    print(
+        f"regressions since first measured: {len(regressed)}"
+        + (f" {regressed}" if regressed else "")
     )
     print(f"health: {k['health_checks'] - k['health_failed']}/{k['health_checks']} pass")
     st = doc["steps"]

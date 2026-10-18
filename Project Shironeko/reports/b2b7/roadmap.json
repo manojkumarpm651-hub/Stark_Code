@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-16",
+  "generated": "2026-10-18",
   "history": [
     {
       "commit": "00d2fae",
@@ -186,6 +186,22 @@
       "files_changed": 22,
       "insertions": 2101,
       "deletions": 58
+    },
+    {
+      "commit": "6cc0afc",
+      "date": "2026-10-17",
+      "subject": "Audit everything: the materials registered, the chronology repaired, and phase A7 finalised",
+      "files_changed": 73,
+      "insertions": 3656,
+      "deletions": 188
+    },
+    {
+      "commit": "679b8ae",
+      "date": "2026-10-18",
+      "subject": "A-10 fires on its first run after landing, and the chronology is repaired again",
+      "files_changed": 9,
+      "insertions": 246,
+      "deletions": 184
     }
   ],
   "corrections": [
@@ -278,8 +294,10 @@
       "b2b7_ranking.py",
       "b2b7_record.py",
       "b2b7_reproducibility.py",
+      "b2b7_retention.py",
       "b2b7_roadmap.py",
       "b2b7_timeline.py",
+      "b2b7_transfer.py",
       "b2b7_trial.py",
       "b2b7_validate.py",
       "build_ci_fixture.py",
@@ -297,6 +315,7 @@
       "build_closure_01.py",
       "build_costcase_01.py",
       "build_feasibility_01.py",
+      "build_okseries_01.py",
       "build_record_01.py",
       "build_reproducibility_01.py",
       "build_roadmap_01.py",
@@ -316,6 +335,7 @@
       "Closure-01-If-the-Partner-Gate-Closes.docx",
       "Costcase-01-What-the-Work-List-Is-Worth.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
+      "OKSeries-01-Five-Years-of-Payment-Lateness.docx",
       "Record-01-Every-Material-in-Date-Order.docx",
       "Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx",
       "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
@@ -334,19 +354,20 @@
       "test_economics.py": 13,
       "test_leakage.py": 5,
       "test_ledger_features.py": 5,
-      "test_ledger_schema.py": 24,
+      "test_ledger_schema.py": 27,
       "test_monitoring.py": 13,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
       "test_progress.py": 7,
+      "test_retention.py": 4,
       "test_runs.py": 10,
       "test_solution.py": 14,
       "test_trial.py": 12,
       "test_tuning.py": 9,
       "test_environment.py": 11
     },
-    "test_functions": 171,
-    "tests_collected": 211,
+    "test_functions": 178,
+    "tests_collected": 219,
     "figures": 15
   },
   "state": {
@@ -879,22 +900,19 @@
       "effort": "hours",
       "risk_if_skipped": "a single-draw claim about the project's own feature set stays in print, which is exactly what phase A6 existed to stop happening again.",
       "disposition": "active",
-      "status": "not done",
+      "status": "part done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
         "run on a second real invoice-level ledger": false,
-        "run across at least three Oklahoma year pairs": false,
-        "the spread is reported rather than a single number": false,
-        "the direction is confirmed or withdrawn in writing": false
+        "run across at least three Oklahoma year pairs": true,
+        "the spread is reported rather than a single number": true,
+        "the direction is confirmed or withdrawn in writing": true
       },
       "unmet": [
-        "run on a second real invoice-level ledger",
-        "run across at least three Oklahoma year pairs",
-        "the spread is reported rather than a single number",
-        "the direction is confirmed or withdrawn in writing"
+        "run on a second real invoice-level ledger"
       ],
       "phase": "A7",
-      "blocked_because": ""
+      "blocked_because": "remaining clause needs a second real invoice-level ledger; the next one is the partner's (step 1, gate G3)"
     },
     {
       "id": 16,
@@ -909,18 +927,14 @@
       "effort": "a day",
       "risk_if_skipped": "the project's strongest defensible contribution stays unpublished while the circular one is the thing a reader meets first.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "a document reports the series as its own result": false,
-        "it is generated from drift.json and results.json": false,
-        "F-6 is stated beside the numbers": false
+        "a document reports the series as its own result": true,
+        "it is generated from drift.json and results.json": true,
+        "F-6 is stated beside the numbers": true
       },
-      "unmet": [
-        "a document reports the series as its own result",
-        "it is generated from drift.json and results.json",
-        "F-6 is stated beside the numbers"
-      ],
+      "unmet": [],
       "phase": "A7",
       "blocked_because": ""
     },

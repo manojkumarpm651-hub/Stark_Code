@@ -36,6 +36,7 @@ HAVE_REPORTS = all(
         "trial.json",
         "closure.json",
         "record.json",
+        "transfer.json",
     )
 )
 
@@ -57,6 +58,7 @@ BUILDERS = [
     "build_trial_01",
     "build_closure_01",
     "build_record_01",
+    "build_okseries_01",
 ]
 
 

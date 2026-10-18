@@ -54,3 +54,8 @@
 {"at": "2026-10-17T09:11:06+00:00", "stage": "record", "commit": "6cc0afc", "dirty": true, "python": "3.13.9", "metrics": {"materials": 176, "findings": 1}}
 {"at": "2026-10-17T09:12:40+00:00", "stage": "record", "commit": "6cc0afc", "dirty": true, "python": "3.13.9", "metrics": {"materials": 176, "findings": 0}}
 {"at": "2026-10-18T16:51:18+00:00", "stage": "record", "commit": "6cc0afc", "dirty": true, "python": "3.13.9", "metrics": {"materials": 176, "findings": 0}}
+{"at": "2026-10-18T17:33:41+00:00", "stage": "transfer", "commit": "679b8ae", "dirty": true, "python": "3.13.9", "metrics": {"headline": "withdrawn", "clean_pairs": 4, "gap_mean": -0.0143}}
+{"at": "2026-10-18T17:38:50+00:00", "stage": "transfer", "commit": "679b8ae", "dirty": true, "python": "3.13.9", "metrics": {"headline": "withdrawn", "clean_pairs": 4, "gap_mean": -0.0143}}
+{"at": "2026-10-18T17:40:06+00:00", "stage": "b2b7_provenance", "commit": "679b8ae", "dirty": true, "python": "3.13.9", "metrics": {"files_checked": 12, "retrievable": 6, "retrievable_share": 0.5}, "seconds": 18.7}
+{"at": "2026-10-18T17:40:42+00:00", "stage": "closure", "commit": "679b8ae", "dirty": true, "python": "3.13.9", "metrics": {"claims": 11, "survive": 8, "gate_has_a_horizon": false}}
+{"at": "2026-10-18T17:42:25+00:00", "stage": "record", "commit": "679b8ae", "dirty": true, "python": "3.13.9", "metrics": {"materials": 176, "findings": 1}}
