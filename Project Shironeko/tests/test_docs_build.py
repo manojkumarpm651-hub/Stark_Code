@@ -59,6 +59,7 @@ BUILDERS = [
     "build_closure_01",
     "build_record_01",
     "build_okseries_01",
+    "build_summary_02",
 ]
 
 

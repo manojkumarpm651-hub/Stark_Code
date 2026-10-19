@@ -104,6 +104,7 @@ DOC_STAGES = [
     DOCS / "build_closure_01.py",
     DOCS / "build_record_01.py",
     DOCS / "build_okseries_01.py",
+    DOCS / "build_summary_02.py",
 ]
 
 

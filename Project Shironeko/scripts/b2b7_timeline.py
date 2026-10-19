@@ -323,6 +323,14 @@ EVENTS = [
         "outcome": "Withdrawn. The number reproduces at every seed, gap +0.264, and with the head removed on the same test rows it becomes -0.009; on clean cohorts the published set wins every year pair. The mechanism given on 15 October was backwards: removing the four accumulating features said to extrapolate changed nothing, and removing month and the December-January flag recovered the whole gap -- they had learned where an invoice sat in a payment file. So the defect was in the evaluation data, and the evaluator now detects and removes a payment-selected head. Three more of my own on the way: step 15 assumed IBM was a real ledger when the manifest says it is demonstration data, so its predicate was corrected before any result existed; the first run's controlled comparison was not controlled, because removing the head moved the data-derived maturity threshold and changed the test set; and progress.py judged a phase blocked only when every step was, so B2 had read as startable for days with its one remaining step waiting on a partner.",
         "evidence": "transfer.json; Record 01; OKSeries 01; progress.py",
     },
+    {
+        "date": "2026-10-19",
+        "kind": "build",
+        "title": "Everything in one place, read from the registers rather than restated",
+        "what": "Summary 02: the whole project in one document -- what it set out to do, what stands, the three gates, every phase and event, what was taken back, where each step stands and what it waits on, what comes next, and an index of every report. Summary 01 had stopped at the feasibility stage.",
+        "outcome": "Nothing in it is typed. Figures come from the registers, step status from shironeko.progress, and the report index reads each document's own title and subtitle out of the built file, so a report renamed or rewritten cannot leave a stale description behind. The owner chose to defer step 17: the project will be copied to an external drive later, and b2b7_retention.py --copy-to on that drive records and verifies the copy.",
+        "evidence": "Summary 02",
+    },
 ]
 
 

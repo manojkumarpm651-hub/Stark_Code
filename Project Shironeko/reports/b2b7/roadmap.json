@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-18",
+  "generated": "2026-10-19",
   "history": [
     {
       "commit": "00d2fae",
@@ -202,6 +202,22 @@
       "files_changed": 9,
       "insertions": 246,
       "deletions": 184
+    },
+    {
+      "commit": "c6283e9",
+      "date": "2026-10-18",
+      "subject": "Phase A7: step 15 withdraws my own transfer finding, step 16 publishes the series",
+      "files_changed": 42,
+      "insertions": 2301,
+      "deletions": 292
+    },
+    {
+      "commit": "7468932",
+      "date": "2026-10-18",
+      "subject": "Record 01 re-measured after the A7 commit: A-9 clears, 10 of 10",
+      "files_changed": 2,
+      "insertions": 176,
+      "deletions": 104
     }
   ],
   "corrections": [
@@ -322,6 +338,7 @@
       "build_roadmap_02.py",
       "build_runbook_01.py",
       "build_summary_01.py",
+      "build_summary_02.py",
       "build_timeline_01.py",
       "build_trial_01.py"
     ],
@@ -342,6 +359,7 @@
       "Roadmap-02-Execution-Plan.docx",
       "Runbook-01-Monitoring-and-Retraining.docx",
       "Summary-01-Project-Record-in-Plain-Terms.docx",
+      "Summary-02-Everything-in-One-Place.docx",
       "Timeline-01-What-Happened-When.docx",
       "Trial-01-Protocol-for-the-Partner-Engagement.docx"
     ],
@@ -367,7 +385,7 @@
       "test_environment.py": 11
     },
     "test_functions": 178,
-    "tests_collected": 219,
+    "tests_collected": 220,
     "figures": 15
   },
   "state": {

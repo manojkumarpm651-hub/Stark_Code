@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-18",
+  "generated": "2026-10-19",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-18",
-        "timeline_events": 36,
+        "timeline_last_day": "2026-10-19",
+        "timeline_events": 37,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -411,7 +411,8 @@
         "builders_reading_drift_json": [
           "build_audit_03.py",
           "build_okseries_01.py",
-          "build_runbook_01.py"
+          "build_runbook_01.py",
+          "build_summary_02.py"
         ],
         "builders_embedding_the_drift_figure": [
           "build_audit_03.py",
@@ -576,16 +577,16 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 36,
-          "timeline span": 32,
-          "releases": 23,
+          "timeline events": 37,
+          "timeline span": 33,
+          "releases": 25,
           "raw files verified": 35,
           "raw bytes": 2.7,
-          "documents": 18
+          "documents": 19
         },
         "counts_the_readme_does_not_state": {},
-        "status_line": "18 October 2026",
-        "newest_report_generated": "2026-10-18"
+        "status_line": "19 October 2026",
+        "newest_report_generated": "2026-10-19"
       }
     }
   ],
@@ -594,9 +595,9 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "...                                                                      [100%]",
+      "summary": "....                                                                     [100%]",
       "counts": {},
-      "seconds": 46.3
+      "seconds": 39.9
     },
     {
       "id": "H-2",
@@ -606,7 +607,7 @@
         "All checks passed!"
       ],
       "format": [
-        "95 files already formatted"
+        "96 files already formatted"
       ]
     },
     {
@@ -647,7 +648,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 176,
+      "tracked_files": 182,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -672,7 +673,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-18",
+      "measured": "2026-10-19",
       "steps_done": [
         2,
         3,
@@ -910,5 +911,5 @@
     "track_a_work_days_remaining": 3
   },
   "done_when_clauses_measured": 39,
-  "runtime_s": 48.2
+  "runtime_s": 41.9
 }

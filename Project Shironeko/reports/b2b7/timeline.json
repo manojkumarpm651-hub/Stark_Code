@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-18",
+  "generated": "2026-10-19",
   "first_day": "2026-09-17",
-  "last_day": "2026-10-18",
-  "span_days": 32,
-  "active_days": 12,
+  "last_day": "2026-10-19",
+  "span_days": 33,
+  "active_days": 13,
   "events": [
     {
       "date": "2026-09-17",
@@ -292,11 +292,19 @@
       "what": "Step 15 existed because the 15 October transfer finding -- the published feature set scoring 0.485 against 0.749 on real data -- rested on one ledger, one split and one seed. Before writing the re-test, two things made its explanation doubtful: the FY2019 file is selected on payment date, so every invoice from 2017 Q3 to 2018 Q1 in it is late, and only 5.8 % of test rows had been outside the training range. So the re-test was built to tell the explanations apart, with its decision rule fixed before any number existed: the demo reproduced over three seeds, the same file with the payment-selected head removed on an identical test set, the five-year series in invoice-year cohorts with both selections removed, and IBM's sample reported but not counted.",
       "outcome": "Withdrawn. The number reproduces at every seed, gap +0.264, and with the head removed on the same test rows it becomes -0.009; on clean cohorts the published set wins every year pair. The mechanism given on 15 October was backwards: removing the four accumulating features said to extrapolate changed nothing, and removing month and the December-January flag recovered the whole gap -- they had learned where an invoice sat in a payment file. So the defect was in the evaluation data, and the evaluator now detects and removes a payment-selected head. Three more of my own on the way: step 15 assumed IBM was a real ledger when the manifest says it is demonstration data, so its predicate was corrected before any result existed; the first run's controlled comparison was not controlled, because removing the head moved the data-derived maturity threshold and changed the test set; and progress.py judged a phase blocked only when every step was, so B2 had read as startable for days with its one remaining step waiting on a partner.",
       "evidence": "transfer.json; Record 01; OKSeries 01; progress.py"
+    },
+    {
+      "date": "2026-10-19",
+      "kind": "build",
+      "title": "Everything in one place, read from the registers rather than restated",
+      "what": "Summary 02: the whole project in one document -- what it set out to do, what stands, the three gates, every phase and event, what was taken back, where each step stands and what it waits on, what comes next, and an index of every report. Summary 01 had stopped at the feasibility stage.",
+      "outcome": "Nothing in it is typed. Figures come from the registers, step status from shironeko.progress, and the report index reads each document's own title and subtitle out of the built file, so a report renamed or rewritten cannot leave a stale description behind. The owner chose to defer step 17: the project will be copied to an external drive later, and b2b7_retention.py --copy-to on that drive records and verifies the copy.",
+      "evidence": "Summary 02"
     }
   ],
   "counts_by_kind": {
     "decision": 5,
-    "build": 8,
+    "build": 9,
     "finding": 9,
     "data": 3,
     "correction": 11
@@ -414,6 +422,14 @@
       {
         "commit": "679b8ae",
         "subject": "A-10 fires on its first run after landing, and the chronology is repaired again"
+      },
+      {
+        "commit": "c6283e9",
+        "subject": "Phase A7: step 15 withdraws my own transfer finding, step 16 publishes the series"
+      },
+      {
+        "commit": "7468932",
+        "subject": "Record 01 re-measured after the A7 commit: A-9 clears, 10 of 10"
       }
     ]
   },
