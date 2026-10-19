@@ -62,3 +62,10 @@
 {"at": "2026-10-18T17:49:26+00:00", "stage": "record", "commit": "c6283e9", "dirty": true, "python": "3.13.9", "metrics": {"materials": 182, "findings": 0}}
 {"at": "2026-10-19T14:14:02+00:00", "stage": "record", "commit": "7468932", "dirty": true, "python": "3.13.9", "metrics": {"materials": 182, "findings": 1}}
 {"at": "2026-10-19T14:15:20+00:00", "stage": "record", "commit": "83bd5c0", "dirty": true, "python": "3.13.9", "metrics": {"materials": 184, "findings": 0}}
+{"at": "2026-10-19T15:05:52+00:00", "stage": "feasibility2", "commit": "9f83cdf", "dirty": true, "python": "3.13.9", "metrics": {"los_angeles": "feasible: a second real invoice-level ledger", "los_angeles_agreed_terms": "feasible: a second real invoice-level ledger", "fulton_county": "feasible: a second real invoice-level ledger", "baton_rouge": "feasible: a second real invoice-level ledger"}}
+{"at": "2026-10-19T15:12:42+00:00", "stage": "feasibility2", "commit": "9f83cdf", "dirty": true, "python": "3.13.9", "metrics": {"los_angeles": "feasible: a second real invoice-level ledger", "los_angeles_agreed_terms": "feasible: a second real invoice-level ledger", "fulton_county": "feasible: a second real invoice-level ledger", "baton_rouge": "feasible: a second real invoice-level ledger"}}
+{"at": "2026-10-19T15:13:09+00:00", "stage": "closure", "commit": "9f83cdf", "dirty": true, "python": "3.13.9", "metrics": {"claims": 14, "survive": 11, "gate_has_a_horizon": false}}
+{"at": "2026-10-19T15:25:23+00:00", "stage": "transfer", "commit": "9f83cdf", "dirty": true, "python": "3.13.9", "metrics": {"headline": "withdrawn", "clean_pairs": 4, "gap_mean": -0.0143}}
+{"at": "2026-10-19T15:26:57+00:00", "stage": "closure", "commit": "9f83cdf", "dirty": true, "python": "3.13.9", "metrics": {"claims": 14, "survive": 11, "gate_has_a_horizon": false}}
+{"at": "2026-10-19T15:26:58+00:00", "stage": "record", "commit": "9f83cdf", "dirty": true, "python": "3.13.9", "metrics": {"materials": 184, "findings": 1}}
+{"at": "2026-10-19T15:29:36+00:00", "stage": "record", "commit": "9f83cdf", "dirty": true, "python": "3.13.9", "metrics": {"materials": 184, "findings": 1}}

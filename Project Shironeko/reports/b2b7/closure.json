@@ -27,8 +27,8 @@
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "expires": "2026-11-08",
-        "argument": "32 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "expires": "2026-11-09",
+        "argument": "33 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
@@ -37,7 +37,7 @@
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "The anchors disagree: Track A's 18 working days is about 25 calendar days against the project's 32.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 18 working days is about 25 calendar days against the project's 33.",
     "recommendation": "Set a date and write it into the gate. Which date is a judgement about how much a partner is worth waiting for, which is the owner's to make and not a thing to derive from a register. What is not a judgement is that the field should hold a value: an open-ended gate is indistinguishable from an abandoned one, and the difference matters only if it is written down.",
     "whose_decision": "the owner's. This file states the defect and the options, and does not pick one.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."
@@ -152,6 +152,36 @@
       "evidence_means": "a design, not a measurement",
       "survives_closure": true,
       "note": "Step 6, finished 6 October. Publishable as a protocol with its power analysis, and more useful to a reader than a result would have been from the trial as first drawn."
+    },
+    {
+      "ref": "C-12",
+      "claim": "Payers persist at invoice level in every real ledger tested, not only Oklahoma's.",
+      "figure": 0.6582,
+      "source": "feasibility2.json: what_changes.headline.persistence_min",
+      "evidence": "public_government",
+      "evidence_means": "measured on real public data from a government payer",
+      "survives_closure": true,
+      "note": "The premise had invoice-level evidence from one state government. It now has it from a city, a county and a city-parish too, each by the same rule; the figure is the weakest."
+    },
+    {
+      "ref": "C-13",
+      "claim": "The work list finds more late invoices than sorting by size on every real ledger tested.",
+      "figure": 0.8058,
+      "source": "feasibility2.json: what_changes.headline.auc_min",
+      "evidence": "public_government",
+      "evidence_means": "measured on real public data from a government payer",
+      "survives_closure": true,
+      "note": "Four public payers of different kinds. On some, sorting by size points the wrong way, because those payers settle their large invoices first."
+    },
+    {
+      "ref": "C-14",
+      "claim": "On Los Angeles, where agreed terms are known, the 30-day convention overstates lateness several-fold.",
+      "figure": 4.66,
+      "source": "feasibility2.json: what_changes.headline.terms_overstatement",
+      "evidence": "public_government",
+      "evidence_means": "measured on real public data from a government payer",
+      "survives_closure": true,
+      "note": "The first lateness in the project measured against terms someone agreed. It shows the convention every Oklahoma figure uses can be badly wrong; how wrong it is for Oklahoma depends on Oklahoma's real terms, which are not published."
     }
   ],
   "evidence_classes": {
@@ -182,10 +212,10 @@
     }
   },
   "survival": {
-    "claims": 11,
-    "survive": 8,
+    "claims": 14,
+    "survive": 11,
     "retired": 3,
-    "in_one_line": "8 of 11 headline claims outlive the gate closing. The ones that do not are the synthetic headline and the commercial case -- which is to say the project keeps what it measured and loses what it hoped."
+    "in_one_line": "11 of 14 headline claims outlive the gate closing. The ones that do not are the synthetic headline and the commercial case -- which is to say the project keeps what it measured and loses what it hoped."
   },
   "what_closure_costs": {
     "steps_abandoned": [
@@ -272,13 +302,8 @@
     ],
     "the_field_problem": {
       "groups_specified": 8,
-      "groups_missing_from_every_public_source": 4,
+      "groups_missing_from_every_public_source": 2,
       "detail": [
-        {
-          "fields": "agreed payment terms per customer and per invoice",
-          "availability": "MISSING everywhere",
-          "why": "Terms are the strongest lever found in both registers, and Oklahoma does not publish them."
-        },
         {
           "fields": "contact events: reminder sent, call made, escalation, promise to pay",
           "availability": "MISSING everywhere",
@@ -288,11 +313,6 @@
           "fields": "credit limit, credit hold, order block",
           "availability": "MISSING everywhere",
           "why": "Turns a prediction into an action that is already available to the business."
-        },
-        {
-          "fields": "purchase order present, goods-receipt date, invoice-approval date",
-          "availability": "MISSING everywhere",
-          "why": "Separates the payer's deliberate delay from the buyer's own approval backlog, which Behaviour 01 could not distinguish."
         }
       ],
       "why_it_matters": "a generic schema has to decide what is required and what is optional, and the fields that are missing everywhere are the ones the model would most like to have. Making them optional is the difference between a schema a supplier can satisfy and one that rejects their export."
@@ -362,5 +382,5 @@
     ]
   ],
   "principle": "The temptation at that point is to improve the model on generated data. Audit 02 established why that fails: the synthetic ledger cannot exhibit the one defect real data shows, and two roadmap items were built and deleted after being measured against gaps it had manufactured. More synthetic work would buy nothing and look like progress.",
-  "runtime_s": 0.1
+  "runtime_s": 0.0
 }

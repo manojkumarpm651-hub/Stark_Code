@@ -24,6 +24,7 @@ Stages (each is its own script and can be run alone once its inputs exist):
  10f. b2b7_reproducibility reports/b2b7/reproducibility.json   (the A5 tool decisions)
  10g. b2b7_ranking       reports/b2b7/ranking.json             (the ranking objective)
  10h. b2b7_trial         reports/b2b7/trial.json               (the partner trial protocol)
+ 10h2. b2b7_feasibility2 reports/b2b7/feasibility2.json        (municipal ledgers; fs2_acquire.py)
  10i. b2b7_closure       reports/b2b7/closure.json             (the no-partner branch, gate G3)
  10j. b2b7_evaluate_ledger --demo  reports/b2b7/ledger_demo.json  (the generic schema, ~3 min)
  11. b2b7_evidence       evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
@@ -65,6 +66,7 @@ STAGES = [
     HERE / "b2b7_reproducibility.py",
     HERE / "b2b7_ranking.py",
     HERE / "b2b7_trial.py",
+    HERE / "b2b7_feasibility2.py",
     HERE / "b2b7_closure.py",
     HERE / "b2b7_evaluate_ledger.py",
     HERE / "b2b7_evidence.py",
@@ -104,6 +106,7 @@ DOC_STAGES = [
     DOCS / "build_closure_01.py",
     DOCS / "build_record_01.py",
     DOCS / "build_okseries_01.py",
+    DOCS / "build_feasibility_02.py",
     DOCS / "build_summary_02.py",
 ]
 

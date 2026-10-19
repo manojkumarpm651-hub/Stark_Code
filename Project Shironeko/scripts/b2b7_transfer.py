@@ -94,6 +94,9 @@ DECISION_RULE = {
     "R3_clean_transfer": "Across design C's year pairs: a gap above 0.05 in every pair means a transfer defect survives clean data; a gap below 0.02 in at least three of four means it does not; anything else is mixed and reported as such.",
     "R4_component": "Whichever ablation recovers at least 80 % of the gap names the features that carry it. If none does, the effect is not attributable to one group.",
     "R5_generalisation": "A second real invoice-level ledger is required to generalise. None is held: IBM is demonstration data by the project's own manifest and is reported but not counted.",
+    # Added 19 October, before design E's data was analysed. R5 was written when no second real
+    # ledger existed; three were found that day (Feasibility 02), and this is the test they get.
+    "R6_second_real_ledger": "Design E repeats the comparison on each municipal ledger with both selections removed, in consecutive invoice-year cohorts. A gap above 0.05 in any pair means a transfer defect exists after all and the withdrawal is revisited; a gap at or below 0.02 in every pair means the withdrawal generalises beyond Oklahoma.",
 }
 
 
@@ -381,7 +384,70 @@ def design_d() -> dict[str, Any]:
 
 
 # ------------------------------------------------------------------ the verdict
-def verdict(a: dict, b: dict, c: list[dict], d: dict) -> dict[str, Any]:
+def design_e() -> list[dict[str, Any]]:
+    """Step 15's last clause: the comparison on a second real invoice-level ledger.
+
+    The ledgers come from Feasibility 02's extracts, built by that script's own frame functions so
+    the two cannot load a source differently. Same treatment as design C -- the payment-selected
+    head removed, the immature tail unlabelled, consecutive invoice-year cohorts, the drift cap.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "b2b7_feasibility2", HERE / "b2b7_feasibility2.py"
+    )
+    f2 = importlib.util.module_from_spec(spec)
+    sys.modules["b2b7_feasibility2"] = f2
+    spec.loader.exec_module(f2)
+    builders = {
+        "Los Angeles, City Controller": ("la", lambda raw: f2.la_frames(raw)["comparable"]),
+        "Fulton County, Georgia": ("fulton", f2.fulton_frame),
+        "Baton Rouge City-Parish": ("br", lambda raw: f2.br_frame(raw)[0]),
+    }
+    out: list[dict[str, Any]] = []
+    for ledger, (key, build) in builders.items():
+        raw = f2._raw(key)
+        if raw is None:
+            log(f"E {ledger}: no extract, skipped")
+            continue
+        led, _ = load_ledger(build(raw), None, net_terms_default=NET_TERMS)
+        led, sel = EV.drop_payment_selected_head(led)
+        led, _ = EV.mask_immature(led, EV.maturity_days(led)[0])
+        X = build_ledger_features(led)
+        X["cohort"] = X.inv_dt.dt.year
+        cohorts = sorted(int(c) for c in X.cohort.unique())
+        for a, b in zip(cohorts, cohorts[1:], strict=False):
+            tr = X[(X.cohort == a) & X.late.notna()]
+            te = X[(X.cohort == b) & X.late.notna()]
+            if len(tr) < 5000 or len(te) < 5000 or te.late.nunique() < 2:
+                continue
+            tr = tr.sample(n=min(len(tr), COHORT_CAP), random_state=SEEDS[0])
+            te = te.sample(n=min(len(te), COHORT_CAP), random_state=SEEDS[0])
+            res = {name: fit_score(tr, te, feats, SEEDS[0]) for name, feats in SETS.items()}
+            log(
+                f"E {ledger} {a}->{b}: published {res['published']['auc']} "
+                f"transferable {res['transferable']['auc']} gap {gap(res)}"
+            )
+            out.append(
+                {
+                    "design": "E",
+                    "ledger": ledger,
+                    "real": True,
+                    "cohorts": f"{a}->{b}",
+                    "head_removed": sel.get("dropped"),
+                    "n_train": int(len(tr)),
+                    "n_test": int(len(te)),
+                    "results": res,
+                    "gap": gap(res),
+                    "recovered_by": {
+                        k: recovered(res, k) for k in ("minus_accumulating", "minus_cyclic")
+                    },
+                }
+            )
+    return out
+
+
+def verdict(
+    a: dict, b: dict, c: list[dict], d: dict, e: list[dict] | None = None
+) -> dict[str, Any]:
     ga = [v for v in a["gap_by_seed"].values() if v is not None]
     gb = b["gap"]
     gc = [x["gap"] for x in c if x["gap"] is not None]
@@ -439,7 +505,38 @@ def verdict(a: dict, b: dict, c: list[dict], d: dict) -> dict[str, Any]:
         "R5: no second real invoice-level ledger is held, so nothing here generalises beyond one state government's payments. "
         f"IBM's demonstration sample gives {d['gap']:+.3f} with a 95 % interval of [{d['gap_95ci'][0]:+.3f}, {d['gap_95ci'][1]:+.3f}], reported and not counted."
     )
-    if r2 and r3 != "a transfer defect survives clean data":
+    e = e or []
+    ge = [x["gap"] for x in e if x["gap"] is not None]
+    if ge:
+        r6 = (
+            "a transfer defect appears on a second real ledger"
+            if any(g > 0.05 for g in ge)
+            else (
+                "the withdrawal generalises"
+                if all(g <= 0.02 for g in ge)
+                else "mixed on the second ledgers"
+            )
+        )
+        lines.append(
+            "R6: on the municipal ledgers, both selections removed, the gap is "
+            + ", ".join(
+                f"{x['ledger']} {x['cohorts']} {x['gap']:+.3f}" for x in e if x["gap"] is not None
+            )
+            + f" -- {r6}."
+        )
+    else:
+        r6 = "not run: no second real ledger"
+    if (
+        r2
+        and r3 != "a transfer defect survives clean data"
+        and r6 == "a transfer defect appears on a second real ledger"
+    ):
+        headline = "withdrawal revisited"
+        summary = (
+            "Oklahoma's result is a selection artefact, but a second real ledger shows a transfer gap of its own, "
+            "so the general claim is reopened on that ledger's evidence rather than Oklahoma's."
+        )
+    elif r2 and r3 != "a transfer defect survives clean data":
         headline = "withdrawn"
         closes = (
             "closes the whole gap and reverses it"
@@ -472,6 +569,7 @@ def verdict(a: dict, b: dict, c: list[dict], d: dict) -> dict[str, Any]:
             "R2_selection_carries_it": bool(r2),
             "R3_clean_transfer": r3,
             "R4_components_recovering_80pct": comp,
+            "R6_second_real_ledger": r6,
         },
         "lines": lines,
     }
@@ -483,7 +581,8 @@ def main() -> None:
     b = design_b(a["split_date"], a["maturity_days"], a["n_test"])
     c = design_c()
     d = design_d()
-    v = verdict(a, b, c, d)
+    e = design_e()
+    v = verdict(a, b, c, d, e)
 
     gc = [x["gap"] for x in c if x["gap"] is not None]
     draws = [
@@ -494,6 +593,10 @@ def main() -> None:
             for x in c
         ),
         {"ledger": d["ledger"], "real": d["real"], "design": "D"},
+        *(
+            {"ledger": x["ledger"], "real": x["real"], "design": "E", "cohorts": x["cohorts"]}
+            for x in e
+        ),
     ]
     doc = {
         "what": "step 15: the 15 October feature-transfer finding, re-tested across four designs and three seeds",
@@ -506,7 +609,7 @@ def main() -> None:
             "cyclic": list(CYCLIC),
             "bounded_window": ["t_n"],
         },
-        "designs": {"A": a, "B": b, "C": c, "D": d},
+        "designs": {"A": a, "B": b, "C": c, "D": d, "E": e},
         "draws": draws,
         "spread": {
             "clean_year_pairs": len(gc),

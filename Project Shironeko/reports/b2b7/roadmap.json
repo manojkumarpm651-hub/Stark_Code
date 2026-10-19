@@ -218,6 +218,22 @@
       "files_changed": 2,
       "insertions": 176,
       "deletions": 104
+    },
+    {
+      "commit": "83bd5c0",
+      "date": "2026-10-19",
+      "subject": "Summary 02: the whole project in one document, read from the registers",
+      "files_changed": 29,
+      "insertions": 544,
+      "deletions": 59
+    },
+    {
+      "commit": "9f83cdf",
+      "date": "2026-10-19",
+      "subject": "Summary 02 and Record 01 re-measured against the committed tree: 10 of 10",
+      "files_changed": 4,
+      "insertions": 105,
+      "deletions": 78
     }
   ],
   "corrections": [
@@ -302,6 +318,7 @@
       "b2b7_evidence.py",
       "b2b7_evidence_readme.py",
       "b2b7_feasibility.py",
+      "b2b7_feasibility2.py",
       "b2b7_hardening.py",
       "b2b7_monitor.py",
       "b2b7_pipeline.py",
@@ -317,6 +334,7 @@
       "b2b7_trial.py",
       "b2b7_validate.py",
       "build_ci_fixture.py",
+      "fs2_acquire.py",
       "ok_series_discover.py",
       "ok_series_download.py",
       "solution_run.py"
@@ -331,6 +349,7 @@
       "build_closure_01.py",
       "build_costcase_01.py",
       "build_feasibility_01.py",
+      "build_feasibility_02.py",
       "build_okseries_01.py",
       "build_record_01.py",
       "build_reproducibility_01.py",
@@ -370,9 +389,10 @@
       "test_data_contracts.py": 5,
       "test_docs_build.py": 1,
       "test_economics.py": 13,
+      "test_feasibility2.py": 10,
       "test_leakage.py": 5,
       "test_ledger_features.py": 5,
-      "test_ledger_schema.py": 27,
+      "test_ledger_schema.py": 28,
       "test_monitoring.py": 13,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
@@ -384,8 +404,8 @@
       "test_tuning.py": 9,
       "test_environment.py": 11
     },
-    "test_functions": 178,
-    "tests_collected": 220,
+    "test_functions": 189,
+    "tests_collected": 232,
     "figures": 15
   },
   "state": {
@@ -918,19 +938,17 @@
       "effort": "hours",
       "risk_if_skipped": "a single-draw claim about the project's own feature set stays in print, which is exactly what phase A6 existed to stop happening again.",
       "disposition": "active",
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "run on a second real invoice-level ledger": false,
+        "run on a second real invoice-level ledger": true,
         "run across at least three Oklahoma year pairs": true,
         "the spread is reported rather than a single number": true,
         "the direction is confirmed or withdrawn in writing": true
       },
-      "unmet": [
-        "run on a second real invoice-level ledger"
-      ],
+      "unmet": [],
       "phase": "A7",
-      "blocked_because": "remaining clause needs a second real invoice-level ledger; the next one is the partner's (step 1, gate G3)"
+      "blocked_because": ""
     },
     {
       "id": 16,
@@ -1054,13 +1072,23 @@
     },
     {
       "source": "Other government 'checkbook' portals (Houston, Iowa, New York, Delaware, Milwaukee, Vermont)",
-      "status": "UNVERIFIED, LOW PROSPECT",
+      "status": "TWO VERIFIED UNUSABLE, FOUR UNCHECKED",
       "licence": "various open",
       "grain": "payment",
-      "checked": "Several exist with downloadable CSV. None was confirmed to publish an invoice date; the one that could be checked in detail, San Francisco, publishes no dates at all.",
-      "would_answer": "A second real invoice-level jurisdiction, if any of them carries an invoice date.",
-      "caveat": "A payment date alone cannot measure lateness. An invoice date is the rare field, and Oklahoma's having one is the reason it is this project's only large real invoice-level source.",
-      "recommendation": "Spot-check two before investing. Do not plan around them."
+      "checked": "Spot-checked on 19 October 2026 against the publishers' own metadata. Delaware's state checkbook publishes a check date only; Vermont's vendor payments a quarter-ending date only. Neither can measure lateness. Houston, Iowa, New York and Milwaukee were not checked, because the same search found better.",
+      "would_answer": "Nothing, for the two checked.",
+      "caveat": "The audit's 'low prospect' was right about these two and wrong about the category: the search that confirmed it found three that work.",
+      "recommendation": "Reject Delaware and Vermont. See the municipal checkbooks below."
+    },
+    {
+      "source": "Municipal checkbooks with invoice and payment dates (Los Angeles, Fulton County GA, Baton Rouge)",
+      "status": "VERIFIED AVAILABLE",
+      "licence": "CC BY 4.0 (Los Angeles, Fulton County); Public Domain (Baton Rouge)",
+      "grain": "invoice line, grouped to invoice on the publisher's server",
+      "checked": "19 October 2026, by the publishers' field definitions and by Feasibility 02 on 1,177,058 invoices: an invoice date and a payment date on every source, a stable vendor code in Los Angeles and Fulton County, a vendor name only in Baton Rouge, and agreed due dates in two of Los Angeles's three systems.",
+      "would_answer": "A second, third and fourth real invoice-level ledger -- what step 15's last clause was waiting on a partner for -- and, in Los Angeles, the first lateness measured against agreed terms.",
+      "caveat": "All three are government payers, so they widen the evidence across public payers and close nothing about commercial trade credit (F-6). All three are payment records and carry the selection Oklahoma's do. LADWP's due dates are a system default and are not terms.",
+      "recommendation": "Use. Feasibility 02 is the study; the full Los Angeles archive is a separate decision."
     },
     {
       "source": "Swedish payment-time reporting (Bolagsverket)",
@@ -1096,8 +1124,8 @@
     },
     {
       "fields": "agreed payment terms per customer and per invoice",
-      "availability": "MISSING everywhere",
-      "why": "Terms are the strongest lever found in both registers, and Oklahoma does not publish them."
+      "availability": "Los Angeles only (FMS and Harbor ERP due dates; a government payer's terms)",
+      "why": "Terms are the strongest lever found in both registers, and Oklahoma does not publish them. Corrected 19 October: Feasibility 02 found agreed due dates in two of Los Angeles's three systems."
     },
     {
       "fields": "dispute raised, dispute reason, dispute resolved date",
@@ -1116,8 +1144,8 @@
     },
     {
       "fields": "purchase order present, goods-receipt date, invoice-approval date",
-      "availability": "MISSING everywhere",
-      "why": "Separates the payer's deliberate delay from the buyer's own approval backlog, which Behaviour 01 could not distinguish."
+      "availability": "partial: a purchase-order number in Oklahoma; approval and receipt dates missing everywhere",
+      "why": "Separates the payer's deliberate delay from the buyer's own approval backlog, which Behaviour 01 could not distinguish. Corrected 19 October: Oklahoma's raw files carry a PO_ID the loader never read, on about a third of invoices. The two dates that would make the split are still missing everywhere."
     },
     {
       "fields": "customer size, sector, relationship start date",

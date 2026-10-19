@@ -188,7 +188,7 @@ def drop_payment_selected_head(
     *,
     min_share: float = 0.005,
     min_head_rate: float = 0.5,
-    ratio: float = 2.0,
+    odds_ratio: float = 3.0,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Remove the invoices a payment extract contains only because they were paid late.
 
@@ -209,6 +209,13 @@ def drop_payment_selected_head(
     are not selected. It fires only when the head is a material share of the file *and* far
     later-paying than the rest. IBM's sample has 28 such invoices at an ordinary rate and is left
     alone; the FY2019 file has 55,397 at 0.640 against 0.213 and is not.
+
+    "Far later-paying" is an odds ratio, not a rate ratio. The first version asked for the head's
+    late rate to be twice the rest's, which cannot happen on a ledger that already pays late on
+    average: Fulton County's base rate is 0.58, so even a head that was entirely late could reach
+    only 1.7 times it, and its real head -- 4,576 invoices at 0.912 -- went undetected on the first
+    new ledger the rule ever met (Feasibility 02, 19 October). Odds do not saturate: Fulton's head
+    has 7.5 times the odds of the rest and Oklahoma's 6.6, while IBM's first invoices have 1.6.
     """
     settled = frame.pay_dt.notna()
     if not settled.any():
@@ -219,15 +226,20 @@ def drop_payment_selected_head(
     share = float(head.mean())
     hr = float(frame.loc[head, "late"].mean()) if head.any() else 0.0
     br = float(frame.loc[body, "late"].mean()) if body.any() else 0.0
-    fires = share >= min_share and hr >= min_head_rate and hr >= ratio * max(br, 1e-9)
+
+    def odds(p: float) -> float:
+        return p / max(1.0 - p, 1e-9)
+
+    fires = share >= min_share and hr >= min_head_rate and odds(hr) >= odds_ratio * odds(br)
     note = {
         "first_settlement": str(pd.Timestamp(first).date()),
         "head_rows": int(head.sum()),
         "head_share": r(share),
         "head_late_rate": r(hr),
         "body_late_rate": r(br),
+        "head_odds_ratio": r(odds(hr) / max(odds(br), 1e-9)),
         "rule": f"head at least {min_share:.1%} of rows, late rate at least {min_head_rate:.0%} "
-        f"and at least {ratio:g} times the rest",
+        f"and odds of lateness at least {odds_ratio:g} times the rest's",
         "dropped": bool(fires),
         "verdict": (
             "this looks like a payment extract, not an invoice ledger -- the invoices issued "

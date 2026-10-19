@@ -254,8 +254,13 @@ def clauses() -> dict[int, dict[str, bool]]:
                 }
             )
             >= 2,
+            # Oklahoma's, by name. Design E added municipal cohort pairs on 19 October; counting
+            # any draw with a year pair would let another ledger's years satisfy a clause about
+            # Oklahoma's.
             "run across at least three Oklahoma year pairs": sum(
-                1 for r in _json(B / "transfer.json").get("draws", []) if r.get("year_pair")
+                1
+                for r in _json(B / "transfer.json").get("draws", [])
+                if r.get("year_pair") and str(r.get("ledger", "")).startswith("Oklahoma")
             )
             >= 3,
             "the spread is reported rather than a single number": bool(
@@ -311,14 +316,11 @@ BLOCKED = {
     # capped value secondary, within-payer randomisation, three cycles -- and that can be written
     # and reviewed before a partner exists. Only running it needs one, which is step 7.
     7: "needs the partner to record contact events (gate G3)",
-    # The remainder is blocked, not the step. Three of step 15's four clauses were met on 18
-    # October on Oklahoma alone, and the finding was withdrawn on them. The fourth asks for a
-    # second *real* invoice-level ledger, and the only candidate the project holds -- IBM's
-    # accounts-receivable sample -- is demonstration data by its own manifest. So the next real
-    # ledger is the partner's, and this clause closes when step 1 does. Recorded as a dependency
-    # rather than resolved by rewriting the clause, because a done_when changed after the result
-    # is in is a bar moved to fit the result.
-    15: "remaining clause needs a second real invoice-level ledger; the next one is the partner's (step 1, gate G3)",
+    # Step 15 is no longer here. On 18 October its last clause -- a second *real* invoice-level
+    # ledger -- was recorded as waiting on the partner, because IBM's sample is demonstration
+    # data and nothing else was held. On 19 October Feasibility 02 found three real municipal
+    # ledgers and design E met the clause on them, without the clause being rewritten: the bar
+    # stayed where it was and new evidence cleared it. The predicate is unchanged.
 }
 # Startable today, and deliberately not started.
 DEFERRED = {

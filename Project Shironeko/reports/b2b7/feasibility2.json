@@ -1,0 +1,777 @@
+{
+  "what": "Feasibility 02: three newly found municipal invoice ledgers, and the unused columns in Oklahoma's own files",
+  "why": "every model result in the project rests on one real invoice ledger with no due dates; this asks what three more are worth, with the rules fixed before their data was read",
+  "generated": "2026-10-19",
+  "decision_rules": {
+    "written": "2026-10-19, before any extract was analysed",
+    "D1_usable_ledger": "At least 50,000 labelled invoices after cleaning and at least 1,000 payers, with the invoice date on at least 95 % of rows.",
+    "D2_premise": "The premise holds if, among payers with at least 10 labelled invoices in each of two consecutive periods, the correlation of their late rates is at least 0.4 and the worst quartile's next-period late rate is at least twice the best quartile's.",
+    "D3_model": "The work list is feasible on the ledger if the published model's AUC is at least 0.65 and it finds more late invoices than sorting by size at a fifth of the list.",
+    "D4_second_ledger": "A ledger that passes D1 to D3 counts as a second real invoice-level ledger for step 15. It does not close F-6 unless the payer is commercial, and none of these is.",
+    "D5_terms": "Due dates count as agreed terms only where they are not a system default: a source in which most due dates fall within two days of the invoice date is treated as having no terms."
+  },
+  "acquired": {
+    "la": {
+      "name": "Checkbook L.A. -- City of Los Angeles, Office of the Controller",
+      "licence": "CC BY 4.0",
+      "rows": 508206,
+      "bytes": 52980689,
+      "sha256": "5ed06b4419f5209288a211ca6c0636151ec6802fd11bf70c42d05912ff0c3d10",
+      "fetched": "2026-10-19",
+      "query": {
+        "select": "vendor_id, inv_num, data_source, min(inv_date) as inv_dt, max(invoice_due_date) as due_dt, max(transaction_date) as pay_dt, sum(dollar_amount) as amt, count(*) as lines",
+        "where": "payment_status='PAID' AND inv_date >= '2022-07-01' AND inv_date < '2024-07-01'",
+        "group": "vendor_id, inv_num, data_source"
+      },
+      "fields": {
+        "inv_date": "Invoice Receipt Date",
+        "invoice_due_date": "Invoice due date -- a real term in FMS and Harbor ERP, a system default (receipt + 1 day) for 82 % of LADWP invoices",
+        "transaction_date": "Transaction Date -- behaves as the payment date on PAID rows"
+      }
+    },
+    "fulton": {
+      "name": "Vendor Payments -- Fulton County Government, Georgia",
+      "licence": "CC BY 4.0",
+      "rows": 195898,
+      "bytes": 16767489,
+      "sha256": "4d265d389885cf1c2cb8395ab45381ddbfc9b98fc3d2a3f459ac43cd05e4acd9",
+      "fetched": "2026-10-19",
+      "query": {
+        "select": "vendor_code, vendor_invoice_no, min(vendor_invoice_date) as inv_dt, max(disb_date) as pay_dt, sum(amount) as amt, count(*) as lines",
+        "where": "vendor_invoice_date >= '2019-01-01' AND vendor_invoice_date < '2026-07-01'",
+        "group": "vendor_code, vendor_invoice_no"
+      },
+      "fields": {
+        "vendor_invoice_date": "The date the invoice was received from the vendor",
+        "disb_date": "The date on which the payment was made",
+        "vendor_code": "An internally generated code uniquely identifying each vendor"
+      }
+    },
+    "br": {
+      "name": "Open Checkbook BR -- City of Baton Rouge / Parish of East Baton Rouge",
+      "licence": "Public Domain",
+      "rows": 472954,
+      "bytes": 47440395,
+      "sha256": "0320faf43e16195ae13e82ebb2b994b5347b73f29f04f2eb63d0c0f7d65056fa",
+      "fetched": "2026-10-19",
+      "query": {
+        "select": "vendor_name, vendor_zip, invoice_number, min(invoice_date) as inv_dt, max(check_date) as pay_dt, sum(line_item_amount) as amt, count(*) as lines",
+        "where": "check_date IS NOT NULL AND invoice_date >= '2019-01-01' AND invoice_date < '2025-07-01'",
+        "group": "vendor_name, vendor_zip, invoice_number"
+      },
+      "fields": {
+        "invoice_date": "The date the invoice was issued to the City-Parish for processing and payment",
+        "check_date": "The date the check was issued to the vendor",
+        "vendor_name": "The name of the vendor paid -- no vendor identifier is published"
+      }
+    }
+  },
+  "sources": {
+    "los_angeles": {
+      "source": "Los Angeles, all invoices, 30-day convention",
+      "real": true,
+      "terms": "assumed 30 days, as Oklahoma",
+      "invoices_after_cleaning": 506199,
+      "labelled": 506199,
+      "payers": 12339,
+      "invoice_dates": [
+        "2022-07-01",
+        "2024-06-30"
+      ],
+      "dropped_by_the_adapter": [
+        {
+          "rows": 1038,
+          "why": "amount not positive"
+        },
+        {
+          "rows": 969,
+          "why": "settled before invoiced"
+        }
+      ],
+      "warnings": [],
+      "payment_selection": {
+        "first_settlement": "2022-07-01",
+        "head_rows": 0,
+        "head_share": 0.0,
+        "head_late_rate": 0.0,
+        "body_late_rate": 0.2341,
+        "head_odds_ratio": 0.0,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": false,
+        "verdict": "no payment-date selection detected at the head of the file"
+      },
+      "maturity_days": 180,
+      "unlabelled_immature": 0,
+      "late_rate": 0.2341,
+      "late_over_45_days_from_invoice": 0.1484,
+      "median_days_to_pay": 19.0,
+      "median_amount": 1089.0,
+      "persistence": {
+        "periods": "2022 -> 2023",
+        "payers": 1375,
+        "correlation": 0.7661,
+        "next_period_late_rate_by_quartile": {
+          "best": 0.0449,
+          "q2": 0.078,
+          "q3": 0.2195,
+          "worst": 0.4898
+        },
+        "worst_over_best": 10.9015,
+        "ran": true,
+        "holds": true
+      },
+      "model": {
+        "split_date": "2024-01-12",
+        "n_train": 404384,
+        "n_test": 101815,
+        "auc": 0.8279,
+        "ece": 0.0263,
+        "feature_sets": {
+          "published_feature_set": {
+            "n_features": 23,
+            "auc": 0.8279,
+            "ece_calibrated": 0.0263,
+            "mean_predicted": 0.2676
+          },
+          "transferable_subset": {
+            "n_features": 15,
+            "auc": 0.8273,
+            "ece_calibrated": 0.0338,
+            "mean_predicted": 0.2765
+          }
+        },
+        "published_minus_robustness_auc": 0.0006,
+        "at_20pct": {
+          "model_probability": {
+            "auc": 0.8279,
+            "late_invoices_found_at_20pct": 0.5101,
+            "late_value_reached_at_20pct": 0.4948
+          },
+          "model_expected_late_value": {
+            "auc": 0.6143,
+            "late_invoices_found_at_20pct": 0.2665,
+            "late_value_reached_at_20pct": 0.9467
+          },
+          "amount_largest_first": {
+            "auc": 0.4829,
+            "late_invoices_found_at_20pct": 0.1862,
+            "late_value_reached_at_20pct": 0.9241
+          },
+          "payer_history_only": {
+            "auc": 0.8168,
+            "late_invoices_found_at_20pct": 0.4956,
+            "late_value_reached_at_20pct": 0.4571
+          },
+          "random": {
+            "auc": 0.4994,
+            "late_invoices_found_at_20pct": 0.2017,
+            "late_value_reached_at_20pct": 0.2645
+          }
+        },
+        "by_payer_history": {
+          "min_history": 3,
+          "known_payer": {
+            "n": 97795,
+            "scorable": true,
+            "base_rate": 0.2413,
+            "auc": 0.8323,
+            "recall_at_20": 0.5189,
+            "basis": "prediction"
+          },
+          "no_payer_history": {
+            "n": 4020,
+            "scorable": true,
+            "base_rate": 0.3065,
+            "auc": 0.6983,
+            "recall_at_20": 0.3369,
+            "basis": "prior (< 3 settled)"
+          },
+          "gap_auc": 0.134,
+          "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+        },
+        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (94.7%), and the most late invoices from model_probability (51.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
+      },
+      "rules": {
+        "D1_usable": true,
+        "D2_premise": true,
+        "D3_model": true
+      },
+      "verdict": "feasible: a second real invoice-level ledger"
+    },
+    "los_angeles_agreed_terms": {
+      "source": "Los Angeles, invoices with agreed terms",
+      "real": true,
+      "terms": "agreed, from FMS and Harbor ERP",
+      "invoices_after_cleaning": 160110,
+      "labelled": 160110,
+      "payers": 3056,
+      "invoice_dates": [
+        "2022-07-01",
+        "2024-06-30"
+      ],
+      "dropped_by_the_adapter": [
+        {
+          "rows": 164,
+          "why": "amount not positive"
+        }
+      ],
+      "warnings": [],
+      "payment_selection": {
+        "first_settlement": "2022-07-06",
+        "head_rows": 513,
+        "head_share": 0.0032,
+        "head_late_rate": 0.0936,
+        "body_late_rate": 0.0753,
+        "head_odds_ratio": 1.2674,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": false,
+        "verdict": "no payment-date selection detected at the head of the file"
+      },
+      "maturity_days": 180,
+      "unlabelled_immature": 0,
+      "late_rate": 0.0754,
+      "late_over_45_days_from_invoice": 0.2238,
+      "median_days_to_pay": 27.0,
+      "median_amount": 946.88,
+      "persistence": {
+        "periods": "2023 -> 2024",
+        "payers": 451,
+        "correlation": 0.5193,
+        "next_period_late_rate_by_quartile": {
+          "best": 0.021,
+          "q2": 0.0432,
+          "q3": 0.0605,
+          "worst": 0.1544
+        },
+        "worst_over_best": 7.3577,
+        "ran": true,
+        "holds": true
+      },
+      "model": {
+        "split_date": "2024-02-21",
+        "n_train": 127730,
+        "n_test": 32380,
+        "auc": 0.7826,
+        "ece": 0.0086,
+        "feature_sets": {
+          "published_feature_set": {
+            "n_features": 23,
+            "auc": 0.7826,
+            "ece_calibrated": 0.0086,
+            "mean_predicted": 0.074
+          },
+          "transferable_subset": {
+            "n_features": 15,
+            "auc": 0.7649,
+            "ece_calibrated": 0.0069,
+            "mean_predicted": 0.0735
+          }
+        },
+        "published_minus_robustness_auc": 0.0177,
+        "at_20pct": {
+          "model_probability": {
+            "auc": 0.7826,
+            "late_invoices_found_at_20pct": 0.5643,
+            "late_value_reached_at_20pct": 0.4138
+          },
+          "model_expected_late_value": {
+            "auc": 0.5971,
+            "late_invoices_found_at_20pct": 0.3182,
+            "late_value_reached_at_20pct": 0.9
+          },
+          "amount_largest_first": {
+            "auc": 0.4584,
+            "late_invoices_found_at_20pct": 0.142,
+            "late_value_reached_at_20pct": 0.8364
+          },
+          "payer_history_only": {
+            "auc": 0.7536,
+            "late_invoices_found_at_20pct": 0.5111,
+            "late_value_reached_at_20pct": 0.3856
+          },
+          "random": {
+            "auc": 0.4967,
+            "late_invoices_found_at_20pct": 0.191,
+            "late_value_reached_at_20pct": 0.1631
+          }
+        },
+        "by_payer_history": {
+          "min_history": 3,
+          "known_payer": {
+            "n": 31603,
+            "scorable": true,
+            "base_rate": 0.0653,
+            "auc": 0.7823,
+            "recall_at_20": 0.5591,
+            "basis": "prediction"
+          },
+          "no_payer_history": {
+            "n": 777,
+            "scorable": true,
+            "base_rate": 0.1261,
+            "auc": 0.7436,
+            "recall_at_20": 0.4796,
+            "basis": "prior (< 3 settled)"
+          },
+          "gap_auc": 0.0387,
+          "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+        },
+        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (90.0%), and the most late invoices from model_probability (56.4%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
+      },
+      "rules": {
+        "D1_usable": true,
+        "D2_premise": true,
+        "D3_model": true
+      },
+      "verdict": "feasible: a second real invoice-level ledger"
+    },
+    "fulton_county": {
+      "source": "Fulton County",
+      "real": true,
+      "terms": "assumed 30 days, as Oklahoma",
+      "invoices_after_cleaning": 188865,
+      "labelled": 176864,
+      "payers": 5562,
+      "invoice_dates": [
+        "2022-01-07",
+        "2026-06-30"
+      ],
+      "dropped_by_the_adapter": [
+        {
+          "rows": 2456,
+          "why": "amount not positive"
+        },
+        {
+          "rows": 1,
+          "why": "settled before invoiced"
+        }
+      ],
+      "warnings": [],
+      "payment_selection": {
+        "first_settlement": "2022-01-07",
+        "head_rows": 4576,
+        "head_share": 0.0237,
+        "head_late_rate": 0.9117,
+        "body_late_rate": 0.5809,
+        "head_odds_ratio": 7.449,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": true,
+        "verdict": "this looks like a payment extract, not an invoice ledger -- the invoices issued before its first settlement are there because they were paid late, and are removed"
+      },
+      "maturity_days": 163,
+      "unlabelled_immature": 12001,
+      "late_rate": 0.5871,
+      "late_over_45_days_from_invoice": 0.4683,
+      "median_days_to_pay": 42.0,
+      "median_amount": 450.0,
+      "persistence": {
+        "periods": "2022 -> 2023",
+        "payers": 602,
+        "correlation": 0.8295,
+        "next_period_late_rate_by_quartile": {
+          "best": 0.1557,
+          "q2": 0.3096,
+          "q3": 0.5459,
+          "worst": 0.8741
+        },
+        "worst_over_best": 5.6125,
+        "ran": true,
+        "holds": true
+      },
+      "model": {
+        "split_date": "2025-06-06",
+        "n_train": 141435,
+        "n_test": 35429,
+        "auc": 0.8949,
+        "ece": 0.0293,
+        "feature_sets": {
+          "published_feature_set": {
+            "n_features": 23,
+            "auc": 0.8949,
+            "ece_calibrated": 0.0293,
+            "mean_predicted": 0.5181
+          },
+          "transferable_subset": {
+            "n_features": 15,
+            "auc": 0.8752,
+            "ece_calibrated": 0.0523,
+            "mean_predicted": 0.5046
+          }
+        },
+        "published_minus_robustness_auc": 0.0197,
+        "at_20pct": {
+          "model_probability": {
+            "auc": 0.8949,
+            "late_invoices_found_at_20pct": 0.3697,
+            "late_value_reached_at_20pct": 0.014
+          },
+          "model_expected_late_value": {
+            "auc": 0.5563,
+            "late_invoices_found_at_20pct": 0.1813,
+            "late_value_reached_at_20pct": 0.9595
+          },
+          "amount_largest_first": {
+            "auc": 0.367,
+            "late_invoices_found_at_20pct": 0.1344,
+            "late_value_reached_at_20pct": 0.9531
+          },
+          "payer_history_only": {
+            "auc": 0.8745,
+            "late_invoices_found_at_20pct": 0.3621,
+            "late_value_reached_at_20pct": 0.0396
+          },
+          "random": {
+            "auc": 0.5024,
+            "late_invoices_found_at_20pct": 0.2041,
+            "late_value_reached_at_20pct": 0.2409
+          }
+        },
+        "by_payer_history": {
+          "min_history": 3,
+          "known_payer": {
+            "n": 33825,
+            "scorable": true,
+            "base_rate": 0.5391,
+            "auc": 0.9025,
+            "recall_at_20": 0.3661,
+            "basis": "prediction"
+          },
+          "no_payer_history": {
+            "n": 1604,
+            "scorable": true,
+            "base_rate": 0.4271,
+            "auc": 0.5845,
+            "recall_at_20": 0.2365,
+            "basis": "prior (< 3 settled)"
+          },
+          "gap_auc": 0.318,
+          "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+        },
+        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (96.0%), and the most late invoices from model_probability (37.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
+      },
+      "rules": {
+        "D1_usable": true,
+        "D2_premise": true,
+        "D3_model": true
+      },
+      "verdict": "feasible: a second real invoice-level ledger"
+    },
+    "baton_rouge": {
+      "source": "Baton Rouge",
+      "real": true,
+      "terms": "assumed 30 days, as Oklahoma",
+      "invoices_after_cleaning": 468869,
+      "labelled": 468869,
+      "payers": 7432,
+      "invoice_dates": [
+        "2019-01-01",
+        "2025-06-30"
+      ],
+      "dropped_by_the_adapter": [
+        {
+          "rows": 3751,
+          "why": "amount not positive"
+        },
+        {
+          "rows": 348,
+          "why": "settled before invoiced"
+        }
+      ],
+      "warnings": [],
+      "payment_selection": {
+        "first_settlement": "2019-01-03",
+        "head_rows": 412,
+        "head_share": 0.0009,
+        "head_late_rate": 0.5728,
+        "body_late_rate": 0.1957,
+        "head_odds_ratio": 5.5126,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": false,
+        "verdict": "no payment-date selection detected at the head of the file"
+      },
+      "maturity_days": 166,
+      "unlabelled_immature": 0,
+      "late_rate": 0.196,
+      "late_over_45_days_from_invoice": 0.1189,
+      "median_days_to_pay": 14.0,
+      "median_amount": 213.17,
+      "payer_key_note": {
+        "payer_key": "vendor name, upper-cased and trimmed -- the only vendor field published",
+        "names": 7433,
+        "names_with_more_than_one_zip": 23,
+        "share_of_invoices_under_a_multi_zip_name": 0.0337,
+        "why_it_matters": "a name that covers two vendors fuses their histories, which is the defect Oklahoma's withheld-payee key had before it was fixed"
+      },
+      "persistence": {
+        "periods": "2021 -> 2022",
+        "payers": 652,
+        "correlation": 0.6582,
+        "next_period_late_rate_by_quartile": {
+          "best": 0.0904,
+          "q2": 0.1534,
+          "q3": 0.2506,
+          "worst": 0.4633
+        },
+        "worst_over_best": 5.1228,
+        "ran": true,
+        "holds": true
+      },
+      "model": {
+        "split_date": "2024-04-02",
+        "n_train": 374900,
+        "n_test": 93969,
+        "auc": 0.8058,
+        "ece": 0.0081,
+        "feature_sets": {
+          "published_feature_set": {
+            "n_features": 23,
+            "auc": 0.8058,
+            "ece_calibrated": 0.0081,
+            "mean_predicted": 0.1709
+          },
+          "transferable_subset": {
+            "n_features": 15,
+            "auc": 0.794,
+            "ece_calibrated": 0.0112,
+            "mean_predicted": 0.1805
+          }
+        },
+        "published_minus_robustness_auc": 0.0118,
+        "at_20pct": {
+          "model_probability": {
+            "auc": 0.8058,
+            "late_invoices_found_at_20pct": 0.5078,
+            "late_value_reached_at_20pct": 0.648
+          },
+          "model_expected_late_value": {
+            "auc": 0.6826,
+            "late_invoices_found_at_20pct": 0.3065,
+            "late_value_reached_at_20pct": 0.9756
+          },
+          "amount_largest_first": {
+            "auc": 0.5838,
+            "late_invoices_found_at_20pct": 0.2491,
+            "late_value_reached_at_20pct": 0.9697
+          },
+          "payer_history_only": {
+            "auc": 0.7824,
+            "late_invoices_found_at_20pct": 0.4802,
+            "late_value_reached_at_20pct": 0.4619
+          },
+          "random": {
+            "auc": 0.501,
+            "late_invoices_found_at_20pct": 0.2024,
+            "late_value_reached_at_20pct": 0.1786
+          }
+        },
+        "by_payer_history": {
+          "min_history": 3,
+          "known_payer": {
+            "n": 91541,
+            "scorable": true,
+            "base_rate": 0.1772,
+            "auc": 0.8111,
+            "recall_at_20": 0.5191,
+            "basis": "prediction"
+          },
+          "no_payer_history": {
+            "n": 2428,
+            "scorable": true,
+            "base_rate": 0.2072,
+            "auc": 0.6696,
+            "recall_at_20": 0.3658,
+            "basis": "prior (< 3 settled)"
+          },
+          "gap_auc": 0.1415,
+          "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+        },
+        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (97.6%), and the most late invoices from model_probability (50.8%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
+      },
+      "rules": {
+        "D1_usable": true,
+        "D2_premise": true,
+        "D3_model": true
+      },
+      "verdict": "feasible: a second real invoice-level ledger"
+    }
+  },
+  "los_angeles_terms": {
+    "by_system": {
+      "FMS": {
+        "invoices": 289817,
+        "due_date_present": 0.4924,
+        "share_within_two_days_of_invoice": 0.0024,
+        "terms_most_common": {
+          "30": 0.1963,
+          "29": 0.0803,
+          "28": 0.0513,
+          "31": 0.0371,
+          "7": 0.0305
+        },
+        "treated_as": "agreed terms"
+      },
+      "HARBOR-ERP": {
+        "invoices": 21556,
+        "due_date_present": 1.0,
+        "share_within_two_days_of_invoice": 0.014,
+        "terms_most_common": {
+          "30": 0.219,
+          "31": 0.0272,
+          "37": 0.0239,
+          "36": 0.0215,
+          "38": 0.0208
+        },
+        "treated_as": "agreed terms"
+      },
+      "LADWP": {
+        "invoices": 196833,
+        "due_date_present": 1.0,
+        "share_within_two_days_of_invoice": 0.8164,
+        "terms_most_common": {
+          "1": 0.8156,
+          "30": 0.0686,
+          "25": 0.0555,
+          "15": 0.0145,
+          "26": 0.0108
+        },
+        "treated_as": "no terms (a system default)"
+      }
+    },
+    "invoices_with_agreed_terms": 160274,
+    "share_of_all_invoices": 0.3154,
+    "late_against_agreed_terms": 0.0756,
+    "late_on_the_30_day_assumption": 0.3521,
+    "labels_agree": 0.7089,
+    "late_rate_by_terms": {
+      "0-15": {
+        "invoices": 23518,
+        "late": 0.0609
+      },
+      "16-29": {
+        "invoices": 39687,
+        "late": 0.0639
+      },
+      "30": {
+        "invoices": 38615,
+        "late": 0.1012
+      },
+      "31-45": {
+        "invoices": 21231,
+        "late": 0.07
+      },
+      "46-60": {
+        "invoices": 14172,
+        "late": 0.0702
+      },
+      "61+": {
+        "invoices": 23051,
+        "late": 0.0766
+      }
+    },
+    "reading": "where the agreed terms are known, measuring lateness against them and against an assumed 30 days disagree on the share given; the 30-day convention every Oklahoma result uses is an approximation whose error can now be measured instead of assumed"
+  },
+  "oklahoma_unused_columns": {
+    "ran": true,
+    "rows": 1141431,
+    "purchase_order": {
+      "share_with_a_po": 0.3119,
+      "late45_with_po": 0.1434,
+      "late45_without_po": 0.1357,
+      "reading": "present on about a third of invoices -- so 'purchase order present' is not missing from every public source, as the data audit records -- and its effect on lateness alone is about a point"
+    },
+    "vendor_in_state": {
+      "share_in_state": 0.7893,
+      "late45_in_state": 0.1398,
+      "late45_out_of_state": 0.1318
+    },
+    "spend_category": {
+      "categories_with_2000_plus_invoices": 109,
+      "late45_lowest": {
+        "W/H-Other (Garnish,levies,etc)": 0.0019,
+        "Indemnities,Restitn.,Settlmts": 0.0034,
+        "Refunds-Overpayment Charges": 0.0082
+      },
+      "late45_highest": {
+        "OutofSt Misc Charges AgencyDir": 0.5465,
+        "Prem-Property or Liab.Insur.": 0.5489,
+        "OutofSt Pur Local TransAgcyDir": 0.5622
+      },
+      "spread_points": 56.0
+    },
+    "related_voucher_share": 0.0,
+    "other_dates": {
+      "EFFDT_equals_payment_date": 1.0,
+      "OCP_DS_DATE_after_payment": 1.0,
+      "reading": "neither is the invoice-approval date the data audit hoped for: one is the payment date and the other a posting date that always follows it"
+    }
+  },
+  "what_changes": {
+    "headline": {
+      "new_real_ledgers": 3,
+      "persistence_min": 0.6582,
+      "persistence_max": 0.8295,
+      "auc_min": 0.8058,
+      "auc_max": 0.8949,
+      "beats_sorting_by_size_on": [
+        "los_angeles",
+        "fulton_county",
+        "baton_rouge"
+      ],
+      "terms_overstatement": 4.66,
+      "labels_disagree": 0.2911
+    },
+    "step_15_last_clause": {
+      "second_real_ledgers": [
+        "los_angeles",
+        "los_angeles_agreed_terms",
+        "fulton_county",
+        "baton_rouge"
+      ],
+      "closable_without_a_partner": true,
+      "how": "re-run b2b7_transfer.py --retest with design E, which repeats the published-versus-robustness comparison on these ledgers"
+    },
+    "premise_on_invoice_ledgers": {
+      "ledgers_where_it_holds": [
+        "los_angeles",
+        "los_angeles_agreed_terms",
+        "fulton_county",
+        "baton_rouge",
+        "oklahoma"
+      ],
+      "oklahoma_by_the_same_rule": {
+        "periods": "2018 -> 2019",
+        "payers": 6749,
+        "correlation": 0.8322,
+        "next_period_late_rate_by_quartile": {
+          "best": 0.0368,
+          "q2": 0.1361,
+          "q3": 0.3138,
+          "worst": 0.6519
+        },
+        "worst_over_best": 17.7262,
+        "ran": true,
+        "holds": true
+      },
+      "reading": "payer persistence was shown at company level in two registers and at invoice level only in Oklahoma; each ledger here that passes D2 is another invoice-level confirmation"
+    },
+    "f6_commercial_b2b": "still open. Every new ledger is a government payer -- a city, a county and a city-parish -- so these widen the evidence across kinds of public payer and say nothing about commercial trade credit.",
+    "s7_whether_chasing_works": "still open. No public ledger records contact with the payer.",
+    "agreed_terms": {
+      "available": true,
+      "invoices": 160274,
+      "reading": "partner field group 3 (agreed terms) is not missing everywhere: Los Angeles's FMS and Harbor ERP carry real due dates"
+    },
+    "purchase_order_present": {
+      "available": true,
+      "reading": "partner field group 7 is partly available in our own Oklahoma files: a purchase-order number on about a third of invoices. The approval and goods-receipt dates are still missing everywhere"
+    },
+    "data_audit_corrections": [
+      "Delaware state checkbook: check date only -- verified unusable",
+      "Vermont vendor payments: quarter-ending only -- verified unusable",
+      "Los Angeles, Fulton County, Baton Rouge: invoice and payment dates -- verified available",
+      "agreed terms: available in Los Angeles (FMS, Harbor ERP), not missing everywhere",
+      "purchase order present: available in Oklahoma, not missing everywhere"
+    ]
+  },
+  "runtime_s": 180.6
+}

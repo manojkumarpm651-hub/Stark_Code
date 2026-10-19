@@ -314,16 +314,24 @@ def load_ledger(
         df["late"] = pd.to_numeric(df.late, errors="coerce")
 
     # ---------------------------------------------------------------- drop what cannot be used
-    for why, bad in (
+    # Each rule is evaluated on the frame as it stands after the rules before it, not on the frame
+    # as it arrived. The first version built every mask up front, so a row failing two rules was
+    # counted in both and the report overstated what was dropped -- invisible until Feasibility
+    # 02's municipal ledgers made pandas warn that a stale mask was being realigned.
+    for why, rule in (
         (
             "missing payer, invoice date or amount",
-            df[["customer_id", "inv_dt", "amount"]].isna().any(axis=1),
+            lambda d: d[["customer_id", "inv_dt", "amount"]].isna().any(axis=1),
         ),
-        ("amount not positive", df.amount.le(0).fillna(False)),
-        ("due date before invoice date", (df.due_dt < df.inv_dt).fillna(False)),
-        ("settled before invoiced", (df.pay_dt.notna() & (df.pay_dt < df.inv_dt)).fillna(False)),
-        ("blank payer key", df.customer_id.isin(["", "nan", "None", "NULL"])),
+        ("amount not positive", lambda d: d.amount.le(0).fillna(False)),
+        ("due date before invoice date", lambda d: (d.due_dt < d.inv_dt).fillna(False)),
+        (
+            "settled before invoiced",
+            lambda d: (d.pay_dt.notna() & (d.pay_dt < d.inv_dt)).fillna(False),
+        ),
+        ("blank payer key", lambda d: d.customer_id.isin(["", "nan", "None", "NULL"])),
     ):
+        bad = rule(df)
         n = int(bad.sum())
         if n:
             rep.dropped.append({"rows": n, "why": why})

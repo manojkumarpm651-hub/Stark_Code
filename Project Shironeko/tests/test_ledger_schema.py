@@ -278,6 +278,16 @@ def test_a_payment_extract_has_its_selected_head_removed(entry):
     assert (out.inv_dt >= pd.Timestamp(note["first_settlement"])).all()
 
 
+def test_a_selected_head_is_caught_on_a_ledger_that_already_pays_late(entry):
+    """The blind spot Fulton County exposed on 19 October. Its base rate is 0.58, so a head that is
+    entirely late can be at most 1.7 times the rest's rate, and a rate-ratio rule of 2 could never
+    fire there. The rule compares odds, which do not saturate."""
+    f = _selection_frame(head_rate=0.92, n_head=300, body_rate=0.58)
+    _, note = entry.drop_payment_selected_head(f)
+    assert note["dropped"] is True, note
+    assert note["head_odds_ratio"] >= 3
+
+
 def test_an_invoice_ledger_keeps_its_first_months(entry):
     """An invoice-complete ledger also has invoices issued before its first settlement -- the
     first month's, paid weeks later. At an ordinary late rate they are not a selection and must

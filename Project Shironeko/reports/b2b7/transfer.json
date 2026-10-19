@@ -1,7 +1,7 @@
 {
   "what": "step 15: the 15 October feature-transfer finding, re-tested across four designs and three seeds",
   "why": "one ledger, one split and one seed went into the README and a commit message; phase A6 took back three conclusions that each rested on a single draw",
-  "generated": "2026-10-18",
+  "generated": "2026-10-19",
   "decision_rule": {
     "written": "2026-10-18, before any result in this file existed",
     "gap": "AUC of the transferable subset minus AUC of the published set, both calibrated",
@@ -9,7 +9,8 @@
     "R2_selection": "If design B's gap is less than half of design A's, the payment-selected head carries most of the effect, and the extrapolation explanation is withdrawn.",
     "R3_clean_transfer": "Across design C's year pairs: a gap above 0.05 in every pair means a transfer defect survives clean data; a gap below 0.02 in at least three of four means it does not; anything else is mixed and reported as such.",
     "R4_component": "Whichever ablation recovers at least 80 % of the gap names the features that carry it. If none does, the effect is not attributable to one group.",
-    "R5_generalisation": "A second real invoice-level ledger is required to generalise. None is held: IBM is demonstration data by the project's own manifest and is reported but not counted."
+    "R5_generalisation": "A second real invoice-level ledger is required to generalise. None is held: IBM is demonstration data by the project's own manifest and is reported but not counted.",
+    "R6_second_real_ledger": "Design E repeats the comparison on each municipal ledger with both selections removed, in consecutive invoice-year cohorts. A gap above 0.05 in any pair means a transfer defect exists after all and the withdrawal is revisited; a gap at or below 0.02 in every pair means the withdrawal generalises beyond Oklahoma."
   },
   "feature_sets": {
     "published": 23,
@@ -408,7 +409,585 @@
         0.0034
       ],
       "gap_interval_excludes_zero": false
-    }
+    },
+    "E": [
+      {
+        "design": "E",
+        "ledger": "Los Angeles, City Controller",
+        "real": true,
+        "cohorts": "2022->2023",
+        "head_removed": false,
+        "n_train": 120000,
+        "n_test": 120000,
+        "results": {
+          "published": {
+            "auc": 0.8056,
+            "auc_raw": 0.8087,
+            "ece": 0.0295,
+            "mean_predicted": 0.2389,
+            "base_rate": 0.2333,
+            "share_tied_at_top": 0.002
+          },
+          "minus_accumulating": {
+            "auc": 0.7386,
+            "auc_raw": 0.7403,
+            "ece": 0.0536,
+            "mean_predicted": 0.2658,
+            "base_rate": 0.2333,
+            "share_tied_at_top": 0.0002
+          },
+          "minus_cyclic": {
+            "auc": 0.7967,
+            "auc_raw": 0.8,
+            "ece": 0.0237,
+            "mean_predicted": 0.2417,
+            "base_rate": 0.2333,
+            "share_tied_at_top": 0.0024
+          },
+          "transferable": {
+            "auc": 0.7493,
+            "auc_raw": 0.752,
+            "ece": 0.0388,
+            "mean_predicted": 0.2533,
+            "base_rate": 0.2333,
+            "share_tied_at_top": 0.0009
+          }
+        },
+        "gap": -0.0563,
+        "recovered_by": {
+          "minus_accumulating": 1.19,
+          "minus_cyclic": 0.158
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Los Angeles, City Controller",
+        "real": true,
+        "cohorts": "2023->2024",
+        "head_removed": false,
+        "n_train": 120000,
+        "n_test": 109754,
+        "results": {
+          "published": {
+            "auc": 0.836,
+            "auc_raw": 0.8373,
+            "ece": 0.0314,
+            "mean_predicted": 0.2739,
+            "base_rate": 0.2427,
+            "share_tied_at_top": 0.001
+          },
+          "minus_accumulating": {
+            "auc": 0.8302,
+            "auc_raw": 0.8308,
+            "ece": 0.0374,
+            "mean_predicted": 0.28,
+            "base_rate": 0.2427,
+            "share_tied_at_top": 0.001
+          },
+          "minus_cyclic": {
+            "auc": 0.8293,
+            "auc_raw": 0.8299,
+            "ece": 0.0365,
+            "mean_predicted": 0.2791,
+            "base_rate": 0.2427,
+            "share_tied_at_top": 0.0073
+          },
+          "transferable": {
+            "auc": 0.8299,
+            "auc_raw": 0.8308,
+            "ece": 0.0384,
+            "mean_predicted": 0.281,
+            "base_rate": 0.2427,
+            "share_tied_at_top": 0.0031
+          }
+        },
+        "gap": -0.0061,
+        "recovered_by": {
+          "minus_accumulating": null,
+          "minus_cyclic": null
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Fulton County, Georgia",
+        "real": true,
+        "cohorts": "2022->2023",
+        "head_removed": true,
+        "n_train": 42152,
+        "n_test": 41232,
+        "results": {
+          "published": {
+            "auc": 0.8384,
+            "auc_raw": 0.8391,
+            "ece": 0.0857,
+            "mean_predicted": 0.5662,
+            "base_rate": 0.5983,
+            "share_tied_at_top": 0.0171
+          },
+          "minus_accumulating": {
+            "auc": 0.8253,
+            "auc_raw": 0.8284,
+            "ece": 0.0791,
+            "mean_predicted": 0.5856,
+            "base_rate": 0.5983,
+            "share_tied_at_top": 0.0087
+          },
+          "minus_cyclic": {
+            "auc": 0.8329,
+            "auc_raw": 0.836,
+            "ece": 0.0948,
+            "mean_predicted": 0.5445,
+            "base_rate": 0.5983,
+            "share_tied_at_top": 0.0005
+          },
+          "transferable": {
+            "auc": 0.8197,
+            "auc_raw": 0.823,
+            "ece": 0.0787,
+            "mean_predicted": 0.5397,
+            "base_rate": 0.5983,
+            "share_tied_at_top": 0.0019
+          }
+        },
+        "gap": -0.0187,
+        "recovered_by": {
+          "minus_accumulating": 0.701,
+          "minus_cyclic": 0.294
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Fulton County, Georgia",
+        "real": true,
+        "cohorts": "2023->2024",
+        "head_removed": true,
+        "n_train": 41232,
+        "n_test": 39896,
+        "results": {
+          "published": {
+            "auc": 0.863,
+            "auc_raw": 0.8645,
+            "ece": 0.0754,
+            "mean_predicted": 0.5429,
+            "base_rate": 0.6175,
+            "share_tied_at_top": 0.0013
+          },
+          "minus_accumulating": {
+            "auc": 0.851,
+            "auc_raw": 0.8516,
+            "ece": 0.0875,
+            "mean_predicted": 0.53,
+            "base_rate": 0.6175,
+            "share_tied_at_top": 0.002
+          },
+          "minus_cyclic": {
+            "auc": 0.853,
+            "auc_raw": 0.8549,
+            "ece": 0.0986,
+            "mean_predicted": 0.5193,
+            "base_rate": 0.6175,
+            "share_tied_at_top": 0.0028
+          },
+          "transferable": {
+            "auc": 0.8375,
+            "auc_raw": 0.8398,
+            "ece": 0.1287,
+            "mean_predicted": 0.4887,
+            "base_rate": 0.6175,
+            "share_tied_at_top": 0.0001
+          }
+        },
+        "gap": -0.0255,
+        "recovered_by": {
+          "minus_accumulating": 0.471,
+          "minus_cyclic": 0.392
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Fulton County, Georgia",
+        "real": true,
+        "cohorts": "2024->2025",
+        "head_removed": true,
+        "n_train": 39896,
+        "n_test": 44086,
+        "results": {
+          "published": {
+            "auc": 0.8907,
+            "auc_raw": 0.893,
+            "ece": 0.0397,
+            "mean_predicted": 0.557,
+            "base_rate": 0.5264,
+            "share_tied_at_top": 0.0063
+          },
+          "minus_accumulating": {
+            "auc": 0.8841,
+            "auc_raw": 0.8862,
+            "ece": 0.0492,
+            "mean_predicted": 0.5756,
+            "base_rate": 0.5264,
+            "share_tied_at_top": 0.0058
+          },
+          "minus_cyclic": {
+            "auc": 0.8835,
+            "auc_raw": 0.8847,
+            "ece": 0.0292,
+            "mean_predicted": 0.5379,
+            "base_rate": 0.5264,
+            "share_tied_at_top": 0.0355
+          },
+          "transferable": {
+            "auc": 0.8705,
+            "auc_raw": 0.8796,
+            "ece": 0.1199,
+            "mean_predicted": 0.4418,
+            "base_rate": 0.5264,
+            "share_tied_at_top": 0.0233
+          }
+        },
+        "gap": -0.0202,
+        "recovered_by": {
+          "minus_accumulating": 0.327,
+          "minus_cyclic": 0.356
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Fulton County, Georgia",
+        "real": true,
+        "cohorts": "2025->2026",
+        "head_removed": true,
+        "n_train": 44086,
+        "n_test": 9498,
+        "results": {
+          "published": {
+            "auc": 0.9142,
+            "auc_raw": 0.9161,
+            "ece": 0.0341,
+            "mean_predicted": 0.5993,
+            "base_rate": 0.6088,
+            "share_tied_at_top": 0.2816
+          },
+          "minus_accumulating": {
+            "auc": 0.9114,
+            "auc_raw": 0.9137,
+            "ece": 0.027,
+            "mean_predicted": 0.5973,
+            "base_rate": 0.6088,
+            "share_tied_at_top": 0.3787
+          },
+          "minus_cyclic": {
+            "auc": 0.9095,
+            "auc_raw": 0.9113,
+            "ece": 0.0453,
+            "mean_predicted": 0.5811,
+            "base_rate": 0.6088,
+            "share_tied_at_top": 0.3105
+          },
+          "transferable": {
+            "auc": 0.9083,
+            "auc_raw": 0.9103,
+            "ece": 0.0418,
+            "mean_predicted": 0.5785,
+            "base_rate": 0.6088,
+            "share_tied_at_top": 0.174
+          }
+        },
+        "gap": -0.0059,
+        "recovered_by": {
+          "minus_accumulating": null,
+          "minus_cyclic": null
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Baton Rouge City-Parish",
+        "real": true,
+        "cohorts": "2019->2020",
+        "head_removed": false,
+        "n_train": 78347,
+        "n_test": 66704,
+        "results": {
+          "published": {
+            "auc": 0.7345,
+            "auc_raw": 0.737,
+            "ece": 0.0218,
+            "mean_predicted": 0.221,
+            "base_rate": 0.2185,
+            "share_tied_at_top": 0.0014
+          },
+          "minus_accumulating": {
+            "auc": 0.7163,
+            "auc_raw": 0.7176,
+            "ece": 0.0236,
+            "mean_predicted": 0.2405,
+            "base_rate": 0.2185,
+            "share_tied_at_top": 0.0018
+          },
+          "minus_cyclic": {
+            "auc": 0.7399,
+            "auc_raw": 0.7408,
+            "ece": 0.0206,
+            "mean_predicted": 0.2326,
+            "base_rate": 0.2185,
+            "share_tied_at_top": 0.0028
+          },
+          "transferable": {
+            "auc": 0.7088,
+            "auc_raw": 0.7104,
+            "ece": 0.0244,
+            "mean_predicted": 0.241,
+            "base_rate": 0.2185,
+            "share_tied_at_top": 0.0013
+          }
+        },
+        "gap": -0.0257,
+        "recovered_by": {
+          "minus_accumulating": 0.708,
+          "minus_cyclic": -0.21
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Baton Rouge City-Parish",
+        "real": true,
+        "cohorts": "2020->2021",
+        "head_removed": false,
+        "n_train": 66704,
+        "n_test": 69485,
+        "results": {
+          "published": {
+            "auc": 0.7574,
+            "auc_raw": 0.7596,
+            "ece": 0.0234,
+            "mean_predicted": 0.1893,
+            "base_rate": 0.21,
+            "share_tied_at_top": 0.0009
+          },
+          "minus_accumulating": {
+            "auc": 0.7404,
+            "auc_raw": 0.7422,
+            "ece": 0.0172,
+            "mean_predicted": 0.2048,
+            "base_rate": 0.21,
+            "share_tied_at_top": 0.0008
+          },
+          "minus_cyclic": {
+            "auc": 0.7524,
+            "auc_raw": 0.7544,
+            "ece": 0.0316,
+            "mean_predicted": 0.1797,
+            "base_rate": 0.21,
+            "share_tied_at_top": 0.0
+          },
+          "transferable": {
+            "auc": 0.7522,
+            "auc_raw": 0.7542,
+            "ece": 0.0283,
+            "mean_predicted": 0.1959,
+            "base_rate": 0.21,
+            "share_tied_at_top": 0.0166
+          }
+        },
+        "gap": -0.0052,
+        "recovered_by": {
+          "minus_accumulating": null,
+          "minus_cyclic": null
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Baton Rouge City-Parish",
+        "real": true,
+        "cohorts": "2021->2022",
+        "head_removed": false,
+        "n_train": 69485,
+        "n_test": 71376,
+        "results": {
+          "published": {
+            "auc": 0.7966,
+            "auc_raw": 0.7992,
+            "ece": 0.0235,
+            "mean_predicted": 0.2063,
+            "base_rate": 0.1844,
+            "share_tied_at_top": 0.0019
+          },
+          "minus_accumulating": {
+            "auc": 0.794,
+            "auc_raw": 0.7956,
+            "ece": 0.038,
+            "mean_predicted": 0.2222,
+            "base_rate": 0.1844,
+            "share_tied_at_top": 0.0025
+          },
+          "minus_cyclic": {
+            "auc": 0.7909,
+            "auc_raw": 0.7929,
+            "ece": 0.0222,
+            "mean_predicted": 0.2014,
+            "base_rate": 0.1844,
+            "share_tied_at_top": 0.0046
+          },
+          "transferable": {
+            "auc": 0.7852,
+            "auc_raw": 0.7869,
+            "ece": 0.0264,
+            "mean_predicted": 0.2107,
+            "base_rate": 0.1844,
+            "share_tied_at_top": 0.0008
+          }
+        },
+        "gap": -0.0114,
+        "recovered_by": {
+          "minus_accumulating": 0.228,
+          "minus_cyclic": 0.5
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Baton Rouge City-Parish",
+        "real": true,
+        "cohorts": "2022->2023",
+        "head_removed": false,
+        "n_train": 71376,
+        "n_test": 70280,
+        "results": {
+          "published": {
+            "auc": 0.8056,
+            "auc_raw": 0.8073,
+            "ece": 0.0161,
+            "mean_predicted": 0.1807,
+            "base_rate": 0.1716,
+            "share_tied_at_top": 0.0002
+          },
+          "minus_accumulating": {
+            "auc": 0.7967,
+            "auc_raw": 0.8002,
+            "ece": 0.0088,
+            "mean_predicted": 0.1736,
+            "base_rate": 0.1716,
+            "share_tied_at_top": 0.0
+          },
+          "minus_cyclic": {
+            "auc": 0.8019,
+            "auc_raw": 0.8034,
+            "ece": 0.0249,
+            "mean_predicted": 0.1926,
+            "base_rate": 0.1716,
+            "share_tied_at_top": 0.0001
+          },
+          "transferable": {
+            "auc": 0.797,
+            "auc_raw": 0.7982,
+            "ece": 0.029,
+            "mean_predicted": 0.1998,
+            "base_rate": 0.1716,
+            "share_tied_at_top": 0.0004
+          }
+        },
+        "gap": -0.0086,
+        "recovered_by": {
+          "minus_accumulating": null,
+          "minus_cyclic": null
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Baton Rouge City-Parish",
+        "real": true,
+        "cohorts": "2023->2024",
+        "head_removed": false,
+        "n_train": 70280,
+        "n_test": 76937,
+        "results": {
+          "published": {
+            "auc": 0.8003,
+            "auc_raw": 0.8026,
+            "ece": 0.0216,
+            "mean_predicted": 0.1823,
+            "base_rate": 0.1788,
+            "share_tied_at_top": 0.0004
+          },
+          "minus_accumulating": {
+            "auc": 0.7982,
+            "auc_raw": 0.8003,
+            "ece": 0.0183,
+            "mean_predicted": 0.181,
+            "base_rate": 0.1788,
+            "share_tied_at_top": 0.0003
+          },
+          "minus_cyclic": {
+            "auc": 0.7964,
+            "auc_raw": 0.7982,
+            "ece": 0.0209,
+            "mean_predicted": 0.1797,
+            "base_rate": 0.1788,
+            "share_tied_at_top": 0.0001
+          },
+          "transferable": {
+            "auc": 0.7901,
+            "auc_raw": 0.7916,
+            "ece": 0.0165,
+            "mean_predicted": 0.1769,
+            "base_rate": 0.1788,
+            "share_tied_at_top": 0.0004
+          }
+        },
+        "gap": -0.0102,
+        "recovered_by": {
+          "minus_accumulating": 0.206,
+          "minus_cyclic": 0.382
+        }
+      },
+      {
+        "design": "E",
+        "ledger": "Baton Rouge City-Parish",
+        "real": true,
+        "cohorts": "2024->2025",
+        "head_removed": false,
+        "n_train": 76937,
+        "n_test": 35740,
+        "results": {
+          "published": {
+            "auc": 0.8042,
+            "auc_raw": 0.8066,
+            "ece": 0.0263,
+            "mean_predicted": 0.2006,
+            "base_rate": 0.1872,
+            "share_tied_at_top": 0.0235
+          },
+          "minus_accumulating": {
+            "auc": 0.8093,
+            "auc_raw": 0.81,
+            "ece": 0.036,
+            "mean_predicted": 0.2121,
+            "base_rate": 0.1872,
+            "share_tied_at_top": 0.0252
+          },
+          "minus_cyclic": {
+            "auc": 0.7995,
+            "auc_raw": 0.8014,
+            "ece": 0.0231,
+            "mean_predicted": 0.2031,
+            "base_rate": 0.1872,
+            "share_tied_at_top": 0.0064
+          },
+          "transferable": {
+            "auc": 0.8067,
+            "auc_raw": 0.8078,
+            "ece": 0.0343,
+            "mean_predicted": 0.2183,
+            "base_rate": 0.1872,
+            "share_tied_at_top": 0.0
+          }
+        },
+        "gap": 0.0025,
+        "recovered_by": {
+          "minus_accumulating": null,
+          "minus_cyclic": null
+        }
+      }
+    ]
   },
   "draws": [
     {
@@ -449,6 +1028,78 @@
       "ledger": "IBM accounts-receivable sample",
       "real": false,
       "design": "D"
+    },
+    {
+      "ledger": "Los Angeles, City Controller",
+      "real": true,
+      "design": "E",
+      "cohorts": "2022->2023"
+    },
+    {
+      "ledger": "Los Angeles, City Controller",
+      "real": true,
+      "design": "E",
+      "cohorts": "2023->2024"
+    },
+    {
+      "ledger": "Fulton County, Georgia",
+      "real": true,
+      "design": "E",
+      "cohorts": "2022->2023"
+    },
+    {
+      "ledger": "Fulton County, Georgia",
+      "real": true,
+      "design": "E",
+      "cohorts": "2023->2024"
+    },
+    {
+      "ledger": "Fulton County, Georgia",
+      "real": true,
+      "design": "E",
+      "cohorts": "2024->2025"
+    },
+    {
+      "ledger": "Fulton County, Georgia",
+      "real": true,
+      "design": "E",
+      "cohorts": "2025->2026"
+    },
+    {
+      "ledger": "Baton Rouge City-Parish",
+      "real": true,
+      "design": "E",
+      "cohorts": "2019->2020"
+    },
+    {
+      "ledger": "Baton Rouge City-Parish",
+      "real": true,
+      "design": "E",
+      "cohorts": "2020->2021"
+    },
+    {
+      "ledger": "Baton Rouge City-Parish",
+      "real": true,
+      "design": "E",
+      "cohorts": "2021->2022"
+    },
+    {
+      "ledger": "Baton Rouge City-Parish",
+      "real": true,
+      "design": "E",
+      "cohorts": "2022->2023"
+    },
+    {
+      "ledger": "Baton Rouge City-Parish",
+      "real": true,
+      "design": "E",
+      "cohorts": "2023->2024"
+    },
+    {
+      "ledger": "Baton Rouge City-Parish",
+      "real": true,
+      "design": "E",
+      "cohorts": "2024->2025"
     }
   ],
   "spread": {
@@ -483,15 +1134,17 @@
         "FY2018->FY2019": {},
         "FY2019->FY2020": {},
         "FY2020->FY2021": {}
-      }
+      },
+      "R6_second_real_ledger": "the withdrawal generalises"
     },
     "lines": [
       "R1: the published number reproduces -- design A's gap is +0.264, +0.263, +0.265 across seeds 42, 7, 2026.",
       "R2: removing the payment-selected head moves the gap from +0.264 to -0.009 on an identical test set, so the head carries most of the effect and the extrapolation explanation is withdrawn.",
       "R3: on the five-year series in invoice-year cohorts with both selections removed, the gap is FY2017->FY2018 -0.023, FY2018->FY2019 -0.011, FY2019->FY2020 -0.013, FY2020->FY2021 -0.010 -- no transfer defect on clean data.",
       "R4: on design A, removing the four accumulating features recovers -1% of the gap and removing the three cyclic ones recovers 102%. The cyclic features carry it -- the ones the 15 October explanation said could not extrapolate -- so the stated mechanism was backwards: month and the December-January flag learned where an invoice sat in a payment-selected file.",
-      "R5: no second real invoice-level ledger is held, so nothing here generalises beyond one state government's payments. IBM's demonstration sample gives -0.007 with a 95 % interval of [-0.021, +0.003], reported and not counted."
+      "R5: no second real invoice-level ledger is held, so nothing here generalises beyond one state government's payments. IBM's demonstration sample gives -0.007 with a 95 % interval of [-0.021, +0.003], reported and not counted.",
+      "R6: on the municipal ledgers, both selections removed, the gap is Los Angeles, City Controller 2022->2023 -0.056, Los Angeles, City Controller 2023->2024 -0.006, Fulton County, Georgia 2022->2023 -0.019, Fulton County, Georgia 2023->2024 -0.025, Fulton County, Georgia 2024->2025 -0.020, Fulton County, Georgia 2025->2026 -0.006, Baton Rouge City-Parish 2019->2020 -0.026, Baton Rouge City-Parish 2020->2021 -0.005, Baton Rouge City-Parish 2021->2022 -0.011, Baton Rouge City-Parish 2022->2023 -0.009, Baton Rouge City-Parish 2023->2024 -0.010, Baton Rouge City-Parish 2024->2025 +0.003 -- the withdrawal generalises."
     ]
   },
-  "runtime_s": 245.2
+  "runtime_s": 740.2
 }

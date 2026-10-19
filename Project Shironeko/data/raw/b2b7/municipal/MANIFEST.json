@@ -1,0 +1,83 @@
+{
+  "datasets": {
+    "la": {
+      "name": "Checkbook L.A. -- City of Los Angeles, Office of the Controller",
+      "domain": "controllerdata.lacity.org",
+      "id": "pggv-e4fn",
+      "licence": "CC BY 4.0",
+      "landing": "https://controllerdata.lacity.org/d/pggv-e4fn",
+      "fields": {
+        "inv_date": "Invoice Receipt Date",
+        "invoice_due_date": "Invoice due date -- a real term in FMS and Harbor ERP, a system default (receipt + 1 day) for 82 % of LADWP invoices",
+        "transaction_date": "Transaction Date -- behaves as the payment date on PAID rows"
+      },
+      "query": {
+        "select": "vendor_id, inv_num, data_source, min(inv_date) as inv_dt, max(invoice_due_date) as due_dt, max(transaction_date) as pay_dt, sum(dollar_amount) as amt, count(*) as lines",
+        "where": "payment_status='PAID' AND inv_date >= '2022-07-01' AND inv_date < '2024-07-01'",
+        "group": "vendor_id, inv_num, data_source"
+      },
+      "file": "la_invoices.csv",
+      "rows": 508206,
+      "bytes": 52980689,
+      "bytes_transferred": 60310326,
+      "pages": 11,
+      "sha256": "5ed06b4419f5209288a211ca6c0636151ec6802fd11bf70c42d05912ff0c3d10",
+      "fetched": "2026-10-19",
+      "seconds": 360.9,
+      "grain": "one row per invoice, grouped on the server"
+    },
+    "fulton": {
+      "name": "Vendor Payments -- Fulton County Government, Georgia",
+      "domain": "data.fultoncountyga.gov",
+      "id": "mxhc-krcg",
+      "licence": "CC BY 4.0",
+      "landing": "https://data.fultoncountyga.gov/d/mxhc-krcg",
+      "fields": {
+        "vendor_invoice_date": "The date the invoice was received from the vendor",
+        "disb_date": "The date on which the payment was made",
+        "vendor_code": "An internally generated code uniquely identifying each vendor"
+      },
+      "query": {
+        "select": "vendor_code, vendor_invoice_no, min(vendor_invoice_date) as inv_dt, max(disb_date) as pay_dt, sum(amount) as amt, count(*) as lines",
+        "where": "vendor_invoice_date >= '2019-01-01' AND vendor_invoice_date < '2026-07-01'",
+        "group": "vendor_code, vendor_invoice_no"
+      },
+      "file": "fulton_invoices.csv",
+      "rows": 195898,
+      "bytes": 16767489,
+      "bytes_transferred": 18922504,
+      "pages": 4,
+      "sha256": "4d265d389885cf1c2cb8395ab45381ddbfc9b98fc3d2a3f459ac43cd05e4acd9",
+      "fetched": "2026-10-19",
+      "seconds": 71.4,
+      "grain": "one row per invoice, grouped on the server"
+    },
+    "br": {
+      "name": "Open Checkbook BR -- City of Baton Rouge / Parish of East Baton Rouge",
+      "domain": "data.brla.gov",
+      "id": "7qhq-wwsg",
+      "licence": "Public Domain",
+      "landing": "https://data.brla.gov/d/7qhq-wwsg",
+      "fields": {
+        "invoice_date": "The date the invoice was issued to the City-Parish for processing and payment",
+        "check_date": "The date the check was issued to the vendor",
+        "vendor_name": "The name of the vendor paid -- no vendor identifier is published"
+      },
+      "query": {
+        "select": "vendor_name, vendor_zip, invoice_number, min(invoice_date) as inv_dt, max(check_date) as pay_dt, sum(line_item_amount) as amt, count(*) as lines",
+        "where": "check_date IS NOT NULL AND invoice_date >= '2019-01-01' AND invoice_date < '2025-07-01'",
+        "group": "vendor_name, vendor_zip, invoice_number"
+      },
+      "file": "br_invoices.csv",
+      "rows": 472954,
+      "bytes": 47440395,
+      "bytes_transferred": 53485921,
+      "pages": 10,
+      "sha256": "0320faf43e16195ae13e82ebb2b994b5347b73f29f04f2eb63d0c0f7d65056fa",
+      "fetched": "2026-10-19",
+      "seconds": 435.3,
+      "grain": "one row per invoice, grouped on the server"
+    }
+  },
+  "generated": "2026-10-19"
+}

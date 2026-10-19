@@ -194,6 +194,34 @@ def claim_register() -> list[dict[str, Any]]:
             "Step 6, finished 6 October. Publishable as a protocol with its power analysis, and "
             "more useful to a reader than a result would have been from the trial as first drawn.",
         ),
+        # ---------------------------------------------------------------- added 19 October
+        # Feasibility 02 found three more real invoice ledgers. Each claim below cites the weakest
+        # ledger's figure, so the claim is as strong as its worst case rather than its best.
+        (
+            "C-12",
+            "Payers persist at invoice level in every real ledger tested, not only Oklahoma's.",
+            "feasibility2.json: what_changes.headline.persistence_min",
+            "public_government",
+            "The premise had invoice-level evidence from one state government. It now has it from a "
+            "city, a county and a city-parish too, each by the same rule; the figure is the weakest.",
+        ),
+        (
+            "C-13",
+            "The work list finds more late invoices than sorting by size on every real ledger tested.",
+            "feasibility2.json: what_changes.headline.auc_min",
+            "public_government",
+            "Four public payers of different kinds. On some, sorting by size points the wrong way, "
+            "because those payers settle their large invoices first.",
+        ),
+        (
+            "C-14",
+            "On Los Angeles, where agreed terms are known, the 30-day convention overstates lateness several-fold.",
+            "feasibility2.json: what_changes.headline.terms_overstatement",
+            "public_government",
+            "The first lateness in the project measured against terms someone agreed. It shows the "
+            "convention every Oklahoma figure uses can be badly wrong; how wrong it is for Oklahoma "
+            "depends on Oklahoma's real terms, which are not published.",
+        ),
     ]
     out = []
     for ref, claim, source, cls, note in rows:

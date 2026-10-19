@@ -331,6 +331,14 @@ EVENTS = [
         "outcome": "Nothing in it is typed. Figures come from the registers, step status from shironeko.progress, and the report index reads each document's own title and subtitle out of the built file, so a report renamed or rewritten cannot leave a stale description behind. The owner chose to defer step 17: the project will be copied to an external drive later, and b2b7_retention.py --copy-to on that drive records and verifies the copy.",
         "evidence": "Summary 02",
     },
+    {
+        "date": "2026-10-19",
+        "kind": "data",
+        "title": "Three more real invoice ledgers, found by checking the portals the audit had written off",
+        "what": "Asked to spot-check two of the government portals the data audit listed as low-prospect, the two confirmed it -- Delaware publishes a check date only, Vermont a quarter-ending date only -- and the same search of publishers' metadata found three that publish both an invoice date and a payment date: the City of Los Angeles, Fulton County in Georgia, and Baton Rouge. Feasibility 02 fetched 1,177,058 invoices from them, grouped to invoices on the publishers' servers and bounded to mature windows, and tested each against rules fixed before the data was read.",
+        "outcome": "All three are feasible as second real invoice-level ledgers, which is what step 15's last clause had been waiting on a partner for. The premise holds on each by the same rule Oklahoma passes, and the work list beats sorting by size on each -- which on two of them points the wrong way. Los Angeles carries agreed due dates in two of its three systems, the first lateness in the project measured against terms anyone agreed, and there the 30-day convention behind every Oklahoma figure overstates lateness several-fold. Two things were wrong on the way: the third Los Angeles system's due dates are a receipt-plus-one-day default, which reading the column name would have counted as terms; and the selection rule written in step 15 could not fire on a ledger that already pays late, which Fulton County exposed on first contact. Our own Oklahoma files turned out to hold a spend category the loader never read, with a 56-point spread in lateness between categories.",
+        "evidence": "Feasibility 02; feasibility2.json; municipal MANIFEST.json",
+    },
 ]
 
 

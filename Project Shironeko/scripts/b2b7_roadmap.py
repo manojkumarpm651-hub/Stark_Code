@@ -403,13 +403,23 @@ DATA_CANDIDATES = [
     },
     {
         "source": "Other government 'checkbook' portals (Houston, Iowa, New York, Delaware, Milwaukee, Vermont)",
-        "status": "UNVERIFIED, LOW PROSPECT",
+        "status": "TWO VERIFIED UNUSABLE, FOUR UNCHECKED",
         "licence": "various open",
         "grain": "payment",
-        "checked": "Several exist with downloadable CSV. None was confirmed to publish an invoice date; the one that could be checked in detail, San Francisco, publishes no dates at all.",
-        "would_answer": "A second real invoice-level jurisdiction, if any of them carries an invoice date.",
-        "caveat": "A payment date alone cannot measure lateness. An invoice date is the rare field, and Oklahoma's having one is the reason it is this project's only large real invoice-level source.",
-        "recommendation": "Spot-check two before investing. Do not plan around them.",
+        "checked": "Spot-checked on 19 October 2026 against the publishers' own metadata. Delaware's state checkbook publishes a check date only; Vermont's vendor payments a quarter-ending date only. Neither can measure lateness. Houston, Iowa, New York and Milwaukee were not checked, because the same search found better.",
+        "would_answer": "Nothing, for the two checked.",
+        "caveat": "The audit's 'low prospect' was right about these two and wrong about the category: the search that confirmed it found three that work.",
+        "recommendation": "Reject Delaware and Vermont. See the municipal checkbooks below.",
+    },
+    {
+        "source": "Municipal checkbooks with invoice and payment dates (Los Angeles, Fulton County GA, Baton Rouge)",
+        "status": "VERIFIED AVAILABLE",
+        "licence": "CC BY 4.0 (Los Angeles, Fulton County); Public Domain (Baton Rouge)",
+        "grain": "invoice line, grouped to invoice on the publisher's server",
+        "checked": "19 October 2026, by the publishers' field definitions and by Feasibility 02 on 1,177,058 invoices: an invoice date and a payment date on every source, a stable vendor code in Los Angeles and Fulton County, a vendor name only in Baton Rouge, and agreed due dates in two of Los Angeles's three systems.",
+        "would_answer": "A second, third and fourth real invoice-level ledger -- what step 15's last clause was waiting on a partner for -- and, in Los Angeles, the first lateness measured against agreed terms.",
+        "caveat": "All three are government payers, so they widen the evidence across public payers and close nothing about commercial trade credit (F-6). All three are payment records and carry the selection Oklahoma's do. LADWP's due dates are a system default and are not terms.",
+        "recommendation": "Use. Feasibility 02 is the study; the full Los Angeles archive is a separate decision.",
     },
     {
         "source": "Swedish payment-time reporting (Bolagsverket)",
@@ -446,8 +456,8 @@ PARTNER_FIELDS = [
     ),
     (
         "agreed payment terms per customer and per invoice",
-        "MISSING everywhere",
-        "Terms are the strongest lever found in both registers, and Oklahoma does not publish them.",
+        "Los Angeles only (FMS and Harbor ERP due dates; a government payer's terms)",
+        "Terms are the strongest lever found in both registers, and Oklahoma does not publish them. Corrected 19 October: Feasibility 02 found agreed due dates in two of Los Angeles's three systems.",
     ),
     (
         "dispute raised, dispute reason, dispute resolved date",
@@ -466,8 +476,8 @@ PARTNER_FIELDS = [
     ),
     (
         "purchase order present, goods-receipt date, invoice-approval date",
-        "MISSING everywhere",
-        "Separates the payer's deliberate delay from the buyer's own approval backlog, which Behaviour 01 could not distinguish.",
+        "partial: a purchase-order number in Oklahoma; approval and receipt dates missing everywhere",
+        "Separates the payer's deliberate delay from the buyer's own approval backlog, which Behaviour 01 could not distinguish. Corrected 19 October: Oklahoma's raw files carry a PO_ID the loader never read, on about a third of invoices. The two dates that would make the split are still missing everywhere.",
     ),
     (
         "customer size, sector, relationship start date",
