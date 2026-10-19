@@ -128,7 +128,8 @@ Dependencies\.venv\Scripts\python.exe -m pip install -e "Project Shironeko"
 Dependencies\.venv\Scripts\python.exe -m pytest -q tests                      # environment guardrails
 cd "Project Shironeko"; ..\Dependencies\.venv\Scripts\python.exe -m pytest -q # project tests (28)
 
-# the whole analysis pipeline, in order, fail-fast (~3 min once the data is present)
+# the whole analysis pipeline, in order, fail-fast (over half an hour with the data present;
+# the five-year drift study and the cost model are the slowest stages)
 ..\Dependencies\.venv\Scripts\python.exe scripts\b2b7_pipeline.py --docs
 ```
 
@@ -254,3 +255,23 @@ having one is why it is the project's only large real invoice-level source.
 - Documents are built from JSON; edit the generator, not the `.docx`.
 - Raw data never enters git; the manifest does.
 - Commits and pushes happen only when the owner asks.
+- Data flows one way, `raw → interim → processed`. Only `raw/` is precious, and it is never
+  overwritten; everything downstream is rebuilt by code, so a corrupted intermediate is never a
+  crisis and no transformation lives only in a notebook cell someone ran once.
+- Status is measured, not typed: `shironeko.progress` reads it from the repository.
+
+### Adding a dataset
+
+1. Fetch it into `data/raw/b2b7/<source>/` with a script, and record it in that folder's
+   `MANIFEST.json` with its licence, grain, row count and SHA-256.
+2. Check how it was *selected*. A file of payments made contains old invoices only because they
+   were paid late; the evaluator's `drop_payment_selected_head` catches that before any time split.
+3. Give it a `pandera` schema with cross-field checks, or map it onto the generic ledger schema
+   through `ledger_adapter`.
+4. Validate **before** caching, and record what was dropped and why.
+5. Write its measurements to a JSON in `reports/b2b7/` from a pipeline stage, with any decision
+   rule fixed in code before the data is analysed, and build documents from that JSON.
+
+The project's worst data defects were all of this kind and all invisible downstream: a frame
+cached before validation, 31 % of a ledger sharing one payer key, and a payment-selected file
+evaluated as an invoice ledger -- the last of which cost a published finding.

@@ -3,29 +3,29 @@
   "why": "Timeline 01 records what happened; this records what exists. The audit is the point: a report nothing reads, a generator whose source has been renamed, a document that can no longer be regenerated -- none of it fails a test, because each file is individually valid.",
   "generated": "2026-10-19",
   "counts": {
-    "tracked_materials": 184,
-    "folders": 25,
-    "bytes_tracked": 8005601,
+    "tracked_materials": 190,
+    "folders": 26,
+    "bytes_tracked": 8132692,
     "days_the_repository_grew": 12,
     "first_day": "2026-09-17",
     "last_day": "2026-10-19",
     "by_kind": {
-      "script": 30,
-      "report": 23,
-      "test": 20,
+      "script": 32,
+      "report": 24,
+      "test": 21,
+      "document": 20,
+      "document generator": 20,
       "module": 20,
-      "document generator": 19,
-      "document": 19,
       "figure": 15,
       "evidence": 12,
+      "manifest": 8,
       "environment": 8,
-      "manifest": 7,
-      "prose": 4,
       "other": 4,
+      "prose": 3,
       "fixture": 2,
       "ci": 1
     },
-    "findings": 1,
+    "findings": 0,
     "checks": 10
   },
   "untracked_by_design": {
@@ -36,13 +36,13 @@
   "sequence": [
     {
       "date": "2026-09-17",
-      "materials_added": 27,
+      "materials_added": 26,
       "by_kind": {
         "environment": 8,
         "module": 5,
         "other": 4,
-        "prose": 4,
         "manifest": 3,
+        "prose": 3,
         "test": 3
       },
       "notable": [
@@ -242,13 +242,19 @@
     },
     {
       "date": "2026-10-19",
-      "materials_added": 2,
+      "materials_added": 9,
       "by_kind": {
-        "document": 1,
-        "document generator": 1
+        "document": 2,
+        "document generator": 2,
+        "script": 2,
+        "manifest": 1,
+        "report": 1,
+        "test": 1
       },
       "notable": [
-        "Summary-02-Everything-in-One-Place.docx"
+        "Feasibility-02-Three-Municipal-Ledgers.docx",
+        "Summary-02-Everything-in-One-Place.docx",
+        "feasibility2.json"
       ]
     }
   ],
@@ -256,7 +262,7 @@
     {
       "folder": ".",
       "tracked_files": 5,
-      "bytes": 32234,
+      "bytes": 33707,
       "first_seen": "2026-09-17",
       "what_it_holds": "the repository root: the README that is the project's front page, the language pin and the tool configuration"
     },
@@ -276,10 +282,10 @@
     },
     {
       "folder": "Project Shironeko",
-      "tracked_files": 2,
-      "bytes": 10312,
+      "tracked_files": 1,
+      "bytes": 521,
       "first_seen": "2026-09-17",
-      "what_it_holds": "the project's own README and packaging"
+      "what_it_holds": "the project's packaging; the README at the repository root is its front page"
     },
     {
       "folder": "Project Shironeko/data/external",
@@ -310,6 +316,13 @@
       "what_it_holds": "manifests only. The raw data is 990 MB and never enters git"
     },
     {
+      "folder": "Project Shironeko/data/raw/b2b7/municipal",
+      "tracked_files": 1,
+      "bytes": 3824,
+      "first_seen": "2026-10-19",
+      "what_it_holds": ""
+    },
+    {
       "folder": "Project Shironeko/data/raw/b2b7/us_ap_series",
       "tracked_files": 2,
       "bytes": 35495,
@@ -318,8 +331,8 @@
     },
     {
       "folder": "Project Shironeko/docs",
-      "tracked_files": 38,
-      "bytes": 3476279,
+      "tracked_files": 40,
+      "bytes": 3535401,
       "first_seen": "2026-09-20",
       "what_it_holds": "sixteen documents and the generator for each, so a correction is a re-run rather than an edit"
     },
@@ -353,8 +366,8 @@
     },
     {
       "folder": "Project Shironeko/reports/b2b7",
-      "tracked_files": 23,
-      "bytes": 716207,
+      "tracked_files": 24,
+      "bytes": 747545,
       "first_seen": "2026-09-20",
       "what_it_holds": "the JSON every document is built from: the measurements, the registers and the gates"
     },
@@ -367,8 +380,8 @@
     },
     {
       "folder": "Project Shironeko/scripts",
-      "tracked_files": 30,
-      "bytes": 652207,
+      "tracked_files": 32,
+      "bytes": 686799,
       "first_seen": "2026-09-20",
       "what_it_holds": "one script per report, plus the pipeline that runs them in dependency order"
     },
@@ -409,8 +422,8 @@
     },
     {
       "folder": "Project Shironeko/tests",
-      "tracked_files": 19,
-      "bytes": 108916,
+      "tracked_files": 20,
+      "bytes": 115449,
       "first_seen": "2026-09-17",
       "what_it_holds": "leakage property tests, data contracts, the real-data fixture, the registers' own contracts"
     },
@@ -497,17 +510,9 @@
     {
       "ref": "A-9",
       "what": "nothing exists that is neither tracked nor ignored",
-      "verdict": "FINDING",
-      "offenders": [
-        "Project Shironeko/data/raw/b2b7/municipal/MANIFEST.json",
-        "Project Shironeko/docs/Feasibility-02-Three-Municipal-Ledgers.docx",
-        "Project Shironeko/docs/build_feasibility_02.py",
-        "Project Shironeko/reports/b2b7/feasibility2.json",
-        "Project Shironeko/scripts/b2b7_feasibility2.py",
-        "Project Shironeko/scripts/fs2_acquire.py",
-        "Project Shironeko/tests/test_feasibility2.py"
-      ],
-      "n_offenders": 7,
+      "verdict": "PASS",
+      "offenders": [],
+      "n_offenders": 0,
       "note": "a file left out of a commit and not covered by .gitignore looks present to whoever wrote it and absent to everyone else. Expect findings here mid-session; the check is for what survives to a commit"
     },
     {
@@ -679,8 +684,8 @@
       "kind": "other",
       "bytes": 1717,
       "first_seen": "2026-09-17",
-      "last_changed": "2026-10-03",
-      "commits": 5
+      "last_changed": "2026-10-19",
+      "commits": 6
     },
     {
       "path": ".python-version",
@@ -701,15 +706,6 @@
       "commits": 1
     },
     {
-      "path": "Project Shironeko/README.md",
-      "folder": "Project Shironeko",
-      "kind": "prose",
-      "bytes": 9791,
-      "first_seen": "2026-09-17",
-      "last_changed": "2026-10-03",
-      "commits": 9
-    },
-    {
       "path": "Project Shironeko/pyproject.toml",
       "folder": "Project Shironeko",
       "kind": "prose",
@@ -722,10 +718,10 @@
       "path": "README.md",
       "folder": ".",
       "kind": "prose",
-      "bytes": 29231,
+      "bytes": 30704,
       "first_seen": "2026-09-17",
       "last_changed": "2026-10-19",
-      "commits": 21
+      "commits": 22
     },
     {
       "path": "pyproject.toml",
@@ -779,7 +775,7 @@
       "bytes": 65264,
       "first_seen": "2026-09-20",
       "last_changed": "2026-10-19",
-      "commits": 5
+      "commits": 6
     },
     {
       "path": "Project Shironeko/docs/Audit-01-Data-Issues-and-Loopholes.docx",
@@ -788,7 +784,7 @@
       "bytes": 171959,
       "first_seen": "2026-09-20",
       "last_changed": "2026-10-19",
-      "commits": 6
+      "commits": 7
     },
     {
       "path": "Project Shironeko/docs/Behaviour-01-Payer-Psychology-Matrix.docx",
@@ -797,7 +793,7 @@
       "bytes": 380314,
       "first_seen": "2026-09-20",
       "last_changed": "2026-10-19",
-      "commits": 7
+      "commits": 8
     },
     {
       "path": "Project Shironeko/docs/Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
@@ -806,7 +802,7 @@
       "bytes": 64033,
       "first_seen": "2026-09-20",
       "last_changed": "2026-10-19",
-      "commits": 5
+      "commits": 6
     },
     {
       "path": "Project Shironeko/docs/Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
@@ -815,7 +811,7 @@
       "bytes": 465287,
       "first_seen": "2026-09-20",
       "last_changed": "2026-10-19",
-      "commits": 8
+      "commits": 9
     },
     {
       "path": "Project Shironeko/docs/Summary-01-Project-Record-in-Plain-Terms.docx",
@@ -824,7 +820,7 @@
       "bytes": 330261,
       "first_seen": "2026-09-20",
       "last_changed": "2026-10-19",
-      "commits": 6
+      "commits": 7
     },
     {
       "path": "Project Shironeko/docs/build_analysis_01.py",
@@ -1238,7 +1234,7 @@
       "bytes": 7265,
       "first_seen": "2026-09-20",
       "last_changed": "2026-10-19",
-      "commits": 19
+      "commits": 20
     },
     {
       "path": "Project Shironeko/scripts/solution_run.py",
@@ -1265,7 +1261,7 @@
       "bytes": 2107,
       "first_seen": "2026-09-20",
       "last_changed": "2026-10-19",
-      "commits": 14
+      "commits": 15
     },
     {
       "path": "Project Shironeko/tests/test_leakage.py",
@@ -1301,7 +1297,7 @@
       "bytes": 275198,
       "first_seen": "2026-10-02",
       "last_changed": "2026-10-19",
-      "commits": 9
+      "commits": 10
     },
     {
       "path": "Project Shironeko/docs/Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
@@ -1310,7 +1306,7 @@
       "bytes": 59201,
       "first_seen": "2026-10-02",
       "last_changed": "2026-10-19",
-      "commits": 15
+      "commits": 16
     },
     {
       "path": "Project Shironeko/docs/Roadmap-02-Execution-Plan.docx",
@@ -1319,7 +1315,7 @@
       "bytes": 47626,
       "first_seen": "2026-10-02",
       "last_changed": "2026-10-19",
-      "commits": 13
+      "commits": 14
     },
     {
       "path": "Project Shironeko/docs/Timeline-01-What-Happened-When.docx",
@@ -1328,7 +1324,7 @@
       "bytes": 57852,
       "first_seen": "2026-10-02",
       "last_changed": "2026-10-19",
-      "commits": 14
+      "commits": 15
     },
     {
       "path": "Project Shironeko/docs/build_audit_02.py",
@@ -1494,8 +1490,8 @@
       "kind": "report",
       "bytes": 18155,
       "first_seen": "2026-10-02",
-      "last_changed": "2026-10-18",
-      "commits": 11,
+      "last_changed": "2026-10-19",
+      "commits": 12,
       "generated": "2026-10-19",
       "produced_by": [
         "Project Shironeko/scripts/b2b7_plan.py"
@@ -1515,7 +1511,7 @@
       "bytes": 56317,
       "first_seen": "2026-10-02",
       "last_changed": "2026-10-19",
-      "commits": 14,
+      "commits": 15,
       "generated": "2026-10-19",
       "produced_by": [
         "Project Shironeko/scripts/b2b7_roadmap.py"
@@ -1538,7 +1534,7 @@
       "bytes": 44620,
       "first_seen": "2026-10-02",
       "last_changed": "2026-10-19",
-      "commits": 14,
+      "commits": 15,
       "generated": "2026-10-19",
       "produced_by": [
         "Project Shironeko/scripts/b2b7_timeline.py"
@@ -1595,8 +1591,8 @@
       "kind": "script",
       "bytes": 43467,
       "first_seen": "2026-10-02",
-      "last_changed": "2026-10-17",
-      "commits": 5
+      "last_changed": "2026-10-19",
+      "commits": 6
     },
     {
       "path": "Project Shironeko/scripts/b2b7_timeline.py",
@@ -1605,7 +1601,7 @@
       "bytes": 43411,
       "first_seen": "2026-10-02",
       "last_changed": "2026-10-19",
-      "commits": 12
+      "commits": 13
     },
     {
       "path": "Project Shironeko/tests/test_audit2.py",
@@ -1620,10 +1616,10 @@
       "path": "Project Shironeko/docs/Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
       "folder": "Project Shironeko/docs",
       "kind": "document",
-      "bytes": 202213,
+      "bytes": 201798,
       "first_seen": "2026-10-03",
       "last_changed": "2026-10-19",
-      "commits": 9
+      "commits": 10
     },
     {
       "path": "Project Shironeko/docs/Runbook-01-Monitoring-and-Retraining.docx",
@@ -1632,7 +1628,7 @@
       "bytes": 44261,
       "first_seen": "2026-10-03",
       "last_changed": "2026-10-19",
-      "commits": 5
+      "commits": 6
     },
     {
       "path": "Project Shironeko/docs/build_audit_03.py",
@@ -1730,8 +1726,8 @@
       "kind": "module",
       "bytes": 19139,
       "first_seen": "2026-10-03",
-      "last_changed": "2026-10-18",
-      "commits": 8
+      "last_changed": "2026-10-19",
+      "commits": 9
     },
     {
       "path": "Project Shironeko/reports/b2b7/audit3.json",
@@ -1740,7 +1736,7 @@
       "bytes": 37027,
       "first_seen": "2026-10-03",
       "last_changed": "2026-10-19",
-      "commits": 12,
+      "commits": 13,
       "generated": "2026-10-19",
       "produced_by": [
         "Project Shironeko/scripts/b2b7_audit3.py"
@@ -1895,7 +1891,7 @@
       "bytes": 359651,
       "first_seen": "2026-10-04",
       "last_changed": "2026-10-19",
-      "commits": 5
+      "commits": 6
     },
     {
       "path": "Project Shironeko/docs/build_costcase_01.py",
@@ -1970,7 +1966,7 @@
       "bytes": 46732,
       "first_seen": "2026-10-05",
       "last_changed": "2026-10-19",
-      "commits": 5
+      "commits": 6
     },
     {
       "path": "Project Shironeko/docs/build_reproducibility_01.py",
@@ -2045,10 +2041,10 @@
       "path": "Project Shironeko/reports/b2b7/runs.jsonl",
       "folder": "Project Shironeko/reports/b2b7",
       "kind": "report",
-      "bytes": 13702,
+      "bytes": 14018,
       "first_seen": "2026-10-05",
       "last_changed": "2026-10-19",
-      "commits": 11,
+      "commits": 12,
       "produced_by": [
         "Project Shironeko/scripts/b2b7_record.py"
       ],
@@ -2130,7 +2126,7 @@
       "bytes": 42074,
       "first_seen": "2026-10-06",
       "last_changed": "2026-10-19",
-      "commits": 4
+      "commits": 5
     },
     {
       "path": "Project Shironeko/docs/build_trial_01.py",
@@ -2216,7 +2212,7 @@
       "bytes": 45891,
       "first_seen": "2026-10-07",
       "last_changed": "2026-10-19",
-      "commits": 5
+      "commits": 6
     },
     {
       "path": "Project Shironeko/docs/build_closure_01.py",
@@ -2233,8 +2229,8 @@
       "kind": "report",
       "bytes": 25187,
       "first_seen": "2026-10-07",
-      "last_changed": "2026-10-18",
-      "commits": 4,
+      "last_changed": "2026-10-19",
+      "commits": 5,
       "generated": "2026-10-07",
       "produced_by": [
         "Project Shironeko/scripts/b2b7_closure.py"
@@ -2252,8 +2248,8 @@
       "kind": "script",
       "bytes": 31826,
       "first_seen": "2026-10-07",
-      "last_changed": "2026-10-16",
-      "commits": 2
+      "last_changed": "2026-10-19",
+      "commits": 3
     },
     {
       "path": "Project Shironeko/tests/test_closure.py",
@@ -2270,8 +2266,8 @@
       "kind": "module",
       "bytes": 17445,
       "first_seen": "2026-10-16",
-      "last_changed": "2026-10-16",
-      "commits": 1
+      "last_changed": "2026-10-19",
+      "commits": 2
     },
     {
       "path": "Project Shironeko/src/shironeko/data/ledger_schema.py",
@@ -2305,8 +2301,8 @@
       "kind": "script",
       "bytes": 33431,
       "first_seen": "2026-10-16",
-      "last_changed": "2026-10-18",
-      "commits": 3
+      "last_changed": "2026-10-19",
+      "commits": 4
     },
     {
       "path": "Project Shironeko/tests/test_ledger_schema.py",
@@ -2314,17 +2310,17 @@
       "kind": "test",
       "bytes": 15339,
       "first_seen": "2026-10-16",
-      "last_changed": "2026-10-18",
-      "commits": 2
+      "last_changed": "2026-10-19",
+      "commits": 3
     },
     {
       "path": "Project Shironeko/docs/Record-01-Every-Material-in-Date-Order.docx",
       "folder": "Project Shironeko/docs",
       "kind": "document",
-      "bytes": 44235,
+      "bytes": 44256,
       "first_seen": "2026-10-17",
       "last_changed": "2026-10-19",
-      "commits": 5
+      "commits": 6
     },
     {
       "path": "Project Shironeko/docs/build_record_01.py",
@@ -2339,10 +2335,10 @@
       "path": "Project Shironeko/reports/b2b7/record.json",
       "folder": "Project Shironeko/reports/b2b7",
       "kind": "report",
-      "bytes": 75660,
+      "bytes": 77955,
       "first_seen": "2026-10-17",
       "last_changed": "2026-10-19",
-      "commits": 6,
+      "commits": 7,
       "generated": "2026-10-19",
       "produced_by": [
         "Project Shironeko/scripts/b2b7_record.py"
@@ -2357,7 +2353,7 @@
       "path": "Project Shironeko/scripts/b2b7_record.py",
       "folder": "Project Shironeko/scripts",
       "kind": "script",
-      "bytes": 20997,
+      "bytes": 21035,
       "first_seen": "2026-10-17",
       "last_changed": "2026-10-17",
       "commits": 1
@@ -2369,7 +2365,7 @@
       "bytes": 179646,
       "first_seen": "2026-10-18",
       "last_changed": "2026-10-19",
-      "commits": 2
+      "commits": 3
     },
     {
       "path": "Project Shironeko/docs/build_okseries_01.py",
@@ -2386,8 +2382,8 @@
       "kind": "report",
       "bytes": 35326,
       "first_seen": "2026-10-18",
-      "last_changed": "2026-10-18",
-      "commits": 1,
+      "last_changed": "2026-10-19",
+      "commits": 2,
       "generated": "2026-10-19",
       "produced_by": [
         "Project Shironeko/scripts/b2b7_transfer.py"
@@ -2415,8 +2411,8 @@
       "kind": "script",
       "bytes": 29767,
       "first_seen": "2026-10-18",
-      "last_changed": "2026-10-18",
-      "commits": 1
+      "last_changed": "2026-10-19",
+      "commits": 2
     },
     {
       "path": "Project Shironeko/tests/test_retention.py",
@@ -2428,19 +2424,91 @@
       "commits": 1
     },
     {
+      "path": "Project Shironeko/docs/Feasibility-02-Three-Municipal-Ledgers.docx",
+      "folder": "Project Shironeko/docs",
+      "kind": "document",
+      "bytes": 43540,
+      "first_seen": "2026-10-19",
+      "last_changed": "2026-10-19",
+      "commits": 1
+    },
+    {
       "path": "Project Shironeko/docs/Summary-02-Everything-in-One-Place.docx",
       "folder": "Project Shironeko/docs",
       "kind": "document",
       "bytes": 48222,
       "first_seen": "2026-10-19",
       "last_changed": "2026-10-19",
-      "commits": 2
+      "commits": 3
+    },
+    {
+      "path": "Project Shironeko/docs/build_feasibility_02.py",
+      "folder": "Project Shironeko/docs",
+      "kind": "document generator",
+      "bytes": 15976,
+      "first_seen": "2026-10-19",
+      "last_changed": "2026-10-19",
+      "commits": 1
     },
     {
       "path": "Project Shironeko/docs/build_summary_02.py",
       "folder": "Project Shironeko/docs",
       "kind": "document generator",
       "bytes": 17937,
+      "first_seen": "2026-10-19",
+      "last_changed": "2026-10-19",
+      "commits": 1
+    },
+    {
+      "path": "Project Shironeko/data/raw/b2b7/municipal/MANIFEST.json",
+      "folder": "Project Shironeko/data/raw/b2b7/municipal",
+      "kind": "manifest",
+      "bytes": 3824,
+      "first_seen": "2026-10-19",
+      "last_changed": "2026-10-19",
+      "commits": 1
+    },
+    {
+      "path": "Project Shironeko/reports/b2b7/feasibility2.json",
+      "folder": "Project Shironeko/reports/b2b7",
+      "kind": "report",
+      "bytes": 28727,
+      "first_seen": "2026-10-19",
+      "last_changed": "2026-10-19",
+      "commits": 1,
+      "generated": "2026-10-19",
+      "produced_by": [
+        "Project Shironeko/scripts/b2b7_feasibility2.py"
+      ],
+      "consumed_by": [
+        "Project Shironeko/docs/build_feasibility_02.py",
+        "Project Shironeko/tests/test_docs_build.py",
+        "Project Shironeko/tests/test_feasibility2.py"
+      ]
+    },
+    {
+      "path": "Project Shironeko/scripts/b2b7_feasibility2.py",
+      "folder": "Project Shironeko/scripts",
+      "kind": "script",
+      "bytes": 26077,
+      "first_seen": "2026-10-19",
+      "last_changed": "2026-10-19",
+      "commits": 1
+    },
+    {
+      "path": "Project Shironeko/scripts/fs2_acquire.py",
+      "folder": "Project Shironeko/scripts",
+      "kind": "script",
+      "bytes": 8477,
+      "first_seen": "2026-10-19",
+      "last_changed": "2026-10-19",
+      "commits": 1
+    },
+    {
+      "path": "Project Shironeko/tests/test_feasibility2.py",
+      "folder": "Project Shironeko/tests",
+      "kind": "test",
+      "bytes": 6533,
       "first_seen": "2026-10-19",
       "last_changed": "2026-10-19",
       "commits": 1

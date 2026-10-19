@@ -600,7 +600,7 @@
       "verdict": "PASS",
       "summary": "................                                                         [100%]",
       "counts": {},
-      "seconds": 79.0
+      "seconds": 37.8
     },
     {
       "id": "H-2",
@@ -610,7 +610,7 @@
         "All checks passed!"
       ],
       "format": [
-        "100 files already formatted"
+        "99 files already formatted"
       ]
     },
     {
@@ -651,7 +651,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 184,
+      "tracked_files": 190,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -899,5 +899,5 @@
     "track_a_work_days_remaining": 3
   },
   "done_when_clauses_measured": 39,
-  "runtime_s": 81.9
+  "runtime_s": 39.7
 }

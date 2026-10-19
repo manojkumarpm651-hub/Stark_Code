@@ -50,7 +50,7 @@ FOLDERS = {
     ".github/workflows": "continuous integration: lint and both test suites on Ubuntu and Windows",
     "Dependencies": "the shared virtual environment's requirements, layered, with a lockfile",
     "tests": "environment guardrails -- the right Python, every layer importable, pruned packages still absent",
-    "Project Shironeko": "the project's own README and packaging",
+    "Project Shironeko": "the project's packaging; the README at the repository root is its front page",
     "Project Shironeko/src/shironeko": "the library: paths, measured progress, validated loaders and schemas, known-at-time features, the calibrated model, the work list, monitoring, tuning, the cost model, the run ledger",
     "Project Shironeko/scripts": "one script per report, plus the pipeline that runs them in dependency order",
     "Project Shironeko/docs": "sixteen documents and the generator for each, so a correction is a re-run rather than an edit",
