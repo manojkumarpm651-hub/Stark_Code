@@ -126,3 +126,4 @@
 {"at": "2026-10-20T10:26:18+00:00", "stage": "build_feasibility_02", "commit": "3cd2dd4", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.5}
 {"at": "2026-10-20T10:26:20+00:00", "stage": "build_summary_02", "commit": "3cd2dd4", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.7}
 {"at": "2026-10-20T10:35:04+00:00", "stage": "transfer", "commit": "3cd2dd4", "dirty": true, "python": "3.13.9", "metrics": {"headline": "withdrawn", "clean_pairs": 4, "gap_mean": -0.0143}}
+{"at": "2026-10-20T10:38:17+00:00", "stage": "record", "commit": "6707915", "dirty": true, "python": "3.13.9", "metrics": {"materials": 193, "findings": 0}}
