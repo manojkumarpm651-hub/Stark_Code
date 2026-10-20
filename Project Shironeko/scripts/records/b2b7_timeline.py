@@ -1,5 +1,5 @@
 # ruff: noqa: E501
-"""Assemble reports/b2b7/timeline.json: the project as a chronology.
+"""Assemble reports/b2b7/records/timeline.json: the project as a chronology.
 
 Roadmap 01 records the change history by release and looks forward. This looks backward and
 by date: every decision, acquisition, finding and correction in the order it happened, with
@@ -11,7 +11,7 @@ Dates and sizes are read from git and from the manifest. The event register is c
 as versioned data and keyed to those dates, so an event cannot claim a date git disagrees
 with -- the builder checks exactly that.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_timeline.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/records/b2b7_timeline.py"
 """
 
 from __future__ import annotations
@@ -49,7 +49,7 @@ EVENTS = [
         "title": "Project Shironeko skeleton",
         "what": "A conventional ML layout with one rule enforced from the first commit: canonical paths in shironeko.paths, imported everywhere, never relative.",
         "outcome": "Nineteen environment guardrail tests and three path tests. The path rule held for the whole project; nothing ever broke from a working-directory change.",
-        "evidence": "src/shironeko/paths.py, tests/test_paths.py",
+        "evidence": "src/shironeko/paths.py, tests/library/test_paths.py",
     },
     {
         "date": "2026-09-18",
@@ -169,7 +169,7 @@ EVENTS = [
         "title": "A cohort of settled invoices reads low, and nearly shipped that way",
         "what": "The first recalibration cohort was 'everything that has settled', which conditions on the outcome: the slow payers are still open. It measured a late rate of 0.209 against a true 0.290.",
         "outcome": "Caught before the commit. The cohort is now aged past a maturity horizon taken from the settlement curve -- 60 days covers 98.4 % -- and an invoice still unpaid past it counts as late.",
-        "evidence": "scripts/solution_run.py; solution.json calibration_refresh",
+        "evidence": "scripts/solution/solution_run.py; solution.json calibration_refresh",
     },
     {
         "date": "2026-10-02",
@@ -201,7 +201,7 @@ EVENTS = [
         "title": "The repository pruned, and the stack cut to what it imports",
         "what": "An audit of every import found that torch, torchvision, transformers, tokenizers, datasets, sentence-transformers, nltk, xgboost, catboost, seaborn, tqdm, black, mypy and the Jupyter stack were never used -- the full ML stack chosen in September for a topic not yet known, which turned out to be tabular. Removed, along with a regenerated 573 KB work list that was the largest file in the repository, a config template nothing read, two packages holding only docstrings, and four directories nothing wrote to.",
         "outcome": "Environment 1.98 GiB and 181 packages to 0.58 GiB and 53. CI dropped its PyTorch CPU-index step. One trap found doing it: pip uninstall leaves an empty directory that Python still imports as a namespace package, so `import torch` succeeded and returned nothing -- which is why the virtualenv is rebuilt rather than uninstalled from, and why a test now asserts each pruned package does not import.",
-        "evidence": "Dependencies/README.md; tests/test_environment.py",
+        "evidence": "Dependencies/README.md; Dependencies/tests/test_environment.py",
     },
     {
         "date": "2026-10-02",
@@ -339,6 +339,14 @@ EVENTS = [
         "outcome": "All three are feasible as second real invoice-level ledgers, which is what step 15's last clause had been waiting on a partner for. The premise holds on each by the same rule Oklahoma passes, and the work list beats sorting by size on each -- which on two of them points the wrong way. Los Angeles carries agreed due dates in two of its three systems, the first lateness in the project measured against terms anyone agreed, and there the 30-day convention behind every Oklahoma figure overstates lateness several-fold. Two things were wrong on the way: the third Los Angeles system's due dates are a receipt-plus-one-day default, which reading the column name would have counted as terms; and the selection rule written in step 15 could not fire on a ledger that already pays late, which Fulton County exposed on first contact. Our own Oklahoma files turned out to hold a spend category the loader never read, with a 56-point spread in lateness between categories.",
         "evidence": "Feasibility 02; feasibility2.json; municipal MANIFEST.json",
     },
+    {
+        "date": "2026-10-20",
+        "kind": "build",
+        "title": "Every material sorted into a folder by the kind of work it is",
+        "what": "Asked to put files with similar content together. Twenty documents and their twenty generators had shared one folder, thirty-one stages another and twenty-four reports a third, each ordered only by name. One set of folder names now runs through scripts/, reports/ and docs/ -- data, studies, solution, audits, plans, records -- so the script that computed a number, the JSON that holds it and the document that prints it are found the same way; topic-choice and summaries hold the documents no single stage feeds. The generators moved to scripts/documents/, the tests split into library/ and scripts/, and the environment guardrails moved beside the environment they test. The house style all twenty documents share left the Brainstorm 01 generator, where it was first written and where every other generator had been importing it from, for the package as shironeko.docstyle.",
+        "outcome": "130 files moved as exact renames in a commit of their own, so every file's history follows it on GitHub. One defect would have shipped with the move: Record 01 dated each material by its path, which would have shown all 130 as new on the day they moved and sent A-10 looking for an event to explain them. It now follows renames, and every moved file keeps the date it first appeared.",
+        "evidence": "README.md (Layout); Record 01; scripts/records/b2b7_record.py",
+    },
 ]
 
 
@@ -394,12 +402,12 @@ def main() -> None:
         "unanchored_event_dates": unanchored,
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "timeline.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "records" / "timeline.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     print(f"{len(events)} events over {doc['span_days']} days ({doc['active_days']} active)")
     print("  " + "  ".join(f"{k}:{v}" for k, v in sorted(kinds.items())))
     if unanchored:
         print(f"  WARNING unanchored dates: {unanchored}")
-    print(f"wrote {OUT / 'timeline.json'}")
+    print(f"wrote {OUT / 'records' / 'timeline.json'}")
 
 
 if __name__ == "__main__":

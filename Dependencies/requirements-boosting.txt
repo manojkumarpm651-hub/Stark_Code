@@ -12,5 +12,5 @@ optuna>=4.0             # hyperparameter search, scored on the rolling-origin ob
 # Optuna added 5 October 2026 by phase A5, and only after it was made to earn it: a TPE
 # search was run against a random search over the identical space on the identical budget,
 # and beat it by 0.016 AUC. MLflow and DVC were considered in the same pass and declined,
-# with the reasons recorded in reports/b2b7/reproducibility.json. A tool here costs what it
+# with the reasons recorded in reports/b2b7/studies/reproducibility.json. A tool here costs what it
 # adds back to an environment the project deliberately cut to 0.58 GiB.

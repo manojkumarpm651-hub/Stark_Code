@@ -22,8 +22,8 @@ The environment is part of the evidence. The repository prune on 2 October cut t
 1.98 GiB and 181 packages to 0.58 GiB and 53, on the principle that a dependency nothing imports
 is a liability. A tool adopted here has to be worth what it adds back.
 
-Writes reports/b2b7/reproducibility.json.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_reproducibility.py"
+Writes reports/b2b7/studies/reproducibility.json.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_reproducibility.py"
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def env_cost() -> dict:
 
 def main() -> None:
     t0 = time.time()
-    val, prov = rd("validation.json"), rd("provenance.json")
+    val, prov = rd("studies/validation.json"), rd("data/provenance.json")
     env = env_cost()
     ledger = ledger_summary()
 
@@ -102,7 +102,7 @@ def main() -> None:
         {
             "asked_for": "runs tracked",
             "status": "done",
-            "what_exists": "an append-only ledger at reports/b2b7/runs.jsonl: one JSON object per stage per run, carrying the commit, whether the tree was dirty, the runtime and the scalar metrics.",
+            "what_exists": "an append-only ledger at reports/b2b7/records/runs.jsonl: one JSON object per stage per run, carrying the commit, whether the tree was dirty, the runtime and the scalar metrics.",
             "evidence": f"the ledger holds {ledger['records']} records over {len(ledger['stages'])} stages.",
             "the_gap": "it stores no artefacts and has no UI. Both are deliberate and recorded below.",
             "decision": "keep the ledger; do not adopt MLflow.",
@@ -190,7 +190,9 @@ def main() -> None:
         "runtime_s": round(time.time() - t0, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "reproducibility.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "studies" / "reproducibility.json").write_text(
+        json.dumps(doc, indent=2), encoding="utf-8"
+    )
 
     for c in capabilities:
         print(f"  {c['status']:48s} {c['asked_for']}")
@@ -198,7 +200,7 @@ def main() -> None:
     for tl in tools:
         print(f"  {tl['tool']:8s} {tl['verdict']}")
     print(f"\nenvironment: {env['gib']} GiB, {env['packages']} packages")
-    print(f"wrote {OUT / 'reproducibility.json'} in {doc['runtime_s']}s")
+    print(f"wrote {OUT / 'studies' / 'reproducibility.json'} in {doc['runtime_s']}s")
 
 
 if __name__ == "__main__":

@@ -21,11 +21,11 @@ import sys
 import pytest
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
-CLOSURE = REPORTS / "b2b7" / "closure.json"
+CLOSURE = REPORTS / "b2b7" / "plans" / "closure.json"
 
 
 def _load_closure_script():
-    path = PROJECT_ROOT / "scripts" / "b2b7_closure.py"
+    path = PROJECT_ROOT / "scripts" / "plans" / "b2b7_closure.py"
     spec = importlib.util.spec_from_file_location("b2b7_closure", path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["b2b7_closure"] = mod
@@ -111,7 +111,7 @@ def test_the_verdict_does_not_depend_on_parsing_prose(mod):
     """An earlier version decided the verdict by string-matching the risk register for the
     phrase it used to assert, and then fired on the corrected text that disclaims it. The
     verdict must follow from the gate's own fields."""
-    gate = next(g for g in mod.at("plan.json: gates") if g["gate"] == "G3")
+    gate = next(g for g in mod.at("plans/plan.json: gates") if g["gate"] == "G3")
     assert not [k for k in gate if "horizon" in k.lower() or "deadline" in k.lower()]
 
 
@@ -142,14 +142,14 @@ def test_the_loss_is_read_from_the_roadmap_not_typed(c):
 
 
 def test_the_unmeasured_cost_inputs_are_the_ones_the_cost_model_flags(mod, c):
-    register = mod.at("cost.json: assumption_register")
+    register = mod.at("studies/cost.json: assumption_register")
     expected = {k for k, v in register.items() if v.get("standing") == "unmeasured"}
     assert set(c["what_closure_costs"]["unmeasured_cost_inputs"]) == expected
     assert "chase_success_prob" in expected, "the input the benefit term is proportional to"
 
 
 def test_the_oklahoma_scale_is_summed_from_the_series(mod, c):
-    years = mod.at("drift.json: per_year")
+    years = mod.at("studies/drift.json: per_year")
     scale = c["what_the_project_becomes"]["scale"]
     assert scale["invoices"] == sum(y["invoices"] for y in years)
     assert scale["fiscal_years"] == len(years)

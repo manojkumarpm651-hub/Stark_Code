@@ -35,6 +35,7 @@ B = REPORTS / "b2b7"
 SRC = PROJECT_ROOT / "src" / "shironeko"
 SCRIPTS = PROJECT_ROOT / "scripts"
 DOCS = PROJECT_ROOT / "docs"
+BUILDERS = SCRIPTS / "documents"
 TESTS = PROJECT_ROOT / "tests"
 SERIES_MANIFEST = PROJECT_ROOT / "data" / "raw" / "b2b7" / "us_ap_series" / "MANIFEST.json"
 
@@ -107,6 +108,8 @@ def _mentions(pattern: str) -> list[str]:
         for f in d.rglob("*.py"):
             if "__pycache__" in str(f) or f.name in meta or f.name == "progress.py":
                 continue
+            if BUILDERS in f.parents:  # a document describing a thing is not the thing
+                continue
             if re.search(pattern, f.read_text(encoding="utf-8"), re.I):
                 hits.append(f.name)
     return sorted(hits)
@@ -116,13 +119,13 @@ def clauses() -> dict[int, dict[str, bool]]:
     """Each step's done_when, split into clauses the repository can answer."""
     loaders = _read(SRC / "data" / "loaders.py")
     worklist = _read(SRC / "models" / "worklist.py")
-    behaviour = _read(DOCS / "build_behaviour_01.py")
-    fixture_test = _read(TESTS / "test_ci_fixture.py")
+    behaviour = _read(BUILDERS / "build_behaviour_01.py")
+    fixture_test = _read(TESTS / "library" / "test_ci_fixture.py")
     workflow = next((REPO_ROOT / ".github" / "workflows").glob("*.yml"), None)
     ci = _read(workflow) if workflow else ""
     series = _json(SERIES_MANIFEST)
-    drift_rec = _json(B / "drift.json").get("recommendations", {})
-    monitor = _json(B / "monitor.json")
+    drift_rec = _json(B / "studies" / "drift.json").get("recommendations", {})
+    monitor = _json(B / "solution" / "monitor.json")
     cols = _worklist_columns()
 
     return {
@@ -165,20 +168,20 @@ def clauses() -> dict[int, dict[str, bool]]:
             # Four clauses, one per thing the done_when names, because a single flag could be
             # satisfied by a protocol that had three of the four. Hardcoded False until phase A6
             # found the step mis-gated: the protocol is a document and needed no partner.
-            "a rate primary endpoint": _json(B / "trial.json")
+            "a rate primary endpoint": _json(B / "plans" / "trial.json")
             .get("protocol", {})
             .get("primary_endpoint", {})
             .get("measure", "")
             .startswith("share"),
             "value capped at the 95th percentile as an underpowered secondary": "underpowered"
-            in _json(B / "trial.json")
+            in _json(B / "plans" / "trial.json")
             .get("protocol", {})
             .get("secondary_endpoint", {})
             .get("status", ""),
             "randomisation within payer rather than between collectors": "payer"
-            in _json(B / "trial.json").get("protocol", {}).get("unit_of_assignment", ""),
+            in _json(B / "plans" / "trial.json").get("protocol", {}).get("unit_of_assignment", ""),
             "at least three collections cycles": (
-                _json(B / "trial.json")
+                _json(B / "plans" / "trial.json")
                 .get("protocol", {})
                 .get("duration", {})
                 .get("minimum_cycles")
@@ -205,35 +208,44 @@ def clauses() -> dict[int, dict[str, bool]]:
             "the work list can be built on either ordering": "ORDERINGS" in worklist
             or "rank_by" in worklist,
             "each ordering carries its cross-year evidence and the choice is recorded": bool(
-                _json(B / "ranking.json").get("decision")
+                _json(B / "studies" / "ranking.json").get("decision")
             ),
         },
         12: {
             "the search is repeated over at least three seeds and two tuning years": (
-                len(_json(B / "validation.json").get("search_repeats", {}).get("seeds", [])) >= 3
+                len(
+                    _json(B / "studies" / "validation.json")
+                    .get("search_repeats", {})
+                    .get("seeds", [])
+                )
+                >= 3
                 and len(
-                    _json(B / "validation.json").get("search_repeats", {}).get("tuning_years", [])
+                    _json(B / "studies" / "validation.json")
+                    .get("search_repeats", {})
+                    .get("tuning_years", [])
                 )
                 >= 2
             ),
             "the effects are reported as spreads with a stated adoption decision": bool(
-                _json(B / "validation.json").get("adoption_decision")
+                _json(B / "studies" / "validation.json").get("adoption_decision")
             )
             and "min"
-            in _json(B / "validation.json").get("search_repeats", {}).get("next_year_gain", {}),
+            in _json(B / "studies" / "validation.json")
+            .get("search_repeats", {})
+            .get("next_year_gain", {}),
         },
         13: {
             "a second copy exists off this machine, or the limit is stated in print": bool(
-                _json(B / "provenance.json").get("retention")
+                _json(B / "data" / "provenance.json").get("retention")
             ),
         },
         14: {
             "the guard runs across every year of the series with intervals": len(
-                _json(B / "validation.json").get("payer_disjoint", {})
+                _json(B / "studies" / "validation.json").get("payer_disjoint", {})
             )
             >= 5,
             "the trend is confirmed or dismissed in writing": bool(
-                _json(B / "validation.json").get("payer_identity_verdict")
+                _json(B / "studies" / "validation.json").get("payer_identity_verdict")
             ),
         },
         15: {
@@ -249,7 +261,7 @@ def clauses() -> dict[int, dict[str, bool]]:
             "run on a second real invoice-level ledger": len(
                 {
                     r.get("ledger")
-                    for r in _json(B / "transfer.json").get("draws", [])
+                    for r in _json(B / "studies" / "transfer.json").get("draws", [])
                     if r.get("ledger") and r.get("real") is True
                 }
             )
@@ -259,15 +271,15 @@ def clauses() -> dict[int, dict[str, bool]]:
             # Oklahoma's.
             "run across at least three Oklahoma year pairs": sum(
                 1
-                for r in _json(B / "transfer.json").get("draws", [])
+                for r in _json(B / "studies" / "transfer.json").get("draws", [])
                 if r.get("year_pair") and str(r.get("ledger", "")).startswith("Oklahoma")
             )
             >= 3,
             "the spread is reported rather than a single number": bool(
-                _json(B / "transfer.json").get("spread")
+                _json(B / "studies" / "transfer.json").get("spread")
             ),
             "the direction is confirmed or withdrawn in writing": bool(
-                _json(B / "transfer.json").get("verdict")
+                _json(B / "studies" / "transfer.json").get("verdict")
             ),
         },
         16: {
@@ -275,18 +287,23 @@ def clauses() -> dict[int, dict[str, bool]]:
             # checked that build_okseries_01.py existed, and read the step as done the moment the
             # source was written and before it had ever run -- a generator that crashed would
             # still have counted.
-            "a document reports the series as its own result": any(DOCS.glob("OKSeries-01-*.docx")),
-            "it is generated from drift.json and results.json": all(
-                s in _read(DOCS / "build_okseries_01.py") for s in ("drift.json", "results.json")
+            "a document reports the series as its own result": any(
+                DOCS.rglob("OKSeries-01-*.docx")
             ),
-            "F-6 is stated beside the numbers": "F-6" in _read(DOCS / "build_okseries_01.py"),
+            "it is generated from drift.json and results.json": all(
+                s in _read(BUILDERS / "build_okseries_01.py")
+                for s in ("drift.json", "results.json")
+            ),
+            "F-6 is stated beside the numbers": "F-6" in _read(BUILDERS / "build_okseries_01.py"),
         },
         17: {
             # Either branch satisfies it: a copy made, or a decision recorded. What is not
             # allowed is neither, which is the state step 13 left behind.
             "the exposure is closed or formally accepted": bool(
-                _json(B / "provenance.json").get("retention", {}).get("second_copy")
-                or _json(B / "provenance.json").get("retention", {}).get("decision_not_to_copy")
+                _json(B / "data" / "provenance.json").get("retention", {}).get("second_copy")
+                or _json(B / "data" / "provenance.json")
+                .get("retention", {})
+                .get("decision_not_to_copy")
             ),
         },
         10: {
@@ -294,14 +311,14 @@ def clauses() -> dict[int, dict[str, bool]]:
             # one clause matching any of dvc, mlflow or optuna, which an unused import would have
             # satisfied -- and phase A5 declined two of those three on evidence, so a predicate
             # keyed to the tools would have read as failure where the capability was delivered.
-            "raw data versioned": bool(_json(B / "provenance.json").get("files_checked")),
-            "runs tracked": (SRC / "runs.py").exists() and (B / "runs.jsonl").exists(),
+            "raw data versioned": bool(_json(B / "data" / "provenance.json").get("files_checked")),
+            "runs tracked": (SRC / "runs.py").exists() and (B / "records" / "runs.jsonl").exists(),
             "the hyperparameter search uses the rolling-origin objective": bool(
-                _json(B / "validation.json").get("search", {}).get("objective")
+                _json(B / "studies" / "validation.json").get("search", {}).get("objective")
             ),
             "payer-disjoint evaluation is a pipeline stage rather than an audit script": (
                 "b2b7_validate.py" in _read(SCRIPTS / "b2b7_pipeline.py")
-                and bool(_json(B / "validation.json").get("payer_disjoint"))
+                and bool(_json(B / "studies" / "validation.json").get("payer_disjoint"))
             ),
         },
     }

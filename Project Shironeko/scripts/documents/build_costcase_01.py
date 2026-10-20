@@ -1,30 +1,25 @@
 # ruff: noqa: E501
 """Build 'Costcase-01-What-the-Work-List-Is-Worth.docx'.
 
-Phase A4, step 4, gate G2. Every figure is read from reports/b2b7/cost.json, including the
+Phase A4, step 4, gate G2. Every figure is read from reports/b2b7/studies/cost.json, including the
 assumption register, so the document and the model cannot disagree about what was assumed.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_cost.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_costcase_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_cost.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_costcase_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Costcase-01-What-the-Work-List-Is-Worth.docx"
+OUT = PROJECT_ROOT / "docs" / "studies" / "Costcase-01-What-the-Work-List-Is-Worth.docx"
 FIG = FIGURES / "b2b7"
-C = json.loads((REPORTS / "b2b7" / "cost.json").read_text(encoding="utf-8"))
+C = json.loads((REPORTS / "b2b7" / "studies" / "cost.json").read_text(encoding="utf-8"))
 
 REG = C["assumption_register"]
 AGG = C["aggregate"]
@@ -41,7 +36,7 @@ STANDING = {
 }
 
 
-RANK_PATH = REPORTS / "b2b7" / "ranking.json"
+RANK_PATH = REPORTS / "b2b7" / "studies" / "ranking.json"
 RANK = json.loads(RANK_PATH.read_text(encoding="utf-8")) if RANK_PATH.exists() else {}
 
 
@@ -143,7 +138,7 @@ def build() -> None:
             ),
             (
                 "Reproduce it",
-                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_cost.py"',
+                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_cost.py"',
             ),
         ]
     )
@@ -331,7 +326,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "cost1_breakeven.png",
+        "studies/cost1_breakeven.png",
         "Top left: a year on, the stale model tracks size-ordering and the same trees recalibrated "
         "separate from it. Top right: the edge under all three conditions, every year pair with its "
         "bootstrap interval. Bottom left: what transfers regardless — ordering by probability alone "

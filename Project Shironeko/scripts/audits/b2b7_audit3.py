@@ -27,8 +27,8 @@ held as versioned data so the finding survives its own repair -- an audit that s
 all-clear once it has been acted on leaves no record that anything was ever wrong. The checks
 below then run live, and the gap between the two is the evidence that a fix worked.
 
-Writes reports/b2b7/audit3.json.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_audit3.py"
+Writes reports/b2b7/audits/audit3.json.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/audits/b2b7_audit3.py"
 """
 
 from __future__ import annotations
@@ -49,6 +49,7 @@ REPO_ROOT = PROJECT_ROOT.parent
 B = REPORTS / "b2b7"
 SCRIPTS = PROJECT_ROOT / "scripts"
 DOCS = PROJECT_ROOT / "docs"
+BUILDERS = SCRIPTS / "documents"
 SRC = PROJECT_ROOT / "src" / "shironeko"
 TESTS = PROJECT_ROOT / "tests"
 EVIDENCE = PROJECT_ROOT / "evidence"
@@ -200,7 +201,7 @@ def check(cid: str, states: str, passed: bool, evidence: dict) -> dict:
 
 
 def v1_timeline_coverage() -> dict:
-    t = jload(B / "timeline.json")
+    t = jload(B / "records" / "timeline.json")
     last = t["last_day"]
     lines = [ln for ln in git("log", "--pretty=format:%ad|%s", "--date=short").splitlines() if ln]
     after = sorted({ln.split("|")[0] for ln in lines if ln.split("|")[0] > last})
@@ -222,7 +223,7 @@ def v1_timeline_coverage() -> dict:
 
 def v2_roadmap_status() -> dict:
     """The register against the measurement. One question must not have two answers."""
-    steps = {s["id"]: s for s in jload(B / "roadmap.json")["steps"]}
+    steps = {s["id"]: s for s in jload(B / "plans" / "roadmap.json")["steps"]}
     measured = step_status()
     rows, wrong = [], []
     for sid, s in steps.items():
@@ -257,7 +258,7 @@ def v2_roadmap_status() -> dict:
 
 
 def v3_plan_completion() -> dict:
-    p = jload(B / "plan.json")
+    p = jload(B / "plans" / "plan.json")
     fields = sorted({k for ph in p["phases"] for k in ph})
     rebooked = [
         ph["phase"]
@@ -315,14 +316,14 @@ def v4_evidence_coverage() -> dict:
 
 
 def v5_a2_has_no_document() -> dict:
-    doc_text = " ".join(f.read_text(encoding="utf-8") for f in DOCS.glob("build_*.py"))
-    figs = sorted(p.name for p in FIGURES.glob("b2b7/*.png"))
+    doc_text = " ".join(f.read_text(encoding="utf-8") for f in BUILDERS.glob("build_*.py"))
+    figs = sorted(p.name for p in FIGURES.glob("b2b7/*/*.png"))
     orphans = [f for f in figs if f not in doc_text]
     readers = sorted(
-        f.name for f in DOCS.glob("build_*.py") if "drift.json" in f.read_text(encoding="utf-8")
+        f.name for f in BUILDERS.glob("build_*.py") if "drift.json" in f.read_text(encoding="utf-8")
     )
     embedders = sorted(
-        f.name for f in DOCS.glob("build_*.py") if "drift1_" in f.read_text(encoding="utf-8")
+        f.name for f in BUILDERS.glob("build_*.py") if "drift1_" in f.read_text(encoding="utf-8")
     )
     return finding(
         "V-5",
@@ -339,10 +340,12 @@ def v5_a2_has_no_document() -> dict:
 
 def v6_report_regenerability() -> dict:
     pipeline = (SCRIPTS / "b2b7_pipeline.py").read_text(encoding="utf-8")
-    stages = re.findall(r"HERE / \"([a-z0-9_]+\.py)\"", pipeline)
+    # each stage is named with its folder: HERE / "studies" / "b2b7_drift.py"
+    located = re.findall(r'HERE / "([a-z]+)" / "([a-z0-9_]+\.py)"', pipeline)
+    stages = [name for _folder, name in located]
     produced: dict[str, list[str]] = {}
-    for name in stages:
-        f = SCRIPTS / name
+    for folder, name in located:
+        f = SCRIPTS / folder / name
         if f.exists():
             for j in re.findall(r"\"([a-z0-9_]+\.json)\"", f.read_text(encoding="utf-8")):
                 produced.setdefault(j, []).append(name)
@@ -355,9 +358,13 @@ def v6_report_regenerability() -> dict:
     for stem, args in re.findall(r'"(b2b7_[a-z_]+)":\s*\[([^\]]*)\]', pipeline):
         for j in re.findall(r"\"([a-z0-9_]+\.json)\"", args):
             produced.setdefault(j, []).append(f"{stem}.py --out")
-    reports = sorted(p.name for p in B.glob("*.json"))
+    reports = sorted(p.name for p in B.glob("*/*.json"))
     unproduced = [r for r in reports if r not in produced]
-    not_a_stage = [f.name for f in SCRIPTS.glob("*.py") if f.name not in stages]
+    not_a_stage = sorted(
+        f.name
+        for f in SCRIPTS.rglob("*.py")
+        if f.name not in stages and BUILDERS not in f.parents  # generators are the doc stages
+    )
     return finding(
         "V-6",
         "a report in the repository cannot be rebuilt by any stage of the pipeline",
@@ -376,7 +383,7 @@ def v6_report_regenerability() -> dict:
 
 
 def x1_monitor_design_year() -> dict:
-    m = jload(B / "monitor.json")
+    m = jload(B / "solution" / "monitor.json")
     stated = re.findall(r"FY(\d{4})", m["design"])
     actual = int(m["trained_on_fiscal_year"])
     return finding(
@@ -390,7 +397,7 @@ def x1_monitor_design_year() -> dict:
 def x2_thresholds_that_cannot_load(tmp: Path) -> dict:
     from shironeko.monitoring import DEFAULTS, MEASURED, thresholds
 
-    doc = jload(B / "drift.json")
+    doc = jload(B / "studies" / "drift.json")
     doc["recommendations"]["base_rate_alert_relative"] = 0.5
     doc["recommendations"]["retrain_interval_years"] = 2
     doc["decay_by_model_age_years"]["top_decile_gap"]["1"]["mean_gap"] = 0.2
@@ -417,8 +424,8 @@ def x2_thresholds_that_cannot_load(tmp: Path) -> dict:
 
 
 def x3_monitor_expectation_refuted() -> dict:
-    head = (SCRIPTS / "b2b7_monitor.py").read_text(encoding="utf-8").split('"""')[1]
-    m = jload(B / "monitor.json")
+    head = (SCRIPTS / "solution" / "b2b7_monitor.py").read_text(encoding="utf-8").split('"""')[1]
+    m = jload(B / "solution" / "monitor.json")
     measured = sorted(m["self_check"]["base_rate_alarm_years"])
     # an unlabelled range in the docstring is a prediction; one next to what the run found is a record
     ranges = re.findall(r"FY(\d{4})-FY(\d{4})", head)
@@ -445,7 +452,7 @@ def x4_headline_scope() -> dict:
         for q in ("within one", "single year", "one fiscal year", "FY2019", "in-year", "same year")
         if q.lower() in row.lower()
     ]
-    drift = jload(B / "drift.json")["decay_by_model_age_years"]["auc"]
+    drift = jload(B / "studies" / "drift.json")["decay_by_model_age_years"]["auc"]
     return finding(
         "X-4",
         "the headline row lists every robustness dimension the number survived and not the one it fails",
@@ -469,7 +476,9 @@ def x5_readme_drift_span() -> dict:
         "",
     )
     quoted = [float(x) / 100 for x in re.findall(r"(\d\d\.\d\d) %", row)]
-    per = {y["fiscal_year"]: y["late45_rate"] for y in jload(B / "drift.json")["per_year"]}
+    per = {
+        y["fiscal_year"]: y["late45_rate"] for y in jload(B / "studies" / "drift.json")["per_year"]
+    }
     first, last = per[min(per)], per[max(per)]
     lo, hi = min(per.values()), max(per.values())
     # every rate the row quotes must be a rate that exists, and the pairing must not imply a
@@ -496,8 +505,8 @@ def x5_readme_drift_span() -> dict:
 
 
 def x6_stale_state_figures() -> dict:
-    state = jload(B / "roadmap.json")["state"]
-    d = jload(B / "drift.json")
+    state = jload(B / "plans" / "roadmap.json")["state"]
+    d = jload(B / "studies" / "drift.json")
     series_man = jload(SERIES_MANIFEST)
     series_rows = sum(y["invoices"] for y in d["per_year"])
     stale = {}
@@ -534,9 +543,9 @@ def x7_readme_counts() -> dict:
     is the expensive way, and the point of the check is that the next one is not.
     """
     text = README.read_text(encoding="utf-8")
-    tl, road = jload(B / "timeline.json"), jload(B / "roadmap.json")
+    tl, road = jload(B / "records" / "timeline.json"), jload(B / "plans" / "roadmap.json")
     v = jload(EVIDENCE / "verification.json")
-    docs = sorted(p.name for p in DOCS.glob("*.docx"))
+    docs = sorted(p.name for p in DOCS.rglob("*.docx"))
     series_files = len(v.get("series", {}).get("files", []))
     expect = {
         "timeline events": (rf"{len(tl['events'])} dated events", len(tl["events"])),
@@ -556,7 +565,8 @@ def x7_readme_counts() -> dict:
     # the status date should not predate the newest thing the README describes
     stated = re.search(r"## Status — (\d{1,2} \w+ \d{4})", text)
     newest = max(
-        jload(B / f)["generated"] for f in ("audit3.json", "roadmap.json", "timeline.json")
+        jload(B / f)["generated"]
+        for f in ("audits/audit3.json", "plans/roadmap.json", "records/timeline.json")
     )
     return finding(
         "X-7",
@@ -602,7 +612,7 @@ def h_health() -> list[dict]:
     out = []
     t0 = time.time()
     proc = subprocess.run(
-        [py, "-m", "pytest", "-q", str(TESTS), str(REPO_ROOT / "tests")],
+        [py, "-m", "pytest", "-q", str(TESTS), str(REPO_ROOT / "Dependencies" / "tests")],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
@@ -652,9 +662,9 @@ def h_health() -> list[dict]:
             },
         )
     )
-    figs = {p.name for p in FIGURES.glob("b2b7/*.png")}
+    figs = {p.name for p in FIGURES.glob("b2b7/*/*.png")}
     referenced: set[str] = set()
-    for f in list(DOCS.glob("build_*.py")) + list(SCRIPTS.glob("*.py")):
+    for f in SCRIPTS.rglob("*.py"):  # every stage and every document generator
         referenced |= set(re.findall(r"([a-z0-9_]+\.png)", f.read_text(encoding="utf-8")))
     out.append(
         check(
@@ -672,8 +682,7 @@ def h_health() -> list[dict]:
         p for p in SRC.rglob("*.py") if p.name != "__init__.py" and "__pycache__" not in str(p)
     ]
     body = " ".join(
-        f.read_text(encoding="utf-8")
-        for f in code_files(SCRIPTS, TESTS, DOCS) + list(SRC.rglob("*.py"))
+        f.read_text(encoding="utf-8") for f in code_files(SCRIPTS, TESTS) + list(SRC.rglob("*.py"))
     )
     orphans = [
         m.stem
@@ -718,8 +727,8 @@ def h_health() -> list[dict]:
     )
 
     # the registers and the measurement must agree, which is what V-2 and V-3 now rest on
-    road = {s["id"]: s for s in jload(B / "roadmap.json")["steps"]}
-    plan = {ph["phase"]: ph for ph in jload(B / "plan.json")["phases"]}
+    road = {s["id"]: s for s in jload(B / "plans" / "roadmap.json")["steps"]}
+    plan = {ph["phase"]: ph for ph in jload(B / "plans" / "plan.json")["phases"]}
     m_steps, m_phases = step_status(), phase_status()
     mismatch = [sid for sid, s in road.items() if s.get("status") != m_steps[sid]["status"]]
     mismatch += [p for p, ph in plan.items() if ph.get("status") != m_phases[p]["status"]]
@@ -742,8 +751,8 @@ def h_health() -> list[dict]:
 
 
 def forward_steps() -> dict:
-    road = {s["id"]: s for s in jload(B / "roadmap.json")["steps"]}
-    plan = jload(B / "plan.json")
+    road = {s["id"]: s for s in jload(B / "plans" / "roadmap.json")["steps"]}
+    plan = jload(B / "plans" / "plan.json")
     gates = {g["gate"]: g for g in plan["gates"]}
     s, ph = step_status(), phase_status()
     # by the order the phases run, not by step id: step 1 has the lowest number and is the one
@@ -845,7 +854,7 @@ def main() -> None:
         "done_when_clauses_measured": sum(len(c) for c in clauses().values()),
         "runtime_s": round(time.time() - t0, 1),
     }
-    (B / "audit3.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (B / "audits" / "audit3.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
     for f in FOUND:
         now = recheck[f["id"]]["verdict"]
@@ -883,7 +892,7 @@ def main() -> None:
     print(
         f"steps done {st['done']}, remaining {[r['step'] for r in st['remaining']]}, next phase {st['next_phase']}"
     )
-    print(f"wrote {B / 'audit3.json'} in {doc['runtime_s']}s")
+    print(f"wrote {B / 'audits' / 'audit3.json'} in {doc['runtime_s']}s")
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 
 The one rule: a feature for an invoice may depend only on information that existed on the
 day the invoice was raised. Both builders here enforce it structurally, and
-tests/test_leakage.py proves it by changing future payments and asserting nothing moves.
+tests/library/test_leakage.py proves it by changing future payments and asserting nothing moves.
 """
 
 from __future__ import annotations

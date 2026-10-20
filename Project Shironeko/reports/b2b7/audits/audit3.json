@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-19",
+  "generated": "2026-10-20",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-19",
-        "timeline_events": 38,
+        "timeline_last_day": "2026-10-20",
+        "timeline_events": 39,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -370,7 +370,7 @@
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 18,
         "track_a_work_days_remaining": 3,
-        "track_a_finishes": "2026-10-22",
+        "track_a_finishes": "2026-10-23",
         "readme_states_done_for": [
           "A1",
           "A2",
@@ -580,16 +580,16 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 38,
-          "timeline span": 33,
-          "releases": 27,
+          "timeline events": 39,
+          "timeline span": 34,
+          "releases": 30,
           "raw files verified": 35,
           "raw bytes": 2.7,
           "documents": 20
         },
         "counts_the_readme_does_not_state": {},
-        "status_line": "19 October 2026",
-        "newest_report_generated": "2026-10-19"
+        "status_line": "20 October 2026",
+        "newest_report_generated": "2026-10-20"
       }
     }
   ],
@@ -600,7 +600,7 @@
       "verdict": "PASS",
       "summary": "................                                                         [100%]",
       "counts": {},
-      "seconds": 37.8
+      "seconds": 38.1
     },
     {
       "id": "H-2",
@@ -610,7 +610,7 @@
         "All checks passed!"
       ],
       "format": [
-        "99 files already formatted"
+        "102 files already formatted"
       ]
     },
     {
@@ -633,7 +633,7 @@
       "id": "H-5",
       "states": "no source module is unreachable from a script, test or document",
       "verdict": "PASS",
-      "modules": 15,
+      "modules": 16,
       "orphans": []
     },
     {
@@ -676,7 +676,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-19",
+      "measured": "2026-10-20",
       "steps_done": [
         2,
         3,
@@ -895,9 +895,9 @@
         "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
       }
     ],
-    "track_a_finishes": "2026-10-22",
+    "track_a_finishes": "2026-10-23",
     "track_a_work_days_remaining": 3
   },
   "done_when_clauses_measured": 39,
-  "runtime_s": 39.7
+  "runtime_s": 40.2
 }

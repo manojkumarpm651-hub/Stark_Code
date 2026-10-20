@@ -13,8 +13,8 @@ label can be measured, whether the project's premise -- payers repeat themselves
 and whether the work list beats sorting by size on it. For Los Angeles, what its due dates actually
 are. For Oklahoma, what the columns the project never used are worth.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/fs2_acquire.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_feasibility2.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/fs2_acquire.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_feasibility2.py"
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from shironeko.data.ledger_adapter import load_ledger  # noqa: E402
 from shironeko.features.ledger import build_ledger_features  # noqa: E402
@@ -45,7 +45,7 @@ T0 = time.time()
 NET_TERMS = 30.0  # the convention every Oklahoma result uses, so the ledgers are comparable
 
 _spec = importlib.util.spec_from_file_location(
-    "b2b7_evaluate_ledger", HERE / "b2b7_evaluate_ledger.py"
+    "b2b7_evaluate_ledger", HERE.parent / "solution" / "b2b7_evaluate_ledger.py"
 )
 EV = importlib.util.module_from_spec(_spec)
 sys.modules["b2b7_evaluate_ledger"] = EV
@@ -571,7 +571,7 @@ def main() -> None:
         "what_changes": changes(sources, terms, okx, okp),
         "runtime_s": round(time.time() - T0, 1),
     }
-    path = OUT / "feasibility2.json"
+    path = OUT / "studies" / "feasibility2.json"
     path.write_text(json.dumps(doc, indent=2, default=str), encoding="utf-8")
     for k, v in sources.items():
         m = v.get("model", {})

@@ -1,27 +1,23 @@
 # ruff: noqa: E501
 """Build 'Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx'.
 
-Every number comes from reports/b2b7/roadmap.json (scripts/b2b7_roadmap.py), which reads the
+Every number comes from reports/b2b7/plans/roadmap.json (scripts/plans/b2b7_roadmap.py), which reads the
 change record from git, the inventory from the repository and the headline figures from the
 other report JSONs. Nothing here is typed by hand.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_roadmap.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_roadmap_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_roadmap.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_roadmap_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx"
-R = json.loads((REPORTS / "b2b7" / "roadmap.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "plans" / "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx"
+R = json.loads((REPORTS / "b2b7" / "plans" / "roadmap.json").read_text(encoding="utf-8"))
 H, C, INV, S = R["history"], R["corrections"], R["inventory"], R["state"]
 STEPS, REMOVED = R["steps"], R["removed"]
 HAVE, CAND, PARTNER = R["data_have"], R["data_candidates"], R["partner_fields"]
@@ -80,7 +76,7 @@ def build() -> None:
             ),
             (
                 "Reproducibility",
-                f"scripts/b2b7_roadmap.py writes reports/b2b7/roadmap.json; docs/build_roadmap_01.py renders this document. {INV['test_functions']} test functions, {INV['tests_collected']} collected tests, {len(INV['documents'])} documents, {INV['figures']} figures.",
+                f"scripts/plans/b2b7_roadmap.py writes reports/b2b7/plans/roadmap.json; scripts/documents/build_roadmap_01.py renders this document. {INV['test_functions']} test functions, {INV['tests_collected']} collected tests, {len(INV['documents'])} documents, {INV['figures']} figures.",
             ),
         ]
     )
@@ -425,7 +421,7 @@ def build() -> None:
     )
     doc.p()
     doc.p(
-        f"Generated from reports/b2b7/roadmap.json on {R['generated']}: {len(H)} releases, "
+        f"Generated from reports/b2b7/plans/roadmap.json on {R['generated']}: {len(H)} releases, "
         f"{len(C)} corrections, {len(STEPS)} steps, {len(CAND)} candidate sources assessed, "
         f"{len(PARTNER)} partner field groups.",
         italic=True,

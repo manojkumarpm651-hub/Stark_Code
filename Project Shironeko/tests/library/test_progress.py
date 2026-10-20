@@ -22,7 +22,7 @@ from shironeko.progress import (
     summary,
 )
 
-ROADMAP = REPORTS / "b2b7" / "roadmap.json"
+ROADMAP = REPORTS / "b2b7" / "plans" / "roadmap.json"
 
 
 def test_every_roadmap_step_has_a_predicate():

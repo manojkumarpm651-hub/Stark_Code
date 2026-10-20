@@ -28,7 +28,7 @@ the decision rule below is fixed before any number exists. Four designs:
   D  IBM's accounts-receivable sample -- reported, and not counted as a real ledger, because the
      project's own manifest records it as demonstration data
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_transfer.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_transfer.py"
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from shironeko.data.ledger_adapter import load_ledger  # noqa: E402
 from shironeko.data.loaders import load_ibm, load_ok_series  # noqa: E402
@@ -61,7 +61,7 @@ T0 = time.time()
 # One definition of the evaluator's pieces, imported rather than copied, so the reproduction in
 # design A is the evaluator's computation and not a second implementation of it.
 _spec = importlib.util.spec_from_file_location(
-    "b2b7_evaluate_ledger", HERE / "b2b7_evaluate_ledger.py"
+    "b2b7_evaluate_ledger", HERE.parent / "solution" / "b2b7_evaluate_ledger.py"
 )
 EV = importlib.util.module_from_spec(_spec)
 sys.modules["b2b7_evaluate_ledger"] = EV
@@ -623,7 +623,7 @@ def main() -> None:
         "verdict": v,
         "runtime_s": round(time.time() - T0, 1),
     }
-    path = OUT / "transfer.json"
+    path = OUT / "studies" / "transfer.json"
     path.write_text(json.dumps(doc, indent=2, default=str), encoding="utf-8")
     log(f"verdict: {v['headline']}")
     for line in v["lines"]:

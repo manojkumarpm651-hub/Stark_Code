@@ -2,30 +2,27 @@
 """Build 'Record-01-Every-Material-in-Date-Order.docx'.
 
 Everything the repository holds, compacted into the sequence of days on which it grew, with the
-connectedness audit. Every figure is read from reports/b2b7/record.json.
+connectedness audit. Every figure is read from reports/b2b7/records/record.json.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_record.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_record_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/records/b2b7_record.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_record_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Record-01-Every-Material-in-Date-Order.docx"
-R = json.loads((REPORTS / "b2b7" / "record.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "records" / "Record-01-Every-Material-in-Date-Order.docx"
+R = json.loads((REPORTS / "b2b7" / "records" / "record.json").read_text(encoding="utf-8"))
 C = R["counts"]
 
 # What each day was, in a few words. Read from the timeline so the two documents cannot disagree
 # about what happened on a date.
-T = json.loads((REPORTS / "b2b7" / "timeline.json").read_text(encoding="utf-8"))
+T = json.loads((REPORTS / "b2b7" / "records" / "timeline.json").read_text(encoding="utf-8"))
 
 
 def _events_on(day: str) -> str:
@@ -71,7 +68,7 @@ def build() -> None:
             ),
             (
                 "Reproduce",
-                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_record.py"',
+                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/records/b2b7_record.py"',
             ),
         ]
     )

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-19",
+  "generated": "2026-10-20",
   "history": [
     {
       "commit": "00d2fae",
@@ -234,6 +234,30 @@
       "files_changed": 4,
       "insertions": 105,
       "deletions": 78
+    },
+    {
+      "commit": "e929489",
+      "date": "2026-10-19",
+      "subject": "Feasibility 02: three municipal invoice ledgers, and step 15 closed on them",
+      "files_changed": 46,
+      "insertions": 3255,
+      "deletions": 169
+    },
+    {
+      "commit": "97a6bfb",
+      "date": "2026-10-19",
+      "subject": "Remove the stale project README, fold what was still true into the root one",
+      "files_changed": 9,
+      "insertions": 202,
+      "deletions": 270
+    },
+    {
+      "commit": "3cd2dd4",
+      "date": "2026-10-20",
+      "subject": "Move every file into a folder by kind of work (renames only)",
+      "files_changed": 130,
+      "insertions": 0,
+      "deletions": 0
     }
   ],
   "corrections": [
@@ -293,6 +317,7 @@
       "data/ledger_schema.py",
       "data/loaders.py",
       "data/schemas.py",
+      "docstyle.py",
       "economics.py",
       "features/history.py",
       "features/ledger.py",
@@ -371,6 +396,7 @@
       "Closure-01-If-the-Partner-Gate-Closes.docx",
       "Costcase-01-What-the-Work-List-Is-Worth.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
+      "Feasibility-02-Three-Municipal-Ledgers.docx",
       "OKSeries-01-Five-Years-of-Payment-Lateness.docx",
       "Record-01-Every-Material-in-Date-Order.docx",
       "Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx",
@@ -383,13 +409,9 @@
       "Trial-01-Protocol-for-the-Partner-Engagement.docx"
     ],
     "tests_by_file": {
-      "test_audit2.py": 7,
       "test_ci_fixture.py": 7,
-      "test_closure.py": 15,
       "test_data_contracts.py": 5,
-      "test_docs_build.py": 1,
       "test_economics.py": 13,
-      "test_feasibility2.py": 10,
       "test_leakage.py": 5,
       "test_ledger_features.py": 5,
       "test_ledger_schema.py": 28,
@@ -397,11 +419,15 @@
       "test_ok_series.py": 9,
       "test_paths.py": 4,
       "test_progress.py": 7,
-      "test_retention.py": 4,
       "test_runs.py": 10,
       "test_solution.py": 14,
-      "test_trial.py": 12,
       "test_tuning.py": 9,
+      "test_audit2.py": 7,
+      "test_closure.py": 15,
+      "test_docs_build.py": 1,
+      "test_feasibility2.py": 10,
+      "test_retention.py": 4,
+      "test_trial.py": 12,
       "test_environment.py": 11
     },
     "test_functions": 189,

@@ -3,28 +3,24 @@
 
 Feasibility 01 found one real invoice-level ledger. This is the study of three more, found on 19
 October 2026 by spot-checking the portals the data audit had written off, and of the columns in
-Oklahoma's own files the project never read. Every figure comes from reports/b2b7/feasibility2.json
-and, for step 15, reports/b2b7/transfer.json.
+Oklahoma's own files the project never read. Every figure comes from reports/b2b7/studies/feasibility2.json
+and, for step 15, reports/b2b7/studies/transfer.json.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/fs2_acquire.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_feasibility2.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_feasibility_02.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/fs2_acquire.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_feasibility2.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_feasibility_02.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Feasibility-02-Three-Municipal-Ledgers.docx"
-F = json.loads((REPORTS / "b2b7" / "feasibility2.json").read_text(encoding="utf-8"))
-_t = REPORTS / "b2b7" / "transfer.json"
+OUT = PROJECT_ROOT / "docs" / "studies" / "Feasibility-02-Three-Municipal-Ledgers.docx"
+F = json.loads((REPORTS / "b2b7" / "studies" / "feasibility2.json").read_text(encoding="utf-8"))
+_t = REPORTS / "b2b7" / "studies" / "transfer.json"
 T = json.loads(_t.read_text(encoding="utf-8")) if _t.exists() else {}
 S = F.get("sources", {})
 CH = F.get("what_changes", {})
@@ -42,7 +38,7 @@ LABEL = {
 
 def _ok_in_year() -> float:
     """Oklahoma's in-year AUC, read from the drift study rather than typed beside it."""
-    d = json.loads((REPORTS / "b2b7" / "drift.json").read_text(encoding="utf-8"))
+    d = json.loads((REPORTS / "b2b7" / "studies" / "drift.json").read_text(encoding="utf-8"))
     return d["decay_by_model_age_years"]["auc"]["0"]["mean_auc"]
 
 
@@ -77,7 +73,7 @@ def build() -> None:
             ),
             (
                 "Reproduce",
-                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_feasibility2.py"',
+                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_feasibility2.py"',
             ),
         ]
     )

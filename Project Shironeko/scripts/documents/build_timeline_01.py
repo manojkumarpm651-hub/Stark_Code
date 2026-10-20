@@ -1,27 +1,23 @@
 # ruff: noqa: E501
 """Build 'Timeline-01-What-Happened-When.docx'.
 
-Every date and count comes from reports/b2b7/timeline.json (scripts/b2b7_timeline.py), whose
+Every date and count comes from reports/b2b7/records/timeline.json (scripts/records/b2b7_timeline.py), whose
 dates are checked against git and the dataset manifest before it is written.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_timeline.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_timeline_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/records/b2b7_timeline.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_timeline_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
 from datetime import date
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Timeline-01-What-Happened-When.docx"
-T = json.loads((REPORTS / "b2b7" / "timeline.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "records" / "Timeline-01-What-Happened-When.docx"
+T = json.loads((REPORTS / "b2b7" / "records" / "timeline.json").read_text(encoding="utf-8"))
 EVENTS, COUNTS = T["events"], T["counts_by_kind"]
 
 KIND_LABEL = {
@@ -233,7 +229,7 @@ def build() -> None:
     )
     doc.p()
     doc.p(
-        f"Generated from reports/b2b7/timeline.json: {len(EVENTS)} events, {T['active_days']} active days, "
+        f"Generated from reports/b2b7/records/timeline.json: {len(EVENTS)} events, {T['active_days']} active days, "
         f"{len(corrections)} corrections, dates checked against git and the dataset manifest.",
         italic=True,
         size=9,

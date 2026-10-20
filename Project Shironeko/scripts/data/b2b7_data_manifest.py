@@ -108,7 +108,7 @@ def main() -> None:
     lines = [
         "# B2B-7 feasibility datasets",
         "",
-        f"Generated {manifest['generated']} by `scripts/b2b7_data_manifest.py`. Raw files are git-ignored; this manifest is not.",
+        f"Generated {manifest['generated']} by `scripts/data/b2b7_data_manifest.py`. Raw files are git-ignored; this manifest is not.",
         "",
     ]
     for key, meta in manifest["datasets"].items():

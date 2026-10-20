@@ -99,7 +99,8 @@
     "head_share": 0.065,
     "head_late_rate": 0.6397,
     "body_late_rate": 0.2129,
-    "rule": "head at least 0.5% of rows, late rate at least 50% and at least 2 times the rest",
+    "head_odds_ratio": 6.5644,
+    "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
     "dropped": true,
     "verdict": "this looks like a payment extract, not an invoice ledger -- the invoices issued before its first settlement are there because they were paid late, and are removed"
   },
@@ -257,7 +258,7 @@
     "ranked_by": "expected_late_value",
     "overdue": 214238
   },
-  "generated": "2026-10-18",
-  "runtime_s": 141.0,
+  "generated": "2026-10-20",
+  "runtime_s": 156.5,
   "what_this_does_not_answer": "whether contacting an invoice changes when it is paid. Nothing in this file measures that, no public dataset records it, and the cost case depends on it -- see Trial 01 for the experiment that would settle it."
 }

@@ -23,8 +23,8 @@ retraining. Phase A2 established that the within-year number does not transfer, 
 commercial gate on it would be answering the wrong question. The cross-year figure is the one
 the verdict uses.
 
-Writes reports/b2b7/cost.json and reports/figures/b2b7/cost1_breakeven.png.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_cost.py"
+Writes reports/b2b7/studies/cost.json and reports/figures/b2b7/studies/cost1_breakeven.png.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_cost.py"
 """
 
 from __future__ import annotations
@@ -734,7 +734,7 @@ def figure(meas: dict, books: dict, a: Assumptions, agg: dict) -> None:
 
     fig.tight_layout()
     FIG.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIG / "cost1_breakeven.png", dpi=200)
+    fig.savefig(FIG / "studies" / "cost1_breakeven.png", dpi=200)
     plt.close(fig)
 
 
@@ -1025,11 +1025,11 @@ def main() -> None:
         "cases": cases,
         "scenarios": scenario_rows,
         "gate_g2": gate,
-        "figure": "reports/figures/b2b7/cost1_breakeven.png",
+        "figure": "reports/figures/b2b7/studies/cost1_breakeven.png",
         "runtime_s": round(time.time() - t0, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "cost.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "studies" / "cost.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
     print(
         f"\nedge over largest-first at {a.capacity_share:.0%} depth, mean of {cy['n_cells']} year pairs:"
@@ -1083,7 +1083,9 @@ def main() -> None:
         )
     print(f"\nG2: {gate['verdict']}")
     print(f"     diagnosis: {gate['the_diagnosis']['finding']}")
-    print(f"wrote {OUT / 'cost.json'} and {FIG / 'cost1_breakeven.png'} in {doc['runtime_s']}s")
+    print(
+        f"wrote {OUT / 'studies' / 'cost.json'} and {FIG / 'studies' / 'cost1_breakeven.png'} in {doc['runtime_s']}s"
+    )
 
 
 if __name__ == "__main__":

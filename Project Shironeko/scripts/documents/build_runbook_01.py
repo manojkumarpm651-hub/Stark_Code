@@ -1,30 +1,26 @@
 # ruff: noqa: E501
 """Build 'Runbook-01-Monitoring-and-Retraining.docx'.
 
-Every threshold, reading and figure comes from reports/b2b7/monitor.json and drift.json, and
+Every threshold, reading and figure comes from reports/b2b7/solution/monitor.json and drift.json, and
 the threshold provenance from shironeko.monitoring.PROVENANCE, so an operator reading this
 cannot be told a number the code does not use.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_monitor.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_runbook_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution/b2b7_monitor.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_runbook_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.monitoring import PROVENANCE, WARN_FRACTION
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.monitoring import PROVENANCE, WARN_FRACTION  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Runbook-01-Monitoring-and-Retraining.docx"
+OUT = PROJECT_ROOT / "docs" / "solution" / "Runbook-01-Monitoring-and-Retraining.docx"
 RB = REPORTS / "b2b7"
-M = json.loads((RB / "monitor.json").read_text(encoding="utf-8"))
-D = json.loads((RB / "drift.json").read_text(encoding="utf-8"))
+M = json.loads((RB / "solution" / "monitor.json").read_text(encoding="utf-8"))
+D = json.loads((RB / "studies" / "drift.json").read_text(encoding="utf-8"))
 FIXTURE = json.loads(
     (PROJECT_ROOT / "tests" / "fixtures" / "ok_fy2019_sample.json").read_text(encoding="utf-8")
 )
@@ -107,7 +103,7 @@ def build() -> None:
             ),
             (
                 "Where the thresholds come from",
-                "Three of the four are measurements, loaded from reports/b2b7/drift.json at "
+                "Three of the four are measurements, loaded from reports/b2b7/studies/drift.json at "
                 "runtime, so this document and the code cannot disagree: if the evidence changes, "
                 "both change together, and a test perturbs the file to prove each one moves. The "
                 "fourth, prediction PSI, is the field's conventional 0.25 and is not pretended to "
@@ -397,7 +393,7 @@ def build() -> None:
     )
     doc.p()
     doc.p(
-        f"Generated from reports/b2b7/monitor.json and drift.json on {M['generated']}: "
+        f"Generated from reports/b2b7/solution/monitor.json and drift.json on {M['generated']}: "
         f"{len(CHECKS)} checks, {len(walk)} years walked, thresholds "
         + ", ".join(f"{k}={v}" for k, v in TH.items())
         + f". Monitor runtime {M['runtime_s']:.0f} s.",

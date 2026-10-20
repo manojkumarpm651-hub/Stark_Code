@@ -18,7 +18,7 @@ FY2017-FY2021, five complete fiscal years across both layouts.
 Resumable -- a file already present at the expected size is skipped -- and every file is
 hashed as it is written, into us_ap_series/MANIFEST.json.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/ok_series_download.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/ok_series_download.py"
 """
 
 from __future__ import annotations

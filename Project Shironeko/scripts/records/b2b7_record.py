@@ -3,8 +3,8 @@
 
 Timeline 01 records what happened. This records what *exists*: each tracked file across every
 folder, dated from git, classified, linked to whatever produced it and whatever consumes it, and
-grouped into the sequence of days on which the project actually grew. Fifteen folders and about
-a hundred and thirty tracked files compact into a few dozen lines a reader can follow.
+grouped into the sequence of days on which the project actually grew. Every folder and every
+tracked file compacts into a few dozen lines a reader can follow.
 
 The audit is the point rather than the inventory. A project this size accumulates materials that
 nothing produces any more, reports nothing reads, and documents whose source has been renamed
@@ -17,7 +17,7 @@ report's filename appears within a few lines of a write call, and to consume one
 anywhere else. Anything that cannot be resolved is reported as a finding rather than guessed at,
 because a wrong edge here would describe a dependency that does not exist.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_record.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/records/b2b7_record.py"
 """
 
 from __future__ import annotations
@@ -49,13 +49,38 @@ FOLDERS = {
     ".": "the repository root: the README that is the project's front page, the language pin and the tool configuration",
     ".github/workflows": "continuous integration: lint and both test suites on Ubuntu and Windows",
     "Dependencies": "the shared virtual environment's requirements, layered, with a lockfile",
-    "tests": "environment guardrails -- the right Python, every layer importable, pruned packages still absent",
+    "Dependencies/tests": "environment guardrails -- the right Python, every layer importable, pruned packages still absent",
     "Project Shironeko": "the project's packaging; the README at the repository root is its front page",
-    "Project Shironeko/src/shironeko": "the library: paths, measured progress, validated loaders and schemas, known-at-time features, the calibrated model, the work list, monitoring, tuning, the cost model, the run ledger",
-    "Project Shironeko/scripts": "one script per report, plus the pipeline that runs them in dependency order",
-    "Project Shironeko/docs": "sixteen documents and the generator for each, so a correction is a re-run rather than an edit",
-    "Project Shironeko/reports/b2b7": "the JSON every document is built from: the measurements, the registers and the gates",
-    "Project Shironeko/tests": "leakage property tests, data contracts, the real-data fixture, the registers' own contracts",
+    "Project Shironeko/src/shironeko": "the library: paths, measured progress, validated loaders and schemas, known-at-time features, the calibrated model, the work list, monitoring, tuning, the cost model, the run ledger, the document style",
+    # One set of folder names across scripts/, reports/ and docs/: the script that computed a
+    # number, the JSON that holds it and the document that prints it are found the same way.
+    "Project Shironeko/scripts": "the pipeline, which runs every stage below in dependency order",
+    "Project Shironeko/scripts/data": "fetch, record, verify and keep the raw data: acquisition, manifests, provenance, retention, the evidence folder, the CI fixture",
+    "Project Shironeko/scripts/studies": "one script per study of what the data shows",
+    "Project Shironeko/scripts/solution": "the model and the work list: build them, run them on somebody's ledger, monitor them",
+    "Project Shironeko/scripts/audits": "the hardening behind Audit 01 and the two audits that re-test the project's claims",
+    "Project Shironeko/scripts/plans": "the roadmap and plan registers, the trial protocol and the no-partner branch",
+    "Project Shironeko/scripts/records": "the chronology and this register, both checked against git",
+    "Project Shironeko/scripts/documents": "one generator per document, so a correction is a re-run rather than an edit",
+    "Project Shironeko/docs/topic-choice": "how the problem was chosen",
+    "Project Shironeko/docs/studies": "what the data shows",
+    "Project Shironeko/docs/solution": "running the model",
+    "Project Shironeko/docs/audits": "the audits of the work",
+    "Project Shironeko/docs/plans": "what comes next, and what happens without a partner",
+    "Project Shironeko/docs/records": "what happened when, and what exists",
+    "Project Shironeko/docs/summaries": "the whole project in one place",
+    "Project Shironeko/reports/b2b7/data": "the JSON from scripts/data: can the raw data be fetched again",
+    "Project Shironeko/reports/b2b7/studies": "the JSON from scripts/studies, one per study",
+    "Project Shironeko/reports/b2b7/solution": "the JSON from scripts/solution; the work lists beside it are regenerated and ignored",
+    "Project Shironeko/reports/b2b7/audits": "the JSON from scripts/audits",
+    "Project Shironeko/reports/b2b7/plans": "the registers and gates from scripts/plans",
+    "Project Shironeko/reports/b2b7/records": "the chronology, this register and the run ledger",
+    "Project Shironeko/reports/figures/b2b7/studies": "figures from scripts/studies",
+    "Project Shironeko/reports/figures/b2b7/solution": "figures from scripts/solution",
+    "Project Shironeko/reports/figures/b2b7/audits": "figures from scripts/audits",
+    "Project Shironeko/tests": "the suite's package marker: library/ tests the package, scripts/ the scripts",
+    "Project Shironeko/tests/library": "leakage property tests, data contracts, the real-data fixture, the model, monitoring, tuning, the registers' own contracts",
+    "Project Shironeko/tests/scripts": "the decision rules each study fixed before its data, and every document building",
     "Project Shironeko/tests/fixtures": "the committed real-data fixture and its metadata, so CI tests against real rows",
     "Project Shironeko/evidence": "checksums, profiles and licensed extracts: what verifies the raw data without redistributing it",
     "Project Shironeko/evidence/profiles": "a column-level profile per dataset",
@@ -70,7 +95,7 @@ FOLDERS = {
 
 KINDS = (
     ("Project Shironeko/docs", ".docx", "document"),
-    ("Project Shironeko/docs", ".py", "document generator"),
+    ("Project Shironeko/scripts/documents", ".py", "document generator"),
     ("Project Shironeko/reports", "", "report"),
     # A figure is not a report and has no generated date of its own to state; classifying the
     # two together put every .png on A-6's offender list.
@@ -82,7 +107,7 @@ KINDS = (
     ("Project Shironeko/evidence", "", "evidence"),
     ("Project Shironeko/data", "", "manifest"),
     ("Dependencies", "", "environment"),
-    ("tests", ".py", "test"),
+    ("Dependencies/tests", ".py", "test"),
     (".github", "", "ci"),
 )
 
@@ -98,23 +123,37 @@ def tracked() -> list[str]:
 
 
 def file_dates() -> dict[str, dict[str, Any]]:
-    """First and last commit date per path, from one pass over the history.
+    """First and last commit date per path, from one pass over the history, following renames.
 
     One `git log` rather than two per file: at a hundred and thirty files the per-file form is
     two hundred and sixty subprocesses, and the whole history fits in a single read.
+
+    Renames are followed because on 20 October 2026 every material moved into a folder by kind
+    of work. Keyed on the path alone, each of the 130 moved files would have been dated to the
+    day it moved -- the sequence would have shown the repository growing by 130 files that day
+    and A-10 would have asked for an event to explain them. A rename carries the file's history
+    to its new path, which is what `git log --follow` does one file at a time.
     """
-    raw = git("log", "--reverse", "--date=short", "--format=@%ad", "--name-only")
+    raw = git("log", "--reverse", "--date=short", "--format=@%ad", "--name-status", "-M")
     out: dict[str, dict[str, Any]] = {}
     date = ""
     for line in raw.splitlines():
         if line.startswith("@"):
             date = line[1:].strip()
-        elif line.strip():
-            d = out.setdefault(
-                line.strip(), {"first_seen": date, "last_changed": date, "commits": 0}
-            )
-            d["last_changed"] = date
-            d["commits"] += 1
+            continue
+        parts = line.rstrip("\n").split("\t")
+        if len(parts) < 2:
+            continue
+        if parts[0].startswith("R") and len(parts) == 3:
+            moved = out.pop(parts[1], None)
+            if moved is not None:
+                out[parts[2]] = moved
+            path = parts[2]
+        else:
+            path = parts[-1]
+        d = out.setdefault(path, {"first_seen": date, "last_changed": date, "commits": 0})
+        d["last_changed"] = date
+        d["commits"] += 1
     return out
 
 
@@ -163,16 +202,17 @@ def links(reports: list[str]) -> dict[str, dict[str, list[str]]]:
     consumption. Crude, and it has to be checked rather than trusted, which is what A-1 does.
     """
     edges = {r: {"produced_by": [], "consumed_by": []} for r in reports}
+    # Every stage and every document generator, which since 20 October live in folders by kind
+    # of work under scripts/.
     sources = [
         p
-        for p in (PROJECT_ROOT / "scripts").glob("*.py")
+        for p in (PROJECT_ROOT / "scripts").rglob("*.py")
         if p.name != "b2b7_pipeline.py"  # the orchestrator names every report; it produces none
     ]
-    sources += list((PROJECT_ROOT / "docs").glob("*.py"))
     sources += list((PROJECT_ROOT / "src" / "shironeko").rglob("*.py"))
     # Tests are consumers only. test_monitoring writes a drift.json into a tmp_path, which the
     # window heuristic read as production -- a test can never produce a tracked report.
-    consumer_only = list((PROJECT_ROOT / "tests").glob("*.py"))
+    consumer_only = list((PROJECT_ROOT / "tests").rglob("*.py"))
 
     # A stage taking its output path as an argument names no filename in its own source, so that
     # edge lives in the pipeline's STAGE_ARGS. Read it rather than call the report unproduced.
@@ -184,9 +224,13 @@ def links(reports: list[str]) -> dict[str, dict[str, list[str]]]:
             for j in range(i, max(0, i - 4), -1):
                 m = re.search(r'"(b2b7_[a-z_]+)":', pipeline[j])
                 if m:
-                    edges[rep]["produced_by"].append(
-                        f"Project Shironeko/scripts/{m.group(1)}.py --out"
+                    stage = next((PROJECT_ROOT / "scripts").rglob(f"{m.group(1)}.py"), None)
+                    rel = (
+                        str(stage.relative_to(ROOT)).replace("\\", "/")
+                        if stage
+                        else f"{m.group(1)}.py"
                     )
+                    edges[rep]["produced_by"].append(f"{rel} --out")
                     break
 
     for src in sources + consumer_only:
@@ -263,7 +307,7 @@ def audit(
             for g in by_kind["document generator"]
             for name in _reads(ROOT / g["path"])
             if not any(
-                (base / name).exists()
+                any(base.rglob(name))
                 for base in (OUT, PROJECT_ROOT / "evidence", PROJECT_ROOT / "tests" / "fixtures")
             )
         ],
@@ -317,7 +361,7 @@ def audit(
     # 3 October while its commit and all seven of its materials landed on the 4th, and the
     # guard passed because the 3rd has commits of its own, from phase A2. The hole was visible
     # only as a dash in a table, which is not a place defects get found.
-    event_days = {e["date"] for e in _json(OUT / "timeline.json").get("events", [])}
+    event_days = {e["date"] for e in _json(OUT / "records" / "timeline.json").get("events", [])}
     grew = {m["first_seen"] for m in materials if m["first_seen"]}
     add(
         "A-10",
@@ -349,7 +393,9 @@ def _json(p: Path) -> dict:
 
 
 def _reads(p: Path) -> list[str]:
-    return sorted(set(re.findall(r'"([a-z_0-9]+\.json)"', "\n".join(_lines(p)))))
+    # A report is named bare inside a path expression -- OUT / "<kind>" / "<name>.json" -- or
+    # with its folder when it is handed to a loader, as in rd("<kind>/<name>.json"). Both read.
+    return sorted(set(re.findall(r'"(?:[a-z-]+/)?([a-z_0-9]+\.json)"', "\n".join(_lines(p)))))
 
 
 def main() -> None:
@@ -457,7 +503,7 @@ def main() -> None:
         "materials": materials,
         "runtime_s": round(time.time() - t0, 1),
     }
-    path = OUT / "record.json"
+    path = OUT / "records" / "record.json"
     path.write_text(json.dumps(doc, indent=2), encoding="utf-8")
 
     c = doc["counts"]

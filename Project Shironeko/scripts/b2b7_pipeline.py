@@ -2,35 +2,39 @@
 
     Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_pipeline.py" [--docs]
 
-Stages (each is its own script and can be run alone once its inputs exist):
-  1. b2b7_data_manifest   data/raw/b2b7/README.md + MANIFEST.json
-  2. b2b7_feasibility     reports/b2b7/results.json + fig*.png   (also builds interim caches)
-  2b. b2b7_drift          reports/b2b7/drift.json + drift*.png   (FY2017-FY2021 series, ~9 min)
-  2c. b2b7_monitor        reports/b2b7/monitor.json              (walks the monitor over the series)
-  2d. build_ci_fixture    tests/fixtures/ -- the committed real-data fixture for CI
-  3. b2b7_behaviour       reports/b2b7/behaviour.json + beh*.png
-  4. b2b7_au              reports/b2b7/au.json + au1_register.png
-  5. b2b7_hardening       reports/b2b7/hardening.json + hard*.png
-  6. solution_run         synthetic ledger -> model -> work list (solution.json, model, csv)
-  7. b2b7_audit2          reports/b2b7/audit2.json + aud*.png   (needs solution.json)
-  8. b2b7_roadmap         reports/b2b7/roadmap.json             (needs all of the above)
-  9. b2b7_timeline        reports/b2b7/timeline.json            (dates checked against git)
- 10. b2b7_plan           reports/b2b7/plan.json                (schedules roadmap.json's steps)
- 10b. b2b7_audit3        reports/b2b7/audit3.json              (audits the registers, ~10 min)
- 10c. b2b7_cost          reports/b2b7/cost.json + cost1*.png   (the cost model, gate G2)
- 10d. b2b7_validate      reports/b2b7/validation.json          (OPT-IN: --search, hours)
- 10k. b2b7_transfer      reports/b2b7/transfer.json            (OPT-IN: --retest, ~4 min)
- 10e. b2b7_provenance    reports/b2b7/provenance.json          (can the raw data be re-fetched?)
- 10f. b2b7_reproducibility reports/b2b7/reproducibility.json   (the A5 tool decisions)
- 10g. b2b7_ranking       reports/b2b7/ranking.json             (the ranking objective)
- 10h. b2b7_trial         reports/b2b7/trial.json               (the partner trial protocol)
- 10h2. b2b7_feasibility2 reports/b2b7/feasibility2.json        (municipal ledgers; fs2_acquire.py)
- 10i. b2b7_closure       reports/b2b7/closure.json             (the no-partner branch, gate G3)
- 10j. b2b7_evaluate_ledger --demo  reports/b2b7/ledger_demo.json  (the generic schema, ~3 min)
- 11. b2b7_evidence       evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
- 12. b2b7_evidence_readme evidence/README.md + VERIFICATION.md
- 13. b2b7_record         reports/b2b7/record.json              (every material, dated and audited)
- 14. docs/build_*         the .docx documents (only with --docs)
+Each stage sits in the folder for its kind of work and writes its report to the folder of the
+same name under reports/b2b7/ -- studies/b2b7_drift.py writes reports/b2b7/studies/drift.json --
+so the script that computed a number and the JSON that holds it are found the same way. Each is
+its own script and can be run alone once its inputs exist. In order:
+
+  1.  data/b2b7_data_manifest       data/raw/b2b7/README.md + MANIFEST.json
+  2.  studies/b2b7_feasibility      results.json + fig*.png (also builds interim caches)
+  2b. studies/b2b7_drift            drift.json + drift*.png (FY2017-FY2021 series, ~9 min)
+  2c. solution/b2b7_monitor         monitor.json (walks the monitor over the series)
+  2d. data/build_ci_fixture         tests/fixtures/ -- the committed real-data fixture for CI
+  3.  studies/b2b7_behaviour        behaviour.json + beh*.png
+  4.  studies/b2b7_au               au.json + au1_register.png
+  5.  audits/b2b7_hardening         hardening.json + hard*.png
+  6.  solution/solution_run         synthetic ledger -> model -> work list (solution.json, csv)
+  7.  audits/b2b7_audit2            audit2.json + aud*.png (needs solution.json)
+  8.  plans/b2b7_roadmap            roadmap.json (needs all of the above)
+  9.  records/b2b7_timeline         timeline.json (dates checked against git)
+  10. plans/b2b7_plan               plan.json (schedules roadmap.json's steps)
+  10b. audits/b2b7_audit3           audit3.json (audits the registers, ~10 min)
+  10c. studies/b2b7_cost            cost.json + cost1*.png (the cost model, gate G2)
+  10d. studies/b2b7_validate        validation.json (OPT-IN: --search, hours)
+  10k. studies/b2b7_transfer        transfer.json (OPT-IN: --retest, ~12 min)
+  10e. data/b2b7_provenance         provenance.json (can the raw data be re-fetched?)
+  10f. studies/b2b7_reproducibility reproducibility.json (the A5 tool decisions)
+  10g. studies/b2b7_ranking         ranking.json (the ranking objective)
+  10h. plans/b2b7_trial             trial.json (the partner trial protocol)
+  10h2. studies/b2b7_feasibility2   feasibility2.json (municipal ledgers; data/fs2_acquire.py)
+  10i. plans/b2b7_closure           closure.json (the no-partner branch, gate G3)
+  10j. solution/b2b7_evaluate_ledger --demo  ledger_demo.json (the generic schema, ~3 min)
+  11. data/b2b7_evidence            evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
+  12. data/b2b7_evidence_readme     evidence/README.md + VERIFICATION.md
+  13. records/b2b7_record           record.json (every material, dated and audited)
+  14. documents/build_*             the .docx documents, into docs/<kind>/ (only with --docs)
 """
 
 from __future__ import annotations
@@ -44,34 +48,34 @@ from shironeko.paths import REPORTS
 from shironeko.runs import record, summary
 
 HERE = Path(__file__).resolve().parent
-DOCS = HERE.parent / "docs"
+BUILDERS = HERE / "documents"
 
 STAGES = [
-    HERE / "b2b7_data_manifest.py",
-    HERE / "b2b7_feasibility.py",
-    HERE / "b2b7_drift.py",
-    HERE / "b2b7_monitor.py",
-    HERE / "build_ci_fixture.py",
-    HERE / "b2b7_behaviour.py",
-    HERE / "b2b7_au.py",
-    HERE / "b2b7_hardening.py",
-    HERE / "solution_run.py",
-    HERE / "b2b7_audit2.py",
-    HERE / "b2b7_roadmap.py",
-    HERE / "b2b7_timeline.py",
-    HERE / "b2b7_plan.py",
-    HERE / "b2b7_audit3.py",
-    HERE / "b2b7_cost.py",
-    HERE / "b2b7_provenance.py",
-    HERE / "b2b7_reproducibility.py",
-    HERE / "b2b7_ranking.py",
-    HERE / "b2b7_trial.py",
-    HERE / "b2b7_feasibility2.py",
-    HERE / "b2b7_closure.py",
-    HERE / "b2b7_evaluate_ledger.py",
-    HERE / "b2b7_evidence.py",
-    HERE / "b2b7_evidence_readme.py",
-    HERE / "b2b7_record.py",
+    HERE / "data" / "b2b7_data_manifest.py",
+    HERE / "studies" / "b2b7_feasibility.py",
+    HERE / "studies" / "b2b7_drift.py",
+    HERE / "solution" / "b2b7_monitor.py",
+    HERE / "data" / "build_ci_fixture.py",
+    HERE / "studies" / "b2b7_behaviour.py",
+    HERE / "studies" / "b2b7_au.py",
+    HERE / "audits" / "b2b7_hardening.py",
+    HERE / "solution" / "solution_run.py",
+    HERE / "audits" / "b2b7_audit2.py",
+    HERE / "plans" / "b2b7_roadmap.py",
+    HERE / "records" / "b2b7_timeline.py",
+    HERE / "plans" / "b2b7_plan.py",
+    HERE / "audits" / "b2b7_audit3.py",
+    HERE / "studies" / "b2b7_cost.py",
+    HERE / "data" / "b2b7_provenance.py",
+    HERE / "studies" / "b2b7_reproducibility.py",
+    HERE / "studies" / "b2b7_ranking.py",
+    HERE / "plans" / "b2b7_trial.py",
+    HERE / "studies" / "b2b7_feasibility2.py",
+    HERE / "plans" / "b2b7_closure.py",
+    HERE / "solution" / "b2b7_evaluate_ledger.py",
+    HERE / "data" / "b2b7_evidence.py",
+    HERE / "data" / "b2b7_evidence_readme.py",
+    HERE / "records" / "b2b7_record.py",
 ]
 # Opt-in, behind --search. b2b7_validate runs six Optuna searches over the five-year series,
 # each trial fitting a model on real data, and it had always been run on its own before. Inside a
@@ -80,34 +84,35 @@ STAGES = [
 # nobody runs, and the stage it blocks hardest is the audit at the end of the queue -- so the
 # expensive search is now something asked for deliberately rather than something inherited.
 OPT_IN = {
-    "--search": [HERE / "b2b7_validate.py"],
-    # Step 15's re-test: 26 model fits over four designs, a feature build on the whole five-year
-    # series, about four minutes. Opt-in for the same reason as the search -- it re-derives a
-    # conclusion by repeated fitting, and its result changes only when its inputs do.
-    "--retest": [HERE / "b2b7_transfer.py"],
+    "--search": [HERE / "studies" / "b2b7_validate.py"],
+    # Step 15's re-test: four designs on Oklahoma and IBM, a feature build on the whole five-year
+    # series, and since 19 October design E's twelve municipal year pairs -- 740 s on its last
+    # run. Opt-in for the same reason as the search -- it re-derives a conclusion by repeated
+    # fitting, and its result changes only when its inputs do.
+    "--retest": [HERE / "studies" / "b2b7_transfer.py"],
 }
 
 DOC_STAGES = [
-    DOCS / "build_brainstorm_01.py",
-    DOCS / "build_analysis_01.py",
-    DOCS / "build_feasibility_01.py",
-    DOCS / "build_behaviour_01.py",
-    DOCS / "build_summary_01.py",
-    DOCS / "build_audit_01.py",
-    DOCS / "build_audit_02.py",
-    DOCS / "build_roadmap_01.py",
-    DOCS / "build_timeline_01.py",
-    DOCS / "build_roadmap_02.py",
-    DOCS / "build_runbook_01.py",
-    DOCS / "build_audit_03.py",
-    DOCS / "build_costcase_01.py",
-    DOCS / "build_reproducibility_01.py",
-    DOCS / "build_trial_01.py",
-    DOCS / "build_closure_01.py",
-    DOCS / "build_record_01.py",
-    DOCS / "build_okseries_01.py",
-    DOCS / "build_feasibility_02.py",
-    DOCS / "build_summary_02.py",
+    BUILDERS / "build_brainstorm_01.py",
+    BUILDERS / "build_analysis_01.py",
+    BUILDERS / "build_feasibility_01.py",
+    BUILDERS / "build_behaviour_01.py",
+    BUILDERS / "build_summary_01.py",
+    BUILDERS / "build_audit_01.py",
+    BUILDERS / "build_audit_02.py",
+    BUILDERS / "build_roadmap_01.py",
+    BUILDERS / "build_timeline_01.py",
+    BUILDERS / "build_roadmap_02.py",
+    BUILDERS / "build_runbook_01.py",
+    BUILDERS / "build_audit_03.py",
+    BUILDERS / "build_costcase_01.py",
+    BUILDERS / "build_reproducibility_01.py",
+    BUILDERS / "build_trial_01.py",
+    BUILDERS / "build_closure_01.py",
+    BUILDERS / "build_record_01.py",
+    BUILDERS / "build_okseries_01.py",
+    BUILDERS / "build_feasibility_02.py",
+    BUILDERS / "build_summary_02.py",
 ]
 
 
@@ -115,7 +120,11 @@ DOC_STAGES = [
 # their own file, and the pipeline runs it against the public worked example so that the output
 # committed as the reference stays regenerable.
 STAGE_ARGS: dict[str, list[str]] = {
-    "b2b7_evaluate_ledger": ["--demo", "--out", str(REPORTS / "b2b7" / "ledger_demo.json")],
+    "b2b7_evaluate_ledger": [
+        "--demo",
+        "--out",
+        str(REPORTS / "b2b7" / "solution" / "ledger_demo.json"),
+    ],
 }
 
 

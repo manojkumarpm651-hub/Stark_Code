@@ -25,5 +25,5 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 # packages on 2 October 2026.
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["Dependencies/tests"]
 addopts = "-q"

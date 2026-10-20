@@ -23,7 +23,7 @@ import pandas as pd
 from shironeko.models.late_payment import LatePaymentModel
 
 # The two objectives a collections list can be ranked on, and they are not the same list.
-# Measured cross-year on real invoices at a fifth of the list (phase A4, reports/b2b7/cost.json),
+# Measured cross-year on real invoices at a fifth of the list (phase A4, reports/b2b7/studies/cost.json),
 # a year after training and recalibrated:
 #
 #                              late value reached   late invoices found   precision
@@ -35,7 +35,7 @@ from shironeko.models.late_payment import LatePaymentModel
 # reaches the problems, nearly twice as many of them, and is half again as precise. Thirty-nine
 # points of value against fourteen of invoices is a trade, not an improvement, and which side of
 # it to take is a question about what a collections team is for -- which is why the default is
-# recorded in reports/b2b7/ranking.json with its evidence rather than left implicit here.
+# recorded in reports/b2b7/studies/ranking.json with its evidence rather than left implicit here.
 ORDERINGS = {
     "expected_late_value": {
         "by": "expected_late_value",

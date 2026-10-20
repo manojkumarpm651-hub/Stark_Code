@@ -21,8 +21,8 @@ of running this is to find out how large that gap actually is before adding a to
 Network use is small and deliberate: a one-byte ranged GET per file to read its size, and a full
 download only for files under a megabyte, where the hash can be compared outright.
 
-Writes reports/b2b7/provenance.json.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_provenance.py"
+Writes reports/b2b7/data/provenance.json.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/b2b7_provenance.py"
 """
 
 from __future__ import annotations
@@ -256,10 +256,10 @@ def retention(rows: list[dict]) -> dict:
     The figures come from the reports rather than from this file, so a corrected number cannot
     leave a stale one behind here.
     """
-    res = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
-    au_path = REPORTS / "b2b7" / "au.json"
+    res = json.loads((REPORTS / "b2b7" / "studies" / "results.json").read_text(encoding="utf-8"))
+    au_path = REPORTS / "b2b7" / "studies" / "au.json"
     au = json.loads(au_path.read_text(encoding="utf-8")) if au_path.exists() else {}
-    hard_path = REPORTS / "b2b7" / "hardening.json"
+    hard_path = REPORTS / "b2b7" / "audits" / "hardening.json"
     hard = json.loads(hard_path.read_text(encoding="utf-8")) if hard_path.exists() else {}
     uk = res.get("uk", {})
 
@@ -392,7 +392,7 @@ def main() -> None:
         "runtime_s": round(time.time() - t0, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "provenance.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "data" / "provenance.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     record(
         "b2b7_provenance",
         {
@@ -409,7 +409,7 @@ def main() -> None:
         f"retention: {len(ret['files_that_cannot_be_refetched'])} files cannot be re-fetched "
         f"({ret['bytes_at_risk'] / 1e6:.1f} MB), declared rather than mitigated"
     )
-    print(f"wrote {OUT / 'provenance.json'} in {doc['runtime_s']}s")
+    print(f"wrote {OUT / 'data' / 'provenance.json'} in {doc['runtime_s']}s")
 
 
 if __name__ == "__main__":

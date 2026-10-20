@@ -19,7 +19,7 @@ feasibility sample, not the full archives; the full Los Angeles pull is a separa
 Raw extracts land in data/raw/b2b7/municipal/ and never enter git; MANIFEST.json beside them
 records the query, the bytes, the rows and a sha256 for each, and is tracked.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/fs2_acquire.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/fs2_acquire.py"
 """
 
 from __future__ import annotations

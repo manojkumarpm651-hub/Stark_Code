@@ -3,11 +3,11 @@
 
 Loads the acquired public datasets, profiles them, tests the core assumption (payer
 behaviour persists), trains leak-free baselines with time-based splits, and evaluates the
-model as a collections work-list. Writes reports/b2b7/results.json and figures to
-reports/figures/b2b7/. The feasibility document is built from that JSON.
+model as a collections work-list. Writes reports/b2b7/studies/results.json and figures to
+reports/figures/b2b7/studies/. The feasibility document is built from that JSON.
 
 Run:
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_feasibility.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_feasibility.py"
 """
 
 from __future__ import annotations
@@ -515,7 +515,7 @@ def make_figures():
         fontweight="bold",
     )
     fig.tight_layout()
-    fig.savefig(FIG / "fig1_persistence.png", dpi=200)
+    fig.savefig(FIG / "studies" / "fig1_persistence.png", dpi=200)
     plt.close(fig)
 
     # 2. work-list capture curves
@@ -542,7 +542,7 @@ def make_figures():
         ax.set_ylim(0, 100)
         ax.legend(loc="lower right", frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "fig2_capture.png", dpi=200)
+    fig.savefig(FIG / "studies" / "fig2_capture.png", dpi=200)
     plt.close(fig)
 
     # 3. UK distribution and trend
@@ -569,7 +569,7 @@ def make_figures():
     axes[1].set_xticks(ys)
     axes[1].tick_params(axis="x", labelrotation=45)
     fig.tight_layout()
-    fig.savefig(FIG / "fig3_uk.png", dpi=200)
+    fig.savefig(FIG / "studies" / "fig3_uk.png", dpi=200)
     plt.close(fig)
 
     # 4. Oklahoma days-to-pay
@@ -584,7 +584,7 @@ def make_figures():
     ax.set_ylabel("invoices (thousands)")
     ax.set_title(f"Oklahoma: days to pay, {RESULTS['ok']['invoices']:,} invoices")
     fig.tight_layout()
-    fig.savefig(FIG / "fig4_ok_days.png", dpi=200)
+    fig.savefig(FIG / "studies" / "fig4_ok_days.png", dpi=200)
     plt.close(fig)
 
 
@@ -598,8 +598,8 @@ def main():
     make_figures()
     # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
     RESULTS["generated"] = str(date.today())
-    (OUT / "results.json").write_text(json.dumps(RESULTS, indent=2), encoding="utf-8")
-    print(f"saved {OUT / 'results.json'}")
+    (OUT / "studies" / "results.json").write_text(json.dumps(RESULTS, indent=2), encoding="utf-8")
+    print(f"saved {OUT / 'studies' / 'results.json'}")
     for k in ("ibm", "uk", "ok"):
         m = RESULTS[k].get("model_lightgbm") or {}
         print(

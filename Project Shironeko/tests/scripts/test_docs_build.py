@@ -13,31 +13,31 @@ import sys
 import pytest
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
-DOCS = PROJECT_ROOT / "docs"
+GENERATORS = PROJECT_ROOT / "scripts" / "documents"
 HAVE_REPORTS = all(
     (REPORTS / "b2b7" / f).exists()
     for f in (
-        "results.json",
-        "behaviour.json",
-        "hardening.json",
-        "solution.json",
-        "audit2.json",
-        "roadmap.json",
-        "drift.json",
-        "monitor.json",
-        "plan.json",
-        "timeline.json",
-        "audit3.json",
-        "cost.json",
-        "validation.json",
-        "provenance.json",
-        "reproducibility.json",
-        "ranking.json",
-        "trial.json",
-        "closure.json",
-        "record.json",
-        "transfer.json",
-        "feasibility2.json",
+        "studies/results.json",
+        "studies/behaviour.json",
+        "audits/hardening.json",
+        "solution/solution.json",
+        "audits/audit2.json",
+        "plans/roadmap.json",
+        "studies/drift.json",
+        "solution/monitor.json",
+        "plans/plan.json",
+        "records/timeline.json",
+        "audits/audit3.json",
+        "studies/cost.json",
+        "studies/validation.json",
+        "data/provenance.json",
+        "studies/reproducibility.json",
+        "studies/ranking.json",
+        "plans/trial.json",
+        "plans/closure.json",
+        "records/record.json",
+        "studies/transfer.json",
+        "studies/feasibility2.json",
     )
 )
 
@@ -68,7 +68,7 @@ BUILDERS = [
 @pytest.mark.skipif(not HAVE_REPORTS, reason="report JSONs not present")
 @pytest.mark.parametrize("name", BUILDERS)
 def test_document_builds(name, tmp_path, monkeypatch):
-    monkeypatch.syspath_prepend(str(DOCS))
+    monkeypatch.syspath_prepend(str(GENERATORS))
     sys.modules.pop(name, None)
     mod = importlib.import_module(name)
     monkeypatch.setattr(mod, "OUT", tmp_path / f"{name}.docx")

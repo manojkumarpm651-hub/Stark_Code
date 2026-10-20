@@ -10,23 +10,20 @@ every step comes from shironeko.progress, which measures it from the repository,
 reports reads each document's own title and subtitle out of the built file -- so a report renamed
 or rewritten cannot leave a stale description behind here.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_summary_02.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_summary_02.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+import docx
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
+from shironeko.progress import step_status, summary
 
-import docx  # noqa: E402
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-from shironeko.progress import step_status, summary  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Summary-02-Everything-in-One-Place.docx"
+OUT = PROJECT_ROOT / "docs" / "summaries" / "Summary-02-Everything-in-One-Place.docx"
 DOCS = PROJECT_ROOT / "docs"
 B = REPORTS / "b2b7"
 
@@ -36,24 +33,34 @@ def _j(name: str) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-PLAN, TL, CL, TR = _j("plan.json"), _j("timeline.json"), _j("closure.json"), _j("transfer.json")
-COST, DRIFT, RES, AU = _j("cost.json"), _j("drift.json"), _j("results.json"), _j("au.json")
-PROV, REC, A3, LD = (
-    _j("provenance.json"),
-    _j("record.json"),
-    _j("audit3.json"),
-    _j("ledger_demo.json"),
+PLAN, TL, CL, TR = (
+    _j("plans/plan.json"),
+    _j("records/timeline.json"),
+    _j("plans/closure.json"),
+    _j("studies/transfer.json"),
 )
-TRIAL, RK = _j("trial.json"), _j("ranking.json")
+COST, DRIFT, RES, AU = (
+    _j("studies/cost.json"),
+    _j("studies/drift.json"),
+    _j("studies/results.json"),
+    _j("studies/au.json"),
+)
+PROV, REC, A3, LD = (
+    _j("data/provenance.json"),
+    _j("records/record.json"),
+    _j("audits/audit3.json"),
+    _j("solution/ledger_demo.json"),
+)
+TRIAL, RK = _j("plans/trial.json"), _j("studies/ranking.json")
 PROG, STEPS = summary(), step_status()
-TITLES = {s["id"]: s["title"] for s in _j("roadmap.json").get("steps", [])}
+TITLES = {s["id"]: s["title"] for s in _j("plans/roadmap.json").get("steps", [])}
 
 
 def _reports() -> list[dict]:
     """Each document's own title and subtitle, read out of the built file."""
     first = {Path(m["path"]).name: m for m in REC.get("materials", []) if m["kind"] == "document"}
     out = []
-    for f in sorted(DOCS.glob("*.docx")):
+    for f in sorted(DOCS.rglob("*.docx")):
         if f.name == OUT.name:
             continue
         ps = [p.text for p in docx.Document(str(f)).paragraphs if p.text.strip()]

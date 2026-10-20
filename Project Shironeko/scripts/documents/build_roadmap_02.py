@@ -1,29 +1,25 @@
 # ruff: noqa: E501
 """Build 'Roadmap-02-Execution-Plan.docx'.
 
-Every date, duration and step title comes from reports/b2b7/plan.json (scripts/b2b7_plan.py),
+Every date, duration and step title comes from reports/b2b7/plans/plan.json (scripts/plans/b2b7_plan.py),
 which reads its steps from roadmap.json rather than restating them -- so this document and
 Roadmap 01 cannot disagree about what a step is or what it depends on.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_plan.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_roadmap_02.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_plan.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_roadmap_02.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
 from datetime import date
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Roadmap-02-Execution-Plan.docx"
-P = json.loads((REPORTS / "b2b7" / "plan.json").read_text(encoding="utf-8"))
-R = json.loads((REPORTS / "b2b7" / "roadmap.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "plans" / "Roadmap-02-Execution-Plan.docx"
+P = json.loads((REPORTS / "b2b7" / "plans" / "plan.json").read_text(encoding="utf-8"))
+R = json.loads((REPORTS / "b2b7" / "plans" / "roadmap.json").read_text(encoding="utf-8"))
 PHASES, GATES, RISKS, BRANCH = P["phases"], P["gates"], P["risks"], P["no_partner_branch"]
 TRACK_A = [p for p in PHASES if p["track"] == "A"]
 TRACK_B = [p for p in PHASES if p["track"] == "B"]
@@ -297,7 +293,7 @@ def build() -> None:
     )
     doc.p()
     doc.p(
-        f"Generated from reports/b2b7/plan.json on {P['generated']}: {len(PHASES)} phases over "
+        f"Generated from reports/b2b7/plans/plan.json on {P['generated']}: {len(PHASES)} phases over "
         f"{P['track_a_work_days'] + P['track_b_work_days']} working days, {len(GATES)} gates, {len(RISKS)} risks, "
         f"{P['steps_total']} steps read from roadmap.json. Consistency checks passed: "
         + "; ".join(P["checks_passed"])

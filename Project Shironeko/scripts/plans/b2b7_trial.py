@@ -28,8 +28,8 @@ spillover. Chase one invoice and the payer may settle another. That dilutes the 
 toward zero, so the design has to say how much dilution it can absorb and how it would be
 detected.
 
-Writes reports/b2b7/trial.json.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_trial.py"
+Writes reports/b2b7/plans/trial.json.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_trial.py"
 """
 
 from __future__ import annotations
@@ -100,7 +100,7 @@ def spillover_penalty(fraction: float) -> float:
 
 def main() -> None:
     t0 = time.time()
-    audit = json.loads((OUT / "audit2.json").read_text(encoding="utf-8"))
+    audit = json.loads((OUT / "audits" / "audit2.json").read_text(encoding="utf-8"))
     s4 = audit["s4"]
     p_control = s4["list_precision"]  # share of chased invoices that would go late untreated
     per_arm_per_cycle = s4["chased_per_arm"]
@@ -168,7 +168,7 @@ def main() -> None:
     # works moves an invoice out of the late class, so a success probability translates into a
     # rate effect: the control rate times the probability. That makes A4's assumption testable by
     # this design, and says which of its scenarios the trial could tell apart.
-    cost = json.loads((OUT / "cost.json").read_text(encoding="utf-8"))
+    cost = json.loads((OUT / "studies" / "cost.json").read_text(encoding="utf-8"))
     reg = cost["assumption_register"]["chase_success_prob"]
     scenarios = {
         "pessimistic": 0.10,
@@ -324,7 +324,7 @@ def main() -> None:
         "runtime_s": round(time.time() - t0, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "trial.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "plans" / "trial.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     record(
         "b2b7_trial",
         {
@@ -371,7 +371,7 @@ def main() -> None:
     print(
         f"\nprotocol: {min_cycles} cycles minimum, within-payer assignment, rate primary, capped value secondary declared underpowered"
     )
-    print(f"wrote {OUT / 'trial.json'} in {doc['runtime_s']}s")
+    print(f"wrote {OUT / 'plans' / 'trial.json'} in {doc['runtime_s']}s")
 
 
 if __name__ == "__main__":

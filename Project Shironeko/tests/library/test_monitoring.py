@@ -170,7 +170,7 @@ def test_every_measured_threshold_responds_to_a_changed_measurement(tmp_path):
     """Audit 03 (X-2): the module claimed four thresholds loaded from the drift analysis and two
     were pinned constants. They agreed with the evidence, so nothing noticed -- which is the
     point. A citation is only honest if changing the cited measurement changes the number."""
-    live = REPORTS / "b2b7" / "drift.json"
+    live = REPORTS / "b2b7" / "studies" / "drift.json"
     if not live.exists():
         pytest.skip("drift.json not present")
     doc = json.loads(live.read_text(encoding="utf-8"))
@@ -190,7 +190,7 @@ def test_every_measured_threshold_responds_to_a_changed_measurement(tmp_path):
 
 def test_the_pinned_fallbacks_match_what_the_evidence_says():
     """The fallbacks exist for a machine without the raw data. They must be the same numbers."""
-    live = REPORTS / "b2b7" / "drift.json"
+    live = REPORTS / "b2b7" / "studies" / "drift.json"
     if not live.exists():
         pytest.skip("drift.json not present")
     doc = json.loads(live.read_text(encoding="utf-8"))

@@ -60,7 +60,7 @@ def export(ledger):
 
 @pytest.fixture(scope="module")
 def entry():
-    path = PROJECT_ROOT / "scripts" / "b2b7_evaluate_ledger.py"
+    path = PROJECT_ROOT / "scripts" / "solution" / "b2b7_evaluate_ledger.py"
     spec = importlib.util.spec_from_file_location("b2b7_evaluate_ledger", path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["b2b7_evaluate_ledger"] = mod
@@ -349,6 +349,8 @@ def test_the_verdict_names_a_baseline_when_a_baseline_wins(entry):
 def test_the_entry_point_says_what_it_cannot_answer(entry):
     """S-7 stays labelled. A tool that reports a ranking without saying that nothing here shows
     chasing works would be the project's own claim overstated to a stranger."""
-    src = (PROJECT_ROOT / "scripts" / "b2b7_evaluate_ledger.py").read_text(encoding="utf-8")
+    src = (PROJECT_ROOT / "scripts" / "solution" / "b2b7_evaluate_ledger.py").read_text(
+        encoding="utf-8"
+    )
     assert "what_this_does_not_answer" in src
     assert "Trial 01" in src

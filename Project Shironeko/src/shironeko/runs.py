@@ -12,7 +12,7 @@ builder can read it with json.loads.
 
 What it deliberately does not do, and what MLflow would: store artefacts, register and stage
 models, serve a comparison UI, or track nested runs. The decision to keep the ledger instead is
-recorded in reports/b2b7/reproducibility.json with what each of those would have bought here --
+recorded in reports/b2b7/studies/reproducibility.json with what each of those would have bought here --
 the short version being that this project has one model, deterministic stages and committed
 reports, so the parts of MLflow that matter are the parts it already has.
 
@@ -37,7 +37,7 @@ from typing import Any
 
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
-LEDGER = REPORTS / "b2b7" / "runs.jsonl"
+LEDGER = REPORTS / "b2b7" / "records" / "runs.jsonl"
 REPO_ROOT = PROJECT_ROOT.parent
 MAX_METRICS = 40
 

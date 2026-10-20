@@ -17,7 +17,7 @@ import sys
 
 import pytest
 
-# every third-party import in src/, scripts/, docs/ and tests/
+# every third-party import in src/, scripts/ and tests/
 USED = [
     "numpy",
     "scipy",

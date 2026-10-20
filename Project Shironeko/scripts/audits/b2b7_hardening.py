@@ -14,8 +14,8 @@ Each block answers one loophole from Audit 01 with a standard tool:
   H10 silent distribution shift       -> population stability index, train vs test
   H11 no record of what was dropped   -> cleaning ledger from the validated loaders
 
-Writes reports/b2b7/hardening.json and reports/figures/b2b7/hard*.png.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_hardening.py"
+Writes reports/b2b7/audits/hardening.json and reports/figures/b2b7/audits/hard*.png.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/audits/b2b7_hardening.py"
 """
 
 from __future__ import annotations
@@ -532,7 +532,7 @@ def make_figures(calib, sf, rolling):
     axes[2].set_title("Oklahoma: unpaid tail")
     axes[2].set_ylim(0, 30)
     fig.tight_layout()
-    fig.savefig(FIG / "hard1_calibration_stability_tail.png", dpi=200)
+    fig.savefig(FIG / "audits" / "hard1_calibration_stability_tail.png", dpi=200)
     plt.close(fig)
 
 
@@ -546,7 +546,7 @@ def main():
     make_figures(calib, sf, rolling)
     # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
     RES["generated"] = str(date.today())
-    (OUT / "hardening.json").write_text(json.dumps(RES, indent=2), encoding="utf-8")
+    (OUT / "audits" / "hardening.json").write_text(json.dumps(RES, indent=2), encoding="utf-8")
     print("saved hardening.json")
     o = RES["ok"]
     print("OK CI:", o["ci"])

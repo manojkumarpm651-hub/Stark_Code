@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-16",
+  "generated": "2026-10-20",
   "thresholds": {
     "base_rate_relative": 0.119,
     "prediction_psi": 0.25,
@@ -449,5 +449,5 @@
     "staleness_alarm_from": 2019,
     "reading": "the monitor is quiet on the year it was calibrated and raises the base-rate check in FY2020, FY2021, which is where phase A2 measured the rate moving"
   },
-  "runtime_s": 191.4
+  "runtime_s": 96.3
 }

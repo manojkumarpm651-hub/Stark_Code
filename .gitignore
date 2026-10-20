@@ -49,5 +49,5 @@ Project Shironeko/models/*
 Project Shironeko/reports/figures/*
 # figures embedded in the versioned documents are versioned too (small PNGs)
 !Project Shironeko/reports/figures/b2b7/
-# the work list is regenerated on every run; solution.json carries its summary
-Project Shironeko/reports/b2b7/solution/
+# the work lists are regenerated on every run; solution.json, beside them, carries their summary
+Project Shironeko/reports/b2b7/solution/*.csv

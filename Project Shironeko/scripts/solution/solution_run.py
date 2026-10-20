@@ -1,14 +1,14 @@
 # ruff: noqa: E501
 """Solution v0.1, end to end: synthetic ledger -> features -> model -> evaluation -> work list.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution_run.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution/solution_run.py"
 
 Outputs
   data/processed/synthetic_ledger/{invoices,customers,credit_notes}.parquet
   models/late_payment_v0.1.joblib
-  reports/b2b7/solution.json                    metrics, calibration, segment analysis
+  reports/b2b7/solution/solution.json                    metrics, calibration, segment analysis
   reports/b2b7/solution/worklist_<as_of>.csv     the ranked collections list
-  reports/figures/b2b7/sol1_*.png
+  reports/figures/b2b7/solution/sol1_*.png
 """
 
 from __future__ import annotations
@@ -411,7 +411,9 @@ def main() -> None:
     }
     # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
     res["generated"] = str(date.today())
-    (OUT / "solution.json").write_text(json.dumps(res, indent=2, default=str), encoding="utf-8")
+    (OUT / "solution" / "solution.json").write_text(
+        json.dumps(res, indent=2, default=str), encoding="utf-8"
+    )
 
     # figures
     plt.rcParams.update(
@@ -460,7 +462,7 @@ def main() -> None:
     axes[2].set_title("Hidden segments (never a feature)")
     axes[2].legend(frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "sol1_capture_calibration_segments.png", dpi=200)
+    fig.savefig(FIG / "solution" / "sol1_capture_calibration_segments.png", dpi=200)
     plt.close(fig)
     print("segments:\n" + seg.to_string())
     print(

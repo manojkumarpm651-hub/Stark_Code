@@ -1,31 +1,27 @@
 # ruff: noqa: E501
 """Build 'Audit-02-Feasibility-and-Further-Steps.docx' for Project Shironeko.
 
-Every number comes from reports/b2b7/audit2.json (scripts/b2b7_audit2.py), with context
+Every number comes from reports/b2b7/audits/audit2.json (scripts/audits/b2b7_audit2.py), with context
 from results.json, hardening.json, au.json and solution.json. Nothing is typed by hand.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_audit2.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_audit_02.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/audits/b2b7_audit2.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_audit_02.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
-from docx.shared import Cm, Pt  # noqa: E402
-from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Audit-02-Feasibility-and-Further-Steps.docx"
+OUT = PROJECT_ROOT / "docs" / "audits" / "Audit-02-Feasibility-and-Further-Steps.docx"
 RB = REPORTS / "b2b7"
-A = json.loads((RB / "audit2.json").read_text(encoding="utf-8"))
-S = json.loads((RB / "solution.json").read_text(encoding="utf-8"))
-H = json.loads((RB / "hardening.json").read_text(encoding="utf-8"))
+A = json.loads((RB / "audits" / "audit2.json").read_text(encoding="utf-8"))
+S = json.loads((RB / "solution" / "solution.json").read_text(encoding="utf-8"))
+H = json.loads((RB / "audits" / "hardening.json").read_text(encoding="utf-8"))
 FIG = FIGURES / "b2b7"
 
 F1, F2, F3, F4, F5, F6, F7 = (A["f1"], A["f2"], A["f3"], A["f4"], A["f5"], A["f6"], A["f7"])
@@ -91,7 +87,7 @@ def build() -> None:
             ),
             (
                 "Reproducibility",
-                "scripts/b2b7_audit2.py runs every test here and writes reports/b2b7/audit2.json; docs/build_audit_02.py renders this document from that file. Runtime "
+                "scripts/audits/b2b7_audit2.py runs every test here and writes reports/b2b7/audits/audit2.json; scripts/documents/build_audit_02.py renders this document from that file. Runtime "
                 f"{A['runtime_s']:.0f} seconds.",
             ),
         ]
@@ -136,7 +132,7 @@ def build() -> None:
     doc.p()
     figure(
         doc,
-        "aud1_calibration_unseen_recency.png",
+        "audits/aud1_calibration_unseen_recency.png",
         "The three findings that change what happens next. Left: the model is well calibrated on the ledger this project "
         "generated and badly calibrated on real data, in the same direction the work list is read -- downwards from the top. "
         "Middle: what a payer with no history costs. Right: the fix the roadmap named, and an alternative, measured against "
@@ -145,7 +141,7 @@ def build() -> None:
     doc.p()
     figure(
         doc,
-        "sol1_capture_calibration_segments.png",
+        "solution/sol1_capture_calibration_segments.png",
         "What v0.1 looks like on the ledger it was built on: value captured against list depth, "
         "calibration, and the per-segment gap. Every panel here is measured on generated data, "
         "which is F-3's whole point -- this is the picture that looked finished, and the panel "
@@ -962,7 +958,7 @@ def build() -> None:
 
     doc.p()
     doc.p(
-        "Every figure in this document is computed by scripts/b2b7_audit2.py and read from reports/b2b7/audit2.json. "
+        "Every figure in this document is computed by scripts/audits/b2b7_audit2.py and read from reports/b2b7/audits/audit2.json. "
         f"{len(A['register'])} claims, {len(CONFIRMED)} confirmed, {len(NOT_CONFIRMED)} not confirmed, "
         f"{A['runtime_s']:.0f} seconds to reproduce.",
         italic=True,

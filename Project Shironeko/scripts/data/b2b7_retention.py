@@ -10,13 +10,13 @@ where somebody's data goes is not a decision for a script.
 This is the mechanism for whichever decision the owner makes. It never picks a destination.
 
     # make a second copy wherever the owner chooses, verified against the recorded checksums
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_retention.py" --copy-to "E:/backup/shironeko"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/b2b7_retention.py" --copy-to "E:/backup/shironeko"
 
     # or record the decision not to, with its reason
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_retention.py" --decline "the reason"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/b2b7_retention.py" --decline "the reason"
 
     # with neither, report what is at risk and the current state
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_retention.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/b2b7_retention.py"
 
 Either decision is written to the retention record in data/raw/b2b7/MANIFEST.json, which the
 manifest generator carries forward across rebuilds, and provenance.json reads it from there. A
@@ -50,7 +50,7 @@ def sha256(p: Path) -> str:
 
 def at_risk() -> list[dict]:
     """The files that cannot be re-fetched, read from provenance rather than listed here."""
-    prov = json.loads((REPORTS / "b2b7" / "provenance.json").read_text(encoding="utf-8"))
+    prov = json.loads((REPORTS / "b2b7" / "data" / "provenance.json").read_text(encoding="utf-8"))
     man = json.loads(MANIFEST.read_text(encoding="utf-8"))
     out = []
     for f in prov["retention"]["files_that_cannot_be_refetched"]:

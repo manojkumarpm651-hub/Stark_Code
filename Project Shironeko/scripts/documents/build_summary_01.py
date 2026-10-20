@@ -3,34 +3,30 @@
 
 A plain-language record of the project so far: how the topic was chosen, what data was used,
 what was found, what it means, and what happens next. Written for a reader with no machine-
-learning background. Numbers come from reports/b2b7/results.json so they match the
+learning background. Numbers come from reports/b2b7/studies/results.json so they match the
 technical feasibility study exactly.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_summary_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_summary_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
-from docx.shared import Cm, Pt  # noqa: E402
-from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Summary-01-Project-Record-in-Plain-Terms.docx"
-R = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "summaries" / "Summary-01-Project-Record-in-Plain-Terms.docx"
+R = json.loads((REPORTS / "b2b7" / "studies" / "results.json").read_text(encoding="utf-8"))
 M = json.loads((RAW_DATA / "b2b7" / "MANIFEST.json").read_text(encoding="utf-8"))
 FIG = FIGURES / "b2b7"
 IBM, UK, OK = R["ibm"], R["uk"], R["ok"]
 ib, ok = IBM["model_lightgbm"], OK["model_lightgbm"]
 
 
-PROV_PATH = REPORTS / "b2b7" / "provenance.json"
+PROV_PATH = REPORTS / "b2b7" / "data" / "provenance.json"
 PROV = json.loads(PROV_PATH.read_text(encoding="utf-8")) if PROV_PATH.exists() else {}
 RETENTION = PROV.get("retention", {})
 
@@ -264,7 +260,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "fig1_persistence.png",
+        "studies/fig1_persistence.png",
         "Figure 1. In every dataset, the customers who paid late before are the ones who pay late again. Left: IBM invoices. Middle: UK companies. Right: Oklahoma invoices. 'Q1 best' is the quarter of payers with the best past record; 'Q4 worst' the worst.",
     )
 
@@ -307,7 +303,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "fig2_capture.png",
+        "studies/fig2_capture.png",
         "Figure 2. Reading left to right: as the team works further down the list, how much of the late money has it reached? The blue line (the tool) rises faster than the gold line (biggest first). The dotted line marks the top fifth of the list.",
     )
 
@@ -320,7 +316,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "fig3_uk.png",
+        "studies/fig3_uk.png",
         f"Figure 3. Left: how late UK companies pay, one bar per report; the typical company pays {UK['pct_late_median']:.0f}% of invoices late, but a long tail pays far more. Right: the average has fallen from {UK['by_year']['2018']['mean_late']:.0f}% to {UK['by_year']['2025']['mean_late']:.0f}% since public reporting began in 2017, which suggests the reporting itself has changed behaviour.",
     )
 
@@ -450,7 +446,7 @@ def build() -> None:
             [
                 "How long does the whole analysis take to run?",
                 "About one minute, on a laptop with no special hardware",
-                "scripts/b2b7_feasibility.py",
+                "scripts/studies/b2b7_feasibility.py",
             ],
             [
                 "Data downloaded",
@@ -557,7 +553,7 @@ def build() -> None:
         bold_first_col=True,
     )
     doc.p(
-        "To reproduce every number and figure: run scripts/b2b7_feasibility.py, then docs/build_feasibility_01.py and docs/build_summary_01.py. About two minutes end to end."
+        "To reproduce every number and figure: run scripts/studies/b2b7_feasibility.py, then scripts/documents/build_feasibility_01.py and scripts/documents/build_summary_01.py. About two minutes end to end."
     )
 
     doc.save(OUT)

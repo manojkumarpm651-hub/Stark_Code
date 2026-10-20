@@ -21,12 +21,12 @@ import sys
 import pytest
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
-TRIAL = REPORTS / "b2b7" / "trial.json"
+TRIAL = REPORTS / "b2b7" / "plans" / "trial.json"
 
 
 def _load_trial_script():
-    """Import scripts/b2b7_trial.py by path; it is a script, not a package module."""
-    path = PROJECT_ROOT / "scripts" / "b2b7_trial.py"
+    """Import scripts/plans/b2b7_trial.py by path; it is a script, not a package module."""
+    path = PROJECT_ROOT / "scripts" / "plans" / "b2b7_trial.py"
     spec = importlib.util.spec_from_file_location("b2b7_trial", path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["b2b7_trial"] = mod

@@ -34,8 +34,8 @@ recorded as such -- an audit that confirms everything it suspects is not an audi
   S-7  nothing in the project tests whether chasing an invoice changes when it is paid,
        which is the assumption the entire value claim rests on
 
-Writes reports/b2b7/audit2.json and reports/figures/b2b7/aud*.png.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_audit2.py"
+Writes reports/b2b7/audits/audit2.json and reports/figures/b2b7/audits/aud*.png.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/audits/b2b7_audit2.py"
 """
 
 from __future__ import annotations
@@ -467,8 +467,8 @@ def f3_f4_edge_and_circularity(win):
 
 
 def f6_f7_scope_and_label(win):
-    results = json.loads((OUT / "results.json").read_text(encoding="utf-8"))
-    au = json.loads((OUT / "au.json").read_text(encoding="utf-8"))
+    results = json.loads((OUT / "studies" / "results.json").read_text(encoding="utf-8"))
+    au = json.loads((OUT / "studies" / "au.json").read_text(encoding="utf-8"))
     base = {
         "ibm_accounts_receivable": r(results["ibm"]["late_rate"]),
         "oklahoma_vendor_payments_45d": r(
@@ -748,7 +748,7 @@ def s2_drift_monitor(win):
 def s4_trial_power(syn_X: pd.DataFrame):
     """Claim: the trial as designed (one supplier, one cycle, half the team on each list)
     cannot detect the effect. Two endpoints tested: a rate and a value."""
-    sol = json.loads((OUT / "solution.json").read_text(encoding="utf-8"))
+    sol = json.loads((OUT / "solution" / "solution.json").read_text(encoding="utf-8"))
     wl = sol["worklist"]
     open_n = int(wl["open_invoices"])
     arm_n = int(0.2 * open_n / 2)  # top fifth of the list, split between two arms
@@ -821,14 +821,14 @@ def s4_trial_power(syn_X: pd.DataFrame):
 
 def static_audit():
     root = PROJECT_ROOT
-    tests = sorted((root / "tests").glob("test_*.py"))
+    tests = sorted((root / "tests").rglob("test_*.py"))
     skip_guarded, total_tests = [], 0
     for t in tests:
         src = t.read_text(encoding="utf-8")
         total_tests += len(re.findall(r"^def test_", src, re.M))
         if "skipif" in src:
             skip_guarded.append(t.name)
-    contracts = (root / "tests" / "test_data_contracts.py").read_text(encoding="utf-8")
+    contracts = (root / "tests" / "library" / "test_data_contracts.py").read_text(encoding="utf-8")
     real_tests = len(re.findall(r"^def test_", contracts, re.M))
     real_skipped = len(re.findall(r"skipif", contracts))
 
@@ -837,18 +837,28 @@ def static_audit():
     # roadmap entry promising one -- a promise is not an implementation.
     META_SCRIPTS = {"b2b7_audit2.py", "b2b7_roadmap.py", "b2b7_plan.py", "b2b7_timeline.py"}
 
-    def mentioned(term, where=("scripts", "src", "docs", "tests")):
-        """Files matching ``term``, excluding the scripts that only talk about the project."""
+    builders = root / "scripts" / "documents"
+
+    def mentioned(term, where=("scripts", "src", "documents", "tests")):
+        """Files matching ``term``, excluding the scripts that only talk about the project.
+
+        The document generators are searched only when asked for by name. They lived in docs/
+        until 20 October, outside a search of scripts/, and a document describing a tool is not
+        an implementation of it.
+        """
         hits = []
         for d in where:
-            for f in (root / d).rglob("*.py"):
+            base = builders if d == "documents" else root / d
+            for f in base.rglob("*.py"):
                 if "__pycache__" in str(f) or f.name in META_SCRIPTS:
+                    continue
+                if d == "scripts" and builders in f.parents:
                     continue
                 if re.search(term, f.read_text(encoding="utf-8"), re.I):
                     hits.append(str(f.relative_to(root)).replace("\\", "/"))
         return hits
 
-    beh = (root / "docs" / "build_behaviour_01.py").read_text(encoding="utf-8")
+    beh = (builders / "build_behaviour_01.py").read_text(encoding="utf-8")
     A["s3"] = {
         "claim": "CI proves nothing about the real-data path",
         "project_test_functions": total_tests,
@@ -867,7 +877,9 @@ def static_audit():
             "optuna": bool(mentioned(r"\boptuna\b", ("scripts", "src"))),
             "group_kfold_by_payer": bool(mentioned(r"GroupKFold", ("scripts", "src"))),
             "drift_monitor_in_solution_run": "psi"
-            in (root / "scripts" / "solution_run.py").read_text(encoding="utf-8").lower(),
+            in (root / "scripts" / "solution" / "solution_run.py")
+            .read_text(encoding="utf-8")
+            .lower(),
             "cost_benefit_model": bool(
                 mentioned(r"cost_per|collector_hour|recovery_rate|payback", ("scripts", "src"))
             ),
@@ -878,7 +890,7 @@ def static_audit():
         "mentioned_only_in_audit_01_prose": ["dvc", "mlflow", "optuna"],
         "verdict": "CONFIRMED",
     }
-    did = json.loads((OUT / "hardening.json").read_text(encoding="utf-8"))["uk"]["did"]
+    did = json.loads((OUT / "audits" / "hardening.json").read_text(encoding="utf-8"))["uk"]["did"]
     code_gap_in_doc = re.search(r"code_any'\]\['1'\].*?code_any'\]\['0'\]", beh) is not None
     A["s6"] = {
         "claim": "Behaviour 01 still carries the pre-correction reading of M10",
@@ -968,7 +980,7 @@ def figures(bins_real, bins_syn, before, after):
     for a in axes:
         a.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    fig.savefig(FIG / "aud1_calibration_unseen_recency.png", dpi=150)
+    fig.savefig(FIG / "audits" / "aud1_calibration_unseen_recency.png", dpi=150)
     plt.close(fig)
 
 
@@ -1023,11 +1035,11 @@ def main():
     }
     # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
     A["generated"] = str(date.today())
-    (OUT / "audit2.json").write_text(json.dumps(A, indent=2), encoding="utf-8")
+    (OUT / "audits" / "audit2.json").write_text(json.dumps(A, indent=2), encoding="utf-8")
     print("\n--- register ---")
     for k, v in A["register"].items():
         print(f"{k.upper():5s} {v['verdict']:14s} {v['claim']}")
-    print(f"\nwrote {OUT / 'audit2.json'} in {A['runtime_s']}s")
+    print(f"\nwrote {OUT / 'audits' / 'audit2.json'} in {A['runtime_s']}s")
 
 
 if __name__ == "__main__":

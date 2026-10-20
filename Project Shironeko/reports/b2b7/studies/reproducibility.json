@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-17",
+  "generated": "2026-10-20",
   "what": "Phase A5: the four capabilities step 10 asks for, and whether the four tools in its title are how to get them.",
   "reading": "the done_when names capabilities and the title names tools. The capabilities are the requirement; each tool had to earn its place against a measurement.",
   "capabilities": [
@@ -14,8 +14,8 @@
     {
       "asked_for": "runs tracked",
       "status": "done",
-      "what_exists": "an append-only ledger at reports/b2b7/runs.jsonl: one JSON object per stage per run, carrying the commit, whether the tree was dirty, the runtime and the scalar metrics.",
-      "evidence": "the ledger holds 48 records over 21 stages.",
+      "what_exists": "an append-only ledger at reports/b2b7/records/runs.jsonl: one JSON object per stage per run, carrying the commit, whether the tree was dirty, the runtime and the scalar metrics.",
+      "evidence": "the ledger holds 93 records over 23 stages.",
       "the_gap": "it stores no artefacts and has no UI. Both are deliberate and recorded below.",
       "decision": "keep the ledger; do not adopt MLflow."
     },
@@ -56,7 +56,7 @@
       "tool": "MLflow",
       "question": "what would it give that the reports and the ledger do not?",
       "measured": {
-        "ledger_records": 48,
+        "ledger_records": 93,
         "ledger_stages": [
           "b2b7_au",
           "b2b7_audit2",
@@ -77,10 +77,12 @@
           "b2b7_validate",
           "build_ci_fixture",
           "closure",
+          "feasibility2",
           "record",
-          "solution_run"
+          "solution_run",
+          "transfer"
         ],
-        "ledger_bytes": 9304
+        "ledger_bytes": 17728
       },
       "verdict": "declined",
       "cost": "roughly 200 MiB with its dependencies, plus a server or a local store that does not commit.",
@@ -121,41 +123,51 @@
     }
   },
   "run_ledger": {
-    "records": 48,
+    "records": 93,
     "stages": {
-      "b2b7_au": 2,
-      "b2b7_audit2": 1,
-      "b2b7_audit3": 1,
-      "b2b7_behaviour": 2,
-      "b2b7_cost": 1,
-      "b2b7_data_manifest": 2,
-      "b2b7_drift": 2,
-      "b2b7_feasibility": 2,
-      "b2b7_hardening": 1,
-      "b2b7_monitor": 2,
-      "b2b7_plan": 1,
-      "b2b7_provenance": 3,
-      "b2b7_ranking": 1,
-      "b2b7_roadmap": 1,
-      "b2b7_timeline": 1,
-      "b2b7_trial": 5,
+      "b2b7_au": 3,
+      "b2b7_audit2": 2,
+      "b2b7_audit3": 2,
+      "b2b7_behaviour": 3,
+      "b2b7_cost": 2,
+      "b2b7_data_manifest": 3,
+      "b2b7_drift": 3,
+      "b2b7_feasibility": 3,
+      "b2b7_hardening": 2,
+      "b2b7_monitor": 3,
+      "b2b7_plan": 2,
+      "b2b7_provenance": 6,
+      "b2b7_ranking": 2,
+      "b2b7_roadmap": 2,
+      "b2b7_timeline": 2,
+      "b2b7_trial": 6,
       "b2b7_validate": 2,
-      "build_ci_fixture": 2,
-      "closure": 12,
-      "record": 3,
-      "solution_run": 1
+      "build_ci_fixture": 3,
+      "closure": 17,
+      "feasibility2": 2,
+      "record": 18,
+      "solution_run": 2,
+      "transfer": 3
     },
     "first": "2026-10-05T07:07:47+00:00",
-    "last": "2026-10-17T08:43:33+00:00",
+    "last": "2026-10-20T10:21:21+00:00",
     "commits_seen": [
       "0ebcc81",
       "2f6a8e9",
       "3281652",
       "3394091",
+      "3cd2dd4",
       "5b8694f",
-      "73cf727"
+      "679b8ae",
+      "6cc0afc",
+      "73cf727",
+      "7468932",
+      "83bd5c0",
+      "9f83cdf",
+      "c6283e9",
+      "e929489"
     ],
-    "records_from_a_dirty_tree": 48
+    "records_from_a_dirty_tree": 93
   },
-  "runtime_s": 6.1
+  "runtime_s": 5.8
 }

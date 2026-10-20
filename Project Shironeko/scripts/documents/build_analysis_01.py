@@ -7,7 +7,7 @@ criterion, shows the transition from an unbiased (evidence-only) ranking to a bi
 checking each solution route against six requirements.
 
 Run with the project venv, from anywhere:
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_analysis_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_analysis_01.py"
 """
 
 from __future__ import annotations
@@ -15,18 +15,16 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT
+
+# Analysis 01 re-scores Brainstorm 01's pain points and ideas, so it reads them from that
+# generator, which sits beside this one.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from build_brainstorm_01 import (  # noqa: E402  (path set above)
-    B2B_PAIN,
-    B2C_PAIN,
-    GREY,
-    IDEAS,
-    NAVY,
-    Doc,
-)
+from build_brainstorm_01 import B2B_PAIN, B2C_PAIN, IDEAS  # noqa: E402  (path set above)
 
-OUT = Path(r"D:\Stark_Code\Project Shironeko\docs\Analysis-01-Pain-Point-Prioritisation.docx")
+OUT = PROJECT_ROOT / "docs" / "topic-choice" / "Analysis-01-Pain-Point-Prioritisation.docx"
 
 PAIN_NAMES = {p[0]: p[1] for p in B2B_PAIN + B2C_PAIN}
 IDEA_NAMES = {i[0]: i[1] for i in IDEAS}

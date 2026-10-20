@@ -16,7 +16,7 @@ buildable work nobody is blocked from starting.
 Every figure is resolved from another register by a path string that the tests re-resolve
 independently, so a claim and its evidence cannot drift apart.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_closure.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_closure.py"
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ def claim_register() -> list[dict[str, Any]]:
         (
             "C-1",
             "Payers persist: how late a company paid last period predicts how late it pays next.",
-            "results.json: uk.persistence_corr_late",
+            "studies/results.json: uk.persistence_corr_late",
             "public",
             "The strongest single result in the project, on 105,445 usable reports from 9,546 "
             "companies in the UK register. Nothing about a partner changes it.",
@@ -110,7 +110,7 @@ def claim_register() -> list[dict[str, Any]]:
             "C-2",
             "The same persistence appears in a second national register, collected under "
             "different law.",
-            "au.json: persistence_corr_pct30",
+            "studies/au.json: persistence_corr_pct30",
             "public",
             "0.872 across 55,107 consecutive report pairs in the Australian register, against "
             "0.859 in the UK one. Two independent registers under different law agreeing is the "
@@ -119,7 +119,7 @@ def claim_register() -> list[dict[str, Any]]:
         (
             "C-3",
             "A payment-terms reform moved reported lateness by a measurable amount.",
-            "hardening.json: uk.did.fe_did_coef",
+            "audits/hardening.json: uk.did.fe_did_coef",
             "public",
             "A natural experiment already in hand. The one causal estimate the project owns, and "
             "it is about disclosure rules rather than about chasing.",
@@ -128,7 +128,7 @@ def claim_register() -> list[dict[str, Any]]:
             "C-4",
             "Invoice-level lateness is predictable a year ahead of time on a real ledger: AUC "
             "0.833 in-year, 0.698 one year later.",
-            "drift.json: decay_by_model_age_years.auc.1.mean_auc",
+            "studies/drift.json: decay_by_model_age_years.auc.1.mean_auc",
             "public_government",
             "Five fiscal years, 4.19 million invoices. The headline result of the project if the "
             "gate closes, and the version a reader can check.",
@@ -137,7 +137,7 @@ def claim_register() -> list[dict[str, Any]]:
             "C-5",
             "What decays is the payer-side history, not the model: agency history loses 0.195 "
             "AUC across a year while payee history loses 0.054.",
-            "drift.json: what_decays.by_feature_set.exogenous_plus_agency.auc_lost",
+            "studies/drift.json: what_decays.by_feature_set.exogenous_plus_agency.auc_lost",
             "public_government",
             "The finding that explains the decay rather than reporting it, and it is what makes "
             "the recalibration cadence an engineering decision instead of a guess.",
@@ -146,7 +146,7 @@ def claim_register() -> list[dict[str, Any]]:
             "C-6",
             "The ranking beats sorting by size on real data, and the two orderings trade against "
             "each other rather than one dominating.",
-            "ranking.json: the_trade_in_one_line",
+            "studies/ranking.json: the_trade_in_one_line",
             "public_government",
             "Step 11 took back A4's cleaner claim. The trade is the honest form and it survives "
             "intact, because it was measured on Oklahoma rather than on the generator.",
@@ -155,7 +155,7 @@ def claim_register() -> list[dict[str, Any]]:
             "C-7",
             "Ten of twelve acquired files can still be re-obtained from their publishers. Two "
             "cannot.",
-            "provenance.json: retrievable_share",
+            "data/provenance.json: retrievable_share",
             "public",
             "A fact about the sources, and the most time-sensitive item in this file. It gets "
             "worse while the project waits, not better.",
@@ -164,7 +164,7 @@ def claim_register() -> list[dict[str, Any]]:
         (
             "C-8",
             "The work list's headline performance on a B2B ledger.",
-            "solution.json: test.auc",
+            "solution/solution.json: test.auc",
             "generated",
             "Audit 02 (F-3) found this circular and it has been reported as such since. It is in "
             "this register to be retired explicitly, not to be defended.",
@@ -173,7 +173,7 @@ def claim_register() -> list[dict[str, Any]]:
             "C-9",
             "The product pays for itself as collector time saved above roughly 293,500 invoices "
             "a year.",
-            "cost.json: cases.oklahoma.breakeven_invoice_count_cross_year",
+            "studies/cost.json: cases.oklahoma.breakeven_invoice_count_cross_year",
             "assumed",
             "Gate G2's answer, and the reason the project is a collector-time product rather "
             "than a working-capital one. It rests on four unmeasured inputs; see the loss below.",
@@ -181,7 +181,7 @@ def claim_register() -> list[dict[str, Any]]:
         (
             "C-10",
             "Chasing an invoice changes when it is paid.",
-            "trial.json: protocol.estimand",
+            "plans/trial.json: protocol.estimand",
             "assumed",
             "S-7. Never claimed and still not claimed. The only reason the cost model has a "
             "benefit term at all, and the thing step 7 existed to measure.",
@@ -189,7 +189,7 @@ def claim_register() -> list[dict[str, Any]]:
         (
             "C-11",
             "A trial that could detect the effect, if anyone ran it.",
-            "trial.json: protocol.duration.minimum_cycles",
+            "plans/trial.json: protocol.duration.minimum_cycles",
             "design",
             "Step 6, finished 6 October. Publishable as a protocol with its power analysis, and "
             "more useful to a reader than a result would have been from the trial as first drawn.",
@@ -200,7 +200,7 @@ def claim_register() -> list[dict[str, Any]]:
         (
             "C-12",
             "Payers persist at invoice level in every real ledger tested, not only Oklahoma's.",
-            "feasibility2.json: what_changes.headline.persistence_min",
+            "studies/feasibility2.json: what_changes.headline.persistence_min",
             "public_government",
             "The premise had invoice-level evidence from one state government. It now has it from a "
             "city, a county and a city-parish too, each by the same rule; the figure is the weakest.",
@@ -208,7 +208,7 @@ def claim_register() -> list[dict[str, Any]]:
         (
             "C-13",
             "The work list finds more late invoices than sorting by size on every real ledger tested.",
-            "feasibility2.json: what_changes.headline.auc_min",
+            "studies/feasibility2.json: what_changes.headline.auc_min",
             "public_government",
             "Four public payers of different kinds. On some, sorting by size points the wrong way, "
             "because those payers settle their large invoices first.",
@@ -216,7 +216,7 @@ def claim_register() -> list[dict[str, Any]]:
         (
             "C-14",
             "On Los Angeles, where agreed terms are known, the 30-day convention overstates lateness several-fold.",
-            "feasibility2.json: what_changes.headline.terms_overstatement",
+            "studies/feasibility2.json: what_changes.headline.terms_overstatement",
             "public_government",
             "The first lateness in the project measured against terms someone agreed. It shows the "
             "convention every Oklahoma figure uses can be badly wrong; how wrong it is for Oklahoma "
@@ -242,11 +242,11 @@ def claim_register() -> list[dict[str, Any]]:
 
 def what_closure_costs() -> dict[str, Any]:
     """The loss, named precisely rather than regretted in general."""
-    assumptions = at("cost.json: assumption_register")
+    assumptions = at("studies/cost.json: assumption_register")
     unmeasured = {
         k: v["basis"] for k, v in assumptions.items() if v.get("standing") == "unmeasured"
     }
-    steps = [s for s in at("roadmap.json: steps") if s.get("needs_data") == "partner"]
+    steps = [s for s in at("plans/roadmap.json: steps") if s.get("needs_data") == "partner"]
     abandoned = [s for s in steps if s["status"] != "done"]
     findings = sorted({f for s in abandoned for f in s.get("closes", [])})
     return {
@@ -292,7 +292,7 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
     claim about the project's own account of itself is exactly the class that was found rotting
     the registers in Audit 03.
     """
-    gate = next(g for g in at("plan.json: gates") if g["gate"] == "G3")
+    gate = next(g for g in at("plans/plan.json: gates") if g["gate"] == "G3")
 
     # Checking for a digit is not good enough: "Entry to Phase B1" contains one, and the first
     # version of this check passed because of it. A horizon is a date or a duration the gate can
@@ -303,7 +303,7 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
     # risk register's wording added a mention, which immediately made a typed "once" wrong.
     horizon_mentions = sorted(
         f"{g['gate']}.{k}"
-        for g in at("plan.json: gates")
+        for g in at("plans/plan.json: gates")
         for k, v in g.items()
         if isinstance(v, str) and re.search(r"horizon", v, re.I)
     )
@@ -313,8 +313,8 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
     # corrected text that disclaims it -- a check that cannot tell a claim from a retraction is
     # measuring the wrong thing. Whether the gate specifies a horizon is a fact about the gate.
     gate_can_close = has_date or bool(has_horizon_field)
-    span = at("timeline.json: span_days")
-    track_a_days = at("plan.json: track_a_work_days")
+    span = at("records/timeline.json: span_days")
+    track_a_days = at("plans/plan.json: track_a_work_days")
     return {
         "problem": (
             "G3 asks whether a partner is available 'within the horizon the project is willing "
@@ -409,8 +409,8 @@ def _horizon_convergence(track_a_days: int, span: int) -> str:
 
 def what_the_project_becomes() -> dict[str, Any]:
     """The Oklahoma series promoted from supporting evidence to the headline."""
-    years = at("drift.json: per_year")
-    span = at("drift.json: span")
+    years = at("studies/drift.json: per_year")
+    span = at("studies/drift.json: span")
     return {
         "headline": (
             "A multi-year, invoice-level study of payment lateness on a real ledger, with a "
@@ -460,13 +460,13 @@ def _pieces() -> list[dict[str, Any]]:
         ),
         (
             "one entry point from file to answer",
-            "scripts/b2b7_evaluate_ledger.py",
+            "scripts/solution/b2b7_evaluate_ledger.py",
             "loader, leakage check on their own data, features, model, and the comparison against "
             "sorting by size that a supplier actually wants",
         ),
         (
             "a worked example on public data",
-            "reports/b2b7/ledger_demo.json",
+            "reports/b2b7/solution/ledger_demo.json",
             "so the output can be read before anybody trusts it on their own ledger",
         ),
     ]
@@ -492,7 +492,7 @@ def startable_now() -> dict[str, Any]:
     the branch's own argument is that it is the most likely route to the partner the gate is
     waiting for.
     """
-    fields = at("roadmap.json: partner_fields")
+    fields = at("plans/roadmap.json: partner_fields")
     missing = [f for f in fields if "MISSING" in f["availability"]]
     return {
         "the_observation": (
@@ -530,7 +530,7 @@ def startable_now() -> dict[str, Any]:
 
 def cost_of_waiting() -> dict[str, Any]:
     """What degrades while the gate stays open, which is the argument for setting a date."""
-    ret = at("provenance.json: retention")
+    ret = at("data/provenance.json: retention")
     files = ret["files_that_cannot_be_refetched"]
     return {
         "the_only_thing_that_decays": (
@@ -539,7 +539,7 @@ def cost_of_waiting() -> dict[str, Any]:
         ),
         "files_that_cannot_be_refetched": len(files),
         "copies_known_to_exist": [f.get("copies_known_to_exist") for f in files],
-        "bytes_held_in_one_place": at("provenance.json: bytes_held.total"),
+        "bytes_held_in_one_place": at("data/provenance.json: bytes_held.total"),
         "what_rests_on_them": [c for f in files for c in f.get("what_rests_on_it", [])],
         "position": ret["position"],
         "the_argument_for_a_date": (
@@ -572,20 +572,20 @@ def re_entry() -> dict[str, Any]:
                 "why": "all of them are sized on the generated ledger's dispersion. The caveat "
                 "is already in trial.json: the first thing to do with a partner's book is "
                 "re-run that file against their numbers rather than inherit these.",
-                "source": "trial.json: assumptions.caveat",
+                "source": "plans/trial.json: assumptions.caveat",
             },
             {
                 "item": "the cost model's break-even",
                 "why": "the four unmeasured inputs become measurable, and the capacity case is "
                 "the one G2 answered on. A partner's own chase cost and success rate replace "
                 "assumptions, and the verdict can move either way.",
-                "source": "cost.json: gate_g2.verdict",
+                "source": "studies/cost.json: gate_g2.verdict",
             },
             {
                 "item": "the calibration cadence",
                 "why": "measured on a government payer whose base rate moved with a statutory "
                 "regime. A commercial book's drift has no reason to match it.",
-                "source": "drift.json: recommendations",
+                "source": "studies/drift.json: recommendations",
             },
         ],
         "what_closure_does_not_do": (
@@ -630,11 +630,11 @@ def main() -> None:
         "startable_now": startable_now(),
         "cost_of_waiting": cost_of_waiting(),
         "re_entry": re_entry(),
-        "do": at("plan.json: no_partner_branch.do"),
-        "principle": at("plan.json: no_partner_branch.principle"),
+        "do": at("plans/plan.json: no_partner_branch.do"),
+        "principle": at("plans/plan.json: no_partner_branch.principle"),
         "runtime_s": round(time.time() - t0, 1),
     }
-    path = OUT / "closure.json"
+    path = OUT / "plans" / "closure.json"
     path.write_text(json.dumps(doc, indent=2), encoding="utf-8")
     g = doc["the_gate_cannot_close_as_written"]["checked"]
     print(

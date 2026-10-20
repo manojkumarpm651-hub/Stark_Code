@@ -1,26 +1,22 @@
 # ruff: noqa: E501
 """Build 'Trial-01-Protocol-for-the-Partner-Engagement.docx'.
 
-Phase B2, step 6. Every number is read from reports/b2b7/trial.json, which computes them from
+Phase B2, step 6. Every number is read from reports/b2b7/plans/trial.json, which computes them from
 Audit 02's S-4 measurements rather than from judgement.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_trial.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_trial_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_trial.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_trial_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Trial-01-Protocol-for-the-Partner-Engagement.docx"
-T = json.loads((REPORTS / "b2b7" / "trial.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "plans" / "Trial-01-Protocol-for-the-Partner-Engagement.docx"
+T = json.loads((REPORTS / "b2b7" / "plans" / "trial.json").read_text(encoding="utf-8"))
 P = T["protocol"]
 A = T["assumptions"]
 SETTLE = T["would_it_settle_a4s_question"]
@@ -65,7 +61,7 @@ def build() -> None:
             ),
             (
                 "Reproduce the numbers",
-                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_trial.py"',
+                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_trial.py"',
             ),
         ]
     )

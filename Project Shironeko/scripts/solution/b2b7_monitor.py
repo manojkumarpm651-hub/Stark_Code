@@ -16,8 +16,8 @@ quarter drop was measured, but year-on-year the rate had moved only 9 % by then,
 check, which makes realised calibration the earliest of the three signals. That is the useful
 finding, and the original expectation would have obscured it.
 
-Writes reports/b2b7/monitor.json.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_monitor.py"
+Writes reports/b2b7/solution/monitor.json.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution/b2b7_monitor.py"
 """
 
 from __future__ import annotations
@@ -168,9 +168,9 @@ def main() -> None:
         },
         "runtime_s": round(time.time() - t0, 1),
     }
-    (OUT / "monitor.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "solution" / "monitor.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     print(f"\nself-check: {json.dumps(doc['self_check'], indent=1)}")
-    print(f"wrote {OUT / 'monitor.json'} in {doc['runtime_s']}s")
+    print(f"wrote {OUT / 'solution' / 'monitor.json'} in {doc['runtime_s']}s")
 
 
 if __name__ == "__main__":

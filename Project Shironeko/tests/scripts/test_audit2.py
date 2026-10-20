@@ -19,13 +19,13 @@ import pytest
 from shironeko.paths import PROJECT_ROOT, REPORTS
 from shironeko.synth.ledger import LedgerParams, generate_ledger
 
-AUDIT2 = REPORTS / "b2b7" / "audit2.json"
+AUDIT2 = REPORTS / "b2b7" / "audits" / "audit2.json"
 VERDICTS = {"CONFIRMED", "PARTLY", "NOT CONFIRMED"}
 
 
 def _load_audit_script():
-    """Import scripts/b2b7_audit2.py by path; it is a script, not a package module."""
-    path = PROJECT_ROOT / "scripts" / "b2b7_audit2.py"
+    """Import scripts/audits/b2b7_audit2.py by path; it is a script, not a package module."""
+    path = PROJECT_ROOT / "scripts" / "audits" / "b2b7_audit2.py"
     spec = importlib.util.spec_from_file_location("b2b7_audit2", path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["b2b7_audit2"] = mod

@@ -18,7 +18,7 @@ import pandas as pd
 import pytest
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
-F2 = REPORTS / "b2b7" / "feasibility2.json"
+F2 = REPORTS / "b2b7" / "studies" / "feasibility2.json"
 VERDICTS = {
     "feasible: a second real invoice-level ledger",
     "feasible with conditions",
@@ -28,7 +28,7 @@ VERDICTS = {
 
 @pytest.fixture(scope="module")
 def f2():
-    path = PROJECT_ROOT / "scripts" / "b2b7_feasibility2.py"
+    path = PROJECT_ROOT / "scripts" / "studies" / "b2b7_feasibility2.py"
     spec = importlib.util.spec_from_file_location("b2b7_feasibility2", path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["b2b7_feasibility2"] = mod

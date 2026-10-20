@@ -4,7 +4,7 @@
 Kept separate from b2b7_evidence.py so the markdown can be regenerated without re-hashing
 530 MB. Both files are generated: nothing in the evidence folder is typed by hand.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_evidence_readme.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/b2b7_evidence_readme.py"
 """
 
 from __future__ import annotations

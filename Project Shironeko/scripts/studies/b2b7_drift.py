@@ -13,8 +13,8 @@ What it answers:
   D5  how many payers are new each year -- the population the unseen-payer split serves
   D6  what the monitor thresholds and the retraining interval should therefore be
 
-Writes reports/b2b7/drift.json and reports/figures/b2b7/drift1_*.png.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_drift.py"
+Writes reports/b2b7/studies/drift.json and reports/figures/b2b7/studies/drift1_*.png.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_drift.py"
 """
 
 from __future__ import annotations
@@ -320,7 +320,7 @@ def main() -> None:
     for a in axes:
         a.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
-    fig.savefig(FIG / "drift1_base_rate_decay_turnover.png", dpi=150)
+    fig.savefig(FIG / "studies" / "drift1_base_rate_decay_turnover.png", dpi=150)
     plt.close(fig)
 
     # ---- D7: is the decay the drift, or the feature design?
@@ -445,8 +445,8 @@ def main() -> None:
     R["span"] = {"first": int(years[0]), "last": int(years[-1]), "years": len(years)}
     # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
     R["generated"] = str(date.today())
-    (OUT / "drift.json").write_text(json.dumps(R, indent=2), encoding="utf-8")
-    print(f"\nwrote {OUT / 'drift.json'} in {R['runtime_s']}s")
+    (OUT / "studies" / "drift.json").write_text(json.dumps(R, indent=2), encoding="utf-8")
+    print(f"\nwrote {OUT / 'studies' / 'drift.json'} in {R['runtime_s']}s")
 
 
 if __name__ == "__main__":

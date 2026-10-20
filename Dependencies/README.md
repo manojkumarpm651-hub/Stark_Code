@@ -64,7 +64,7 @@ and let CI drop its separate PyTorch CPU-index step.
 Two things that prune taught, both now encoded here. `pip uninstall` does not remove a
 package's own dependencies, and it left an empty `torch/` directory that Python still imported
 as a namespace package — so `import torch` succeeded and returned a module with no
-`__version__`. Hence `install.ps1 -Fresh`, and hence the test in `tests/test_environment.py`
+`__version__`. Hence `install.ps1 -Fresh`, and hence the test in `Dependencies/tests/test_environment.py`
 that asserts each pruned package does *not* import. A half-removed dependency is worse than a
 present one.
 

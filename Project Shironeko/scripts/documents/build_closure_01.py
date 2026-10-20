@@ -2,25 +2,21 @@
 """Build 'Closure-01-If-the-Partner-Gate-Closes.docx'.
 
 The no-partner branch, resolved against the registers. Every number is read from
-reports/b2b7/closure.json, which resolves each one from the register that measured it.
+reports/b2b7/plans/closure.json, which resolves each one from the register that measured it.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_closure.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_closure_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_closure.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_closure_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Closure-01-If-the-Partner-Gate-Closes.docx"
-C = json.loads((REPORTS / "b2b7" / "closure.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "plans" / "Closure-01-If-the-Partner-Gate-Closes.docx"
+C = json.loads((REPORTS / "b2b7" / "plans" / "closure.json").read_text(encoding="utf-8"))
 
 GATE = C["the_gate_cannot_close_as_written"]
 COST = C["what_closure_costs"]
@@ -61,7 +57,7 @@ def build() -> None:
             ),
             (
                 "Reproduce the numbers",
-                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_closure.py"',
+                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_closure.py"',
             ),
         ]
     )

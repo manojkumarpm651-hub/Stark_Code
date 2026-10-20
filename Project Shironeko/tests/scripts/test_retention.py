@@ -23,7 +23,7 @@ from shironeko.paths import PROJECT_ROOT
 
 @pytest.fixture
 def ret(tmp_path, monkeypatch):
-    path = PROJECT_ROOT / "scripts" / "b2b7_retention.py"
+    path = PROJECT_ROOT / "scripts" / "data" / "b2b7_retention.py"
     spec = importlib.util.spec_from_file_location("b2b7_retention", path)
     mod = importlib.util.module_from_spec(spec)
     sys.modules["b2b7_retention"] = mod
@@ -99,5 +99,5 @@ def test_a_decision_needs_a_reason(ret):
 def test_the_record_survives_a_manifest_rebuild():
     """The manifest generator rebuilds everything it measures from disk; the retention record is
     a decision, not a measurement, so the generator must carry it forward rather than drop it."""
-    src = (PROJECT_ROOT / "scripts" / "b2b7_data_manifest.py").read_text(encoding="utf-8")
+    src = (PROJECT_ROOT / "scripts" / "data" / "b2b7_data_manifest.py").read_text(encoding="utf-8")
     assert 'get("retention")' in src and 'manifest["retention"]' in src

@@ -1,30 +1,26 @@
 # ruff: noqa: E501
 """Build 'Audit-01-Data-Issues-and-Loopholes.docx' for Project Shironeko.
 
-Numbers come from reports/b2b7/hardening.json (scripts/b2b7_hardening.py), results.json
+Numbers come from reports/b2b7/audits/hardening.json (scripts/audits/b2b7_hardening.py), results.json
 and behaviour.json, and the loaders' cleaning ledgers.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_hardening.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_audit_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/audits/b2b7_hardening.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_audit_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
-from docx.shared import Cm, Pt  # noqa: E402
-from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Audit-01-Data-Issues-and-Loopholes.docx"
-H = json.loads((REPORTS / "b2b7" / "hardening.json").read_text(encoding="utf-8"))
-R = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
-B = json.loads((REPORTS / "b2b7" / "behaviour.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "audits" / "Audit-01-Data-Issues-and-Loopholes.docx"
+H = json.loads((REPORTS / "b2b7" / "audits" / "hardening.json").read_text(encoding="utf-8"))
+R = json.loads((REPORTS / "b2b7" / "studies" / "results.json").read_text(encoding="utf-8"))
+B = json.loads((REPORTS / "b2b7" / "studies" / "behaviour.json").read_text(encoding="utf-8"))
 M = json.loads((RAW_DATA / "b2b7" / "MANIFEST.json").read_text(encoding="utf-8"))
 FIG = FIGURES / "b2b7"
 OK, IBM, UK = H["ok"], H["ibm"], H["uk"]
@@ -87,7 +83,7 @@ def build() -> None:
             ),
             (
                 "Reproducibility",
-                "scripts/b2b7_hardening.py computes every number here; scripts/b2b7_pipeline.py runs all stages in order; docs/build_audit_01.py renders this document.",
+                "scripts/audits/b2b7_hardening.py computes every number here; scripts/b2b7_pipeline.py runs all stages in order; scripts/documents/build_audit_01.py renders this document.",
             ),
         ]
     )
@@ -122,7 +118,7 @@ def build() -> None:
                 "L-2",
                 "Australian Payment Times register not downloaded (23.7 MB, CC BY 4.0).",
                 "It is the only source that reports large companies' payment times to small businesses specifically: the direct test of the power-asymmetry mechanism (Behaviour 01, M7).",
-                "Owner accepted the terms on 21 September; downloaded, validated (schema caught a 611-day payment term) and analysed in scripts/b2b7_au.py. Persistence 0.87, terms and transparency effects replicate.",
+                "Owner accepted the terms on 21 September; downloaded, validated (schema caught a 611-day payment term) and analysed in scripts/studies/b2b7_au.py. Persistence 0.87, terms and transparency effects replicate.",
                 "FIXED",
             ],
             [
@@ -566,7 +562,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "hard1_calibration_stability_tail.png",
+        "audits/hard1_calibration_stability_tail.png",
         f"Figure 1. Left: reliability curve on the Oklahoma test set; the model is well calibrated where the invoices are and over-confident above 0.5. Middle: AUC and recall at the top fifth across five cutoffs. Right: share of the November 2018 cohort still unpaid, by days since invoice; {pct(surv['km_survival']['105'], 1)} at the 105-day follow-up the scoring window guarantees.",
     )
 

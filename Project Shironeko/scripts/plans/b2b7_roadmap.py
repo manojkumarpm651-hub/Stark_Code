@@ -1,5 +1,5 @@
 # ruff: noqa: E501
-"""Assemble reports/b2b7/roadmap.json: the change record, the confirmed next steps, and the
+"""Assemble reports/b2b7/plans/roadmap.json: the change record, the confirmed next steps, and the
 data audit that says what each step needs and whether it can be had.
 
 The history and the inventory are read from git and from the repository, so the record cannot
@@ -7,7 +7,7 @@ drift from what was actually done. The headline numbers are read from the other 
 The step register, the data-requirement matrix and the candidate-source register are carried
 here as versioned data, so the document renders them rather than restating them.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_roadmap.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_roadmap.py"
 """
 
 from __future__ import annotations
@@ -518,14 +518,18 @@ def history() -> list[dict]:
 
 
 def inventory() -> dict:
-    def count_py(d):
+    builders = PROJECT_ROOT / "scripts" / "documents"
+
+    def count_py(d, skip=None):
         return sorted(
-            p.name for p in (PROJECT_ROOT / d).rglob("*.py") if "__pycache__" not in str(p)
+            p.name
+            for p in (PROJECT_ROOT / d).rglob("*.py")
+            if "__pycache__" not in str(p) and not (skip and skip in p.parents)
         )
 
     tests = {}
-    for d in (PROJECT_ROOT / "tests", ROOT / "tests"):
-        for f in sorted(d.glob("test_*.py")):
+    for d in (PROJECT_ROOT / "tests", ROOT / "Dependencies" / "tests"):
+        for f in sorted(d.rglob("test_*.py")):
             tests[f.name] = len(re.findall(r"^def test_", f.read_text(encoding="utf-8"), re.M))
     pkg = [
         str(p.relative_to(PROJECT_ROOT / "src" / "shironeko")).replace("\\", "/")
@@ -541,7 +545,7 @@ def inventory() -> dict:
                 "-m",
                 "pytest",
                 str(PROJECT_ROOT / "tests"),
-                str(ROOT / "tests"),
+                str(ROOT / "Dependencies" / "tests"),
                 "-q",
                 "--collect-only",
             ],
@@ -558,13 +562,13 @@ def inventory() -> dict:
         pass
     return {
         "package_modules": sorted(pkg),
-        "scripts": count_py("scripts"),
-        "document_builders": [n for n in count_py("docs") if n.startswith("build_")],
-        "documents": sorted(p.name for p in (PROJECT_ROOT / "docs").glob("*.docx")),
+        "scripts": count_py("scripts", skip=builders),
+        "document_builders": [n for n in count_py("scripts/documents") if n.startswith("build_")],
+        "documents": sorted(p.name for p in (PROJECT_ROOT / "docs").rglob("*.docx")),
         "tests_by_file": tests,
         "test_functions": sum(tests.values()),
         "tests_collected": collected,
-        "figures": len(list((PROJECT_ROOT / "reports" / "figures" / "b2b7").glob("*.png"))),
+        "figures": len(list((PROJECT_ROOT / "reports" / "figures" / "b2b7").rglob("*.png"))),
     }
 
 
@@ -599,7 +603,12 @@ def state() -> dict:
         p = OUT / name
         return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
-    res, sol, aud, au = rd("results.json"), rd("solution.json"), rd("audit2.json"), rd("au.json")
+    res, sol, aud, au = (
+        rd("studies/results.json"),
+        rd("solution/solution.json"),
+        rd("audits/audit2.json"),
+        rd("studies/au.json"),
+    )
     man = json.loads((RAW_DATA / "b2b7" / "MANIFEST.json").read_text(encoding="utf-8"))
     ds = {}
     for k, v in man["datasets"].items():
@@ -613,7 +622,7 @@ def state() -> dict:
     # The series arrived in phase A2 and the state block went on counting one fiscal year
     # (Audit 03, X-6). ``ok_invoices`` stays the year the AUC was measured on -- re-scoping it
     # to the series while leaving ``ok_auc`` alone would have made the pair say something false.
-    drift = rd("drift.json")
+    drift = rd("studies/drift.json")
     sm = RAW_DATA / "b2b7" / "us_ap_series" / "MANIFEST.json"
     series_man = json.loads(sm.read_text(encoding="utf-8")) if sm.exists() else {}
     series_bytes = int(series_man.get("bytes") or 0)
@@ -673,7 +682,7 @@ def main() -> None:
         ],
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "roadmap.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "plans" / "roadmap.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     st = doc["state"]
     print(f"releases: {len(doc['history'])}   corrections: {len(CORRECTIONS)}")
     done = [s["id"] for s in doc["steps"] if s["status"] == "done"]
@@ -683,7 +692,7 @@ def main() -> None:
     )
     print(f"audit: {st['audit_confirmed']} confirmed, {st['audit_not_confirmed']} not confirmed")
     print(f"data candidates: {len(DATA_CANDIDATES)}   partner field groups: {len(PARTNER_FIELDS)}")
-    print(f"wrote {OUT / 'roadmap.json'}")
+    print(f"wrote {OUT / 'plans' / 'roadmap.json'}")
 
 
 if __name__ == "__main__":

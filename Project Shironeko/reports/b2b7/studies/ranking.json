@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-17",
+  "generated": "2026-10-20",
   "what": "Which objective the collections work list is ranked on, the trade between the alternatives, and why the default is the default.",
   "orderings_available": {
     "expected_late_value": {
@@ -40,7 +40,7 @@
         "precision": 0.1391
       }
     },
-    "source": "reports/b2b7/cost.json"
+    "source": "reports/b2b7/studies/cost.json"
   },
   "the_trade_in_one_line": "ranking by probability instead of expected late value costs 40.6% of the late value reached and gains 15.0% of the late invoices found, at a fifth of the list, a year after training",
   "neither_dominates": true,

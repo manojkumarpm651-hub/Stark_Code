@@ -10,7 +10,7 @@ Python 3.13, CPU-only, one shared environment in `Dependencies/`, one project in
 `Project Shironeko/`. Every number in every document is produced by a script from the data
 in this repository's manifest; nothing is typed in by hand.
 
-## Status — 19 October 2026
+## Status — 20 October 2026
 
 | | |
 |---|---|
@@ -20,8 +20,8 @@ in this repository's manifest; nothing is typed in by hand.
 | **Audit 01** | 26 data issues and 16 methodological loopholes catalogued; most closed with validation, leakage tests, bootstrap intervals, rolling cutoffs, calibration, survival analysis, cross-fitting and a difference-in-differences design. |
 | **Audit 02** | The feasibility verdict and the roadmap re-examined as 15 falsifiable claims. 11 confirmed, 4 did not. The verdict survives. One shipped defect found (the model over-predicts by 12.6 points in the top decile on real data, and v0.1's own calibration step makes it worse) with a tested fix, since applied; two roadmap items built, measured, and removed. |
 | **Solution v0.1** | Built: calibrated synthetic B2B ledger → leak-tested feature pipeline → calibrated model with per-invoice reasons, recalibrated on a matured cohort before scoring → ranked collections work list. On unseen months: AUC 0.79, calibration error 0.02; the top fifth of the list captures 85 % of eventually-late value among not-yet-due invoices vs 80 % for largest-first. Those figures are measured on the generated ledger — read them with Audit 02, F-3. |
-| **Roadmap 01** | The change record (27 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
-| **Timeline 01** | 38 dated events over 33 days — 5 decisions, 4 acquisitions, 9 builds, 9 findings and 11 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
+| **Roadmap 01** | The change record (30 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
+| **Timeline 01** | 39 dated events over 34 days — 5 decisions, 4 acquisitions, 10 builds, 9 findings and 11 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
 | **Repository** | Pruned 2 October 2026: the dependency stack cut to what the project imports (1.98 GiB and 181 packages → **0.58 GiB and 53**), plus a regenerated 573 KB work list, a config template nothing read, two docstring-only packages and four unused directories. |
 | **Phase A1** | Done. Behaviour 01's M10 is reclassified as selection-dominated (the builder never read `hardening.json`, which is why the correction sat unpublished for twelve days), and the work list now labels every row `prediction` or `prior` and routes payers without history to a credit-control rule. |
 | **Evidence** | `Project Shironeko/evidence/` — all 35 raw files re-hashed and verified against their manifests (2.70 GB), a column profile of each dataset and of the five-year series after loading, and a licensed extract from the four sources whose licence permits one. No extract of the IBM sample: our manifest classes it as not for redistribution. |
@@ -37,6 +37,7 @@ in this repository's manifest; nothing is typed in by hand.
 | **Run it on your own ledger** | Built 15 October: a generic schema, an adapter that maps an arbitrary export onto it, and one entry point from file to answer — so a supplier can judge the model on their own book **without a data-sharing agreement and without sending anybody their data**. Four columns required (invoice id, payer id, invoice date, amount); everything else is derived or optional with its cost stated. It refuses two things rather than guessing: a file with no due date **and** no terms (assuming a term invents the label) and a mixed-currency book. ~~Finding from the worked example: the published feature set scores 0.485 on real data against 0.749 without the calendar-growing features.~~ **Withdrawn 18 October by step 15** — see Phase A7. The number reproduces, but it was the demo file, not the features: Oklahoma's files record *payments*, so an old invoice is in one only because it was paid late. The evaluator now detects and removes that payment-selected head. |
 | **Phase A7** | Done except step 17, which is yours. **Step 15 withdrew my own 15 October finding.** It reproduces at three seeds (gap +0.264) — and with the payment-selected head removed on an *identical* test set it becomes **−0.009**; on the five-year series in clean invoice-year cohorts the published set **wins every year pair** (−0.023, −0.011, −0.013, −0.010). The mechanism I gave was backwards: dropping the four features I said were extrapolating changed nothing (0.482), and dropping month and the December–January flag recovered the whole gap — they had learned where an invoice sat in a payment file. Its last clause needed a second *real* ledger, and IBM's sample is demonstration data, so it waited on a partner until Feasibility 02 found three — now done. **Step 16**: the five-year study published as its own result, **OKSeries 01**. **Step 17**: a mechanism that makes a verified second copy or records the decision not to — **waiting on your choice of destination**. |
 | **Feasibility 02** | 19 October. Spot-checking two portals the data audit had written off confirmed them — Delaware and Vermont publish no invoice date — and the same search found three that publish both dates: **Los Angeles, Fulton County GA and Baton Rouge**. 1,177,058 invoices fetched, tested against rules fixed before the data was read: **all three are feasible second real invoice ledgers.** Payer persistence 0.66–0.83 by the rule Oklahoma passes at 0.83; AUC 0.81–0.89; the work list beats sorting by size on each, and on two of them sorting by size is **worse than random**. **Los Angeles carries agreed due dates** in two of its three systems — the first lateness in the project measured against terms anyone agreed — and there the 30-day convention behind every Oklahoma figure **overstates lateness 4.7×**. Our own Oklahoma files hold an unused spend category with a 56-point lateness spread. All government payers, so F-6 and S-7 stay open. It closed **step 15**: on twelve year pairs across the three, the published features beat the subset in every one but a +0.003 tie, so the 15 October withdrawal holds on four real ledgers. |
+| **Layout** | 20 October. Every file sorted into a folder by the kind of work it is, with one set of names across `scripts/`, `reports/b2b7/` and `docs/` — data, studies, solution, audits, plans, records — so the script that computed a number, the JSON that holds it and the document that prints it are found the same way. 130 files moved as exact renames, so each keeps its history on GitHub. Doing it found one defect that would have shipped with it: Record 01 dated every material by its path, so all 130 would have looked new on the day they moved. It now follows renames. |
 | **Next** | **Step 17** — deferred by the owner on 19 October: the project will be copied to an external drive, after which `b2b7_retention.py --copy-to` on that drive verifies and records the copy. Everything else left (steps 1 and 7) needs a partner. Gate **G3** stays open; its horizon is still unset. |
 
 ## Results at a glance
@@ -53,30 +54,32 @@ in this repository's manifest; nothing is typed in by hand.
 
 ## The documents
 
-All in `Project Shironeko/docs/`, each generated by the script beside it.
+In `Project Shironeko/docs/`, a folder for each kind. Each is built by the generator of the
+same name in `scripts/documents/` — `build_audit_03.py` builds Audit 03 — from the JSON in
+`reports/b2b7/`, so a correction is a re-run rather than an edit.
 
-| Document | What it is |
-|---|---|
-| Brainstorm 01 | 19 evidenced B2B/B2C pain points from 21 primary sources; 22 ML ideas scored |
-| Analysis 01 | Effect-first re-ranking; unbiased → biased transition; tiers with requirement checks |
-| Feasibility 01 | Data acquired, three tests (persistence, ranking, real company data), verdict, next steps |
-| Behaviour 01 | The payer psychology matrix: twelve payment-timing mechanisms tested against the data |
-| Summary 01 | The whole project in plain terms, for readers without a data background |
-| Audit 01 | Leftovers, data-issue register, loophole register, what changed, software topology |
-| Audit 02 | The feasibility verdict and the roadmap as 15 falsifiable claims, each tested; the revised verdict and the re-ranked roadmap |
-| Roadmap 01 | The change record, the remaining steps with their definitions of done, and the data audit — what exists, what each step needs, and what only a partner can supply |
-| Timeline 01 | The project as a chronology: 38 dated events over 33 days, the corrections in order, and what the sequence shows |
-| Roadmap 02 | The execution plan: Track A (no partner, 11 working days), Track B (partner-gated), three decision gates, and what to do if no partner appears |
-| Runbook 01 | Monitoring and retraining: five checks with thresholds traced to measurements, what to do when each fires, what deliberately does not alarm, and the CI guard |
-| Audit 03 | Every step taken in order, the project's account of itself audited against the repository, the five-year study that had no document, and what is left with status measured rather than recorded |
-| Costcase 01 | What the work list is worth: nine named assumptions varied, the break-even made explicit, the calibration diagnosis, and gate G2 answered both ways it can be |
-| Reproducibility 01 | What was adopted and what was declined: the four capabilities step 10 asks for, each tool judged against a measurement, and what each decision gives up |
-| Trial 01 | The protocol for the first partner engagement: what is measured, how long it must run, why the money is a secondary endpoint, and the threat the design creates for itself |
-| Closure 01 | What the project becomes if the partner gate closes: which claims outlive it, what is permanently lost, what is still worth building, and what expires if a partner arrives later |
-| Record 01 | Every tracked material in date order, what is in which folder, and the audit of whether they still form a connected whole |
-| OKSeries 01 | The five-year Oklahoma study as the project's result: how lateness behaves, how far ahead it is predictable, what decays and why, and what the files are not |
-| Feasibility 02 | Three municipal invoice ledgers found and tested — Los Angeles, Fulton County, Baton Rouge — what Los Angeles's due dates actually are, and the columns in our own Oklahoma files we never read |
-| Summary 02 | **Start here.** The whole project in one document: what stands, the gates, every phase and event, what was taken back, where each step stands, what comes next, and an index of every report |
+| Folder | Document | What it is |
+|---|---|---|
+| `summaries/` — the whole project in one place | Summary 02 | **Start here.** The whole project in one document: what stands, the gates, every phase and event, what was taken back, where each step stands, what comes next, and an index of every report |
+|  | Summary 01 | The whole project in plain terms, for readers without a data background |
+| `topic-choice/` — how the problem was chosen | Brainstorm 01 | 19 evidenced B2B/B2C pain points from 21 primary sources; 22 ML ideas scored |
+|  | Analysis 01 | Effect-first re-ranking; unbiased → biased transition; tiers with requirement checks |
+| `studies/` — what the data shows | Feasibility 01 | Data acquired, three tests (persistence, ranking, real company data), verdict, next steps |
+|  | Behaviour 01 | The payer psychology matrix: twelve payment-timing mechanisms tested against the data |
+|  | Costcase 01 | What the work list is worth: nine named assumptions varied, the break-even made explicit, the calibration diagnosis, and gate G2 answered both ways it can be |
+|  | Reproducibility 01 | What was adopted and what was declined: the four capabilities step 10 asks for, each tool judged against a measurement, and what each decision gives up |
+|  | OKSeries 01 | The five-year Oklahoma study as the project's result: how lateness behaves, how far ahead it is predictable, what decays and why, and what the files are not |
+|  | Feasibility 02 | Three municipal invoice ledgers found and tested — Los Angeles, Fulton County, Baton Rouge — what Los Angeles's due dates actually are, and the columns in our own Oklahoma files we never read |
+| `solution/` — running the model | Runbook 01 | Monitoring and retraining: five checks with thresholds traced to measurements, what to do when each fires, what deliberately does not alarm, and the CI guard |
+| `audits/` — the audits of the work | Audit 01 | Leftovers, data-issue register, loophole register, what changed, software topology |
+|  | Audit 02 | The feasibility verdict and the roadmap as 15 falsifiable claims, each tested; the revised verdict and the re-ranked roadmap |
+|  | Audit 03 | Every step taken in order, the project's account of itself audited against the repository, the five-year study that had no document, and what is left with status measured rather than recorded |
+| `plans/` — what comes next | Roadmap 01 | The change record, the remaining steps with their definitions of done, and the data audit — what exists, what each step needs, and what only a partner can supply |
+|  | Roadmap 02 | The execution plan: Track A (no partner, 11 working days), Track B (partner-gated), three decision gates, and what to do if no partner appears |
+|  | Trial 01 | The protocol for the first partner engagement: what is measured, how long it must run, why the money is a secondary endpoint, and the threat the design creates for itself |
+|  | Closure 01 | What the project becomes if the partner gate closes: which claims outlive it, what is permanently lost, what is still worth building, and what expires if a partner arrives later |
+| `records/` — what happened when, and what exists | Timeline 01 | The project as a chronology: 39 dated events over 34 days, the corrections in order, and what the sequence shows |
+|  | Record 01 | Every tracked material in date order, what is in which folder, and the audit of whether they still form a connected whole |
 
 ## Evaluating it on your own ledger
 
@@ -84,17 +87,17 @@ Nothing here reaches the network, and no data leaves the machine. Start with the
 example on Oklahoma's public file to see what the output looks like:
 
 ```bash
-Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_evaluate_ledger.py" --demo
+Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution/b2b7_evaluate_ledger.py" --demo
 ```
 
 Then point it at an export of your own. Write a mapping template, correct it, and run:
 
 ```bash
-Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_evaluate_ledger.py" --file ar.csv --template mapping.json
+Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution/b2b7_evaluate_ledger.py" --file ar.csv --template mapping.json
 ```
 
 ```bash
-Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_evaluate_ledger.py" --file ar.csv --mapping mapping.json --out result.json
+Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution/b2b7_evaluate_ledger.py" --file ar.csv --mapping mapping.json --out result.json
 ```
 
 **Required**: invoice id, payer id, invoice date, amount. **Derived when absent**: due date
@@ -125,8 +128,8 @@ Dependencies\.venv\Scripts\python.exe -m pip install -r Dependencies\requirement
 Dependencies\.venv\Scripts\python.exe -m pip install -e "Project Shironeko"
 
 # checks
-Dependencies\.venv\Scripts\python.exe -m pytest -q tests                      # environment guardrails
-cd "Project Shironeko"; ..\Dependencies\.venv\Scripts\python.exe -m pytest -q # project tests (28)
+Dependencies\.venv\Scripts\python.exe -m pytest -q Dependencies\tests         # environment guardrails
+cd "Project Shironeko"; ..\Dependencies\.venv\Scripts\python.exe -m pytest -q # project tests
 
 # the whole analysis pipeline, in order, fail-fast (over half an hour with the data present;
 # the five-year drift study and the cost model are the slowest stages)
@@ -152,30 +155,45 @@ every row they drop; their parquet caches live in `data/interim/`.
 
 ## Layout
 
+One set of folder names runs through `scripts/`, `reports/b2b7/` and `docs/`, so the script that
+computed a number, the JSON that holds it and the document that prints it are found the same way:
+`scripts/studies/b2b7_drift.py` writes `reports/b2b7/studies/drift.json`, which OKSeries 01 in
+`docs/studies/` is built from.
+
 ```
 Stark_Code/
-├── Dependencies/            shared venv, layered requirements, lockfile, rebuild script
+├── Dependencies/              shared venv, layered requirements, lockfile, rebuild script
+│   └── tests/                 environment guardrails (right Python, every layer importable)
 ├── Project Shironeko/
-│   ├── src/shironeko/       paths · progress (status, measured) · data (validated loaders,
-│   │                        schemas) · features (known-at-time) · synth (calibrated ledger)
-│   │                        · models (late payment, work list) · monitoring (per-retrain checks)
-│   ├── scripts/             b2b7_pipeline runs the 24 stages in order: manifest, feasibility,
-│   │                        drift, monitor, ci_fixture, behaviour, au, hardening, solution_run,
-│   │                        audit2, roadmap, timeline, plan, audit3, cost, provenance,
-│   │                        reproducibility, ranking, trial, closure, evaluate_ledger, evidence,
-│   │                        evidence_readme, record. validate is opt-in behind --search: six
-│   │                        Optuna searches over the five-year series, hours rather than minutes.
-│   │                        ok_series_discover/_download sit outside it: they reach the network
-│   ├── docs/                the twenty documents and their generators
-│   ├── evidence/            checksums, profiles, licensed extracts, per-phase figure tracing
-│   ├── reports/             the JSON every document is built from + figures
-│   ├── models/              late_payment_v0.1.joblib (ignored)
-│   ├── data/                raw (ignored) · interim caches (ignored) · manifests (tracked)
-│   └── tests/               leakage property tests, data contracts, real-data fixture tests,
-│                            the monitor, the progress register, document smoke builds
-├── tests/                   environment guardrails (right Python, every layer importable)
-├── .github/workflows/ci.yml lint + both test suites on Ubuntu and Windows
-└── pyproject.toml           language pin (>=3.13,<3.14), ruff and pytest config
+│   ├── src/shironeko/         paths · progress (status, measured) · data (validated loaders,
+│   │                          schemas) · features (known-at-time) · synth (calibrated ledger)
+│   │                          · models (late payment, work list) · monitoring (per-retrain
+│   │                          checks) · docstyle (the house style every document is built in)
+│   ├── scripts/               b2b7_pipeline runs the 25 stages below in dependency order;
+│   │   │                      validate is opt-in behind --search (hours), transfer behind --retest
+│   │   ├── data/              fetch, record, verify, keep: the manifest, provenance, retention,
+│   │   │                      the evidence folder, the CI fixture. ok_series_* and fs2_acquire
+│   │   │                      reach the network, so they run once, outside the pipeline
+│   │   ├── studies/           feasibility · au · behaviour · drift · cost · ranking · validate ·
+│   │   │                      reproducibility · transfer · feasibility2
+│   │   ├── solution/          solution_run · evaluate_ledger (your own ledger) · monitor
+│   │   ├── audits/            hardening · audit2 · audit3
+│   │   ├── plans/             roadmap · plan · trial · closure
+│   │   ├── records/           timeline · record
+│   │   └── documents/         one generator per document
+│   ├── reports/b2b7/          the JSON every document is built from, in the folder named like
+│   │                          the script that writes it; the work lists in solution/ are ignored
+│   ├── reports/figures/b2b7/  the figures, the same way
+│   ├── docs/                  the twenty documents: topic-choice · studies · solution · audits ·
+│   │                          plans · records · summaries
+│   ├── evidence/              checksums, profiles, licensed extracts, per-phase figure tracing
+│   ├── models/                late_payment_v0.1.joblib (ignored)
+│   ├── data/                  raw (ignored) · interim caches (ignored) · manifests (tracked)
+│   └── tests/                 library/ (leakage properties, data contracts, the real-data fixture,
+│                              the model, monitoring, the registers) · scripts/ (each study's
+│                              decision rules, every document building) · fixtures/
+├── .github/workflows/ci.yml   lint + both test suites on Ubuntu and Windows
+└── pyproject.toml             language pin (>=3.13,<3.14), ruff and pytest config
 ```
 
 ## Methods and tooling
@@ -259,18 +277,22 @@ having one is why it is the project's only large real invoice-level source.
   overwritten; everything downstream is rebuilt by code, so a corrupted intermediate is never a
   crisis and no transformation lives only in a notebook cell someone ran once.
 - Status is measured, not typed: `shironeko.progress` reads it from the repository.
+- A file lives in the folder for its kind of work: a stage in `scripts/<kind>/`, the JSON it
+  writes in `reports/b2b7/<kind>/`, its figures in `reports/figures/b2b7/<kind>/`, and the
+  documents in `docs/<kind>/`.
 
 ### Adding a dataset
 
-1. Fetch it into `data/raw/b2b7/<source>/` with a script, and record it in that folder's
+1. Fetch it into `data/raw/b2b7/<source>/` with a script in `scripts/data/`, and record it in that folder's
    `MANIFEST.json` with its licence, grain, row count and SHA-256.
 2. Check how it was *selected*. A file of payments made contains old invoices only because they
    were paid late; the evaluator's `drop_payment_selected_head` catches that before any time split.
 3. Give it a `pandera` schema with cross-field checks, or map it onto the generic ledger schema
    through `ledger_adapter`.
 4. Validate **before** caching, and record what was dropped and why.
-5. Write its measurements to a JSON in `reports/b2b7/` from a pipeline stage, with any decision
-   rule fixed in code before the data is analysed, and build documents from that JSON.
+5. Write its measurements to a JSON in `reports/b2b7/<kind>/` from a pipeline stage in
+   `scripts/<kind>/`, with any decision rule fixed in code before the data is analysed, and build
+   documents from that JSON.
 
 The project's worst data defects were all of this kind and all invisible downstream: a frame
 cached before validation, 31 % of a ledger sharing one payer key, and a payment-selected file

@@ -1,36 +1,32 @@
 # ruff: noqa: E501
 """Build 'Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx' for Project Shironeko.
 
-Every figure and number comes from reports/b2b7/results.json and reports/figures/b2b7/,
-both produced by scripts/b2b7_feasibility.py. Run that first.
+Every figure and number comes from reports/b2b7/studies/results.json and reports/figures/b2b7/,
+both produced by scripts/studies/b2b7_feasibility.py. Run that first.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_feasibility.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_feasibility_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_feasibility.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_feasibility_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
-from docx.shared import Cm, Pt  # noqa: E402
-from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx"
-R = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "studies" / "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx"
+R = json.loads((REPORTS / "b2b7" / "studies" / "results.json").read_text(encoding="utf-8"))
 M = json.loads((RAW_DATA / "b2b7" / "MANIFEST.json").read_text(encoding="utf-8"))
 FIG = FIGURES / "b2b7"
 IBM, UK, OK = R["ibm"], R["uk"], R["ok"]
-AU_PATH = REPORTS / "b2b7" / "au.json"
+AU_PATH = REPORTS / "b2b7" / "studies" / "au.json"
 AU = json.loads(AU_PATH.read_text(encoding="utf-8")) if AU_PATH.exists() else None
 
 
-PROV_PATH = REPORTS / "b2b7" / "provenance.json"
+PROV_PATH = REPORTS / "b2b7" / "data" / "provenance.json"
 PROV = json.loads(PROV_PATH.read_text(encoding="utf-8")) if PROV_PATH.exists() else {}
 RETENTION = PROV.get("retention", {})
 
@@ -103,7 +99,7 @@ def build() -> None:
             ),
             (
                 "Reproducibility",
-                "scripts/b2b7_feasibility.py produces every number and figure in this document; docs/build_feasibility_01.py renders it.",
+                "scripts/studies/b2b7_feasibility.py produces every number and figure in this document; scripts/documents/build_feasibility_01.py renders it.",
             ),
         ]
     )
@@ -262,7 +258,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "fig1_persistence.png",
+        "studies/fig1_persistence.png",
         "Figure 1. In all three datasets, the worst quartile of prior behaviour pays late roughly five to ten times as often as the best quartile in the following period. IBM: invoice-level, prior late rate from invoices already settled. UK: company-level, previous statutory report. Oklahoma: agency-level, invoices paid before the month of the new invoice.",
     )
     doc.table(
@@ -327,7 +323,7 @@ def build() -> None:
         )
         figure(
             doc,
-            "au1_register.png",
+            "studies/au1_register.png",
             f"Figure 3b. The Australian register: persistence of payment behaviour across "
             f"consecutive reporting periods, {AU['entities']:,} entities. Shown here because the "
             "figure was being generated and displayed in no document (Audit 03, V-5).",
@@ -423,7 +419,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "fig2_capture.png",
+        "studies/fig2_capture.png",
         "Figure 2. Cumulative share of late-invoice value reached as a collections team works down the list. The gap between the navy and gold lines is the model's contribution over ranking by amount. The dotted vertical line marks the top 20%.",
     )
     doc.h2("5.2 Reading the results honestly")
@@ -459,7 +455,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "fig3_uk.png",
+        "studies/fig3_uk.png",
         f"Figure 3. Left: share of invoices paid later than agreed terms, one bar per statutory report ({UK['reports_usable']:,} reports, {UK['companies_usable']:,} companies, {UK['period_min'][:4]} to {UK['period_max'][:4]}). Right: the mean has fallen from {UK['by_year']['2018']['mean_late']:.0f}% to {UK['by_year']['2025']['mean_late']:.0f}% since reporting began, consistent with the regulation having an effect.",
     )
     doc.table(
@@ -893,7 +889,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "fig4_ok_days.png",
+        "studies/fig4_ok_days.png",
         "Figure 4. Oklahoma days from invoice to payment. The mass is under 30 days, as expected for a prompt-payment payer; the tail beyond 45 days is the target class.",
         width_cm=12,
     )

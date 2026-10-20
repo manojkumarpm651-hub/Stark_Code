@@ -27,8 +27,8 @@
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "expires": "2026-11-09",
-        "argument": "33 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "expires": "2026-11-10",
+        "argument": "34 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
@@ -37,7 +37,7 @@
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "The anchors disagree: Track A's 18 working days is about 25 calendar days against the project's 33.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 18 working days is about 25 calendar days against the project's 34.",
     "recommendation": "Set a date and write it into the gate. Which date is a judgement about how much a partner is worth waiting for, which is the owner's to make and not a thing to derive from a register. What is not a judgement is that the field should hold a value: an open-ended gate is indistinguishable from an abandoned one, and the difference matters only if it is written down.",
     "whose_decision": "the owner's. This file states the defect and the options, and does not pick one.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."
@@ -47,7 +47,7 @@
       "ref": "C-1",
       "claim": "Payers persist: how late a company paid last period predicts how late it pays next.",
       "figure": 0.859,
-      "source": "results.json: uk.persistence_corr_late",
+      "source": "studies/results.json: uk.persistence_corr_late",
       "evidence": "public",
       "evidence_means": "measured on real public data",
       "survives_closure": true,
@@ -57,7 +57,7 @@
       "ref": "C-2",
       "claim": "The same persistence appears in a second national register, collected under different law.",
       "figure": 0.872,
-      "source": "au.json: persistence_corr_pct30",
+      "source": "studies/au.json: persistence_corr_pct30",
       "evidence": "public",
       "evidence_means": "measured on real public data",
       "survives_closure": true,
@@ -67,7 +67,7 @@
       "ref": "C-3",
       "claim": "A payment-terms reform moved reported lateness by a measurable amount.",
       "figure": -2.41,
-      "source": "hardening.json: uk.did.fe_did_coef",
+      "source": "audits/hardening.json: uk.did.fe_did_coef",
       "evidence": "public",
       "evidence_means": "measured on real public data",
       "survives_closure": true,
@@ -77,7 +77,7 @@
       "ref": "C-4",
       "claim": "Invoice-level lateness is predictable a year ahead of time on a real ledger: AUC 0.833 in-year, 0.698 one year later.",
       "figure": 0.698,
-      "source": "drift.json: decay_by_model_age_years.auc.1.mean_auc",
+      "source": "studies/drift.json: decay_by_model_age_years.auc.1.mean_auc",
       "evidence": "public_government",
       "evidence_means": "measured on real public data from a government payer",
       "survives_closure": true,
@@ -87,7 +87,7 @@
       "ref": "C-5",
       "claim": "What decays is the payer-side history, not the model: agency history loses 0.195 AUC across a year while payee history loses 0.054.",
       "figure": 0.195,
-      "source": "drift.json: what_decays.by_feature_set.exogenous_plus_agency.auc_lost",
+      "source": "studies/drift.json: what_decays.by_feature_set.exogenous_plus_agency.auc_lost",
       "evidence": "public_government",
       "evidence_means": "measured on real public data from a government payer",
       "survives_closure": true,
@@ -97,7 +97,7 @@
       "ref": "C-6",
       "claim": "The ranking beats sorting by size on real data, and the two orderings trade against each other rather than one dominating.",
       "figure": "ranking by probability instead of expected late value costs 40.6% of the late value reached and gains 15.0% of the late invoices found, at a fifth of the list, a year after training",
-      "source": "ranking.json: the_trade_in_one_line",
+      "source": "studies/ranking.json: the_trade_in_one_line",
       "evidence": "public_government",
       "evidence_means": "measured on real public data from a government payer",
       "survives_closure": true,
@@ -107,7 +107,7 @@
       "ref": "C-7",
       "claim": "Ten of twelve acquired files can still be re-obtained from their publishers. Two cannot.",
       "figure": 0.5,
-      "source": "provenance.json: retrievable_share",
+      "source": "data/provenance.json: retrievable_share",
       "evidence": "public",
       "evidence_means": "measured on real public data",
       "survives_closure": true,
@@ -117,7 +117,7 @@
       "ref": "C-8",
       "claim": "The work list's headline performance on a B2B ledger.",
       "figure": 0.791,
-      "source": "solution.json: test.auc",
+      "source": "solution/solution.json: test.auc",
       "evidence": "generated",
       "evidence_means": "measured on the generated ledger",
       "survives_closure": false,
@@ -127,7 +127,7 @@
       "ref": "C-9",
       "claim": "The product pays for itself as collector time saved above roughly 293,500 invoices a year.",
       "figure": 293542.0743639922,
-      "source": "cost.json: cases.oklahoma.breakeven_invoice_count_cross_year",
+      "source": "studies/cost.json: cases.oklahoma.breakeven_invoice_count_cross_year",
       "evidence": "assumed",
       "evidence_means": "computed from assumptions, not measured",
       "survives_closure": false,
@@ -137,7 +137,7 @@
       "ref": "C-10",
       "claim": "Chasing an invoice changes when it is paid.",
       "figure": "the effect of a collections contact on whether an invoice is paid late, among invoices the work list ranks highly enough to be worth contacting. Not the effect of the model, and not the effect of chasing in general: the effect of chasing the invoices this list selects, which is the only quantity that bears on whether the list is worth having.",
-      "source": "trial.json: protocol.estimand",
+      "source": "plans/trial.json: protocol.estimand",
       "evidence": "assumed",
       "evidence_means": "computed from assumptions, not measured",
       "survives_closure": false,
@@ -147,7 +147,7 @@
       "ref": "C-11",
       "claim": "A trial that could detect the effect, if anyone ran it.",
       "figure": 3,
-      "source": "trial.json: protocol.duration.minimum_cycles",
+      "source": "plans/trial.json: protocol.duration.minimum_cycles",
       "evidence": "design",
       "evidence_means": "a design, not a measurement",
       "survives_closure": true,
@@ -157,7 +157,7 @@
       "ref": "C-12",
       "claim": "Payers persist at invoice level in every real ledger tested, not only Oklahoma's.",
       "figure": 0.6582,
-      "source": "feasibility2.json: what_changes.headline.persistence_min",
+      "source": "studies/feasibility2.json: what_changes.headline.persistence_min",
       "evidence": "public_government",
       "evidence_means": "measured on real public data from a government payer",
       "survives_closure": true,
@@ -167,7 +167,7 @@
       "ref": "C-13",
       "claim": "The work list finds more late invoices than sorting by size on every real ledger tested.",
       "figure": 0.8058,
-      "source": "feasibility2.json: what_changes.headline.auc_min",
+      "source": "studies/feasibility2.json: what_changes.headline.auc_min",
       "evidence": "public_government",
       "evidence_means": "measured on real public data from a government payer",
       "survives_closure": true,
@@ -177,7 +177,7 @@
       "ref": "C-14",
       "claim": "On Los Angeles, where agreed terms are known, the 30-day convention overstates lateness several-fold.",
       "figure": 4.66,
-      "source": "feasibility2.json: what_changes.headline.terms_overstatement",
+      "source": "studies/feasibility2.json: what_changes.headline.terms_overstatement",
       "evidence": "public_government",
       "evidence_means": "measured on real public data from a government payer",
       "survives_closure": true,
@@ -289,13 +289,13 @@
       },
       {
         "piece": "one entry point from file to answer",
-        "path": "scripts/b2b7_evaluate_ledger.py",
+        "path": "scripts/solution/b2b7_evaluate_ledger.py",
         "built": true,
         "why": "loader, leakage check on their own data, features, model, and the comparison against sorting by size that a supplier actually wants"
       },
       {
         "piece": "a worked example on public data",
-        "path": "reports/b2b7/ledger_demo.json",
+        "path": "reports/b2b7/solution/ledger_demo.json",
         "built": true,
         "why": "so the output can be read before anybody trusts it on their own ledger"
       }
@@ -348,17 +348,17 @@
       {
         "item": "every number in the trial protocol",
         "why": "all of them are sized on the generated ledger's dispersion. The caveat is already in trial.json: the first thing to do with a partner's book is re-run that file against their numbers rather than inherit these.",
-        "source": "trial.json: assumptions.caveat"
+        "source": "plans/trial.json: assumptions.caveat"
       },
       {
         "item": "the cost model's break-even",
         "why": "the four unmeasured inputs become measurable, and the capacity case is the one G2 answered on. A partner's own chase cost and success rate replace assumptions, and the verdict can move either way.",
-        "source": "cost.json: gate_g2.verdict"
+        "source": "studies/cost.json: gate_g2.verdict"
       },
       {
         "item": "the calibration cadence",
         "why": "measured on a government payer whose base rate moved with a statutory regime. A commercial book's drift has no reason to match it.",
-        "source": "drift.json: recommendations"
+        "source": "studies/drift.json: recommendations"
       }
     ],
     "what_closure_does_not_do": "It does not delete the partner steps or the trial protocol. Steps 1 and 7 stay in the roadmap as not done with the reason recorded, which is what makes re-entry a resumption rather than a restart."

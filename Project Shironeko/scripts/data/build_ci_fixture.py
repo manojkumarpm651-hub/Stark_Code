@@ -19,7 +19,7 @@ exercises is the same code path, on the same shape of data, with real distributi
   * parquet, deterministic, and its own sha256 recorded so a silent change to the fixture
     cannot quietly move the metric floor
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/build_ci_fixture.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/build_ci_fixture.py"
 """
 
 from __future__ import annotations
@@ -100,7 +100,7 @@ def main() -> None:
         "bytes": PARQUET.stat().st_size,
         "sha256": digest,
         "columns": sorted(fx.columns),
-        "rebuild": 'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/build_ci_fixture.py"',
+        "rebuild": 'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/build_ci_fixture.py"',
     }
     META.write_text(json.dumps(meta, indent=2), encoding="utf-8")
     print(

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-19",
+  "generated": "2026-10-20",
   "phases": [
     {
       "phase": "A1",
@@ -191,8 +191,8 @@
         "the retention exposure declared by step 13"
       ],
       "remaining_work_days": 3,
-      "start": "2026-10-20",
-      "end": "2026-10-22"
+      "start": "2026-10-21",
+      "end": "2026-10-23"
     },
     {
       "phase": "B1",
@@ -252,7 +252,7 @@
     }
   ],
   "progress": {
-    "measured": "2026-10-19",
+    "measured": "2026-10-20",
     "steps_done": [
       2,
       3,
@@ -378,7 +378,7 @@
   "track_a_work_days": 18,
   "track_a_work_days_remaining": 3,
   "track_b_work_days": 9,
-  "track_a_finishes": "2026-10-22",
+  "track_a_finishes": "2026-10-23",
   "steps_total": 17,
   "steps_in_track_a": 14,
   "steps_in_track_b": 3,

@@ -24,8 +24,8 @@ best configuration different enough from the hand-set one to matter", asked agai
 phase A2 already measured: a model loses 0.135 AUC crossing into the next year. Any tuning gain
 should be read against that, not against zero.
 
-Writes reports/b2b7/validation.json.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_validate.py"
+Writes reports/b2b7/studies/validation.json.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_validate.py"
 """
 
 from __future__ import annotations
@@ -499,7 +499,7 @@ def main() -> None:
         "runtime_s": round(time.time() - t0, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "validation.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "studies" / "validation.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     record(
         "b2b7_validate",
         {
@@ -534,7 +534,7 @@ def main() -> None:
         f"{r['next_year_gain']['max']:+.4f}] -> {r['decision']}"
     )
     print(f"step 14: payer-identity signal {v['verdict']}")
-    print(f"wrote {OUT / 'validation.json'} in {doc['runtime_s']}s")
+    print(f"wrote {OUT / 'studies' / 'validation.json'} in {doc['runtime_s']}s")
 
 
 if __name__ == "__main__":

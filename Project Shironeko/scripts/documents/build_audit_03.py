@@ -6,28 +6,23 @@ errors in it, and the list of what is left. They belong in one document because 
 follows from the first two -- what remains is what the record says is undone, measured rather
 than remembered.
 
-Everything is read from reports/b2b7/audit3.json, timeline.json, roadmap.json, plan.json and
+Everything is read from reports/b2b7/audits/audit3.json, timeline.json, roadmap.json, plan.json and
 drift.json. No figure in this file is typed.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_audit3.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_audit_03.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/audits/b2b7_audit3.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_audit_03.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Audit-03-Steps-Taken-Errors-and-Next-Steps.docx"
+OUT = PROJECT_ROOT / "docs" / "audits" / "Audit-03-Steps-Taken-Errors-and-Next-Steps.docx"
 RB = REPORTS / "b2b7"
 FIG = FIGURES / "b2b7"
 
@@ -36,11 +31,11 @@ def rd(name: str) -> dict:
     return json.loads((RB / name).read_text(encoding="utf-8"))
 
 
-A = rd("audit3.json")
-T = rd("timeline.json")
-R = rd("roadmap.json")
-P = rd("plan.json")
-D = rd("drift.json")
+A = rd("audits/audit3.json")
+T = rd("records/timeline.json")
+R = rd("plans/roadmap.json")
+P = rd("plans/plan.json")
+D = rd("studies/drift.json")
 V = json.loads((PROJECT_ROOT / "evidence" / "verification.json").read_text(encoding="utf-8"))
 
 FOUND = {f["id"]: f for f in A["found"]}
@@ -129,7 +124,7 @@ def build() -> None:
             ),
             (
                 "Reproduce it",
-                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_audit3.py"',
+                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/audits/b2b7_audit3.py"',
             ),
         ]
     )
@@ -287,7 +282,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "drift1_base_rate_decay_turnover.png",
+        "studies/drift1_base_rate_decay_turnover.png",
         "The five-year series. Left: the late rate by fiscal year, with the layout boundary marked — "
         "the base rate moves across it no more than it moves elsewhere, which is what rules out the "
         "change of export format as the cause. Middle: mean AUC by how old the model is, every cell "

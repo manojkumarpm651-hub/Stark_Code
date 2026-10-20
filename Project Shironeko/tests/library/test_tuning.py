@@ -52,7 +52,7 @@ def test_the_model_is_defined_once():
     """A configuration held in five places is maintained by memory, which is how Audit 03's
     stale status field happened. This fails when it is pasted into a sixth."""
     offenders = []
-    for f in list(SCRIPTS.glob("*.py")) + list(SRC.rglob("*.py")):
+    for f in list(SCRIPTS.rglob("*.py")) + list(SRC.rglob("*.py")):
         if f.name in ALLOWED_OWN_PARAMS or f.name == "tuning.py" or "__pycache__" in str(f):
             continue
         text = f.read_text(encoding="utf-8")

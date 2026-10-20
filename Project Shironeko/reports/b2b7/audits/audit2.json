@@ -474,7 +474,7 @@
   },
   "s3": {
     "claim": "CI proves nothing about the real-data path",
-    "project_test_functions": 160,
+    "project_test_functions": 178,
     "real_data_test_functions": 5,
     "real_data_tests_skip_guarded": 5,
     "real_data_tests_that_run_in_ci": 0,
@@ -520,7 +520,7 @@
       "roi"
     ],
     "hits_in_code": [
-      "scripts/b2b7_cost.py",
+      "scripts/studies/b2b7_cost.py",
       "src/shironeko/economics.py",
       "src/shironeko/progress.py"
     ],
@@ -529,24 +529,25 @@
   "s7": {
     "claim": "nothing tests whether chasing an invoice changes when it is paid",
     "hits_for_intervention_analysis": [
-      "scripts/b2b7_audit3.py",
-      "scripts/b2b7_closure.py",
-      "scripts/b2b7_evaluate_ledger.py",
-      "scripts/b2b7_evidence.py",
-      "scripts/b2b7_evidence_readme.py",
-      "scripts/b2b7_hardening.py",
-      "scripts/b2b7_monitor.py",
-      "scripts/b2b7_provenance.py",
-      "scripts/b2b7_ranking.py",
-      "scripts/b2b7_record.py",
-      "scripts/b2b7_reproducibility.py",
-      "scripts/b2b7_validate.py",
-      "scripts/ok_series_download.py"
+      "scripts/audits/b2b7_audit3.py",
+      "scripts/audits/b2b7_hardening.py",
+      "scripts/data/b2b7_evidence.py",
+      "scripts/data/b2b7_evidence_readme.py",
+      "scripts/data/b2b7_provenance.py",
+      "scripts/data/ok_series_download.py",
+      "scripts/plans/b2b7_closure.py",
+      "scripts/records/b2b7_record.py",
+      "scripts/solution/b2b7_evaluate_ledger.py",
+      "scripts/solution/b2b7_monitor.py",
+      "scripts/studies/b2b7_ranking.py",
+      "scripts/studies/b2b7_reproducibility.py",
+      "scripts/studies/b2b7_transfer.py",
+      "scripts/studies/b2b7_validate.py"
     ],
     "note": "difference-in-differences exists for the 2021 UK reform, not for a collections action; no source records a chase",
     "verdict": "CONFIRMED"
   },
-  "runtime_s": 166.8,
+  "runtime_s": 69.5,
   "register": {
     "f1": {
       "claim": "the model over-predicts at the top of the list on real data and the v0.1 isotonic step does not fix it",
@@ -609,5 +610,5 @@
       "verdict": "CONFIRMED"
     }
   },
-  "generated": "2026-10-16"
+  "generated": "2026-10-20"
 }

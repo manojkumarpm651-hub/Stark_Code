@@ -7,7 +7,7 @@ artefact while staying silent about the shift that actually broke calibration. P
 measured the shifts that are real. This module is what those two findings add up to.
 
 Three of the four actionable thresholds come from a measurement and are loaded from
-reports/b2b7/drift.json, so a changed measurement moves them. ``MEASURED`` names them and a
+reports/b2b7/studies/drift.json, so a changed measurement moves them. ``MEASURED`` names them and a
 test asserts each one actually responds, because Audit 03 (X-2) found an earlier version of
 this docstring claiming all four were loaded while two were pinned constants. They agreed with
 the evidence at the time, which is exactly why nothing noticed: agreement today is not a
@@ -86,7 +86,7 @@ WARN_FRACTION = 0.6
 def thresholds(path=None) -> dict:
     """Alarm thresholds, read from the drift analysis where it exists."""
     out = dict(DEFAULTS)
-    p = path or (REPORTS / "b2b7" / "drift.json")
+    p = path or (REPORTS / "b2b7" / "studies" / "drift.json")
     try:
         doc = json.loads(p.read_text(encoding="utf-8"))
         rec = doc["recommendations"]

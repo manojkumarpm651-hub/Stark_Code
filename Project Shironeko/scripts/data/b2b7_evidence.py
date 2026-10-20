@@ -35,7 +35,7 @@ IBM file is demonstration data with no licence on the mirror the project took it
 our own manifest says not to redistribute it -- so it gets a checksum and a profile and no
 rows at all.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_evidence.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/b2b7_evidence.py"
 """
 
 from __future__ import annotations
@@ -126,15 +126,15 @@ def profile(df: pd.DataFrame, name: str) -> dict:
 
 def a1_inputs() -> dict:
     """The figures Phase A1 uses, each traced to the file and key it came from."""
-    h = json.loads((OUT / "hardening.json").read_text(encoding="utf-8"))
-    b = json.loads((OUT / "behaviour.json").read_text(encoding="utf-8"))
-    a = json.loads((OUT / "audit2.json").read_text(encoding="utf-8"))
+    h = json.loads((OUT / "audits" / "hardening.json").read_text(encoding="utf-8"))
+    b = json.loads((OUT / "studies" / "behaviour.json").read_text(encoding="utf-8"))
+    a = json.loads((OUT / "audits" / "audit2.json").read_text(encoding="utf-8"))
     did, pr, f2 = h["uk"]["did"], b["uk"]["practices_median_late"], a["f2"]
     return {
         "step_9_behaviour_01_m10_correction": {
             "source_dataset": "uk_ppr",
             "new_data_required": "none",
-            "root_cause": "docs/build_behaviour_01.py read behaviour.json and results.json only. The difference-in-differences correction has been in hardening.json since 20 September 2026 and the document builder never imported it, so the prose could not have reflected it.",
+            "root_cause": "scripts/documents/build_behaviour_01.py read behaviour.json and results.json only. The difference-in-differences correction has been in hardening.json since 20 September 2026 and the document builder never imported it, so the prose could not have reflected it.",
             "figures": {
                 "raw_signatory_gap_pts": {
                     "value": round(did["means"]["code0_post0"] - did["means"]["code1_post0"], 2),
@@ -300,8 +300,8 @@ def series_profile() -> dict:
 
 def phase_inputs() -> dict:
     """The figures phases A2 and A3 published, each traced to the file and key it came from."""
-    d = json.loads((OUT / "drift.json").read_text(encoding="utf-8"))
-    m = json.loads((OUT / "monitor.json").read_text(encoding="utf-8"))
+    d = json.loads((OUT / "studies" / "drift.json").read_text(encoding="utf-8"))
+    m = json.loads((OUT / "solution" / "monitor.json").read_text(encoding="utf-8"))
     fx = json.loads(
         (PROJECT_ROOT / "tests" / "fixtures" / "ok_fy2019_sample.json").read_text(encoding="utf-8")
     )

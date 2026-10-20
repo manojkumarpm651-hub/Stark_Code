@@ -1,39 +1,35 @@
 # ruff: noqa: E501
 """Build 'Behaviour-01-Payer-Psychology-Matrix.docx' for Project Shironeko.
 
-Numbers come from reports/b2b7/behaviour.json (scripts/b2b7_behaviour.py) and
-reports/b2b7/results.json (scripts/b2b7_feasibility.py).
+Numbers come from reports/b2b7/studies/behaviour.json (scripts/studies/b2b7_behaviour.py) and
+reports/b2b7/studies/results.json (scripts/studies/b2b7_feasibility.py).
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_behaviour.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_behaviour_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_behaviour.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_behaviour_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Cm, Pt
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from docx.enum.text import WD_ALIGN_PARAGRAPH  # noqa: E402
-from docx.shared import Cm, Pt  # noqa: E402
-from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Behaviour-01-Payer-Psychology-Matrix.docx"
-B = json.loads((REPORTS / "b2b7" / "behaviour.json").read_text(encoding="utf-8"))
-R = json.loads((REPORTS / "b2b7" / "results.json").read_text(encoding="utf-8"))
+OUT = PROJECT_ROOT / "docs" / "studies" / "Behaviour-01-Payer-Psychology-Matrix.docx"
+B = json.loads((REPORTS / "b2b7" / "studies" / "behaviour.json").read_text(encoding="utf-8"))
+R = json.loads((REPORTS / "b2b7" / "studies" / "results.json").read_text(encoding="utf-8"))
 # Audit 02, S-6 / Roadmap 02 phase A1: this builder read only the two files above, so the
 # difference-in-differences correction -- in hardening.json since 20 September 2026 -- could
 # not reach the prose. M10 stated a raw gap as though it were an effect for twelve days.
-H = json.loads((REPORTS / "b2b7" / "hardening.json").read_text(encoding="utf-8"))
+H = json.loads((REPORTS / "b2b7" / "audits" / "hardening.json").read_text(encoding="utf-8"))
 DID = H["uk"]["did"]
 RAW_GAP = DID["means"]["code0_post0"] - DID["means"]["code1_post0"]
 OVERSTATEMENT = RAW_GAP / abs(DID["fe_did_coef"])
 FIG = FIGURES / "b2b7"
 OK, IBM, UK = B["ok"], B["ibm"], B["uk"]
-AU_PATH = REPORTS / "b2b7" / "au.json"
+AU_PATH = REPORTS / "b2b7" / "studies" / "au.json"
 AU = json.loads(AU_PATH.read_text(encoding="utf-8")) if AU_PATH.exists() else None
 
 
@@ -93,7 +89,7 @@ def build() -> None:
             ),
             (
                 "Reproducibility",
-                "scripts/b2b7_behaviour.py computes every number and figure; docs/build_behaviour_01.py renders this document.",
+                "scripts/studies/b2b7_behaviour.py computes every number and figure; scripts/documents/build_behaviour_01.py renders this document.",
             ),
         ]
     )
@@ -287,7 +283,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "beh1_deadline.png",
+        "studies/beh1_deadline.png",
         "Figure 1. Days from invoice to payment, one-day bins. Left: Oklahoma, with the 30-day interest clock and the 45-day statutory deadline marked; the curve passes through both without a bump. The spikes at 7, 14, 21 and 28 days are weekly payment runs. Right: IBM invoices relative to their 30-day due date.",
     )
     doc.p(
@@ -302,7 +298,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "beh2_calendar.png",
+        "studies/beh2_calendar.png",
         "Figure 2. Oklahoma payment timing. Left: by weekday (flat). Middle: by day of month (no month-end pile-up; the last five days are shaded). Right: value paid by month; June (fiscal year end) in red, January (holiday backlog) in gold.",
     )
     doc.callout(
@@ -315,7 +311,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "beh3_amount_power.png",
+        "studies/beh3_amount_power.png",
         "Figure 3. Oklahoma. Left: lateness by invoice-amount decile. Right: lateness by supplier-size decile, one row per supplier with ten or more invoices.",
     )
     doc.p(
@@ -339,7 +335,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "beh4_uk.png",
+        "studies/beh4_uk.png",
         "Figure 4. UK statutory reports. Left: mean and median share of invoices paid late, by the order of a company's published reports; lateness falls the longer a company has been publishing. Right: lateness and days-to-pay by standard payment terms.",
     )
     doc.p(
@@ -352,7 +348,7 @@ def build() -> None:
         "The observation half stands, with a caveat this data cannot resolve: the improvement over successive reports cannot be fully separated from the general decline in lateness since 2017, because every company started publishing at about the same time. The two are the same story told two ways and both point to transparency working, but no reform gives a clean before and after for publication itself, so this one is correlational and stays that way."
     )
     doc.callout(
-        f"Why this section changed. Behaviour 01 first reported M10 as supported on the strength of the {RAW_GAP:.0f}-point raw gap. Audit 01 tested it against the 2021 reform and found the effect to be {DID['fe_did_coef']:.2f} points; the correction then sat in reports/b2b7/hardening.json for twelve days without reaching this page, because this document's generator did not read that file. It does now. The mechanism that looked like the second-strongest lever available to a payee is mostly a way of identifying payers who were already going to pay.",
+        f"Why this section changed. Behaviour 01 first reported M10 as supported on the strength of the {RAW_GAP:.0f}-point raw gap. Audit 01 tested it against the 2021 reform and found the effect to be {DID['fe_did_coef']:.2f} points; the correction then sat in reports/b2b7/audits/hardening.json for twelve days without reaching this page, because this document's generator did not read that file. It does now. The mechanism that looked like the second-strongest lever available to a payee is mostly a way of identifying payers who were already going to pay.",
         label="Correction",
     )
     doc.h2("3.6 Habit or relationship? (M12)")
@@ -367,7 +363,7 @@ def build() -> None:
     )
     figure(
         doc,
-        "beh5_typology.png",
+        "studies/beh5_typology.png",
         f"Figure 5. Left: the 100 IBM customers, by share of invoices paid late (under 15% reliable; 15 to 50% occasional; 50%+ chronic) and, for chronic payers, by whether their lag is consistent (spread of days-to-settle of 8 days or less) or erratic. Right: {UK['companies_typed']:,} UK companies with four or more reports, by level (under 10% prompt; 40%+ chronic) and trend (2+ points per report improving or worsening).",
     )
     doc.table(

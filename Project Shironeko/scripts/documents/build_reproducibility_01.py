@@ -1,27 +1,25 @@
 # ruff: noqa: E501
 """Build 'Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx'.
 
-Phase A5, step 10. Every figure is read from reports/b2b7/reproducibility.json, validation.json
+Phase A5, step 10. Every figure is read from reports/b2b7/studies/reproducibility.json, validation.json
 and provenance.json.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_validate.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_provenance.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_reproducibility.py"
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/docs/build_reproducibility_01.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_validate.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/b2b7_provenance.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_reproducibility.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/documents/build_reproducibility_01.py"
 """
 
 from __future__ import annotations
 
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.paths import PROJECT_ROOT, REPORTS
 
-from build_brainstorm_01 import GREY, NAVY, Doc  # noqa: E402
-from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
-
-OUT = PROJECT_ROOT / "docs" / "Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx"
+OUT = (
+    PROJECT_ROOT / "docs" / "studies" / "Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx"
+)
 RB = REPORTS / "b2b7"
 
 
@@ -30,9 +28,9 @@ def rd(name: str) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-R = rd("reproducibility.json")
-V = rd("validation.json")
-P = rd("provenance.json")
+R = rd("studies/reproducibility.json")
+V = rd("studies/validation.json")
+P = rd("data/provenance.json")
 
 SEARCH = V.get("search", {})
 SAMPLER = V.get("sampler_comparison", {})
@@ -88,7 +86,7 @@ def build() -> None:
             ),
             (
                 "Reproduce it",
-                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_reproducibility.py"',
+                'Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_reproducibility.py"',
             ),
         ]
     )

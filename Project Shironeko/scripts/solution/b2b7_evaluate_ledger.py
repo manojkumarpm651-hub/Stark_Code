@@ -17,9 +17,9 @@ What it runs, in order:
   5. known-payer against unseen-payer performance, reported separately, because a payer with no
      history gets a prior rather than a prediction and averaging the two hides it
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_evaluate_ledger.py" \\
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution/b2b7_evaluate_ledger.py" \\
         --file ar_export.csv --template mapping.json      # write a mapping to correct
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_evaluate_ledger.py" \\
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/solution/b2b7_evaluate_ledger.py" \\
         --file ar_export.csv --mapping mapping.json --out my_result.json
 
 ``--demo`` runs the whole thing on Oklahoma's public payment file, so the output can be read
@@ -39,7 +39,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from shironeko.data.ledger_adapter import (  # noqa: E402
     LedgerLoadError,

@@ -18,8 +18,8 @@ This records the trade and the default, both read from phase A4's measurements s
 drift from them. The decision is argued rather than asserted, because the argument is the part
 that would have to change if the commercial framing changed.
 
-Writes reports/b2b7/ranking.json.
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_ranking.py"
+Writes reports/b2b7/studies/ranking.json.
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_ranking.py"
 """
 
 from __future__ import annotations
@@ -55,7 +55,7 @@ def measured_trade() -> dict:
     life: a model is a year old most of the time, and Runbook 01 requires the calibrator refit
     that phase A4 showed the edge depends on.
     """
-    cost = json.loads((OUT / "cost.json").read_text(encoding="utf-8"))
+    cost = json.loads((OUT / "studies" / "cost.json").read_text(encoding="utf-8"))
     cells = [
         c for c in cost["measurement"]["cells"] if c["age"] == 1 and "recalibrated_curves" in c
     ]
@@ -77,7 +77,7 @@ def measured_trade() -> dict:
         "condition": "a year after training, recalibrated, mean over the year pairs phase A4 measured",
         "n_year_pairs": len(cells),
         "by_ordering": out,
-        "source": "reports/b2b7/cost.json",
+        "source": "reports/b2b7/studies/cost.json",
     }
 
 
@@ -90,7 +90,7 @@ def main() -> None:
     value_cost = round(elv["capture"] - prob["capture"], 4)
     invoice_gain = round(prob["recall"] - elv["recall"], 4)
 
-    cost = json.loads((OUT / "cost.json").read_text(encoding="utf-8"))
+    cost = json.loads((OUT / "studies" / "cost.json").read_text(encoding="utf-8"))
     g2 = cost["gate_g2"]
 
     doc = {
@@ -146,7 +146,7 @@ def main() -> None:
         "runtime_s": round(time.time() - t0, 1),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "ranking.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "studies" / "ranking.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     record(
         "b2b7_ranking",
         {
@@ -165,7 +165,7 @@ def main() -> None:
         print(f"  {label:22s} {v['capture']:>11.4f} {v['recall']:>14.4f} {v['precision']:>10.4f}")
     print(f"\n{doc['the_trade_in_one_line']}")
     print(f"default: {DEFAULT_ORDERING}; switch when the case is collector time rather than cash")
-    print(f"wrote {OUT / 'ranking.json'} in {doc['runtime_s']}s")
+    print(f"wrote {OUT / 'studies' / 'ranking.json'} in {doc['runtime_s']}s")
 
 
 if __name__ == "__main__":

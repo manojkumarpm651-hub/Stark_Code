@@ -1,7 +1,7 @@
 {
   "what": "Feasibility 02: three newly found municipal invoice ledgers, and the unused columns in Oklahoma's own files",
   "why": "every model result in the project rests on one real invoice ledger with no due dates; this asks what three more are worth, with the rules fixed before their data was read",
-  "generated": "2026-10-19",
+  "generated": "2026-10-20",
   "decision_rules": {
     "written": "2026-10-19, before any extract was analysed",
     "D1_usable_ledger": "At least 50,000 labelled invoices after cleaning and at least 1,000 payers, with the invoice date on at least 95 % of rows.",
@@ -473,7 +473,7 @@
           "why": "amount not positive"
         },
         {
-          "rows": 348,
+          "rows": 334,
           "why": "settled before invoiced"
         }
       ],
@@ -773,5 +773,5 @@
       "purchase order present: available in Oklahoma, not missing everywhere"
     ]
   },
-  "runtime_s": 180.6
+  "runtime_s": 80.9
 }

@@ -9,7 +9,7 @@ than quietly assumed to be open like the rest.
 
 Writes data/raw/b2b7/us_ap_series/DISCOVERY.json. Downloads nothing.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/ok_series_discover.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/data/ok_series_discover.py"
 """
 
 from __future__ import annotations

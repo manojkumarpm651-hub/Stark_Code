@@ -4,9 +4,9 @@
 Payment times of large Australian entities to SMALL-BUSINESS suppliers, 2020-2026.
 Tests: persistence (Feasibility 01, Test 1), terms and supply-chain finance (Behaviour 01,
 M9/M10), the small-supplier question (M7), and the transparency trend (M11).
-Writes reports/b2b7/au.json and reports/figures/b2b7/au1_register.png.
+Writes reports/b2b7/studies/au.json and reports/figures/b2b7/studies/au1_register.png.
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_au.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_au.py"
 """
 
 from __future__ import annotations
@@ -127,7 +127,7 @@ def main() -> None:
     }
     # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
     res["generated"] = str(date.today())
-    (OUT / "au.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    (OUT / "studies" / "au.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
 
     plt.rcParams.update(
         {
@@ -172,7 +172,7 @@ def main() -> None:
         fontweight="bold",
     )
     fig.tight_layout()
-    fig.savefig(FIG / "au1_register.png", dpi=200)
+    fig.savefig(FIG / "studies" / "au1_register.png", dpi=200)
     plt.close(fig)
     print(
         f"saved au.json: {res['reports_used']:,} reports; persistence {res['persistence_corr_pct30']}; by terms {res['by_terms']}; by year {[(y, res['by_year'][y]['med_pct_30']) for y in ys]}; scf {res['by_scf']}"

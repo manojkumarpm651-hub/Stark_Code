@@ -334,7 +334,9 @@ def load_ok_series(validate: bool = True, use_cache: bool = True) -> pd.DataFram
 
     files = _ok_series_files()
     if not files:
-        raise FileNotFoundError("no series files found; run scripts/ok_series_download.py first")
+        raise FileNotFoundError(
+            "no series files found; run scripts/data/ok_series_download.py first"
+        )
     parts, ledger = [], {}
     for fy, path, layout in files:
         spec = OK_SERIES_LAYOUTS[layout]

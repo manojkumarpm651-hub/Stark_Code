@@ -1,5 +1,5 @@
 # ruff: noqa: E501
-"""Assemble reports/b2b7/plan.json: the execution plan for the steps Roadmap 01 ranked.
+"""Assemble reports/b2b7/plans/plan.json: the execution plan for the steps Roadmap 01 ranked.
 
 Roadmap 01 answers "what should be done and why, in what order of importance". This answers
 "when, in what order of dependency, and what happens if the one thing we cannot control never
@@ -11,7 +11,7 @@ Three checks run before the file is written, and each has already caught somethi
   * no phase starts before a step it depends on has finished -- the dependency graph is obeyed
   * every gate names the evidence that answers it -- a gate with no evidence is a wish
 
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_plan.py"
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/plans/b2b7_plan.py"
 """
 
 from __future__ import annotations
@@ -205,7 +205,7 @@ RISKS = [
 
 
 def main() -> None:
-    road = json.loads((OUT / "roadmap.json").read_text(encoding="utf-8"))
+    road = json.loads((OUT / "plans" / "roadmap.json").read_text(encoding="utf-8"))
     steps = {s["id"]: s for s in road["steps"]}
 
     # --- check 1: every step scheduled exactly once
@@ -300,7 +300,7 @@ def main() -> None:
             "every gate names the evidence that answers it",
         ],
     }
-    (OUT / "plan.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    (OUT / "plans" / "plan.json").write_text(json.dumps(doc, indent=2), encoding="utf-8")
     print(
         f"Track A: {doc['steps_in_track_a']} steps, {doc['track_a_work_days_remaining']} of "
         f"{doc['track_a_work_days']} working days remaining, "
@@ -311,7 +311,7 @@ def main() -> None:
         "gated on a partner"
     )
     print(f"gates: {len(GATES)}   risks: {len(RISKS)}   all 3 consistency checks passed")
-    print(f"wrote {OUT / 'plan.json'}")
+    print(f"wrote {OUT / 'plans' / 'plan.json'}")
 
 
 if __name__ == "__main__":

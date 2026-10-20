@@ -5,11 +5,11 @@ Tests, on the three acquired datasets, the signatures that deliberate payment-ti
 behaviour would leave in data: deadline hugging just before penalty thresholds, payment-run
 cadence, month-end and fiscal-year-end batching, amount and supplier-power effects, disputes
 as delay, long-terms stretching, transparency (being observed) effects, and payer
-segmentation into behavioural types. Writes reports/b2b7/behaviour.json and figures
-reports/figures/b2b7/beh*.png.
+segmentation into behavioural types. Writes reports/b2b7/studies/behaviour.json and figures
+reports/figures/b2b7/studies/beh*.png.
 
-Run after scripts/b2b7_feasibility.py (reuses its Oklahoma loader):
-    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/b2b7_behaviour.py"
+Run after scripts/studies/b2b7_feasibility.py (reuses its Oklahoma loader):
+    Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/studies/b2b7_behaviour.py"
 """
 
 from __future__ import annotations
@@ -430,7 +430,7 @@ def make_figures():
     axes[1].set_ylabel("invoices")
     axes[1].set_title("IBM: settlement relative to the due date")
     fig.tight_layout()
-    fig.savefig(FIG / "beh1_deadline.png", dpi=200)
+    fig.savefig(FIG / "studies" / "beh1_deadline.png", dpi=200)
     plt.close(fig)
 
     # beh2: cadence (weekday, day of month) and fiscal calendar
@@ -460,7 +460,7 @@ def make_figures():
     axes[2].set_title("Value paid by month (FY ends June)")
     axes[2].set_ylabel("USD billions")
     fig.tight_layout()
-    fig.savefig(FIG / "beh2_calendar.png", dpi=200)
+    fig.savefig(FIG / "studies" / "beh2_calendar.png", dpi=200)
     plt.close(fig)
 
     # beh3: amount and supplier power
@@ -492,7 +492,7 @@ def make_figures():
         else "No penalty for being a small supplier"
     )
     fig.tight_layout()
-    fig.savefig(FIG / "beh3_amount_power.png", dpi=200)
+    fig.savefig(FIG / "studies" / "beh3_amount_power.png", dpi=200)
     plt.close(fig)
 
     # beh4: UK transparency and terms
@@ -528,7 +528,7 @@ def make_figures():
     axes[1].set_title("UK: long terms do not buy punctuality")
     axes[1].legend(frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "beh4_uk.png", dpi=200)
+    fig.savefig(FIG / "studies" / "beh4_uk.png", dpi=200)
     plt.close(fig)
 
     # beh5: typologies
@@ -567,7 +567,7 @@ def make_figures():
         ax.set_title(title)
         ax.tick_params(axis="y", labelsize=8)
     fig.tight_layout()
-    fig.savefig(FIG / "beh5_typology.png", dpi=200)
+    fig.savefig(FIG / "studies" / "beh5_typology.png", dpi=200)
     plt.close(fig)
 
 
@@ -581,7 +581,7 @@ def main():
     make_figures()
     # Stamped so a report cannot be mistaken for a stale copy of itself (record.json, A-6).
     RES["generated"] = str(date.today())
-    (OUT / "behaviour.json").write_text(json.dumps(RES, indent=2), encoding="utf-8")
+    (OUT / "studies" / "behaviour.json").write_text(json.dumps(RES, indent=2), encoding="utf-8")
     print("saved behaviour.json")
     o = RES["ok"]
     print(
