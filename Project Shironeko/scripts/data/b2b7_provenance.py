@@ -305,7 +305,10 @@ def retention(rows: list[dict]) -> dict:
             "b2b7_retention.py records either a verified copy or the decision not to make one."
         )
     return {
-        "declared": str(date.today()),
+        # The day step 13 stated the exposure in print (phase A6, commit 3394091). Until 20
+        # October this was str(date.today()), so the register re-declared the exposure every
+        # time the stage ran and read as though it had been found that morning.
+        "declared": "2026-10-06",
         "position": position,
         "second_copy": copies,
         "decision_not_to_copy": declined,

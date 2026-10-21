@@ -75,9 +75,9 @@ def test_the_required_set_is_minimal_and_universal(ledger):
     assert set(required_names()) == {"invoice_id", "customer_id", "inv_dt", "amount"}
 
 
-def test_the_four_groups_missing_everywhere_are_all_optional():
-    """Terms, contact events, credit control and purchase-order dates are absent from every
-    public source. Of those this schema models, none may be required."""
+def test_the_four_groups_public_data_barely_carries_are_all_optional():
+    """Contact events and credit control are in no public source; agreed terms and purchase-order
+    dates are in one each (Feasibility 02). Of those this schema models, none may be required."""
     for name in ("terms", "disputed"):
         assert not BY_NAME[name].required, name
     assert "terms" in [f.name for f in CANONICAL if f.derive_from]

@@ -20,7 +20,7 @@ import json
 from datetime import date, timedelta
 
 from shironeko.paths import REPORTS
-from shironeko.progress import phase_status, summary
+from shironeko.progress import carried_forward, phase_status, stage_status, summary
 
 OUT = REPORTS / "b2b7"
 
@@ -33,6 +33,8 @@ DAYS = {
     # Phase A7. Step 16 is a document and a day; the other two are hours, but a step is never
     # scheduled at less than a day because the unit here is a working day, not elapsed effort.
     15: 1, 16: 1, 17: 1,
+    # Phase D1, the design stage. Step 21 is the owner's decision: a day on the calendar, not of work.
+    18: 1, 19: 1, 20: 1, 21: 1, 22: 2, 23: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -117,6 +119,15 @@ PHASES = [
         "entry": "Phase B1 complete and Phase A4 complete -- the trial needs a ledger and an endpoint.",
         "exit": "A rate primary endpoint, value capped at the 95th percentile as an underpowered secondary, randomisation within payer, three or more collections cycles, and an estimate of the effect of a chase on the payment date with its uncertainty.",
         "why_first": "The ranking is evidenced and the intervention is not. This is the only experiment that can tell the difference between a good work list and a worthwhile one.",
+    },
+    {
+        "phase": "D1",
+        "track": "D",
+        "name": "Design the solution the analysis hands over to",
+        "steps": [18, 19, 20, 21, 22, 23],
+        "entry": "Problem statement, data planning and requirement analysis closed -- by the owner on 20 October 2026, with every exit clause measured as holding.",
+        "exit": "The requirements are consolidated and traced; the operating cycle is laid out with its contracts; every decision has its evidence; the owner has chosen the delivery surface; every new part has an interface and its tests; and a review finds no requirement untraced.",
+        "why_first": "It is the next stage, and nothing in it waits on a partner. The prototype was built on 20 September, before most of the requirements existed; this is the first time the solution is designed against them rather than ahead of them.",
     },
 ]
 
@@ -250,7 +261,9 @@ def main() -> None:
     # counted three phases that were already done. Status is now measured from the repository,
     # and a phase measured done is not scheduled again.
     measured = phase_status()
-    cursor = next_working_day(date.today() + timedelta(days=1))
+    # One cursor per scheduled track. Track D does not wait for Track A: the only step Track A has
+    # left is one the owner deferred, and design needs nothing from it.
+    cursors = {t: next_working_day(date.today() + timedelta(days=1)) for t in ("A", "D")}
     out_phases = []
     for p in PHASES:
         days = sum(DAYS[s] for s in p["steps"])
@@ -269,10 +282,11 @@ def main() -> None:
         if status == "done":
             row["start"] = "complete"
             row["end"] = "complete"
-        elif p["track"] == "A":
+        elif p["track"] in cursors:
+            cursor = cursors[p["track"]]
             row["start"] = str(cursor)
             row["end"] = str(add_working_days(cursor, days - 1))
-            cursor = add_working_days(cursor, days)
+            cursors[p["track"]] = add_working_days(cursor, days)
         else:
             row["start"] = "on the partner gate (G3)"
             row["end"] = f"+{days} working days from the gate"
@@ -280,6 +294,7 @@ def main() -> None:
 
     track_a = [p for p in out_phases if p["track"] == "A"]
     track_b = [p for p in out_phases if p["track"] == "B"]
+    track_d = [p for p in out_phases if p["track"] == "D"]
     doc = {
         "generated": str(date.today()),
         "phases": out_phases,
@@ -291,9 +306,17 @@ def main() -> None:
         "track_a_work_days_remaining": sum(p["remaining_work_days"] for p in track_a),
         "track_b_work_days": sum(p["work_days"] for p in track_b),
         "track_a_finishes": track_a[-1]["end"],
+        "track_d_work_days": sum(p["work_days"] for p in track_d),
+        "track_d_work_days_remaining": sum(p["remaining_work_days"] for p in track_d),
+        "track_d_finishes": track_d[-1]["end"] if track_d else None,
         "steps_total": len(steps),
         "steps_in_track_a": sum(len(p["steps"]) for p in track_a),
         "steps_in_track_b": sum(len(p["steps"]) for p in track_b),
+        "steps_in_track_d": sum(len(p["steps"]) for p in track_d),
+        # The lifecycle in the owner's terms, measured: which stages are closed, whether their
+        # exit clauses still hold, and what they handed on unfinished.
+        "lifecycle": stage_status(),
+        "carried_forward": carried_forward(),
         "checks_passed": [
             "every step in roadmap.json is scheduled exactly once",
             "no phase precedes a step it depends on",
@@ -310,6 +333,11 @@ def main() -> None:
         f"Track B: {doc['steps_in_track_b']} steps, {doc['track_b_work_days']} working days, "
         "gated on a partner"
     )
+    print(
+        f"Track D: {doc['steps_in_track_d']} steps, {doc['track_d_work_days_remaining']} of "
+        f"{doc['track_d_work_days']} working days remaining, finishes {doc['track_d_finishes']}"
+    )
+    print("stages: " + "; ".join(f"{s['stage']} {s['status']}" for s in doc["lifecycle"]))
     print(f"gates: {len(GATES)}   risks: {len(RISKS)}   all 3 consistency checks passed")
     print(f"wrote {OUT / 'plans' / 'plan.json'}")
 

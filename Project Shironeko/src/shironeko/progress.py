@@ -17,9 +17,15 @@ honest if changing the measurement changes the number.
     from shironeko.progress import step_status, phase_status
     step_status()[5]["status"]   # 'done', 'part done' or 'not done'
 
-Two steps are not answerable this way and say so. Steps 1, 6 and 7 need a partner's ledger, so
-their predicate is the absence of partner data, which is a gate question rather than a defect.
-Step 10 is deferred, and a deferred step measured as not done is agreement, not a finding.
+Some steps are not answerable this way and say so. Steps 1 and 7 need a partner's ledger, so their
+predicate is the absence of partner data, which is a gate question rather than a defect; step 21
+waits on a decision that is the owner's. Step 17 is deferred by the owner, and a deferred step
+measured as not done is agreement, not a finding.
+
+The same measurement runs one level up. ``stage_status`` reads the lifecycle in the owner's terms
+-- problem statement, data planning, requirement analysis, design, build, validation, operation --
+with each closed stage's exit clauses measured like a step's, so a stage closed by decision and
+then contradicted by the repository says so instead of staying closed.
 """
 
 from __future__ import annotations
@@ -64,6 +70,15 @@ PHASE_OF_STEP = {
     1: "B1",
     6: "B2",
     7: "B2",
+    # D1 is the design stage, opened on 20 October 2026 when the owner closed problem statement,
+    # data planning and requirement analysis. Track D, because it is neither the no-partner
+    # analysis of Track A nor the partner-gated work of Track B.
+    18: "D1",
+    19: "D1",
+    20: "D1",
+    21: "D1",
+    22: "D1",
+    23: "D1",
 }
 
 
@@ -127,6 +142,12 @@ def clauses() -> dict[int, dict[str, bool]]:
     drift_rec = _json(B / "studies" / "drift.json").get("recommendations", {})
     monitor = _json(B / "solution" / "monitor.json")
     cols = _worklist_columns()
+    design = _json(B / "design" / "design.json")
+    design_checks = design.get("checks", {})
+    reqs, comps, decisions = (
+        design.get(k, []) for k in ("requirements", "components", "decisions")
+    )
+    changed = [c for c in comps if c.get("state") != "exists"]
 
     return {
         1: {
@@ -321,6 +342,67 @@ def clauses() -> dict[int, dict[str, bool]]:
                 and bool(_json(B / "studies" / "validation.json").get("payer_disjoint"))
             ),
         },
+        # The design stage. design.json resolves every address it carries and records its own
+        # checks; tests/scripts/test_design.py resolves them again, so a predicate reading a
+        # check here is reading something that is itself checked.
+        18: {
+            "every requirement cites the field, constant or test that set it, and every citation resolves": bool(
+                reqs
+            )
+            and bool(design_checks.get("every_address_resolves"))
+            and bool(design_checks.get("every_cited_test_exists")),
+            "each is marked met, to be designed, or waiting on a partner": bool(reqs)
+            and all(r.get("status") in ("met", "to design", "waits on a partner") for r in reqs),
+        },
+        19: {
+            "every component names what it takes, what it gives, and what implements it or that it is new": bool(
+                comps
+            )
+            and all(
+                c.get("inputs")
+                and c.get("outputs")
+                and (c.get("implemented_by") or c.get("state") == "new")
+                for c in comps
+            ),
+            "every implementing module exists": bool(
+                design_checks.get("every_implementing_path_exists")
+            ),
+            "every requirement is served by at least one component": bool(
+                design_checks.get("every_requirement_is_served")
+            ),
+            "Design 01 publishes the architecture with its data flow": any(
+                DOCS.rglob("Design-01-*.docx")
+            )
+            and (REPORTS / "figures" / "b2b7" / "design" / "design1_architecture.png").exists(),
+        },
+        20: {
+            "each decision states the options weighed, the measurement that chose and what would reverse it": bool(
+                decisions
+            )
+            and bool(design_checks.get("every_decision_weighs_options")),
+            "every measurement a decision cites resolves": bool(decisions)
+            and bool(design_checks.get("every_address_resolves")),
+        },
+        21: {
+            "the owner's choice of delivery surface is recorded in design.json": bool(
+                design.get("delivery", {}).get("owner_choice")
+            ),
+        },
+        22: {
+            "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves": bool(
+                changed
+            )
+            and all(c.get("interface") and c.get("tests") and c.get("serves") for c in changed),
+        },
+        23: {
+            "every requirement traces to a component and to a test, written or planned": bool(
+                design.get("traceability", {}).get("complete")
+            ),
+            "a review of the design against the requirements finds nothing untraced": design.get(
+                "review", {}
+            ).get("untraced")
+            == [],
+        },
     }
 
 
@@ -338,10 +420,15 @@ BLOCKED = {
     # data and nothing else was held. On 19 October Feasibility 02 found three real municipal
     # ledgers and design E met the clause on them, without the clause being rewritten: the bar
     # stayed where it was and new evidence cleared it. The predicate is unchanged.
+    # 21 is not here any more: on 21 October the owner chose the local batch tool, and the choice
+    # is recorded in design.json, which is what the step's predicate reads.
 }
 # Startable today, and deliberately not started.
 DEFERRED = {
     10: "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk",
+    # Recorded here on 20 October. The decision was made on 19 October and lived only in the
+    # README and a timeline event, so the register still offered step 17 as the next thing to do.
+    17: "deferred by the owner on 19 October 2026: the project is to be copied to an external drive, where b2b7_retention.py --copy-to records and verifies the copy",
 }
 
 
@@ -409,11 +496,195 @@ def summary() -> dict:
         "phases_deferred": [
             p for p, v in phases.items() if v.get("deferred") and v["status"] != "done"
         ],
-        # the next phase that could actually be started: open, and not waiting on a partner
+        # The next phase that could actually be started: open, and not waiting on anybody. One
+        # whose remaining steps were all put off by choice comes last rather than first -- once
+        # the owner deferred step 17, phase A7 kept reading as next while the design stage was
+        # the work actually under way.
         "next_phase": next(
-            (p for p, v in phases.items() if v["status"] != "done" and not v["blocked"]), None
+            (
+                p
+                for p, v in sorted(phases.items(), key=lambda kv: bool(kv[1].get("deferred")))
+                if v["status"] != "done" and not v["blocked"]
+            ),
+            None,
         ),
     }
+
+
+# --------------------------------------------------------------------------- the lifecycle
+#
+# The phases above are how the work was scheduled; the stages are what it answered, in the
+# owner's terms. They do not line up one to one, because the project did not run as a waterfall:
+# a prototype was built on 20 September before most of the requirements existed, and Track A's
+# phases answered data, requirement and validation questions in whatever order the evidence
+# arrived. So a stage is defined by what it answers and by documents and clauses, not by phases.
+#
+# Closing a stage is a decision, recorded here with its date. Whether the stage's exit clauses
+# hold is a measurement, made every time -- so a stage that was closed and is then contradicted
+# by the repository reads as exactly that.
+
+STAGES = [
+    {
+        "stage": "problem statement",
+        "answers": "what problem, for whom, whether it can be solved, and whether solving it pays",
+        "documents": ["Brainstorm-01", "Analysis-01", "Feasibility-01", "Costcase-01"],
+        "closed": "2026-10-20, by the owner",
+    },
+    {
+        "stage": "data planning",
+        "answers": "what data exists, what of it is usable, what was acquired and verified, and what only a partner can supply",
+        "documents": [
+            "Feasibility-01",
+            "Roadmap-01",
+            "OKSeries-01",
+            "Feasibility-02",
+            "Reproducibility-01",
+        ],
+        "closed": "2026-10-20, by the owner",
+    },
+    {
+        "stage": "requirement analysis",
+        "answers": "what the solution must satisfy, which data each requirement needs, and what holds without a partner",
+        "documents": ["Roadmap-01", "Audit-02", "Audit-03", "Trial-01", "Closure-01"],
+        "closed": "2026-10-20, by the owner",
+    },
+    {
+        "stage": "design",
+        "answers": "the solution the first three hand over to: its requirements, architecture, contracts and decisions",
+        "documents": ["Design-01"],
+        "phases": ["D1"],
+        "closed": "",
+    },
+    {
+        "stage": "build",
+        "answers": "the product the design specifies, built and tested",
+        "documents": [],
+        "closed": "",
+    },
+    {
+        "stage": "validation with a partner",
+        "answers": "whether the list holds on a commercial book, and whether chasing it changes when invoices are paid",
+        "documents": ["Trial-01"],
+        "phases": ["B1", "B2"],
+        "closed": "",
+    },
+    {
+        "stage": "operation",
+        "answers": "the cycle running on a live book",
+        "documents": ["Runbook-01"],
+        "closed": "",
+    },
+]
+
+
+def _built(stem: str) -> bool:
+    return any(DOCS.rglob(f"{stem}-*.docx"))
+
+
+def stage_clauses() -> dict[str, dict[str, bool]]:
+    """The exit clauses of each closed stage, measured from the repository."""
+    road = _json(B / "plans" / "roadmap.json")
+    audit2 = _json(B / "audits" / "audit2.json")
+    verification = _json(PROJECT_ROOT / "evidence" / "verification.json")
+    steps = clauses()
+    return {
+        "problem statement": {
+            "the topic was chosen from evidenced alternatives": _built("Brainstorm-01")
+            and _built("Analysis-01"),
+            # Audit 02's register is keyed by claim: {"f1": {"claim": ..., "verdict": ...}, ...}
+            "the feasibility verdict was re-tested as falsifiable claims, each with a verdict": len(
+                audit2.get("register", {})
+            )
+            >= 10
+            and all(c.get("verdict") for c in audit2.get("register", {}).values()),
+            "gate G2 answered what the product is worth": bool(
+                _json(B / "studies" / "cost.json").get("gate_g2", {}).get("verdict")
+            ),
+        },
+        "data planning": {
+            "every candidate source was assessed": bool(road.get("data_candidates"))
+            and all(c.get("status") for c in road.get("data_candidates", [])),
+            "the raw data the results rest on is verified by checksum": bool(
+                verification.get("all_files_verified")
+            )
+            and bool(verification.get("series", {}).get("all_files_verified")),
+            "a second real invoice-level ledger was found and tested": (
+                _json(B / "studies" / "feasibility2.json")
+                .get("what_changes", {})
+                .get("headline", {})
+                .get("new_real_ledgers", 0)
+                >= 1
+            ),
+            "whether each file can be fetched again is measured": bool(
+                _json(B / "data" / "provenance.json").get("files_checked")
+            ),
+        },
+        "requirement analysis": {
+            "every field group a partner ledger must carry says where it exists": bool(
+                road.get("partner_fields")
+            )
+            and all(f.get("availability") for f in road.get("partner_fields", [])),
+            "the input contract is fixed in code": (SRC / "data" / "ledger_schema.py").exists(),
+            "every step's definition of done is measured from the repository": bool(
+                road.get("steps")
+            )
+            and all(s["id"] in steps and s.get("done_when") for s in road.get("steps", [])),
+            "the measurement the commercial claim needs is specified": bool(
+                _json(B / "plans" / "trial.json").get("protocol", {}).get("estimand")
+            ),
+            "what holds without a partner is resolved": bool(
+                _json(B / "plans" / "closure.json").get("survival")
+            ),
+        },
+    }
+
+
+def carried_forward() -> list[dict]:
+    """Every unfinished step outside the design stage: what the closed stages hand on unfinished."""
+    return [
+        {
+            "step": sid,
+            "phase": s["phase"],
+            "status": s["status"],
+            "why": s["blocked"] or s["deferred"] or "open",
+        }
+        for sid, s in sorted(step_status().items())
+        if s["status"] != "done" and s["phase"] != "D1"
+    ]
+
+
+def stage_status() -> list[dict]:
+    """The lifecycle, each stage with its status: closed, open, waiting, or not started."""
+    measured = stage_clauses()
+    phases = phase_status()
+    out = []
+    for st in STAGES:
+        parts = measured.get(st["stage"], {})
+        ph = [phases[p] for p in st.get("phases", []) if p in phases]
+        if st["closed"]:
+            status = (
+                "closed"
+                if parts and all(parts.values())
+                else "closed, but a clause no longer holds"
+            )
+        elif ph and all(p["status"] == "done" for p in ph):
+            status = "done"
+        elif ph and all(p["blocked"] for p in ph if p["status"] != "done"):
+            status = "waits on a partner"
+        elif ph and any(p["status"] != "not done" for p in ph):
+            status = "open"
+        else:
+            status = "not started"
+        out.append(
+            {
+                **st,
+                "status": status,
+                "clauses": parts,
+                "unmet": [k for k, v in parts.items() if not v],
+                "documents_built": [d for d in st["documents"] if _built(d)],
+            }
+        )
+    return out
 
 
 __all__ = [
@@ -421,6 +692,10 @@ __all__ = [
     "step_status",
     "phase_status",
     "summary",
+    "stage_clauses",
+    "stage_status",
+    "carried_forward",
+    "STAGES",
     "BLOCKED",
     "DEFERRED",
     "PHASE_OF_STEP",

@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-20",
+  "generated": "2026-10-21",
   "first_day": "2026-09-17",
-  "last_day": "2026-10-20",
-  "span_days": 34,
-  "active_days": 14,
+  "last_day": "2026-10-21",
+  "span_days": 35,
+  "active_days": 15,
   "events": [
     {
       "date": "2026-09-17",
@@ -314,16 +314,40 @@
       "kind": "build",
       "title": "Every material sorted into a folder by the kind of work it is",
       "what": "Asked to put files with similar content together. Twenty documents and their twenty generators had shared one folder, thirty-one stages another and twenty-four reports a third, each ordered only by name. One set of folder names now runs through scripts/, reports/ and docs/ -- data, studies, solution, audits, plans, records -- so the script that computed a number, the JSON that holds it and the document that prints it are found the same way; topic-choice and summaries hold the documents no single stage feeds. The generators moved to scripts/documents/, the tests split into library/ and scripts/, and the environment guardrails moved beside the environment they test. The house style all twenty documents share left the Brainstorm 01 generator, where it was first written and where every other generator had been importing it from, for the package as shironeko.docstyle.",
-      "outcome": "130 files moved as exact renames in a commit of their own, so every file's history follows it on GitHub. One defect would have shipped with the move: Record 01 dated each material by its path, which would have shown all 130 as new on the day they moved and sent A-10 looking for an event to explain them. It now follows renames, and every moved file keeps the date it first appeared.",
+      "outcome": "130 files moved as exact renames in a commit of their own, so every file's history follows it on GitHub. One defect would have shipped with the move: Record 01 dated each material by its path, which would have shown all 130 as new on the day they moved and sent A-10 looking for an event to explain them. It now follows renames, and every moved file keeps the date it first appeared. Re-running every stage from the new layout and comparing each output with its committed copy also found two registers older than the code that writes them -- ledger_demo.json predated the odds-ratio rule and feasibility2.json the adapter fix in its own commit -- both regenerated, with no number moving.",
       "evidence": "README.md (Layout); Record 01; scripts/records/b2b7_record.py"
+    },
+    {
+      "date": "2026-10-21",
+      "kind": "decision",
+      "title": "The owner closed the three analysis stages, and design began",
+      "what": "On 20 October the owner judged problem statement, data planning and requirement analysis complete and asked for design to begin. Checked against the registers rather than taken as read: each stage's exit clauses are now measured from the repository by shironeko.progress, the way every step's definition of done already was -- the topic chosen from evidenced alternatives, the verdict re-tested as falsifiable claims and gate G2 answered; every candidate source assessed, the raw data checksum-verified and a second real ledger found; every partner field group located or shown missing, the input contract fixed in code, every step's definition of done measured, the trial specified and the no-partner branch resolved.",
+      "outcome": "All of them hold. What the stages could not finish is carried forward by name rather than dropped: steps 1 and 7 wait on a partner, step 17 on the owner's external drive -- now recorded as deferred, where until today it lived only in the README -- and gate G3 on a horizon the owner has not set. Two field groups, contact events and credit control, exist in no public source, so the design has to capture them itself. plan.json now carries the lifecycle: each stage, its clauses as measured, and the date it closed.",
+      "evidence": "plan.json lifecycle; shironeko.progress stage_status"
+    },
+    {
+      "date": "2026-10-21",
+      "kind": "correction",
+      "title": "Four records that had drifted, found by re-running everything after the move",
+      "what": "Re-running every stage from the reorganised layout and comparing each output with its committed copy found four records saying something no longer true. The retention exposure's declaration date was stamped with whichever day the provenance stage last ran. Audit 03's H-1 passed every test run while recording no test counts, because a second -q suppressed the summary line it parses. Step 15's R5 line still said no second real ledger was held, two lines above R6 reporting twelve year pairs on three of them. And the generic schema's docstring still said four field groups were missing from every public source, which Feasibility 02 had made two.",
+      "outcome": "Each corrected where it is produced, and the produced files regenerated. None moved a number a conclusion rests on. Each was the kind of drift no test catches, because every file was individually valid; they were found only by comparing a re-run with what had been committed.",
+      "evidence": "provenance.json retention; audit3.json H-1; transfer.json R5; ledger_schema.py"
+    },
+    {
+      "date": "2026-10-21",
+      "kind": "build",
+      "title": "Design 01: the solution the analysis hands over to",
+      "what": "The first document of the design stage, and steps 18 to 20. Eighteen requirements consolidated from six places -- the roadmap's definitions of done, three audits, the cost case, the trial protocol and the code -- each addressed to the field, constant or test that set it; a ten-part operating cycle in which four parts exist as tested modules, two are extended, one moves from a script into the package and three are new; and twelve decisions, each with its options, its evidence and what would reverse it. Every address is resolved when the design is generated, and again by its tests.",
+      "outcome": "The design reverses one research default on evidence the project already had: the product ranks on probability, because gate G2 found the product is collector time and the ranking study's own switching condition names that buyer -- while every published figure stays on expected late value. One decision was the owner's: how the list reaches a collector. Design 01 recommended a local batch tool -- the binding constraint has never been engineering but that no supplier has shared a ledger, and a tool that runs where the ledger already is inherits no such gate -- and the owner chose it the same day, which closes step 21.",
+      "evidence": "Design 01; design.json"
     }
   ],
   "counts_by_kind": {
-    "decision": 5,
-    "build": 10,
+    "decision": 6,
+    "build": 11,
     "finding": 9,
     "data": 4,
-    "correction": 11
+    "correction": 12
   },
   "commits_by_date": {
     "2026-09-17": [
@@ -470,6 +494,14 @@
       {
         "commit": "3cd2dd4",
         "subject": "Move every file into a folder by kind of work (renames only)"
+      },
+      {
+        "commit": "6707915",
+        "subject": "Point every reference at the new folders, and re-run everything from them"
+      },
+      {
+        "commit": "010ac06",
+        "subject": "Record 01 re-measured against the reorganised tree: 10 of 10"
       }
     ]
   },

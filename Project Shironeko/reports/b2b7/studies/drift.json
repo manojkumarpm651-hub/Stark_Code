@@ -390,11 +390,11 @@
       "invoices_kept": 730988
     }
   },
-  "runtime_s": 263.4,
+  "runtime_s": 279.4,
   "span": {
     "first": 2017,
     "last": 2021,
     "years": 5
   },
-  "generated": "2026-10-20"
+  "generated": "2026-10-21"
 }

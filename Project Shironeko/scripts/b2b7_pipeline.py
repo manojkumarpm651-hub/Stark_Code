@@ -31,6 +31,7 @@ its own script and can be run alone once its inputs exist. In order:
   10h2. studies/b2b7_feasibility2   feasibility2.json (municipal ledgers; data/fs2_acquire.py)
   10i. plans/b2b7_closure           closure.json (the no-partner branch, gate G3)
   10j. solution/b2b7_evaluate_ledger --demo  ledger_demo.json (the generic schema, ~3 min)
+  10l. design/b2b7_design           design.json + design1_architecture.png (Design 01's register)
   11. data/b2b7_evidence            evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
   12. data/b2b7_evidence_readme     evidence/README.md + VERIFICATION.md
   13. records/b2b7_record           record.json (every material, dated and audited)
@@ -73,6 +74,10 @@ STAGES = [
     HERE / "studies" / "b2b7_feasibility2.py",
     HERE / "plans" / "b2b7_closure.py",
     HERE / "solution" / "b2b7_evaluate_ledger.py",
+    # The design stage cites the registers above it, so it runs after the last of them -- the
+    # closure and the ledger demo. The roadmap and plan stages measure steps 18 to 20 from the
+    # design.json the previous run left, so a change to the design reaches them one run later.
+    HERE / "design" / "b2b7_design.py",
     HERE / "data" / "b2b7_evidence.py",
     HERE / "data" / "b2b7_evidence_readme.py",
     HERE / "records" / "b2b7_record.py",
@@ -112,6 +117,7 @@ DOC_STAGES = [
     BUILDERS / "build_record_01.py",
     BUILDERS / "build_okseries_01.py",
     BUILDERS / "build_feasibility_02.py",
+    BUILDERS / "build_design_01.py",
     BUILDERS / "build_summary_02.py",
 ]
 

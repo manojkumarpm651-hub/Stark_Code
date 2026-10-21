@@ -16,8 +16,11 @@ from shironeko.progress import (
     BLOCKED,
     DEFERRED,
     PHASE_OF_STEP,
+    STAGES,
+    carried_forward,
     clauses,
     phase_status,
+    stage_status,
     step_status,
     summary,
 )
@@ -97,3 +100,44 @@ def test_summary_names_a_next_phase_that_is_not_blocked():
         return
     assert nxt in s["phases_open"]
     assert not phase_status()[nxt]["blocked"], "the next phase must not be one that is gated"
+
+
+# --------------------------------------------------------------------------- the lifecycle
+
+STAGE_STATES = {
+    "closed",
+    "closed, but a clause no longer holds",
+    "done",
+    "open",
+    "waits on a partner",
+    "not started",
+}
+
+
+def test_every_stage_reads_a_defined_state_and_a_closed_one_shows_its_clauses():
+    """Closing a stage is a decision; whether its exit clauses hold stays a measurement. A stage
+    closed with nothing measured would be the typed status Audit 03 removed, one level up."""
+    st = stage_status()
+    assert [s["stage"] for s in st] == [s["stage"] for s in STAGES]
+    for s in st:
+        assert s["status"] in STAGE_STATES, s["stage"]
+        if s["closed"]:
+            assert s["clauses"], f"{s['stage']} was closed with nothing measured"
+            assert (s["status"] == "closed") == all(s["clauses"].values()), s["stage"]
+
+
+def test_carried_forward_is_every_unfinished_step_outside_the_design_stage():
+    steps = step_status()
+    expected = sorted(
+        sid for sid, s in steps.items() if s["status"] != "done" and s["phase"] != "D1"
+    )
+    assert [c["step"] for c in carried_forward()] == expected
+
+
+def test_the_next_phase_is_not_one_left_only_with_work_put_off_by_choice():
+    """Once the owner deferred step 17, phase A7 kept reading as next while design was under way."""
+    phases = phase_status()
+    nxt = summary()["next_phase"]
+    startable = [p for p, v in phases.items() if v["status"] != "done" and not v["blocked"]]
+    if nxt and any(not phases[p]["deferred"] for p in startable):
+        assert not phases[nxt]["deferred"], f"{nxt} offered next with only deferred work left"

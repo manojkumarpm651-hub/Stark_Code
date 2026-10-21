@@ -16,6 +16,7 @@ or rewritten cannot leave a stale description behind here.
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 import docx
@@ -53,6 +54,7 @@ PROV, REC, A3, LD = (
 )
 TRIAL, RK = _j("plans/trial.json"), _j("studies/ranking.json")
 PROG, STEPS = summary(), step_status()
+LIFE = PLAN.get("lifecycle", [])
 TITLES = {s["id"]: s["title"] for s in _j("plans/roadmap.json").get("steps", [])}
 
 
@@ -99,6 +101,8 @@ def build() -> None:
     events = TL.get("events", [])
     corrections = [e for e in events if e["kind"] == "correction"]
     rc, ac = REC.get("counts", {}), A3.get("counts", {})
+    closed = [s for s in LIFE if s["status"].startswith("closed")]
+    opened = [s for s in LIFE if s["status"] == "open"]
     reports = _reports()
 
     doc.p("PROJECT SHIRONEKO", bold=True, size=11, color=GREY, after=2)
@@ -106,7 +110,7 @@ def build() -> None:
     doc.p("Everything, in one place", size=13, color=NAVY, after=14)
     doc.kv_table(
         [
-            ("Date", "19 October 2026"),
+            ("Date", f"{date.today().day} {date.today():%B %Y}"),
             (
                 "What this is",
                 "The whole project in one document: what it set out to do, what it found, what still "
@@ -116,9 +120,15 @@ def build() -> None:
             ),
             (
                 "Where it stands",
-                f"{done} of {total} steps measured done. Everything left waits on one of two things: the "
-                "owner's decision about a second copy of two data files, or a partner willing to "
-                "share an accounts-receivable ledger.",
+                f"{done} of {total} steps measured done. "
+                + (
+                    f"{', '.join(s['stage'] for s in closed[:-1])} and {closed[-1]['stage']} are closed".capitalize()
+                    if len(closed) > 1
+                    else "Nothing is closed yet"
+                )
+                + (f"; the {opened[0]['stage']} stage is open" if opened else "")
+                + ". What is left waits on work that can start now, on the owner's second copy of two "
+                "data files, or on a partner willing to share an accounts-receivable ledger.",
             ),
             (
                 "The record",
@@ -157,8 +167,9 @@ def build() -> None:
     doc.p(
         "What it cannot claim is just as specific. No public dataset records whether chasing an "
         "invoice changes when it is paid (S-7), so the value of acting on the list is unmeasured; "
-        "and the only real invoice-level ledger is a US state government's, on statutory terms, so "
-        "nothing has been shown on commercial trade credit (F-6). Both close only with a partner.",
+        "and every real invoice-level ledger the project holds is a government payer's -- a state's "
+        "and, since Feasibility 02, a city's, a county's and a city-parish's -- so nothing has been "
+        "shown on commercial trade credit (F-6). Both close only with a partner.",
         size=10,
     )
 
@@ -270,6 +281,17 @@ def build() -> None:
 
     # ---------------------------------------------------------------- 6
     doc.h1("6. Where it stands")
+    doc.p(
+        "In the owner's terms, the lifecycle. A stage is closed by decision; whether its exit "
+        "clauses still hold is measured every time this is built."
+    )
+    doc.table(
+        ["Stage", "What it answers", "Status, measured", "Closed"],
+        [[s["stage"], s["answers"], s["status"], s["closed"] or "--"] for s in LIFE],
+        widths_cm=(3.2, 7.4, 3.6, 2.8),
+        font_pt=8,
+    )
+    doc.p("The steps, measured:", after=2)
     doc.table(
         ["Step", "What it is", "Status", "Waits on"],
         [
@@ -288,7 +310,7 @@ def build() -> None:
         "running b2b7_retention.py --copy-to on that drive afterwards verifies the copy against the "
         "recorded checksums and closes step 17. A copy on another partition of the same disk would "
         "not, because there is only one physical disk.",
-        label="Step 17, the one decision outstanding",
+        label="Step 17, deferred by the owner",
     )
 
     # ---------------------------------------------------------------- 7
@@ -298,8 +320,11 @@ def build() -> None:
         [
             (
                 "Now -- ",
-                "record the external-drive copy with b2b7_retention.py --copy-to, which closes step 17. "
-                "Then set a horizon on gate G3, so the partner question can close rather than drift.",
+                "the design stage. Design 01 consolidates the requirements, lays out the operating "
+                "cycle and records its decisions (steps 18 to 20), and the owner chose how the list "
+                "reaches a collector -- the local batch tool (step 21). Steps 22 and 23 specify the parts "
+                "the design adds and review it against the requirements. Alongside it: record the external-drive copy "
+                "with b2b7_retention.py --copy-to, which closes step 17, and set a horizon on gate G3.",
             ),
             (
                 "If a partner arrives -- ",

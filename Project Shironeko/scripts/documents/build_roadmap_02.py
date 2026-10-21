@@ -23,6 +23,8 @@ R = json.loads((REPORTS / "b2b7" / "plans" / "roadmap.json").read_text(encoding=
 PHASES, GATES, RISKS, BRANCH = P["phases"], P["gates"], P["risks"], P["no_partner_branch"]
 TRACK_A = [p for p in PHASES if p["track"] == "A"]
 TRACK_B = [p for p in PHASES if p["track"] == "B"]
+TRACK_D = [p for p in PHASES if p["track"] == "D"]
+LIFE, CARRIED = P.get("lifecycle", []), P.get("carried_forward", [])
 
 
 def pretty(iso: str) -> str:
@@ -40,7 +42,7 @@ def build() -> None:
     doc.p("PROJECT SHIRONEKO", bold=True, size=11, color=GREY, after=2)
     doc.p("Roadmap 02", bold=True, size=24, color=NAVY, after=2)
     doc.p(
-        "The execution plan: two tracks, three gates, and a branch for the thing we cannot control",
+        "The execution plan: three tracks, three gates, and a branch for the thing we cannot control",
         size=13,
         color=NAVY,
         after=14,
@@ -67,7 +69,9 @@ def build() -> None:
                 f"Track A is {P['steps_in_track_a']} steps and {P['track_a_work_days']} working days, needs nothing the project does not "
                 f"already have, and finishes {pretty(P['track_a_finishes'])}. Track B is {P['steps_in_track_b']} steps and "
                 f"{P['track_b_work_days']} working days of work, and is gated on one supplier sharing a ledger -- a gate that cannot be "
-                "opened by working harder.",
+                "opened by working harder. "
+                f"Track D, the design stage the owner opened on 20 October 2026, is {P['steps_in_track_d']} steps and "
+                f"{P['track_d_work_days']} working days; its one owner's decision, the delivery surface, was taken on 21 October.",
             ),
             (
                 "The honest headline",
@@ -82,8 +86,10 @@ def build() -> None:
     doc.numbered(
         [
             "Is the original idea intact?",
+            "Where the project stands: the lifecycle",
             "Track A: everything that needs no partner",
             "Track B: everything that does",
+            "Track D: the design stage",
             "The three gates",
             "If no partner ever appears",
             "Risks, and what is already done about them",
@@ -167,12 +173,48 @@ def build() -> None:
     )
     doc.page_break()
 
-    # ---------------------------------------------------------------- 2 and 3
+    # ---------------------------------------------------------------- 2
+    doc.h1("2. Where the project stands: the lifecycle")
+    doc.p(
+        "The tracks below are how the work is scheduled; the stages are what it answers, in the "
+        "owner's terms. They do not line up one to one. A prototype was built on 20 September, "
+        "before most of the requirements existed, and Track A answered data, requirement and "
+        "validation questions in whatever order the evidence arrived. A stage is closed by decision; "
+        "whether its exit clauses still hold is measured each time the plan is built."
+    )
+    doc.table(
+        ["Stage", "What it answers", "Status, measured", "Closed"],
+        [[s["stage"], s["answers"], s["status"], s["closed"] or "--"] for s in LIFE],
+        widths_cm=(3.2, 7.6, 3.4, 2.8),
+        font_pt=8,
+        bold_first_col=True,
+    )
+    unmet = [s for s in LIFE if s["unmet"]]
+    doc.p(
+        "Every exit clause of every closed stage holds."
+        if not unmet
+        else "Clauses that no longer hold: "
+        + "; ".join(f"{s['stage']}: {', '.join(s['unmet'])}" for s in unmet),
+        size=9.5,
+        italic=True,
+        color=GREY,
+    )
+    if CARRIED:
+        doc.h3("What the closed stages hand on unfinished")
+        doc.table(
+            ["Step", "Phase", "Status", "Why"],
+            [[str(c["step"]), c["phase"], c["status"], c["why"]] for c in CARRIED],
+            widths_cm=(1.4, 1.6, 2.2, 11.8),
+            font_pt=8,
+        )
+    doc.page_break()
+
+    # ---------------------------------------------------------------- 3, 4 and 5
     for track, phases, heading, lead in (
         (
             "A",
             TRACK_A,
-            "2. Track A: everything that needs no partner",
+            "3. Track A: everything that needs no partner",
             f"{P['steps_in_track_a']} steps, {P['track_a_work_days']} working days, finishing {pretty(P['track_a_finishes'])} if started now. "
             "Nothing here waits on anyone outside the project. Dates assume working days and one person; they are "
             "estimates stated per step so they can be argued with rather than defended.",
@@ -180,9 +222,18 @@ def build() -> None:
         (
             "B",
             TRACK_B,
-            "3. Track B: everything that does",
+            "4. Track B: everything that does",
             f"{P['steps_in_track_b']} steps and {P['track_b_work_days']} working days of actual work, all of it behind one gate. The waiting is not "
             "effort and is not scheduled: a date here would be fiction.",
+        ),
+        (
+            "D",
+            TRACK_D,
+            "5. Track D: the design stage",
+            f"{P['steps_in_track_d']} steps and {P['track_d_work_days']} working days, finishing {pretty(P['track_d_finishes'])} "
+            "if worked straight through. It opened on 20 October 2026, when the owner closed problem statement, data "
+            "planning and requirement analysis. Its one decision that was the owner's -- how the work list reaches a "
+            "collector -- was taken on 21 October: the local batch tool. Nothing left in it waits on anyone outside the project.",
         ),
     ):
         doc.h1(heading)
@@ -195,7 +246,9 @@ def build() -> None:
                     p["name"],
                     ", ".join(str(s) for s in p["steps"]),
                     str(p["work_days"]),
-                    f"{pretty(p['start'])} – {pretty(p['end'])}" if track == "A" else p["start"],
+                    f"{pretty(p['start'])} – {pretty(p['end'])}"
+                    if track in ("A", "D")
+                    else p["start"],
                     ", ".join(p["closes"]) or "--",
                 ]
                 for p in phases
@@ -223,7 +276,7 @@ def build() -> None:
                         f"{p['work_days']} working day{'s' if p['work_days'] != 1 else ''}"
                         + (
                             f", {pretty(p['start'])} to {pretty(p['end'])}"
-                            if track == "A"
+                            if track in ("A", "D")
                             else ", once the gate opens"
                         ),
                     ),
@@ -235,7 +288,7 @@ def build() -> None:
         doc.page_break()
 
     # ---------------------------------------------------------------- 4
-    doc.h1("4. The three gates")
+    doc.h1("6. The three gates")
     doc.p(
         "A gate is a question with a date and a piece of evidence attached. Each of these can send the plan somewhere "
         "other than forward, which is the only thing that makes it a gate rather than a milestone."
@@ -262,7 +315,7 @@ def build() -> None:
     doc.page_break()
 
     # ---------------------------------------------------------------- 5
-    doc.h1("5. If no partner ever appears")
+    doc.h1("7. If no partner ever appears")
     doc.p(BRANCH["trigger"], bold=True)
     doc.p(BRANCH["principle"])
     doc.p("What to do instead:", bold=True)
@@ -276,7 +329,7 @@ def build() -> None:
     )
 
     # ---------------------------------------------------------------- 6
-    doc.h1("6. Risks, and what is already done about them")
+    doc.h1("8. Risks, and what is already done about them")
     doc.table(
         ["Risk", "Likelihood", "If it happens", "Already done about it"],
         [[r["risk"], r["likelihood"], r["impact"], r["mitigation"]] for r in RISKS],
@@ -294,7 +347,7 @@ def build() -> None:
     doc.p()
     doc.p(
         f"Generated from reports/b2b7/plans/plan.json on {P['generated']}: {len(PHASES)} phases over "
-        f"{P['track_a_work_days'] + P['track_b_work_days']} working days, {len(GATES)} gates, {len(RISKS)} risks, "
+        f"{P['track_a_work_days'] + P['track_b_work_days'] + P['track_d_work_days']} working days, {len(GATES)} gates, {len(RISKS)} risks, "
         f"{P['steps_total']} steps read from roadmap.json. Consistency checks passed: "
         + "; ".join(P["checks_passed"])
         + ".",

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-20",
+  "generated": "2026-10-21",
   "what": "Phase A5: whether the raw data is versioned or only verified -- per file, can the exact bytes the results were computed from be fetched again?",
   "distinction": {
     "verified": "the manifest records a sha256 and the evidence stage re-hashes every file on every run, so a change is detectable. All 35 files pass.",
@@ -186,7 +186,7 @@
     }
   ],
   "retention": {
-    "declared": "2026-10-20",
+    "declared": "2026-10-06",
     "position": "stated in print rather than mitigated. A second copy off this machine would close it properly, and where the data goes is a decision for whoever owns it -- b2b7_retention.py records either a verified copy or the decision not to make one.",
     "second_copy": [],
     "decision_not_to_copy": null,
@@ -226,5 +226,5 @@
       "Summary 01, where they are explained in plain terms"
     ]
   },
-  "runtime_s": 15.4
+  "runtime_s": 14.2
 }

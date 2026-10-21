@@ -1,0 +1,1699 @@
+{
+  "what": "Design 01: the solution the analysis stages hand over to -- the requirements it must meet, the operating cycle that meets them, the contracts between its parts, and the decisions that shape it, each resolved from the register that measured it.",
+  "why": "The owner closed problem statement, data planning and requirement analysis on 20 October 2026. A stage is closed when the next one can be built on it; this is what is built on them.",
+  "generated": "2026-10-21",
+  "baseline": [
+    {
+      "stage": "problem statement",
+      "settled": "Late payment persists by payer -- a payer's lateness correlates 0.86 with its own next period in the UK register and 0.87 in Australia's -- and invoices can be ranked before they fall due: AUC 0.811 on 173,256 real invoices within a year. Gate G2 settled what the product is: collector time saved, not cash released, worth it above roughly 294,000 invoices a year.",
+      "evidence": [
+        {
+          "address": "studies/results.json: uk.persistence_corr_late",
+          "value": 0.859
+        },
+        {
+          "address": "studies/au.json: persistence_corr_pct30",
+          "value": 0.872
+        },
+        {
+          "address": "studies/results.json: ok.model_lightgbm.auc",
+          "value": 0.811
+        },
+        {
+          "address": "studies/results.json: ok.n_test",
+          "value": 173256
+        },
+        {
+          "address": "studies/cost.json: cases.oklahoma.breakeven_invoice_count_cross_year",
+          "value": 293542.0743639922
+        }
+      ]
+    },
+    {
+      "stage": "data planning",
+      "settled": "The real invoice-level evidence is a five-year state series and three municipal ledgers, on which the model scores AUC 0.81 to 0.89. Two of the field groups a partner ledger should carry exist in no public source: contact events (reminder sent, call made, escalation, promise to pay), and credit limit, credit hold, order block.",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.new_real_ledgers",
+          "value": 3
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.auc_min",
+          "value": 0.8058
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.auc_max",
+          "value": 0.8949
+        },
+        {
+          "address": "plans/roadmap.json: partner_fields",
+          "value": "<list of 8>"
+        }
+      ]
+    },
+    {
+      "stage": "requirement analysis",
+      "settled": "Eighteen requirements, consolidated below from the roadmap, the audits, the cost case, the trial protocol and the code: 11 met by code a test already proves, 6 for this design to meet, and one that no design can meet without a partner.",
+      "evidence": []
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R-1",
+      "kind": "function",
+      "need": "Rank a ledger's open invoices so that a collections team working from the top reaches the most invoices that will be paid late.",
+      "why": "The cost case found the product pays as collector time saved, not as cash released, and the ranking study's own switching condition says that buyer is served by ordering on probability.",
+      "evidence": [
+        {
+          "address": "studies/cost.json: gate_g2.verdict",
+          "value": "Split. The ranking edge survives a year and is worth real collector time on a high-volume book; the cash-acceleration case fails everywhere by two orders of magnitude. The project should be sold as collector time saved, not as cash released."
+        },
+        {
+          "address": "studies/ranking.json: decision.when_to_switch",
+          "value": "when the buyer's case is collector time rather than working capital. Phase A4 found the cash framing fails on both books by one to two orders of magnitude while the capacity framing pays above roughly 290,000 invoices a year -- and the capacity framing is about invoices worked, not value reached. For that buyer, ranking by probability is the better list by the measure that pays them: it finds 4..."
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/models/worklist.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_solution.py::test_the_list_can_be_ranked_on_either_objective",
+          "value": true
+        }
+      ],
+      "note": "build_worklist already ranks either way; the product's default is decision D-2.",
+      "served_by": [
+        "C-5",
+        "C-6"
+      ]
+    },
+    {
+      "id": "R-2",
+      "kind": "data",
+      "need": "Accept any ledger export that carries an invoice id, a payer id, an invoice date and an amount; derive what can be derived; report every assumption with what it costs.",
+      "why": "A schema that required the fields the model would most like to have would reject every export in existence. The generic schema is the shape a supplier can actually be asked to meet.",
+      "evidence": [
+        {
+          "address": "plans/closure.json: startable_now.the_four_pieces.0.why",
+          "value": "the four that exist are shaped to IBM, the UK register, Oklahoma and the Australian register; none is the shape an accounts-receivable export arrives in"
+        },
+        {
+          "address": "module: shironeko.data.ledger_schema.WRITE_OFF_HORIZON_DAYS",
+          "value": 180
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/data/ledger_schema.py",
+        "src/shironeko/data/ledger_adapter.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_the_required_set_is_minimal_and_universal",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_every_optional_field_states_what_its_absence_costs",
+          "value": true
+        }
+      ],
+      "served_by": [
+        "C-1"
+      ]
+    },
+    {
+      "id": "R-3",
+      "kind": "data",
+      "need": "Refuse a ledger that cannot be labelled honestly -- no due date and no terms, or more than one currency -- rather than invent the label.",
+      "why": "Lateness measured from an invented thirty-day term is a fact about the assumption, and a value-ranked list over two currencies compares unlike amounts. Both produce figures indistinguishable from real ones.",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.labels_disagree",
+          "value": 0.2911
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/data/ledger_adapter.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_no_due_date_and_no_terms_is_refused",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_a_mixed_currency_book_is_refused",
+          "value": true
+        }
+      ],
+      "served_by": [
+        "C-1"
+      ]
+    },
+    {
+      "id": "R-4",
+      "kind": "data",
+      "need": "Measure lateness against the due date the customer agreed whenever the ledger carries one, bound terms to what a real contract can say, and state the convention whenever one is used instead.",
+      "why": "Where Los Angeles publishes agreed due dates, the thirty-day convention every Oklahoma figure rests on overstates lateness several times over, and the two labels disagree on more than a quarter of invoices.",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.terms_overstatement",
+          "value": 4.66
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.labels_disagree",
+          "value": 0.2911
+        }
+      ],
+      "status": "to design",
+      "met_by": [
+        "src/shironeko/data/ledger_adapter.py"
+      ],
+      "proven_by": [],
+      "note": "The adapter already prefers a due date to terms and terms to a declared default. The bounds -- terms of 0 to 180 days -- live in the Feasibility 02 frame builders, not in the adapter, so a supplier's ledger does not get them.",
+      "served_by": [
+        "C-1",
+        "C-2"
+      ]
+    },
+    {
+      "id": "R-5",
+      "kind": "data quality",
+      "need": "Detect a payment-selected extract before any time split, and remove the head that the selection created.",
+      "why": "An old invoice appears in a file of payments only because it was paid late. Evaluating such a file as an invoice ledger cost the project a published finding.",
+      "evidence": [
+        {
+          "address": "studies/transfer.json: verdict.headline",
+          "value": "withdrawn"
+        },
+        {
+          "address": "solution/ledger_demo.json: payment_selection.rule",
+          "value": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's"
+        }
+      ],
+      "status": "to design",
+      "met_by": [
+        "scripts/solution/b2b7_evaluate_ledger.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_a_payment_extract_has_its_selected_head_removed",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_an_invoice_ledger_keeps_its_first_months",
+          "value": true
+        }
+      ],
+      "note": "Met in the evaluator script only. Decision D-8 moves it into the package so that every path through the cycle passes it.",
+      "served_by": [
+        "C-2"
+      ]
+    },
+    {
+      "id": "R-6",
+      "kind": "model quality",
+      "need": "Use only what was known on the invoice date, and prove it on the reader's own data rather than on this project's fixtures.",
+      "why": "A feature that peeks at the future scores beautifully and fails in use. The evaluator perturbs the latest settlement on the reader's own book and asserts that no earlier invoice's features move.",
+      "evidence": [
+        {
+          "address": "solution/ledger_demo.json: leakage",
+          "value": {
+            "ran": true,
+            "perturbed": "the latest settlement, moved 365 days later",
+            "rows_held_fixed": 480152,
+            "features_unchanged": true,
+            "features_that_moved": [],
+            "verdict": "no leakage detected on this ledger"
+          }
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/features/ledger.py",
+        "scripts/solution/b2b7_evaluate_ledger.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_ledger_features.py::test_features_immune_to_future_changes",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_the_leakage_check_catches_a_leak",
+          "value": true
+        }
+      ],
+      "served_by": [
+        "C-3"
+      ]
+    },
+    {
+      "id": "R-7",
+      "kind": "model quality",
+      "need": "Refit the calibrator on a recent matured cohort before scoring, on a schedule and whenever the calibration check fires.",
+      "why": "With the calibrator it was trained with, a year-old model's edge over sorting by size is negative; refitted, it is positive in every year pair. The loss is calibration drift, and it is fully recoverable -- but only if something does the recovering.",
+      "evidence": [
+        {
+          "address": "studies/cost.json: gate_g2.edge_cross_year_stale",
+          "value": -0.0119
+        },
+        {
+          "address": "studies/cost.json: gate_g2.edge_cross_year_recalibrated",
+          "value": 0.0144
+        },
+        {
+          "address": "studies/drift.json: recommendations.recalibration_interval",
+          "value": "annual at the outside; the FY2019 within-year measurement showed a 23 % relative drop in one quarter, so a quarterly refresh on a matured cohort remains the right default and this series does not contradict it"
+        }
+      ],
+      "status": "to design",
+      "met_by": [
+        "src/shironeko/models/late_payment.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_solution.py::test_a_base_rate_shift_breaks_the_frozen_calibrator_and_the_repairs_fix_it",
+          "value": true
+        }
+      ],
+      "note": "LatePaymentModel.recalibrate exists and is tested. Nothing yet decides when to call it; that is component C-10.",
+      "served_by": [
+        "C-4",
+        "C-10"
+      ]
+    },
+    {
+      "id": "R-8",
+      "kind": "model quality",
+      "need": "Retrain the trees at least once a year.",
+      "why": "AUC falls by about fourteen points from the training year to the next and then flattens. Calibration can be repaired without retraining; discrimination cannot.",
+      "evidence": [
+        {
+          "address": "studies/drift.json: recommendations.retrain_interval_years",
+          "value": 1
+        },
+        {
+          "address": "studies/drift.json: recommendations.retrain_basis",
+          "value": "mean AUC falls from 0.833 on the training year to 0.698 a year later"
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "served_by": [
+        "C-4",
+        "C-10"
+      ]
+    },
+    {
+      "id": "R-9",
+      "kind": "function",
+      "need": "Give a payer with fewer than three settled invoices a credit-control rule rather than a prediction, and report known-payer and unseen-payer performance separately.",
+      "why": "On real data the model ranks payers it knows better than payers it has never seen, so one figure covering both describes neither, and a score for a payer with no history is closer to a prior than to a prediction.",
+      "evidence": [
+        {
+          "address": "audits/audit2.json: f2.auc_seen_payers",
+          "value": 0.826
+        },
+        {
+          "address": "audits/audit2.json: f2.auc_unseen_payers",
+          "value": 0.775
+        },
+        {
+          "address": "module: shironeko.models.worklist.MIN_HISTORY",
+          "value": 3
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/models/worklist.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_solution.py::test_worklist_separates_prediction_from_prior",
+          "value": true
+        }
+      ],
+      "served_by": [
+        "C-5"
+      ]
+    },
+    {
+      "id": "R-10",
+      "kind": "function",
+      "need": "Give every row the reason that moved its score and the action its payer's behaviour calls for.",
+      "why": "A collector acts on a row, not on an AUC. The reason is the model's own per-feature contribution, so what is shown is exactly what moved the score.",
+      "evidence": [
+        {
+          "address": "module: shironeko.models.worklist.SEGMENT_ACTIONS",
+          "value": "<dict of 6>"
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/models/worklist.py",
+        "src/shironeko/models/late_payment.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_solution.py::test_explanations_are_sentences",
+          "value": true
+        }
+      ],
+      "served_by": [
+        "C-4",
+        "C-5"
+      ]
+    },
+    {
+      "id": "R-11",
+      "kind": "operation",
+      "need": "Run five checks at every retrain and recalibration, each with a threshold that is a measurement, and say what to do when each fires.",
+      "why": "A monitor built the obvious way -- stability of the raw history features -- would have alarmed for ever on an artefact and stayed silent about the base-rate shift that actually broke calibration.",
+      "evidence": [
+        {
+          "address": "solution/monitor.json: thresholds",
+          "value": {
+            "base_rate_relative": 0.119,
+            "prediction_psi": 0.25,
+            "top_decile_gap": 0.047,
+            "model_age_days": 365
+          }
+        },
+        {
+          "address": "studies/drift.json: recommendations.base_rate_alert_relative",
+          "value": 0.119
+        },
+        {
+          "address": "doc: Runbook-01",
+          "value": true
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/monitoring.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_monitoring.py::test_every_measured_threshold_responds_to_a_changed_measurement",
+          "value": true
+        }
+      ],
+      "note": "The checks exist; component C-10 is what acts on them.",
+      "served_by": [
+        "C-7",
+        "C-10"
+      ]
+    },
+    {
+      "id": "R-12",
+      "kind": "privacy",
+      "need": "Open no network connection and send no ledger anywhere: the cycle runs on the machine the ledger is already on.",
+      "why": "No supplier has shared a ledger, and the reason the generic schema exists is that a supplier can judge the model on their own book without a data-sharing agreement. A tool that needed one would be blocked by the same gate the project is.",
+      "evidence": [
+        {
+          "address": "plans/closure.json: startable_now.the_observation",
+          "value": "Three of the four no-partner actions are writing. The fourth -- make the work list runnable on a reader's own ledger -- is engineering, and nothing about it needs a partner. It could have been started at any point in Track A."
+        },
+        {
+          "address": "scan: network",
+          "value": []
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko",
+        "scripts/solution"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/scripts/test_design.py::test_the_cycle_opens_no_network_connection",
+          "value": true
+        }
+      ],
+      "note": "Checked by scanning the cycle's code for a network import, here and in a test; the acquisition scripts, which do reach the network, are not part of the cycle.",
+      "served_by": [
+        "C-1",
+        "C-6"
+      ]
+    },
+    {
+      "id": "R-13",
+      "kind": "reproducibility",
+      "need": "Record every run with the commit it ran at and whether the tree was clean, and keep what each cycle produced.",
+      "why": "Each report overwrites the last, so without a ledger nothing can say what the headline did over the last ten runs. A metric from a dirty tree is a metric whose code is not in the history.",
+      "evidence": [
+        {
+          "address": "studies/reproducibility.json: tools.1.verdict",
+          "value": "declined"
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/runs.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_runs.py::test_a_record_carries_the_commit_it_ran_at",
+          "value": true
+        }
+      ],
+      "note": "Runs are recorded. What a cycle produced -- the list, the model, the calibrator -- is component C-8's cycle store, which is new.",
+      "served_by": [
+        "C-8"
+      ]
+    },
+    {
+      "id": "R-14",
+      "kind": "scale",
+      "need": "Score a book of the size at which the work list pays for itself on one ordinary CPU within a working cycle.",
+      "why": "The capacity case breaks even at roughly this many invoices a year. One Oklahoma fiscal year is about three times that, and the drift study builds features and fits models on all five of them on this machine in minutes.",
+      "evidence": [
+        {
+          "address": "studies/cost.json: cases.oklahoma.breakeven_invoice_count_cross_year",
+          "value": 293542.0743639922
+        },
+        {
+          "address": "studies/drift.json: per_year.0.invoices",
+          "value": 915914
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/features/ledger.py",
+        "src/shironeko/models/late_payment.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_ledger_features.py::test_builder_scales_to_the_synthetic_ledger",
+          "value": true
+        }
+      ],
+      "note": "The test proves the feature build scales on the generated ledger; the drift study, which runs the whole five-year series, is the load test on real data.",
+      "served_by": [
+        "C-3",
+        "C-4"
+      ]
+    },
+    {
+      "id": "R-15",
+      "kind": "measurement",
+      "need": "Measure whether chasing changes when an invoice is paid: assign contact at the invoice, stratified by payer, over at least three of the team's own cycles, on a rate endpoint fixed in advance.",
+      "why": "Nothing in the project or in any public dataset tests whether chasing works, and the whole cost case rests on it. Three cycles detect the effect the cost case assumes; ruling out its pessimistic case needs eleven.",
+      "evidence": [
+        {
+          "address": "plans/trial.json: protocol.unit_of_assignment",
+          "value": "the invoice, stratified by payer"
+        },
+        {
+          "address": "plans/trial.json: protocol.duration.minimum_cycles",
+          "value": 3
+        },
+        {
+          "address": "plans/trial.json: protocol.primary_endpoint.measure",
+          "value": "share of selected invoices paid later than terms plus the partner's own grace period"
+        }
+      ],
+      "status": "waits on a partner",
+      "met_by": [],
+      "proven_by": [],
+      "note": "The component that assigns and logs (C-9) is this design's to build; running it needs a partner's collections team, which is step 7.",
+      "served_by": [
+        "C-8",
+        "C-9"
+      ]
+    },
+    {
+      "id": "R-16",
+      "kind": "data",
+      "need": "Capture contact events -- reminder sent, call made, escalation, promise to pay -- against the invoice they concern.",
+      "why": "No public ledger records contact with the payer. It is the only way to answer whether chasing changes the payment date, so a product that wants to know has to record it itself.",
+      "evidence": [
+        {
+          "address": "plans/roadmap.json: partner_fields.4.availability",
+          "value": "MISSING everywhere"
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.s7_whether_chasing_works",
+          "value": "still open. No public ledger records contact with the payer."
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_the_four_groups_public_data_barely_carries_are_all_optional",
+          "value": true
+        }
+      ],
+      "note": "The schema accepts the field group as optional; nothing captures it yet.",
+      "served_by": [
+        "C-9"
+      ]
+    },
+    {
+      "id": "R-17",
+      "kind": "data",
+      "need": "Use credit limit, credit hold and order block when the ledger carries them, so a prediction can become an action the business already has.",
+      "why": "Missing from every public source. Where it exists it turns 'this invoice is likely to be late' into 'hold the next order', which a collections team can do today without asking anyone.",
+      "evidence": [
+        {
+          "address": "plans/roadmap.json: partner_fields.5.availability",
+          "value": "MISSING everywhere"
+        },
+        {
+          "address": "plans/roadmap.json: partner_fields.5.why",
+          "value": "Turns a prediction into an action that is already available to the business."
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "served_by": [
+        "C-5"
+      ]
+    },
+    {
+      "id": "R-18",
+      "kind": "honesty",
+      "need": "Say, beside every list, what it cannot answer: nothing here shows that chasing an invoice changes when it is paid.",
+      "why": "A tool that reports a ranking without that caveat would be the project's own claim overstated to a stranger.",
+      "evidence": [
+        {
+          "address": "solution/ledger_demo.json: what_this_does_not_answer",
+          "value": "whether contacting an invoice changes when it is paid. Nothing in this file measures that, no public dataset records it, and the cost case depends on it -- see Trial 01 for the experiment that would settle it."
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "scripts/solution/b2b7_evaluate_ledger.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_ledger_schema.py::test_the_entry_point_says_what_it_cannot_answer",
+          "value": true
+        }
+      ],
+      "note": "The evaluator says it; the run report written beside each cycle's list (C-6) has to carry it too.",
+      "served_by": [
+        "C-6"
+      ]
+    }
+  ],
+  "requirement_counts": {
+    "met": 11,
+    "to design": 6,
+    "waits on a partner": 1
+  },
+  "components": [
+    {
+      "id": "C-1",
+      "name": "Ingest",
+      "does": "Map the export onto the canonical ledger, validate it against the contract, and report what was supplied, derived, filled in and what each fill costs.",
+      "inputs": "the team's accounts-receivable export (csv, tsv, parquet or xlsx) and a column mapping",
+      "outputs": "the canonical ledger and its load report",
+      "implemented_by": [
+        "src/shironeko/data/ledger_adapter.py",
+        "src/shironeko/data/ledger_schema.py"
+      ],
+      "state": "exists",
+      "serves": [
+        "R-2",
+        "R-3",
+        "R-4",
+        "R-12"
+      ]
+    },
+    {
+      "id": "C-2",
+      "name": "Guard",
+      "does": "Remove what would fake a result before anything is split: the payment-selected head, the labels of invoices too recent to have an outcome, and terms no contract could carry.",
+      "inputs": "the canonical ledger",
+      "outputs": "the guarded ledger and a guard report",
+      "implemented_by": [
+        "scripts/solution/b2b7_evaluate_ledger.py"
+      ],
+      "state": "moves",
+      "serves": [
+        "R-4",
+        "R-5"
+      ]
+    },
+    {
+      "id": "C-3",
+      "name": "Features",
+      "does": "Build payer history, exposure and invoice features, each from what was known on the invoice date.",
+      "inputs": "the guarded ledger",
+      "outputs": "one feature row per invoice",
+      "implemented_by": [
+        "src/shironeko/features/ledger.py"
+      ],
+      "state": "exists",
+      "serves": [
+        "R-6",
+        "R-14"
+      ]
+    },
+    {
+      "id": "C-4",
+      "name": "Score",
+      "does": "The calibrated probability of paying late, the expected days late, and the reason behind each score; refit the calibrator or the trees when C-10 says so.",
+      "inputs": "feature rows; a matured cohort when recalibrating",
+      "outputs": "a probability, expected days late and a reason per open invoice",
+      "implemented_by": [
+        "src/shironeko/models/late_payment.py"
+      ],
+      "state": "exists",
+      "serves": [
+        "R-7",
+        "R-8",
+        "R-10",
+        "R-14"
+      ]
+    },
+    {
+      "id": "C-5",
+      "name": "Rank",
+      "does": "Order the open book -- the largest invoices first by amount, the rest by the chosen objective -- and give every row its segment, action, reason and the kind of number its score is.",
+      "inputs": "scored open invoices; optionally the credit-control fields",
+      "outputs": "the ranked work list",
+      "implemented_by": [
+        "src/shironeko/models/worklist.py"
+      ],
+      "state": "extends",
+      "serves": [
+        "R-1",
+        "R-9",
+        "R-10",
+        "R-17"
+      ]
+    },
+    {
+      "id": "C-6",
+      "name": "Deliver",
+      "does": "Write the work list a collector works from and, beside it, the run report: what was assumed, what was refused, how the list compares with sorting by size, and what it cannot answer.",
+      "inputs": "the ranked work list, the load, guard and monitor reports",
+      "outputs": "a work list file and a run report, on the team's own disk",
+      "implemented_by": [],
+      "state": "new",
+      "serves": [
+        "R-1",
+        "R-12",
+        "R-18"
+      ]
+    },
+    {
+      "id": "C-7",
+      "name": "Monitor",
+      "does": "Run the five checks against the thresholds the drift study measured.",
+      "inputs": "this cycle's scores and the outcomes that have matured since the last",
+      "outputs": "a monitor report: ok, warn or alarm per check",
+      "implemented_by": [
+        "src/shironeko/monitoring.py"
+      ],
+      "state": "exists",
+      "serves": [
+        "R-11"
+      ]
+    },
+    {
+      "id": "C-8",
+      "name": "Record",
+      "does": "Append every run to the run ledger, and keep a cycle store -- the model, the calibrator, each cycle's list -- so that outcomes can be joined back to what the list said when it said it.",
+      "inputs": "every component's output",
+      "outputs": "the run ledger and the cycle store",
+      "implemented_by": [
+        "src/shironeko/runs.py"
+      ],
+      "state": "extends",
+      "serves": [
+        "R-13",
+        "R-15"
+      ]
+    },
+    {
+      "id": "C-9",
+      "name": "Measure",
+      "does": "Assign the top of each list to contact or hold within payer, log the contact events the team makes, and analyse the outcome on the plan Trial 01 fixed before any data exists.",
+      "inputs": "each cycle's list; the team's contact events",
+      "outputs": "assignments, a contact log, and the trial's analysis once outcomes mature",
+      "implemented_by": [],
+      "state": "new",
+      "serves": [
+        "R-15",
+        "R-16"
+      ]
+    },
+    {
+      "id": "C-10",
+      "name": "Schedule",
+      "does": "Decide, each cycle, whether to score with the current model, recalibrate first, or retrain -- from the calendar and from the monitor's alarms.",
+      "inputs": "the monitor report, the model's age, the calibrator's age",
+      "outputs": "one of: score, recalibrate then score, retrain then score",
+      "implemented_by": [],
+      "state": "new",
+      "serves": [
+        "R-7",
+        "R-8",
+        "R-11"
+      ]
+    }
+  ],
+  "component_counts": {
+    "exists": 4,
+    "extends": 2,
+    "moves": 1,
+    "new": 3
+  },
+  "flows": [
+    {
+      "from": "export",
+      "to": "C-1",
+      "carries": "export"
+    },
+    {
+      "from": "C-1",
+      "to": "C-2",
+      "carries": "canonical ledger"
+    },
+    {
+      "from": "C-2",
+      "to": "C-3",
+      "carries": "guarded ledger"
+    },
+    {
+      "from": "C-3",
+      "to": "C-4",
+      "carries": "features"
+    },
+    {
+      "from": "C-4",
+      "to": "C-5",
+      "carries": "scores, reasons"
+    },
+    {
+      "from": "C-5",
+      "to": "C-6",
+      "carries": "ranked list"
+    },
+    {
+      "from": "C-6",
+      "to": "team",
+      "carries": "work list, run report"
+    },
+    {
+      "from": "team",
+      "to": "C-9",
+      "carries": "contact events"
+    },
+    {
+      "from": "C-6",
+      "to": "C-9",
+      "carries": "this cycle's list"
+    },
+    {
+      "from": "C-4",
+      "to": "C-7",
+      "carries": "scores, matured outcomes"
+    },
+    {
+      "from": "C-7",
+      "to": "C-10",
+      "carries": "alarms"
+    },
+    {
+      "from": "C-10",
+      "to": "C-4",
+      "carries": "recalibrate, retrain"
+    },
+    {
+      "from": "C-9",
+      "to": "C-8",
+      "carries": "assignments, outcomes"
+    }
+  ],
+  "figure": "reports/figures/b2b7/design/design1_architecture.png",
+  "contracts": {
+    "input": {
+      "required": [
+        "amount",
+        "customer_id",
+        "inv_dt",
+        "invoice_id"
+      ],
+      "derivable": [
+        "days_late",
+        "due_dt",
+        "late",
+        "terms"
+      ],
+      "optional": [
+        "currency",
+        "disputed",
+        "pay_dt",
+        "written_off"
+      ],
+      "fields": 11,
+      "source": "src/shironeko/data/ledger_schema.py"
+    },
+    "output": {
+      "columns": [
+        "rank",
+        "invoice_id",
+        "customer_id",
+        "amount",
+        "due_dt",
+        "days_to_due",
+        "status",
+        "p_late",
+        "expected_days_late",
+        "expected_late_value",
+        "segment",
+        "giant",
+        "basis",
+        "ranked_by",
+        "payer_history_n",
+        "known_payer",
+        "action",
+        "reason"
+      ],
+      "source": "src/shironeko/models/worklist.py"
+    },
+    "contact_log": [
+      {
+        "field": "invoice_id",
+        "means": "the invoice the contact concerns, as it appears in the ledger"
+      },
+      {
+        "field": "customer_id",
+        "means": "the payer, so the analysis can stratify by it"
+      },
+      {
+        "field": "event_dt",
+        "means": "when the contact was made"
+      },
+      {
+        "field": "event",
+        "means": "one of reminder, call, escalation, promise to pay"
+      },
+      {
+        "field": "arm",
+        "means": "contact or hold, when the invoice is in the trial; empty otherwise"
+      },
+      {
+        "field": "cycle_id",
+        "means": "the cycle whose list put the invoice in front of the collector"
+      },
+      {
+        "field": "collector",
+        "means": "optional: who made the contact, if the team records it"
+      }
+    ],
+    "cycle_store": [
+      {
+        "field": "cycle_id",
+        "means": "one per run of the cycle"
+      },
+      {
+        "field": "as_of",
+        "means": "the date the open book was scored at"
+      },
+      {
+        "field": "ledger_sha256",
+        "means": "the export the cycle read, so a result can be traced to its input"
+      },
+      {
+        "field": "model_id",
+        "means": "the trees in use: the parameters and the training window"
+      },
+      {
+        "field": "calibrator_cohort",
+        "means": "the matured window the calibrator was last fitted on"
+      },
+      {
+        "field": "decision",
+        "means": "what C-10 chose this cycle: score, recalibrate then score, or retrain then score"
+      },
+      {
+        "field": "monitor",
+        "means": "the five checks' readings"
+      },
+      {
+        "field": "list",
+        "means": "rank, invoice, probability, objective and arm for every row the team was given"
+      }
+    ]
+  },
+  "cycle": [
+    {
+      "activity": "score the open book and write the work list",
+      "when": "every cycle -- whatever cadence the team already works to",
+      "why": "Trial 01 fixes the unit as the team's own cycle: changing their cadence would change the thing being measured.",
+      "evidence": [
+        {
+          "address": "plans/trial.json: protocol.duration.note",
+          "value": "a cycle is whatever the partner already runs, not something invented for the trial. Changing their cadence would change the thing being measured."
+        }
+      ],
+      "components": [
+        "C-1",
+        "C-2",
+        "C-3",
+        "C-4",
+        "C-5",
+        "C-6"
+      ]
+    },
+    {
+      "activity": "refit the calibrator on the latest matured cohort",
+      "when": "quarterly, and at once when the base-rate or top-decile check fires",
+      "why": "A quarter is the right default because one quarter of FY2019 moved the base rate by a fifth; the drift series says annually at the outside. Runbook 01 refits the calibrator first, because the ranking usually survives when only the numbers are wrong.",
+      "evidence": [
+        {
+          "address": "studies/drift.json: recommendations.recalibration_interval",
+          "value": "annual at the outside; the FY2019 within-year measurement showed a 23 % relative drop in one quarter, so a quarterly refresh on a matured cohort remains the right default and this series does not contradict it"
+        },
+        {
+          "address": "solution/monitor.json: thresholds.top_decile_gap",
+          "value": 0.047
+        },
+        {
+          "address": "doc: Runbook-01",
+          "value": true
+        }
+      ],
+      "components": [
+        "C-10",
+        "C-4"
+      ]
+    },
+    {
+      "activity": "retrain the trees",
+      "when": "when the model is a year old, or when the top-decile gap survives a fresh calibrator",
+      "why": "Calibration is repairable without retraining; discrimination is not. A gap that outlives a refitted calibrator means the ranking has gone too.",
+      "evidence": [
+        {
+          "address": "solution/monitor.json: thresholds.model_age_days",
+          "value": 365
+        },
+        {
+          "address": "studies/drift.json: recommendations.retrain_basis",
+          "value": "mean AUC falls from 0.833 on the training year to 0.698 a year later"
+        },
+        {
+          "address": "doc: Runbook-01",
+          "value": true
+        }
+      ],
+      "components": [
+        "C-10",
+        "C-3",
+        "C-4"
+      ]
+    },
+    {
+      "activity": "run the five checks",
+      "when": "at every retrain and every recalibration",
+      "why": "The thresholds are the drift study's measurements, so a changed measurement moves them.",
+      "evidence": [
+        {
+          "address": "solution/monitor.json: thresholds",
+          "value": {
+            "base_rate_relative": 0.119,
+            "prediction_psi": 0.25,
+            "top_decile_gap": 0.047,
+            "model_age_days": 365
+          }
+        }
+      ],
+      "components": [
+        "C-7"
+      ]
+    },
+    {
+      "activity": "join outcomes back to the lists that preceded them",
+      "when": "once an invoice is mature -- past the book's own settlement horizon",
+      "why": "An invoice that has not had time to go late is not on time, it is unknown. Labelling it would teach the model that recent invoices pay well.",
+      "evidence": [
+        {
+          "address": "solution/ledger_demo.json: maturity",
+          "value": "<dict of 8>"
+        }
+      ],
+      "components": [
+        "C-8",
+        "C-9"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D-1",
+      "question": "How does the work list reach a collector?",
+      "options": [
+        {
+          "option": "a local batch tool that reads the team's export and writes the list and its report to their own disk",
+          "for": "needs no data-sharing agreement, no server and no account; extends the evaluator that already exists",
+          "against": "the team runs it themselves; no live view"
+        },
+        {
+          "option": "a hosted service the accounts-receivable system calls",
+          "for": "the list appears where collectors already work",
+          "against": "needs exactly the data-sharing agreement no supplier has signed, plus authentication, tenancy and operations"
+        },
+        {
+          "option": "a dashboard over the local tool",
+          "for": "a view a team lead can use",
+          "against": "a second product to maintain before the first has a user"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "plans/plan.json: gates.2.question",
+          "value": "Is a partner available within the horizon the project is willing to wait?"
+        },
+        {
+          "address": "plans/closure.json: startable_now.the_observation",
+          "value": "Three of the four no-partner actions are writing. The fourth -- make the work list runnable on a reader's own ledger -- is engineering, and nothing about it needs a partner. It could have been started at any point in Track A."
+        }
+      ],
+      "decided": "The local batch tool: recommended here, and chosen by the owner on 21 October 2026. The binding constraint on this project has never been engineering; it is that no supplier has shared a ledger. A product that needs a ledger shared with it inherits that gate, and one that runs where the ledger already is does not.",
+      "reverse_if": "a partner wants the list inside their own system, or more than one team runs it",
+      "owner": true,
+      "step": 21
+    },
+    {
+      "id": "D-2",
+      "question": "What does the product rank on by default?",
+      "options": [
+        {
+          "option": "expected late value",
+          "for": "every published figure in this project was computed on it",
+          "against": "reaches the money, which the cost case found does not pay"
+        },
+        {
+          "option": "probability of paying late",
+          "for": "reaches the most invoices that will go late, at higher precision -- the measure a collector-time buyer is paid on",
+          "against": "reaches less of the late value"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/cost.json: gate_g2.verdict",
+          "value": "Split. The ranking edge survives a year and is worth real collector time on a high-volume book; the cash-acceleration case fails everywhere by two orders of magnitude. The project should be sold as collector time saved, not as cash released."
+        },
+        {
+          "address": "studies/ranking.json: decision.when_to_switch",
+          "value": "when the buyer's case is collector time rather than working capital. Phase A4 found the cash framing fails on both books by one to two orders of magnitude while the capacity framing pays above roughly 290,000 invoices a year -- and the capacity framing is about invoices worked, not value reached. For that buyer, ranking by probability is the better list by the measure that pays them: it finds 4..."
+        },
+        {
+          "address": "studies/ranking.json: the_trade_in_one_line",
+          "value": "ranking by probability instead of expected late value costs 40.6% of the late value reached and gains 15.0% of the late invoices found, at a fifth of the list, a year after training"
+        }
+      ],
+      "decided": "Probability, for the product. The research default stays on expected late value, so nothing already in print is re-scoped; the product sets the objective explicitly, and the run report says which it used.",
+      "reverse_if": "the buyer's collections team is paid for cash released rather than for accounts worked",
+      "owner": false
+    },
+    {
+      "id": "D-3",
+      "question": "How is the calibrator kept honest?",
+      "options": [
+        {
+          "option": "fit once at training and keep it",
+          "for": "simplest",
+          "against": "turns a year-old model's edge over sorting by size negative"
+        },
+        {
+          "option": "refit on a matured recent cohort quarterly and on alarm, with prior correction as the fallback",
+          "for": "recovers the whole cross-year edge at identical AUC",
+          "against": "needs matured outcomes, so it always looks backwards"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/cost.json: gate_g2.edge_cross_year_stale",
+          "value": -0.0119
+        },
+        {
+          "address": "studies/cost.json: gate_g2.edge_cross_year_recalibrated",
+          "value": 0.0144
+        },
+        {
+          "address": "studies/drift.json: recommendations.calibration_is_the_binding_constraint",
+          "value": true
+        }
+      ],
+      "decided": "Refit on a matured cohort, quarterly and on alarm; correct the prior when no cohort has matured yet.",
+      "reverse_if": "nothing measured so far: a stale calibrator loses to sorting by size in every year pair",
+      "owner": false
+    },
+    {
+      "id": "D-4",
+      "question": "When are the trees retrained?",
+      "options": [
+        {
+          "option": "continuously",
+          "for": "always current",
+          "against": "no stable model to monitor against; the monitor's own baseline moves"
+        },
+        {
+          "option": "at a year, or when the top-decile gap survives a fresh calibrator",
+          "for": "matches where discrimination is measured to fall",
+          "against": "a year of slowly degrading ranking if nothing alarms"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/drift.json: recommendations.retrain_basis",
+          "value": "mean AUC falls from 0.833 on the training year to 0.698 a year later"
+        },
+        {
+          "address": "solution/monitor.json: thresholds.model_age_days",
+          "value": 365
+        }
+      ],
+      "decided": "At a year, or on the surviving alarm.",
+      "reverse_if": "a partner book whose ranking decays faster than Oklahoma's",
+      "owner": false
+    },
+    {
+      "id": "D-5",
+      "question": "Which features does the model use?",
+      "options": [
+        {
+          "option": "the published set",
+          "for": "beats the transferable subset on every clean cohort tested, real municipal ledgers included",
+          "against": "includes calendar features a payment-selected file can exploit"
+        },
+        {
+          "option": "the subset without calendar-growing features",
+          "for": "safer on a file whose selection is unknown",
+          "against": "loses on clean data, and its case rested on a finding since withdrawn"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/transfer.json: verdict.headline",
+          "value": "withdrawn"
+        },
+        {
+          "address": "studies/transfer.json: verdict.rules.R6_second_real_ledger",
+          "value": "the withdrawal generalises"
+        }
+      ],
+      "decided": "The published set, behind the guard that removes a payment-selected head. The evaluator keeps reporting the subset beside it as a symptom check, not as an alternative.",
+      "reverse_if": "a clean ledger on which the subset beats the published set",
+      "owner": false
+    },
+    {
+      "id": "D-6",
+      "question": "Are the hyperparameters tuned per ledger?",
+      "options": [
+        {
+          "option": "one fixed definition",
+          "for": "one model to monitor, one place to change it",
+          "against": "may leave accuracy on the table for an unusual book"
+        },
+        {
+          "option": "a search per ledger",
+          "for": "fits each book",
+          "against": "the measured gain did not repeat across seeds and years"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/validation.json: adoption_decision",
+          "value": "do not adopt: the trade is not consistent across seeds and years"
+        },
+        {
+          "address": "module: shironeko.tuning.OK_PARAMS",
+          "value": {
+            "n_estimators": 300,
+            "learning_rate": 0.05,
+            "num_leaves": 63,
+            "min_child_samples": 100,
+            "subsample": 0.8,
+            "subsample_freq": 1,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0
+          }
+        }
+      ],
+      "decided": "One fixed definition. The search stays available behind the pipeline's --search flag.",
+      "reverse_if": "a search whose gain repeats across seeds and tuning years",
+      "owner": false
+    },
+    {
+      "id": "D-7",
+      "question": "What does a payer with no history get?",
+      "options": [
+        {
+          "option": "a score like everyone else's",
+          "for": "one list, one rule",
+          "against": "a prior presented as a prediction"
+        },
+        {
+          "option": "a credit-control rule, with the row marked as a prior",
+          "for": "says what kind of number the row carries",
+          "against": "a second rule for collectors to learn"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "audits/audit2.json: f2.auc_seen_payers",
+          "value": 0.826
+        },
+        {
+          "address": "audits/audit2.json: f2.auc_unseen_payers",
+          "value": 0.775
+        },
+        {
+          "address": "module: shironeko.models.worklist.MIN_HISTORY",
+          "value": 3
+        }
+      ],
+      "decided": "The credit-control rule, with the basis column on every row.",
+      "reverse_if": "an external prior for new payers -- a credit score or a bureau feed -- that closes the gap",
+      "owner": false
+    },
+    {
+      "id": "D-8",
+      "question": "Where do the guards live?",
+      "options": [
+        {
+          "option": "in the evaluator script, as now",
+          "for": "no change",
+          "against": "any other path through the cycle skips them"
+        },
+        {
+          "option": "in the package, run by ingest before anything else",
+          "for": "nothing can reach the model without passing them",
+          "against": "a move, with its tests"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/transfer.json: verdict.summary",
+          "value": "The 15 October finding is withdrawn. The number reproduces, but it is an artefact of evaluating on a payment-selected extract as if it were an invoice-complete ledger, not a defect in the published feature set: removing the selected head closes the whole gap and reverses it on an identical test set, and on clean cohorts the published set does not lose to the subset."
+        }
+      ],
+      "decided": "The package. The guard's absence cost a published finding; a guard that one entry point remembers to call is a guard the next entry point forgets.",
+      "reverse_if": "nothing: the cost of the move is a day, and the cost of its absence is already measured",
+      "owner": false
+    },
+    {
+      "id": "D-9",
+      "question": "What is lateness measured against?",
+      "options": [
+        {
+          "option": "a thirty-day convention",
+          "for": "every ledger can be labelled",
+          "against": "overstates lateness several times over where agreed dates exist"
+        },
+        {
+          "option": "the agreed due date, else the invoice's terms, else a default the team declares and the report names",
+          "for": "measures the thing a contract actually says",
+          "against": "a ledger with neither has to be declared, not guessed"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.terms_overstatement",
+          "value": 4.66
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.agreed_terms",
+          "value": {
+            "available": true,
+            "invoices": 160274,
+            "reading": "partner field group 3 (agreed terms) is not missing everywhere: Los Angeles's FMS and Harbor ERP carry real due dates"
+          }
+        }
+      ],
+      "decided": "The agreed due date first, bounded to terms a contract could carry.",
+      "reverse_if": "nothing: the convention is kept only as a declared, reported fallback",
+      "owner": false
+    },
+    {
+      "id": "D-10",
+      "question": "How are runs and models tracked?",
+      "options": [
+        {
+          "option": "MLflow",
+          "for": "a comparison UI, a model registry, an artefact store",
+          "against": "a server or a store that does not commit, for one model run by one person"
+        },
+        {
+          "option": "the run ledger, plus a cycle store for each cycle's model, calibrator and list",
+          "for": "commits, diffs, needs no service",
+          "against": "no UI"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/reproducibility.json: tools.1.verdict",
+          "value": "declined"
+        },
+        {
+          "address": "studies/reproducibility.json: tools.1.would_change_the_answer",
+          "value": "more than one model in production, or more than one person running the pipeline."
+        }
+      ],
+      "decided": "The run ledger and a cycle store.",
+      "reverse_if": "more than one model in production, or more than one person running the cycle",
+      "owner": false
+    },
+    {
+      "id": "D-11",
+      "question": "What does the trial randomise?",
+      "options": [
+        {
+          "option": "payers",
+          "for": "no spill-over between arms",
+          "against": "too few units; payer differences swamp the effect"
+        },
+        {
+          "option": "invoices, stratified by payer",
+          "for": "the power the trial needs, with payer held fixed",
+          "against": "a payer can see both arms, which the protocol names as its principal threat"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "plans/trial.json: protocol.unit_of_assignment",
+          "value": "the invoice, stratified by payer"
+        },
+        {
+          "address": "plans/trial.json: protocol.why_within_payer",
+          "value": "payers differ from each other far more than the invoices of one payer differ among themselves, so assigning within payer removes the larger source of variance and the contrast is read inside a stratum. Assigning by collector instead would confound the treatment with the person applying it, and collectors are few, so their differences would not average out."
+        }
+      ],
+      "decided": "Invoices, stratified by payer, as Trial 01 fixed.",
+      "reverse_if": "a spill-over estimate from the trial itself large enough to bias the contrast",
+      "owner": false
+    },
+    {
+      "id": "D-12",
+      "question": "How is the raw data kept?",
+      "options": [
+        {
+          "option": "DVC with a remote",
+          "for": "content-addressed and recoverable",
+          "against": "a remote is a second machine this project does not have"
+        },
+        {
+          "option": "checksummed manifests and one verified second copy off this disk",
+          "for": "closes the exposure the manifests already measure",
+          "against": "the copy is made by hand"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "studies/reproducibility.json: tools.2.verdict",
+          "value": "declined for now, with the exposure recorded"
+        },
+        {
+          "address": "data/provenance.json: retention.bytes_at_risk",
+          "value": 127545835
+        }
+      ],
+      "decided": "Manifests and the second copy the owner has chosen to make on an external drive (step 17).",
+      "reverse_if": "a second machine, a collaborator, or anything that makes losing this disk plausible",
+      "owner": false
+    }
+  ],
+  "owner_decisions": [
+    "D-1"
+  ],
+  "delivery": {
+    "recommended": "The local batch tool: recommended here, and chosen by the owner on 21 October 2026. The binding constraint on this project has never been engineering; it is that no supplier has shared a ledger. A product that needs a ledger shared with it inherits that gate, and one that runs where the ledger already is does not.",
+    "owner_choice": {
+      "decision": "D-1",
+      "step": 21,
+      "chosen": "the local batch tool",
+      "by": "the owner",
+      "on": "2026-10-21",
+      "in_their_words": "go with the local batch tool for step 21"
+    },
+    "step": 21
+  },
+  "open": [
+    {
+      "item": "a commercial ledger",
+      "why": "Every real ledger the project holds is a government payer's. Nothing here says how a commercial book behaves.",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.f6_commercial_b2b",
+          "value": "still open. Every new ledger is a government payer -- a city, a county and a city-parish -- so these widen the evidence across kinds of public payer and say nothing about commercial trade credit."
+        }
+      ],
+      "waits_on": "a partner (step 1)"
+    },
+    {
+      "item": "whether chasing works",
+      "why": "The design can capture contact events and assign them; only a team acting on the list can produce them.",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.s7_whether_chasing_works",
+          "value": "still open. No public ledger records contact with the payer."
+        }
+      ],
+      "waits_on": "a partner (step 7)"
+    },
+    {
+      "item": "how long to wait for a partner",
+      "why": "Gate G3 asks about a horizon the plan never gives a value.",
+      "evidence": [
+        {
+          "address": "plans/closure.json: the_gate_cannot_close_as_written.whose_decision",
+          "value": "the owner's. This file states the defect and the options, and does not pick one."
+        }
+      ],
+      "waits_on": "the owner"
+    },
+    {
+      "item": "the second copy of the data that cannot be fetched again",
+      "why": "Deferred by the owner on 19 October: the project is to be copied to an external drive.",
+      "evidence": [
+        {
+          "address": "data/provenance.json: retention.bytes_at_risk",
+          "value": 127545835
+        }
+      ],
+      "waits_on": "the owner (step 17)"
+    }
+  ],
+  "traceability": {
+    "rows": [
+      {
+        "requirement": "R-1",
+        "components": [
+          "C-5",
+          "C-6"
+        ],
+        "tests_written": [
+          "tests/library/test_solution.py::test_the_list_can_be_ranked_on_either_objective"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-2",
+        "components": [
+          "C-1"
+        ],
+        "tests_written": [
+          "tests/library/test_ledger_schema.py::test_the_required_set_is_minimal_and_universal",
+          "tests/library/test_ledger_schema.py::test_every_optional_field_states_what_its_absence_costs"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-3",
+        "components": [
+          "C-1"
+        ],
+        "tests_written": [
+          "tests/library/test_ledger_schema.py::test_no_due_date_and_no_terms_is_refused",
+          "tests/library/test_ledger_schema.py::test_a_mixed_currency_book_is_refused"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-4",
+        "components": [
+          "C-1",
+          "C-2"
+        ],
+        "tests_written": [],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-5",
+        "components": [
+          "C-2"
+        ],
+        "tests_written": [
+          "tests/library/test_ledger_schema.py::test_a_payment_extract_has_its_selected_head_removed",
+          "tests/library/test_ledger_schema.py::test_an_invoice_ledger_keeps_its_first_months"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-6",
+        "components": [
+          "C-3"
+        ],
+        "tests_written": [
+          "tests/library/test_ledger_features.py::test_features_immune_to_future_changes",
+          "tests/library/test_ledger_schema.py::test_the_leakage_check_catches_a_leak"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-7",
+        "components": [
+          "C-4",
+          "C-10"
+        ],
+        "tests_written": [
+          "tests/library/test_solution.py::test_a_base_rate_shift_breaks_the_frozen_calibrator_and_the_repairs_fix_it"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-8",
+        "components": [
+          "C-4",
+          "C-10"
+        ],
+        "tests_written": [],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-9",
+        "components": [
+          "C-5"
+        ],
+        "tests_written": [
+          "tests/library/test_solution.py::test_worklist_separates_prediction_from_prior"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-10",
+        "components": [
+          "C-4",
+          "C-5"
+        ],
+        "tests_written": [
+          "tests/library/test_solution.py::test_explanations_are_sentences"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-11",
+        "components": [
+          "C-7",
+          "C-10"
+        ],
+        "tests_written": [
+          "tests/library/test_monitoring.py::test_every_measured_threshold_responds_to_a_changed_measurement"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-12",
+        "components": [
+          "C-1",
+          "C-6"
+        ],
+        "tests_written": [
+          "tests/scripts/test_design.py::test_the_cycle_opens_no_network_connection"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-13",
+        "components": [
+          "C-8"
+        ],
+        "tests_written": [
+          "tests/library/test_runs.py::test_a_record_carries_the_commit_it_ran_at"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-14",
+        "components": [
+          "C-3",
+          "C-4"
+        ],
+        "tests_written": [
+          "tests/library/test_ledger_features.py::test_builder_scales_to_the_synthetic_ledger"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-15",
+        "components": [
+          "C-8",
+          "C-9"
+        ],
+        "tests_written": [],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-16",
+        "components": [
+          "C-9"
+        ],
+        "tests_written": [
+          "tests/library/test_ledger_schema.py::test_the_four_groups_public_data_barely_carries_are_all_optional"
+        ],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-17",
+        "components": [
+          "C-5"
+        ],
+        "tests_written": [],
+        "tests_planned": []
+      },
+      {
+        "requirement": "R-18",
+        "components": [
+          "C-6"
+        ],
+        "tests_written": [
+          "tests/library/test_ledger_schema.py::test_the_entry_point_says_what_it_cannot_answer"
+        ],
+        "tests_planned": []
+      }
+    ],
+    "without_a_test": [
+      "R-4",
+      "R-8",
+      "R-15",
+      "R-17"
+    ],
+    "complete": false
+  },
+  "checks": {
+    "every_address_resolves": true,
+    "unresolved": [],
+    "every_cited_test_exists": true,
+    "tests_missing": [],
+    "every_requirement_is_served": true,
+    "unserved": [],
+    "every_component_serves_a_requirement": true,
+    "every_implementing_path_exists": true,
+    "missing_paths": [],
+    "every_decision_weighs_options": true,
+    "the_cycle_opens_no_network_connection": true
+  },
+  "runtime_s": 1.9
+}

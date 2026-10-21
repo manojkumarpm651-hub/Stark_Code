@@ -501,12 +501,20 @@ def verdict(
             else "No single group carries it on its own."
         )
     )
-    lines.append(
-        "R5: no second real invoice-level ledger is held, so nothing here generalises beyond one state government's payments. "
-        f"IBM's demonstration sample gives {d['gap']:+.3f} with a 95 % interval of [{d['gap_95ci'][0]:+.3f}, {d['gap_95ci'][1]:+.3f}], reported and not counted."
-    )
     e = e or []
     ge = [x["gap"] for x in e if x["gap"] is not None]
+    # Until 20 October this line said no second real ledger was held even after design E had
+    # run on three, so the verdict contradicted itself two lines apart. R5's rule is unchanged;
+    # what changed is that the ledgers it waited for exist.
+    lines.append(
+        "R5: "
+        + (
+            "the second real invoice-level ledgers it waited for are design E's, under R6. "
+            if ge
+            else "no second real invoice-level ledger is held, so nothing here generalises beyond one state government's payments. "
+        )
+        + f"IBM's demonstration sample gives {d['gap']:+.3f} with a 95 % interval of [{d['gap_95ci'][0]:+.3f}, {d['gap_95ci'][1]:+.3f}], reported and not counted."
+    )
     if ge:
         r6 = (
             "a transfer defect appears on a second real ledger"

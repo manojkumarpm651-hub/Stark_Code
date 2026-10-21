@@ -7,11 +7,13 @@ accounts-receivable export arrives in, so none can be handed to a reader. This m
 shape the model actually consumes, stated as a contract that a supplier can be asked to meet.
 
 The design problem is which fields are required. Of the eight field groups a partner ledger was
-specified to carry (roadmap.json, ``partner_fields``), four are missing from every public source,
-and they are the four the model would most like to have: agreed terms, contact events, credit
-control, and purchase-order and approval dates. A schema that required them would reject every
-export in existence. So the required set is the minimum that still produces an honest label, and
-everything else is optional with a declared fallback and a named cost.
+specified to carry (roadmap.json, ``partner_fields``), the four the model would most like to have
+are the four public data barely carries: contact events and credit control appear in no public
+source at all, agreed terms in one (two of Los Angeles's three payment systems, Feasibility 02),
+and purchase-order dates in part of one (a purchase-order number in Oklahoma's files). When this
+was written, on 16 October, all four were missing everywhere. A schema that required them would
+reject nearly every export in existence. So the required set is the minimum that still produces
+an honest label, and everything else is optional with a declared fallback and a named cost.
 
 One thing is deliberately not optional. Lateness has to be measured against something, and the
 two available conventions are not interchangeable: days past an agreed due date is a fact about

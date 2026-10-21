@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-20",
+  "generated": "2026-10-21",
   "phases": [
     {
       "phase": "A1",
@@ -191,8 +191,8 @@
         "the retention exposure declared by step 13"
       ],
       "remaining_work_days": 3,
-      "start": "2026-10-21",
-      "end": "2026-10-23"
+      "start": "2026-10-22",
+      "end": "2026-10-26"
     },
     {
       "phase": "B1",
@@ -249,10 +249,45 @@
       "remaining_work_days": 6,
       "start": "on the partner gate (G3)",
       "end": "+6 working days from the gate"
+    },
+    {
+      "phase": "D1",
+      "track": "D",
+      "name": "Design the solution the analysis hands over to",
+      "steps": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "entry": "Problem statement, data planning and requirement analysis closed -- by the owner on 20 October 2026, with every exit clause measured as holding.",
+      "exit": "The requirements are consolidated and traced; the operating cycle is laid out with its contracts; every decision has its evidence; the owner has chosen the delivery surface; every new part has an interface and its tests; and a review finds no requirement untraced.",
+      "why_first": "It is the next stage, and nothing in it waits on a partner. The prototype was built on 20 September, before most of the requirements existed; this is the first time the solution is designed against them rather than ahead of them.",
+      "step_titles": [
+        "Consolidate the requirements the design must meet",
+        "Lay out the solution architecture",
+        "Record each design decision with the evidence that made it",
+        "Choose how the work list reaches a collector",
+        "Specify the components the design adds",
+        "Review the design against the requirements"
+      ],
+      "work_days": 7,
+      "status": "part done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [
+        22,
+        23
+      ],
+      "closes": [],
+      "remaining_work_days": 7,
+      "start": "2026-10-22",
+      "end": "2026-10-30"
     }
   ],
   "progress": {
-    "measured": "2026-10-20",
+    "measured": "2026-10-21",
     "steps_done": [
       2,
       3,
@@ -267,13 +302,19 @@
       13,
       14,
       15,
-      16
+      16,
+      18,
+      19,
+      20,
+      21
     ],
     "steps_part_done": [],
     "steps_not_done": [
       1,
       7,
-      17
+      17,
+      22,
+      23
     ],
     "phases_done": [
       "A1",
@@ -286,14 +327,17 @@
     "phases_open": [
       "A7",
       "B1",
-      "B2"
+      "B2",
+      "D1"
     ],
     "phases_blocked": [
       "B1",
       "B2"
     ],
-    "phases_deferred": [],
-    "next_phase": "A7"
+    "phases_deferred": [
+      "A7"
+    ],
+    "next_phase": "D1"
   },
   "gates": [
     {
@@ -378,10 +422,174 @@
   "track_a_work_days": 18,
   "track_a_work_days_remaining": 3,
   "track_b_work_days": 9,
-  "track_a_finishes": "2026-10-23",
-  "steps_total": 17,
+  "track_a_finishes": "2026-10-26",
+  "track_d_work_days": 7,
+  "track_d_work_days_remaining": 7,
+  "track_d_finishes": "2026-10-30",
+  "steps_total": 23,
   "steps_in_track_a": 14,
   "steps_in_track_b": 3,
+  "steps_in_track_d": 6,
+  "lifecycle": [
+    {
+      "stage": "problem statement",
+      "answers": "what problem, for whom, whether it can be solved, and whether solving it pays",
+      "documents": [
+        "Brainstorm-01",
+        "Analysis-01",
+        "Feasibility-01",
+        "Costcase-01"
+      ],
+      "closed": "2026-10-20, by the owner",
+      "status": "closed",
+      "clauses": {
+        "the topic was chosen from evidenced alternatives": true,
+        "the feasibility verdict was re-tested as falsifiable claims, each with a verdict": true,
+        "gate G2 answered what the product is worth": true
+      },
+      "unmet": [],
+      "documents_built": [
+        "Brainstorm-01",
+        "Analysis-01",
+        "Feasibility-01",
+        "Costcase-01"
+      ]
+    },
+    {
+      "stage": "data planning",
+      "answers": "what data exists, what of it is usable, what was acquired and verified, and what only a partner can supply",
+      "documents": [
+        "Feasibility-01",
+        "Roadmap-01",
+        "OKSeries-01",
+        "Feasibility-02",
+        "Reproducibility-01"
+      ],
+      "closed": "2026-10-20, by the owner",
+      "status": "closed",
+      "clauses": {
+        "every candidate source was assessed": true,
+        "the raw data the results rest on is verified by checksum": true,
+        "a second real invoice-level ledger was found and tested": true,
+        "whether each file can be fetched again is measured": true
+      },
+      "unmet": [],
+      "documents_built": [
+        "Feasibility-01",
+        "Roadmap-01",
+        "OKSeries-01",
+        "Feasibility-02",
+        "Reproducibility-01"
+      ]
+    },
+    {
+      "stage": "requirement analysis",
+      "answers": "what the solution must satisfy, which data each requirement needs, and what holds without a partner",
+      "documents": [
+        "Roadmap-01",
+        "Audit-02",
+        "Audit-03",
+        "Trial-01",
+        "Closure-01"
+      ],
+      "closed": "2026-10-20, by the owner",
+      "status": "closed",
+      "clauses": {
+        "every field group a partner ledger must carry says where it exists": true,
+        "the input contract is fixed in code": true,
+        "every step's definition of done is measured from the repository": true,
+        "the measurement the commercial claim needs is specified": true,
+        "what holds without a partner is resolved": true
+      },
+      "unmet": [],
+      "documents_built": [
+        "Roadmap-01",
+        "Audit-02",
+        "Audit-03",
+        "Trial-01",
+        "Closure-01"
+      ]
+    },
+    {
+      "stage": "design",
+      "answers": "the solution the first three hand over to: its requirements, architecture, contracts and decisions",
+      "documents": [
+        "Design-01"
+      ],
+      "phases": [
+        "D1"
+      ],
+      "closed": "",
+      "status": "open",
+      "clauses": {},
+      "unmet": [],
+      "documents_built": [
+        "Design-01"
+      ]
+    },
+    {
+      "stage": "build",
+      "answers": "the product the design specifies, built and tested",
+      "documents": [],
+      "closed": "",
+      "status": "not started",
+      "clauses": {},
+      "unmet": [],
+      "documents_built": []
+    },
+    {
+      "stage": "validation with a partner",
+      "answers": "whether the list holds on a commercial book, and whether chasing it changes when invoices are paid",
+      "documents": [
+        "Trial-01"
+      ],
+      "phases": [
+        "B1",
+        "B2"
+      ],
+      "closed": "",
+      "status": "waits on a partner",
+      "clauses": {},
+      "unmet": [],
+      "documents_built": [
+        "Trial-01"
+      ]
+    },
+    {
+      "stage": "operation",
+      "answers": "the cycle running on a live book",
+      "documents": [
+        "Runbook-01"
+      ],
+      "closed": "",
+      "status": "not started",
+      "clauses": {},
+      "unmet": [],
+      "documents_built": [
+        "Runbook-01"
+      ]
+    }
+  ],
+  "carried_forward": [
+    {
+      "step": 1,
+      "phase": "B1",
+      "status": "not done",
+      "why": "needs a partner ledger (gate G3), so the predicate is the absence of partner data"
+    },
+    {
+      "step": 7,
+      "phase": "B2",
+      "status": "not done",
+      "why": "needs the partner to record contact events (gate G3)"
+    },
+    {
+      "step": 17,
+      "phase": "A7",
+      "status": "not done",
+      "why": "deferred by the owner on 19 October 2026: the project is to be copied to an external drive, where b2b7_retention.py --copy-to records and verifies the copy"
+    }
+  ],
   "checks_passed": [
     "every step in roadmap.json is scheduled exactly once",
     "no phase precedes a step it depends on",

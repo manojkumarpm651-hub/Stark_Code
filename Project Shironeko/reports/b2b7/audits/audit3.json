@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-20",
+  "generated": "2026-10-21",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-20",
-        "timeline_events": 39,
+        "timeline_last_day": "2026-10-21",
+        "timeline_events": 42,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -321,10 +321,82 @@
             "id": 17,
             "title": "Close or formally accept the data-retention exposure",
             "recorded_status": "not done",
-            "recorded_disposition": "active",
+            "recorded_disposition": "deferred by the owner",
             "measured_status": "not done",
             "clauses": {
               "the exposure is closed or formally accepted": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 18,
+            "title": "Consolidate the requirements the design must meet",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "every requirement cites the field, constant or test that set it, and every citation resolves": true,
+              "each is marked met, to be designed, or waiting on a partner": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 19,
+            "title": "Lay out the solution architecture",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "every component names what it takes, what it gives, and what implements it or that it is new": true,
+              "every implementing module exists": true,
+              "every requirement is served by at least one component": true,
+              "Design 01 publishes the architecture with its data flow": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 20,
+            "title": "Record each design decision with the evidence that made it",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "each decision states the options weighed, the measurement that chose and what would reverse it": true,
+              "every measurement a decision cites resolves": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 21,
+            "title": "Choose how the work list reaches a collector",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the owner's choice of delivery surface is recorded in design.json": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 22,
+            "title": "Specify the components the design adds",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 23,
+            "title": "Review the design against the requirements",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "every requirement traces to a component and to a test, written or planned": false,
+              "a review of the design against the requirements finds nothing untraced": false
             },
             "agrees": true
           }
@@ -332,7 +404,7 @@
         "disagreeing_step_ids": [],
         "steps_still_carrying_a_typed_status": 0,
         "status_source": "shironeko.progress, measured from the repository",
-        "n_steps": 17
+        "n_steps": 23
       }
     },
     {
@@ -358,7 +430,7 @@
           "why_first",
           "work_days"
         ],
-        "phases_with_a_status": 9,
+        "phases_with_a_status": 10,
         "phases_measured_done": [
           "A1",
           "A2",
@@ -370,7 +442,7 @@
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 18,
         "track_a_work_days_remaining": 3,
-        "track_a_finishes": "2026-10-23",
+        "track_a_finishes": "2026-10-26",
         "readme_states_done_for": [
           "A1",
           "A2",
@@ -387,7 +459,7 @@
       "claim": "the evidence folder proves the data phase A1 used and not the data every finding since rests on",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "evidence_generated": "2026-10-17",
+        "evidence_generated": "2026-10-21",
         "series_acquired": "2026-10-03",
         "files_verified": 35,
         "series_files_not_in_evidence": 0,
@@ -419,8 +491,10 @@
           "build_audit_03.py",
           "build_okseries_01.py"
         ],
-        "figures_total": 15,
-        "figures_no_document_shows": []
+        "figures_total": 16,
+        "figures_no_document_shows": [
+          "design1_architecture.png"
+        ]
       }
     },
     {
@@ -428,7 +502,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 27,
+        "stages": 28,
         "reports": [
           "au.json",
           "audit2.json",
@@ -436,6 +510,7 @@
           "behaviour.json",
           "closure.json",
           "cost.json",
+          "design.json",
           "drift.json",
           "feasibility2.json",
           "hardening.json",
@@ -580,16 +655,16 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 39,
-          "timeline span": 34,
-          "releases": 30,
+          "timeline events": 42,
+          "timeline span": 35,
+          "releases": 32,
           "raw files verified": 35,
           "raw bytes": 2.7,
-          "documents": 20
+          "documents": 21
         },
         "counts_the_readme_does_not_state": {},
-        "status_line": "20 October 2026",
-        "newest_report_generated": "2026-10-20"
+        "status_line": "21 October 2026",
+        "newest_report_generated": "2026-10-21"
       }
     }
   ],
@@ -598,9 +673,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "................                                                         [100%]",
-      "counts": {},
-      "seconds": 38.1
+      "summary": "248 passed in 38.62s",
+      "counts": {
+        "248": "passed"
+      },
+      "seconds": 40.3
     },
     {
       "id": "H-2",
@@ -610,7 +687,7 @@
         "All checks passed!"
       ],
       "format": [
-        "102 files already formatted"
+        "105 files already formatted"
       ]
     },
     {
@@ -625,8 +702,8 @@
       "id": "H-4",
       "states": "every figure a document or script names exists on disk",
       "verdict": "PASS",
-      "figures_on_disk": 15,
-      "referenced": 15,
+      "figures_on_disk": 16,
+      "referenced": 16,
       "named_but_missing": []
     },
     {
@@ -651,7 +728,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 190,
+      "tracked_files": 193,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -660,8 +737,8 @@
       "states": "the registers and the repository give one answer, not two",
       "verdict": "PASS",
       "disagreements": [],
-      "steps_measured": 17,
-      "phases_measured": 9
+      "steps_measured": 23,
+      "phases_measured": 10
     }
   ],
   "counts": {
@@ -676,7 +753,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-20",
+      "measured": "2026-10-21",
       "steps_done": [
         2,
         3,
@@ -691,13 +768,19 @@
         13,
         14,
         15,
-        16
+        16,
+        18,
+        19,
+        20,
+        21
       ],
       "steps_part_done": [],
       "steps_not_done": [
         1,
         7,
-        17
+        17,
+        22,
+        23
       ],
       "phases_done": [
         "A1",
@@ -710,14 +793,17 @@
       "phases_open": [
         "A7",
         "B1",
-        "B2"
+        "B2",
+        "D1"
       ],
       "phases_blocked": [
         "B1",
         "B2"
       ],
-      "phases_deferred": [],
-      "next_phase": "A7"
+      "phases_deferred": [
+        "A7"
+      ],
+      "next_phase": "D1"
     },
     "phases": {
       "A1": {
@@ -790,6 +876,18 @@
           7
         ],
         "blocked": true
+      },
+      "D1": {
+        "status": "part done",
+        "steps": [
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "blocked": false
       }
     },
     "done": [
@@ -806,7 +904,11 @@
       13,
       14,
       15,
-      16
+      16,
+      18,
+      19,
+      20,
+      21
     ],
     "remaining": [
       {
@@ -821,7 +923,7 @@
         "needs_data": "have",
         "effort": "minutes once a destination is chosen",
         "risk_if_skipped": "the evidence under the project's premise is one disk failure from being unreproducible, and the claims would have to be withdrawn rather than re-measured.",
-        "disposition": "active",
+        "disposition": "deferred by the owner",
         "blocked_because": ""
       },
       {
@@ -853,13 +955,47 @@
         "risk_if_skipped": "The project can rank invoices and still not know whether ranking them is worth anything.",
         "disposition": "active",
         "blocked_because": "needs the partner to record contact events (gate G3)"
+      },
+      {
+        "step": 22,
+        "phase": "D1",
+        "title": "Specify the components the design adds",
+        "why": "Six components need work before the cycle runs: three are new (the delivery writer, the scheduler, and the trial's assignment and contact log), one moves into the package (the guard), and two are extended (the work list gains credit-control actions, the run ledger a cycle store). Each needs an interface and the tests that will prove it before it is built.",
+        "done_when": "Each component that is new, moves or extends has an interface, the tests that will prove it, and the requirement it serves.",
+        "unmet": [
+          "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves"
+        ],
+        "needs_data": "have",
+        "effort": "two days",
+        "risk_if_skipped": "the build stage designs as it goes, which is how the guard ended up living in one script.",
+        "disposition": "active",
+        "blocked_because": ""
+      },
+      {
+        "step": 23,
+        "phase": "D1",
+        "title": "Review the design against the requirements",
+        "why": "A requirement with no component meeting it and no test proving it is the design's version of a report nothing reads. Record 01 checks that property for materials; this checks it for the design, before anything is built on it.",
+        "done_when": "Every requirement traces to a component and to a test, written or planned, and a review of the design against the requirements finds nothing untraced.",
+        "unmet": [
+          "every requirement traces to a component and to a test, written or planned",
+          "a review of the design against the requirements finds nothing untraced"
+        ],
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "a requirement is discovered unmet after the build, which is the expensive time to find it.",
+        "disposition": "active",
+        "blocked_because": ""
       }
     ],
-    "next_phase": "A7",
+    "next_phase": "D1",
     "next_phase_steps": [
-      15,
-      16,
-      17
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
     ],
     "next_gate": {
       "gate": "G2",
@@ -895,9 +1031,9 @@
         "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
       }
     ],
-    "track_a_finishes": "2026-10-23",
+    "track_a_finishes": "2026-10-26",
     "track_a_work_days_remaining": 3
   },
-  "done_when_clauses_measured": 39,
-  "runtime_s": 40.2
+  "done_when_clauses_measured": 51,
+  "runtime_s": 42.4
 }

@@ -38,6 +38,7 @@ HAVE_REPORTS = all(
         "records/record.json",
         "studies/transfer.json",
         "studies/feasibility2.json",
+        "design/design.json",
     )
 )
 
@@ -61,6 +62,7 @@ BUILDERS = [
     "build_record_01",
     "build_okseries_01",
     "build_feasibility_02",
+    "build_design_01",
     "build_summary_02",
 ]
 

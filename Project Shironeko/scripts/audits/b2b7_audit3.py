@@ -598,6 +598,11 @@ def _words(n: int) -> str:
         18: "eighteen",
         19: "nineteen",
         20: "twenty",
+        21: "twenty-one",
+        22: "twenty-two",
+        23: "twenty-three",
+        24: "twenty-four",
+        25: "twenty-five",
     }
     # Falling back to the numeral makes this check look for a phrase the README's prose style
     # never writes, so it fires on correct text. It did exactly that at sixteen documents.
@@ -611,8 +616,11 @@ def h_health() -> list[dict]:
     py = str(VENV_PY) if VENV_PY.exists() else sys.executable
     out = []
     t0 = time.time()
+    # No -q here: the workspace pyproject already adds one, and a second suppresses the summary
+    # line this check reads its counts from. With two, H-1 passed for weeks while recording no
+    # counts at all -- a check whose evidence was empty and that nothing flagged.
     proc = subprocess.run(
-        [py, "-m", "pytest", "-q", str(TESTS), str(REPO_ROOT / "Dependencies" / "tests")],
+        [py, "-m", "pytest", str(TESTS), str(REPO_ROOT / "Dependencies" / "tests")],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,

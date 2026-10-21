@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-20",
+  "generated": "2026-10-21",
   "history": [
     {
       "commit": "00d2fae",
@@ -258,6 +258,22 @@
       "files_changed": 130,
       "insertions": 0,
       "deletions": 0
+    },
+    {
+      "commit": "6707915",
+      "date": "2026-10-20",
+      "subject": "Point every reference at the new folders, and re-run everything from them",
+      "files_changed": 126,
+      "insertions": 2469,
+      "deletions": 2069
+    },
+    {
+      "commit": "010ac06",
+      "date": "2026-10-20",
+      "subject": "Record 01 re-measured against the reorganised tree: 10 of 10",
+      "files_changed": 4,
+      "insertions": 224,
+      "deletions": 189
     }
   ],
   "corrections": [
@@ -338,6 +354,7 @@
       "b2b7_closure.py",
       "b2b7_cost.py",
       "b2b7_data_manifest.py",
+      "b2b7_design.py",
       "b2b7_drift.py",
       "b2b7_evaluate_ledger.py",
       "b2b7_evidence.py",
@@ -373,6 +390,7 @@
       "build_brainstorm_01.py",
       "build_closure_01.py",
       "build_costcase_01.py",
+      "build_design_01.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
       "build_okseries_01.py",
@@ -395,6 +413,7 @@
       "Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
       "Closure-01-If-the-Partner-Gate-Closes.docx",
       "Costcase-01-What-the-Work-List-Is-Worth.docx",
+      "Design-01-Solution-Requirements-Architecture-and-Decisions.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
       "OKSeries-01-Five-Years-of-Payment-Lateness.docx",
@@ -418,21 +437,22 @@
       "test_monitoring.py": 13,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
-      "test_progress.py": 7,
+      "test_progress.py": 10,
       "test_runs.py": 10,
       "test_solution.py": 14,
       "test_tuning.py": 9,
       "test_audit2.py": 7,
       "test_closure.py": 15,
+      "test_design.py": 12,
       "test_docs_build.py": 1,
       "test_feasibility2.py": 10,
       "test_retention.py": 4,
       "test_trial.py": 12,
       "test_environment.py": 11
     },
-    "test_functions": 189,
-    "tests_collected": 232,
-    "figures": 15
+    "test_functions": 204,
+    "tests_collected": 248,
+    "figures": 16
   },
   "state": {
     "datasets": {
@@ -1012,7 +1032,7 @@
       "needs_data": "have",
       "effort": "minutes once a destination is chosen",
       "risk_if_skipped": "the evidence under the project's premise is one disk failure from being unreproducible, and the claims would have to be withdrawn rather than re-measured.",
-      "disposition": "active",
+      "disposition": "deferred by the owner",
       "status": "not done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
@@ -1022,6 +1042,148 @@
         "the exposure is closed or formally accepted"
       ],
       "phase": "A7",
+      "blocked_because": ""
+    },
+    {
+      "id": 18,
+      "title": "Consolidate the requirements the design must meet",
+      "why": "The analysis stages left their requirements in six places: the roadmap's definitions of done, three audits, the cost case, the trial protocol, and the docstrings of code that already meets some of them. A design checked against requirements nobody has listed is checked against nothing.",
+      "closes": [],
+      "unblocks": [
+        19,
+        20
+      ],
+      "done_when": "A requirement register in which every requirement cites the register field, constant or test that set it, every citation resolves, and each is marked met by code a test proves, to be designed, or waiting on a partner.",
+      "needs_data": "have",
+      "effort": "hours",
+      "risk_if_skipped": "the design is judged against what its author remembers rather than against what the analysis found.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every requirement cites the field, constant or test that set it, and every citation resolves": true,
+        "each is marked met, to be designed, or waiting on a partner": true
+      },
+      "unmet": [],
+      "phase": "D1",
+      "blocked_because": ""
+    },
+    {
+      "id": 19,
+      "title": "Lay out the solution architecture",
+      "why": "Most of the cycle already exists as tested modules, written as research code. What a product adds -- running every cycle on a live book, remembering what it said, and learning whether acting on it worked -- has no home until the parts, and the data that passes between them, are named.",
+      "closes": [],
+      "unblocks": [
+        22
+      ],
+      "done_when": "Every component of the operating cycle names what it takes, what it gives, and the module that implements it or that it is new; every named module exists; every requirement is served by at least one component; and Design 01 publishes the architecture with its data flow.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "the build stage starts from a list of modules rather than a system, and the new parts are discovered by needing them.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every component names what it takes, what it gives, and what implements it or that it is new": true,
+        "every implementing module exists": true,
+        "every requirement is served by at least one component": true,
+        "Design 01 publishes the architecture with its data flow": true
+      },
+      "unmet": [],
+      "phase": "D1",
+      "blocked_because": ""
+    },
+    {
+      "id": 20,
+      "title": "Record each design decision with the evidence that made it",
+      "why": "Twelve choices shape the design, and one of them reverses a research default: the product ranks on probability where every published figure ranked on value. A choice whose reason is not written down is re-made by whoever touches it next, usually without the evidence.",
+      "closes": [],
+      "unblocks": [
+        22
+      ],
+      "done_when": "Each decision states the options weighed, the measurement that chose between them and what would reverse it, and every measurement it cites resolves.",
+      "needs_data": "have",
+      "effort": "hours",
+      "risk_if_skipped": "the design's choices look like taste, and the next reader reverses the ones the evidence settled.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "each decision states the options weighed, the measurement that chose and what would reverse it": true,
+        "every measurement a decision cites resolves": true
+      },
+      "unmet": [],
+      "phase": "D1",
+      "blocked_because": ""
+    },
+    {
+      "id": 21,
+      "title": "Choose how the work list reaches a collector",
+      "why": "Design 01 recommends a local batch tool: no data-sharing agreement, no server, and it extends the evaluator that already exists. A hosted service would put the list where collectors already work, but it needs exactly the agreement no supplier has signed. That is a product decision, and it is the owner's.",
+      "closes": [],
+      "unblocks": [
+        22
+      ],
+      "done_when": "The owner's choice of delivery surface is recorded in design.json.",
+      "needs_data": "none -- the owner's decision",
+      "effort": "minutes once decided",
+      "risk_if_skipped": "the delivery component is specified against an assumption, and respecified if the assumption is wrong.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the owner's choice of delivery surface is recorded in design.json": true
+      },
+      "unmet": [],
+      "phase": "D1",
+      "blocked_because": ""
+    },
+    {
+      "id": 22,
+      "title": "Specify the components the design adds",
+      "why": "Six components need work before the cycle runs: three are new (the delivery writer, the scheduler, and the trial's assignment and contact log), one moves into the package (the guard), and two are extended (the work list gains credit-control actions, the run ledger a cycle store). Each needs an interface and the tests that will prove it before it is built.",
+      "closes": [],
+      "unblocks": [
+        23
+      ],
+      "done_when": "Each component that is new, moves or extends has an interface, the tests that will prove it, and the requirement it serves.",
+      "needs_data": "have",
+      "effort": "two days",
+      "risk_if_skipped": "the build stage designs as it goes, which is how the guard ended up living in one script.",
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves": false
+      },
+      "unmet": [
+        "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves"
+      ],
+      "phase": "D1",
+      "blocked_because": ""
+    },
+    {
+      "id": 23,
+      "title": "Review the design against the requirements",
+      "why": "A requirement with no component meeting it and no test proving it is the design's version of a report nothing reads. Record 01 checks that property for materials; this checks it for the design, before anything is built on it.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every requirement traces to a component and to a test, written or planned, and a review of the design against the requirements finds nothing untraced.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a requirement is discovered unmet after the build, which is the expensive time to find it.",
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every requirement traces to a component and to a test, written or planned": false,
+        "a review of the design against the requirements finds nothing untraced": false
+      },
+      "unmet": [
+        "every requirement traces to a component and to a test, written or planned",
+        "a review of the design against the requirements finds nothing untraced"
+      ],
+      "phase": "D1",
       "blocked_because": ""
     }
   ],
