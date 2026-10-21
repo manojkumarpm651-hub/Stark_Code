@@ -379,6 +379,14 @@ EVENTS = [
         "outcome": "Every one of the eighteen requirements now traces to a component and a test, written or planned, which is what step 23 reviews. Specifying found what laying out had not: the credit-control fields R-17 needs enter through ingest, so ingest extends rather than exists -- and they must never reach the model, because an export carries today's hold status on invoices raised long before the hold, and holds are placed because invoices went late. That is decision D-13: the fields set the list's action column only, and a planned test asserts the feature build never sees them.",
         "evidence": "Design 02; design.json components",
     },
+    {
+        "date": "2026-10-21",
+        "kind": "build",
+        "title": "The design reviewed against its requirements, and nothing untraced",
+        "what": "Step 23, the last of the design stage. A complete traceability matrix can still hide a requirement served only by parts nobody will touch, a requirement called met with no test behind it, or a decision that constrains nothing the build will change. So the review asks those questions in code, the way Record 01 audits the materials: seven checks, from every requirement tracing to a component and a test, to every decision naming the components it constrains, to every planned test having a name of its own.",
+        "outcome": "All seven pass and nothing is untraced, so the design stage is done; closing it and opening the build stage is the owner's call. The review also wrote down what the build must not forget: two written tests move with the guard into a file of their own, and R-5's citations move with them; and the work list's new credit_action column changes the output contract the design is checked against.",
+        "evidence": "Design 02, the review; design.json review",
+    },
 ]
 
 

@@ -282,6 +282,22 @@
       "files_changed": 71,
       "insertions": 5085,
       "deletions": 275
+    },
+    {
+      "commit": "fde77aa",
+      "date": "2026-10-21",
+      "subject": "Step 22: the parts the design adds, specified before any is built (Design 02)",
+      "files_changed": 39,
+      "insertions": 1785,
+      "deletions": 293
+    },
+    {
+      "commit": "474c1a4",
+      "date": "2026-10-21",
+      "subject": "Record 01 re-measured after the design stage's commits: 10 of 10",
+      "files_changed": 4,
+      "insertions": 81,
+      "deletions": 64
     }
   ],
   "corrections": [
@@ -423,6 +439,7 @@
       "Closure-01-If-the-Partner-Gate-Closes.docx",
       "Costcase-01-What-the-Work-List-Is-Worth.docx",
       "Design-01-Solution-Requirements-Architecture-and-Decisions.docx",
+      "Design-02-The-Parts-the-Design-Adds-Specified.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
       "OKSeries-01-Five-Years-of-Payment-Lateness.docx",
@@ -452,15 +469,15 @@
       "test_tuning.py": 9,
       "test_audit2.py": 7,
       "test_closure.py": 15,
-      "test_design.py": 14,
+      "test_design.py": 16,
       "test_docs_build.py": 1,
       "test_feasibility2.py": 10,
       "test_retention.py": 4,
       "test_trial.py": 12,
       "test_environment.py": 11
     },
-    "test_functions": 206,
-    "tests_collected": 251,
+    "test_functions": 208,
+    "tests_collected": 253,
     "figures": 16
   },
   "state": {
@@ -1180,15 +1197,13 @@
       "effort": "a day",
       "risk_if_skipped": "a requirement is discovered unmet after the build, which is the expensive time to find it.",
       "disposition": "active",
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
         "every requirement traces to a component and to a test, written or planned": true,
-        "a review of the design against the requirements finds nothing untraced": false
+        "a review of the design against the requirements finds nothing untraced": true
       },
-      "unmet": [
-        "a review of the design against the requirements finds nothing untraced"
-      ],
+      "unmet": [],
       "phase": "D1",
       "blocked_because": ""
     }

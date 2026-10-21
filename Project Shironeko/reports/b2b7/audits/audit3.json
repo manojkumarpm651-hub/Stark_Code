@@ -107,7 +107,7 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "timeline_last_day": "2026-10-21",
-        "timeline_events": 43,
+        "timeline_events": 44,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -391,12 +391,12 @@
           {
             "id": 23,
             "title": "Review the design against the requirements",
-            "recorded_status": "part done",
+            "recorded_status": "done",
             "recorded_disposition": "active",
-            "measured_status": "part done",
+            "measured_status": "done",
             "clauses": {
               "every requirement traces to a component and to a test, written or planned": true,
-              "a review of the design against the requirements finds nothing untraced": false
+              "a review of the design against the requirements finds nothing untraced": true
             },
             "agrees": true
           }
@@ -437,7 +437,8 @@
           "A3",
           "A4",
           "A5",
-          "A6"
+          "A6",
+          "D1"
         ],
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 18,
@@ -655,9 +656,9 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 43,
+          "timeline events": 44,
           "timeline span": 35,
-          "releases": 33,
+          "releases": 35,
           "raw files verified": 35,
           "raw bytes": 2.7,
           "documents": 22
@@ -673,11 +674,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "251 passed in 38.94s",
+      "summary": "253 passed in 83.00s (0:01:22)",
       "counts": {
-        "251": "passed"
+        "253": "passed"
       },
-      "seconds": 40.8
+      "seconds": 85.4
     },
     {
       "id": "H-2",
@@ -728,7 +729,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 199,
+      "tracked_files": 201,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -773,11 +774,10 @@
         19,
         20,
         21,
-        22
-      ],
-      "steps_part_done": [
+        22,
         23
       ],
+      "steps_part_done": [],
       "steps_not_done": [
         1,
         7,
@@ -789,13 +789,13 @@
         "A3",
         "A4",
         "A5",
-        "A6"
+        "A6",
+        "D1"
       ],
       "phases_open": [
         "A7",
         "B1",
-        "B2",
-        "D1"
+        "B2"
       ],
       "phases_blocked": [
         "B1",
@@ -804,7 +804,7 @@
       "phases_deferred": [
         "A7"
       ],
-      "next_phase": "D1"
+      "next_phase": "A7"
     },
     "phases": {
       "A1": {
@@ -879,7 +879,7 @@
         "blocked": true
       },
       "D1": {
-        "status": "part done",
+        "status": "done",
         "steps": [
           18,
           19,
@@ -910,7 +910,8 @@
       19,
       20,
       21,
-      22
+      22,
+      23
     ],
     "remaining": [
       {
@@ -957,31 +958,13 @@
         "risk_if_skipped": "The project can rank invoices and still not know whether ranking them is worth anything.",
         "disposition": "active",
         "blocked_because": "needs the partner to record contact events (gate G3)"
-      },
-      {
-        "step": 23,
-        "phase": "D1",
-        "title": "Review the design against the requirements",
-        "why": "A requirement with no component meeting it and no test proving it is the design's version of a report nothing reads. Record 01 checks that property for materials; this checks it for the design, before anything is built on it.",
-        "done_when": "Every requirement traces to a component and to a test, written or planned, and a review of the design against the requirements finds nothing untraced.",
-        "unmet": [
-          "a review of the design against the requirements finds nothing untraced"
-        ],
-        "needs_data": "have",
-        "effort": "a day",
-        "risk_if_skipped": "a requirement is discovered unmet after the build, which is the expensive time to find it.",
-        "disposition": "active",
-        "blocked_because": ""
       }
     ],
-    "next_phase": "D1",
+    "next_phase": "A7",
     "next_phase_steps": [
-      18,
-      19,
-      20,
-      21,
-      22,
-      23
+      15,
+      16,
+      17
     ],
     "next_gate": {
       "gate": "G2",
@@ -1021,5 +1004,5 @@
     "track_a_work_days_remaining": 3
   },
   "done_when_clauses_measured": 51,
-  "runtime_s": 43.1
+  "runtime_s": 88.5
 }

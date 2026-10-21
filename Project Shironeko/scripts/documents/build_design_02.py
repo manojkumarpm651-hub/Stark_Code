@@ -77,6 +77,16 @@ def build() -> None:
                 ),
             ),
             (
+                "The review (step 23)",
+                (
+                    f"{sum(c['verdict'] == 'PASS' for c in D['review']['checks'])} of "
+                    f"{len(D['review']['checks'])} checks pass, nothing untraced. "
+                    f"{len(D['review']['notes'])} notes for the build stage."
+                )
+                if D.get("review")
+                else "Not run yet.",
+            ),
+            (
                 "What specifying changed",
                 "Ingest extends rather than exists: the credit-control fields R-17 needs have to enter "
                 "through it. And a thirteenth decision: those fields set the work list's action column "
@@ -204,6 +214,48 @@ def build() -> None:
                 ],
                 font_pt=8.5,
             )
+
+    # ---------------------------------------------------------------- step 23: the review
+    rv = D.get("review")
+    if rv:
+        doc.h1(f"{n + (2 if added else 1)}. The review: the design against its requirements")
+        doc.p(
+            "Step 23. Traceability says every requirement has a component and a test; a complete "
+            "matrix can still hide a requirement served only by parts nobody will touch, a "
+            "requirement called met with no test behind it, or a decision that constrains nothing "
+            "the build will change. The review asks those questions in code, the way Record 01 "
+            f"audits the materials. It ran on {_when(rv['ran'])}: "
+            + (
+                "nothing is untraced and no check found anything."
+                if not rv["untraced"] and not rv["findings"]
+                else f"{rv['findings']} finding(s); untraced: {', '.join(rv['untraced']) or 'none'}."
+            )
+        )
+        doc.table(
+            ["Check", "What it asks", "Verdict", "Offenders"],
+            [
+                [c["id"], c["what"], c["verdict"], ", ".join(c["offenders"]) or "--"]
+                for c in rv["checks"]
+            ],
+            [1.4, 9.6, 2.0, 4.0],
+            font_pt=8,
+        )
+        doc.h3("Which decisions each component must honour")
+        doc.table(
+            ["Component", "Decisions"],
+            [
+                [
+                    f"{cid} {next(c['name'] for c in D['components'] if c['id'] == cid)}",
+                    ", ".join(ds) or "--",
+                ]
+                for cid, ds in rv["decisions_by_component"].items()
+            ],
+            [5.0, 12.0],
+            font_pt=8,
+        )
+        if rv["notes"]:
+            doc.h3("For the build stage")
+            doc.bullets(rv["notes"])
 
     doc.p(
         f"Generated from reports/b2b7/design/design.json on {D['generated']}.",

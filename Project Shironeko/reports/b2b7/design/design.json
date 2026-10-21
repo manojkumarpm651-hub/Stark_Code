@@ -1567,7 +1567,10 @@
       "decided": "The local batch tool: recommended here, and chosen by the owner on 21 October 2026. The binding constraint on this project has never been engineering; it is that no supplier has shared a ledger. A product that needs a ledger shared with it inherits that gate, and one that runs where the ledger already is does not.",
       "reverse_if": "a partner wants the list inside their own system, or more than one team runs it",
       "owner": true,
-      "step": 21
+      "step": 21,
+      "governs": [
+        "C-6"
+      ]
     },
     {
       "id": "D-2",
@@ -1600,7 +1603,10 @@
       ],
       "decided": "Probability, for the product. The research default stays on expected late value, so nothing already in print is re-scoped; the product sets the objective explicitly, and the run report says which it used.",
       "reverse_if": "the buyer's collections team is paid for cash released rather than for accounts worked",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-5"
+      ]
     },
     {
       "id": "D-3",
@@ -1633,7 +1639,11 @@
       ],
       "decided": "Refit on a matured cohort, quarterly and on alarm; correct the prior when no cohort has matured yet.",
       "reverse_if": "nothing measured so far: a stale calibrator loses to sorting by size in every year pair",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-4",
+        "C-10"
+      ]
     },
     {
       "id": "D-4",
@@ -1662,7 +1672,10 @@
       ],
       "decided": "At a year, or on the surviving alarm.",
       "reverse_if": "a partner book whose ranking decays faster than Oklahoma's",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-10"
+      ]
     },
     {
       "id": "D-5",
@@ -1691,7 +1704,10 @@
       ],
       "decided": "The published set, behind the guard that removes a payment-selected head. The evaluator keeps reporting the subset beside it as a symptom check, not as an alternative.",
       "reverse_if": "a clean ledger on which the subset beats the published set",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-3"
+      ]
     },
     {
       "id": "D-6",
@@ -1729,7 +1745,10 @@
       ],
       "decided": "One fixed definition. The search stays available behind the pipeline's --search flag.",
       "reverse_if": "a search whose gain repeats across seeds and tuning years",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-4"
+      ]
     },
     {
       "id": "D-7",
@@ -1762,7 +1781,10 @@
       ],
       "decided": "The credit-control rule, with the basis column on every row.",
       "reverse_if": "an external prior for new payers -- a credit score or a bureau feed -- that closes the gap",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-5"
+      ]
     },
     {
       "id": "D-8",
@@ -1787,7 +1809,10 @@
       ],
       "decided": "The package. The guard's absence cost a published finding; a guard that one entry point remembers to call is a guard the next entry point forgets.",
       "reverse_if": "nothing: the cost of the move is a day, and the cost of its absence is already measured",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-2"
+      ]
     },
     {
       "id": "D-9",
@@ -1820,7 +1845,11 @@
       ],
       "decided": "The agreed due date first, bounded to terms a contract could carry.",
       "reverse_if": "nothing: the convention is kept only as a declared, reported fallback",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-1",
+        "C-2"
+      ]
     },
     {
       "id": "D-10",
@@ -1849,7 +1878,10 @@
       ],
       "decided": "The run ledger and a cycle store.",
       "reverse_if": "more than one model in production, or more than one person running the cycle",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-8"
+      ]
     },
     {
       "id": "D-11",
@@ -1878,7 +1910,10 @@
       ],
       "decided": "Invoices, stratified by payer, as Trial 01 fixed.",
       "reverse_if": "a spill-over estimate from the trial itself large enough to bias the contrast",
-      "owner": false
+      "owner": false,
+      "governs": [
+        "C-9"
+      ]
     },
     {
       "id": "D-12",
@@ -1907,7 +1942,8 @@
       ],
       "decided": "Manifests and the second copy the owner has chosen to make on an external drive (step 17).",
       "reverse_if": "a second machine, a collaborator, or anything that makes losing this disk plausible",
-      "owner": false
+      "owner": false,
+      "governs": []
     },
     {
       "id": "D-13",
@@ -1961,7 +1997,11 @@
       "decided": "Actions only. The fields arrive through ingest, set the work list's credit_action, and never reach the feature build -- a test asserts it.",
       "reverse_if": "a ledger that dates each hold and limit change, so a known-at-time credit feature can be built",
       "owner": false,
-      "added_by": "step 22"
+      "added_by": "step 22",
+      "governs": [
+        "C-1",
+        "C-5"
+      ]
     }
   ],
   "owner_decisions": [
@@ -2276,6 +2316,103 @@
     "without_a_test": [],
     "complete": true
   },
+  "review": {
+    "ran": "2026-10-21",
+    "checks": [
+      {
+        "id": "RV-1",
+        "what": "every requirement traces to a component and to a test, written or planned",
+        "verdict": "PASS",
+        "offenders": [],
+        "note": ""
+      },
+      {
+        "id": "RV-2",
+        "what": "every requirement the design must meet is served by a component that changes",
+        "verdict": "PASS",
+        "offenders": [],
+        "note": "a requirement served only by components nobody will touch is a requirement nothing will meet"
+      },
+      {
+        "id": "RV-3",
+        "what": "every requirement called met has a written test that exists today",
+        "verdict": "PASS",
+        "offenders": [],
+        "note": "met without a test is an assertion"
+      },
+      {
+        "id": "RV-4",
+        "what": "every decision constrains a component the design names, or says it concerns the project",
+        "verdict": "PASS",
+        "offenders": [],
+        "note": "a decision that constrains nothing the build touches will not be built"
+      },
+      {
+        "id": "RV-5",
+        "what": "every planned test has a name of its own",
+        "verdict": "PASS",
+        "offenders": [],
+        "note": "two checks under one name would be merged by whoever writes the second"
+      },
+      {
+        "id": "RV-6",
+        "what": "no planned test collides with a written test in the file it is planned for",
+        "verdict": "PASS",
+        "offenders": [],
+        "note": ""
+      },
+      {
+        "id": "RV-7",
+        "what": "every flow joins components the design names",
+        "verdict": "PASS",
+        "offenders": [],
+        "note": ""
+      }
+    ],
+    "untraced": [],
+    "findings": 0,
+    "notes": [
+      "test_a_payment_extract_has_its_selected_head_removed moves from tests/library/test_ledger_schema.py to tests/library/test_guards.py when C-2 is built; R-5's citation moves with it.",
+      "test_an_invoice_ledger_keeps_its_first_months moves from tests/library/test_ledger_schema.py to tests/library/test_guards.py when C-2 is built; R-5's citation moves with it.",
+      "The work list gains a credit_action column when C-5 is built; the output contract in design.json follows the code, so test_the_output_contract_is_the_work_lists will pass only once the design is regenerated with it."
+    ],
+    "decisions_by_component": {
+      "C-1": [
+        "D-13",
+        "D-9"
+      ],
+      "C-2": [
+        "D-8",
+        "D-9"
+      ],
+      "C-3": [
+        "D-5"
+      ],
+      "C-4": [
+        "D-3",
+        "D-6"
+      ],
+      "C-5": [
+        "D-13",
+        "D-2",
+        "D-7"
+      ],
+      "C-6": [
+        "D-1"
+      ],
+      "C-7": [],
+      "C-8": [
+        "D-10"
+      ],
+      "C-9": [
+        "D-11"
+      ],
+      "C-10": [
+        "D-3",
+        "D-4"
+      ]
+    }
+  },
   "checks": {
     "every_changed_component_is_specified": true,
     "every_planned_test_proves_a_requirement_its_component_serves": true,
@@ -2291,5 +2428,5 @@
     "every_decision_weighs_options": true,
     "the_cycle_opens_no_network_connection": true
   },
-  "runtime_s": 2.0
+  "runtime_s": 3.5
 }

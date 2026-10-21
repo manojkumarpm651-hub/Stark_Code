@@ -1341,6 +1341,26 @@ D13 = {
 # The decision specifying added, kept with the rest so every document renders it.
 DECISIONS.append({**D13, "added_by": "step 22"})
 
+# Which components each decision constrains: what the build has to honour, and where. D-12 is about
+# the project's own evidence rather than the product a team runs, so it constrains no component and
+# says so instead of being left blank.
+GOVERNS = {
+    "D-1": ["C-6"],
+    "D-2": ["C-5"],
+    "D-3": ["C-4", "C-10"],
+    "D-4": ["C-10"],
+    "D-5": ["C-3"],
+    "D-6": ["C-4"],
+    "D-7": ["C-5"],
+    "D-8": ["C-2"],
+    "D-9": ["C-1", "C-2"],
+    "D-10": ["C-8"],
+    "D-11": ["C-9"],
+    "D-12": [],
+    "D-13": ["C-1", "C-5"],
+}
+PROJECT_SCOPED = {"D-12": "the project's own raw data, not the product a team runs"}
+
 # The owner's answer to D-1, recorded as given. A decision is typed rather than measured --
 # nothing in the repository can observe it -- so it carries who made it, when, and in what words.
 OWNER_CHOICE = {
@@ -1687,13 +1707,147 @@ def traceability(reqs: list[dict], components: list[dict]) -> dict:
     return {"rows": rows, "without_a_test": open_rows, "complete": not open_rows}
 
 
+def _written_tests() -> dict[str, str]:
+    """Every test function in the suite, by name, with the file it is in."""
+    out: dict[str, str] = {}
+    for f in sorted((PROJECT_ROOT / "tests").rglob("test_*.py")):
+        rel = str(f.relative_to(PROJECT_ROOT)).replace("\\", "/")
+        for n in ast.parse(f.read_text(encoding="utf-8")).body:
+            if isinstance(n, ast.FunctionDef) and n.name.startswith("test_"):
+                out[n.name] = rel
+    return out
+
+
+def review(reqs: list[dict], components: list[dict], decisions: list[dict], trace: dict) -> dict:
+    """Step 23: the design checked against its requirements, the way Record 01 checks the materials.
+
+    Traceability says every requirement has a component and a test. The review asks the harder
+    questions that a complete matrix can still hide: whether what the design must meet is served
+    by something that actually changes, whether what is called met has a test that exists today,
+    whether every decision constrains something the build will touch, and whether the planned
+    tests can be written without colliding with the ones already there.
+    """
+    comp = {c["id"]: c for c in components}
+    changed = {c["id"] for c in components if c["state"] != "exists"}
+    rows = {x["requirement"]: x for x in trace["rows"]}
+    written = _written_tests()
+    planned = [(c["id"], t) for c in components for t in c.get("tests", [])]
+    names = [t["name"] for _, t in planned]
+    checks: list[dict] = []
+
+    def add(rid: str, what: str, offenders: list[str], note: str = "") -> None:
+        checks.append(
+            {
+                "id": rid,
+                "what": what,
+                "verdict": "PASS" if not offenders else "FINDING",
+                "offenders": offenders,
+                "note": note,
+            }
+        )
+
+    untraced = [
+        r["id"]
+        for r in reqs
+        if not rows[r["id"]]["components"]
+        or not (rows[r["id"]]["tests_written"] or rows[r["id"]]["tests_planned"])
+    ]
+    add(
+        "RV-1",
+        "every requirement traces to a component and to a test, written or planned",
+        untraced,
+    )
+    add(
+        "RV-2",
+        "every requirement the design must meet is served by a component that changes",
+        [r["id"] for r in reqs if r["status"] == "to design" and not set(r["served_by"]) & changed],
+        "a requirement served only by components nobody will touch is a requirement nothing will meet",
+    )
+    add(
+        "RV-3",
+        "every requirement called met has a written test that exists today",
+        [r["id"] for r in reqs if r["status"] == "met" and not rows[r["id"]]["tests_written"]],
+        "met without a test is an assertion",
+    )
+    add(
+        "RV-4",
+        "every decision constrains a component the design names, or says it concerns the project",
+        [
+            d["id"]
+            for d in decisions
+            if not d["governs"]
+            and d["id"] not in PROJECT_SCOPED
+            or any(c not in comp for c in d["governs"])
+        ],
+        "a decision that constrains nothing the build touches will not be built",
+    )
+    add(
+        "RV-5",
+        "every planned test has a name of its own",
+        sorted({n for n in names if names.count(n) > 1}),
+        "two checks under one name would be merged by whoever writes the second",
+    )
+    add(
+        "RV-6",
+        "no planned test collides with a written test in the file it is planned for",
+        [t["name"] for _, t in planned if written.get(t["name"]) == t["file"]],
+    )
+    add(
+        "RV-7",
+        "every flow joins components the design names",
+        [f"{a} -> {b}" for a, b, _ in FLOWS if not ({a, b} - {"export", "team"}) <= set(comp)],
+    )
+    moving = sorted(
+        {
+            (t["name"], written[t["name"]], t["file"])
+            for _, t in planned
+            if t["name"] in written and written[t["name"]] != t["file"]
+        }
+    )
+    cited = {
+        p["address"].split("::")[-1]: r["id"]
+        for r in reqs
+        for p in r["proven_by"]
+        if "::" in p["address"]
+    }
+    notes = [
+        f"{n} moves from {src} to {dst} when C-2 is built; {cited[n]}'s citation moves with it."
+        if n in cited
+        else f"{n} moves from {src} to {dst} when C-2 is built."
+        for n, src, dst in moving
+    ]
+    added = [
+        x["signature"].split("->")[0].strip()
+        for x in comp["C-5"].get("interface", [])
+        if "column" in x["does"] and "gains" in x["does"]
+    ]
+    if added:
+        notes.append(
+            "The work list gains a credit_action column when C-5 is built; the output contract in "
+            "design.json follows the code, so test_the_output_contract_is_the_work_lists will pass "
+            "only once the design is regenerated with it."
+        )
+    return {
+        "ran": str(date.today()),
+        "checks": checks,
+        "untraced": untraced,
+        "findings": sum(c["verdict"] == "FINDING" for c in checks),
+        "notes": notes,
+        "decisions_by_component": {
+            c: sorted(d["id"] for d in decisions if c in d["governs"]) for c in comp
+        },
+    }
+
+
 def main() -> None:
     t0 = time.time()
     reqs = [
         {**r, "evidence": resolve(r["evidence"]), "proven_by": resolve(r["proven_by"])}
         for r in REQUIREMENTS
     ]
-    decisions = [{**d, "evidence": resolve(d["evidence"])} for d in DECISIONS]
+    decisions = [
+        {**d, "evidence": resolve(d["evidence"]), "governs": GOVERNS[d["id"]]} for d in DECISIONS
+    ]
     cycle = [{**c, "evidence": resolve(c["evidence"])} for c in CYCLE]
     open_items = [{**o, "evidence": resolve(o["evidence"])} for o in OPEN]
     base = baseline()
@@ -1790,7 +1944,8 @@ def main() -> None:
             "step": 21,
         },
         "open": open_items,
-        "traceability": traceability(reqs, components),
+        "traceability": (trace := traceability(reqs, components)),
+        "review": review(reqs, components, decisions, trace),
         "checks": checks,
         "runtime_s": round(time.time() - t0, 1),
     }

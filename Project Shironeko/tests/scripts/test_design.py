@@ -149,6 +149,23 @@ def test_every_planned_test_proves_a_requirement_its_component_serves(d):
             )
 
 
+def test_the_review_says_what_its_checks_say(d):
+    """Step 23. A review whose summary and checks could disagree would be the typed status again."""
+    rv = d["review"]
+    assert rv["findings"] == sum(c["verdict"] == "FINDING" for c in rv["checks"])
+    for c in rv["checks"]:
+        assert (c["verdict"] == "PASS") == (not c["offenders"]), c["id"]
+    rv1 = next(c for c in rv["checks"] if c["id"] == "RV-1")
+    assert rv1["offenders"] == rv["untraced"] == d["traceability"]["without_a_test"]
+
+
+def test_every_decision_constrains_a_component_or_says_it_concerns_the_project(mod, d):
+    ids = {c["id"] for c in d["components"]}
+    for x in d["decisions"]:
+        assert set(x["governs"]) <= ids, x["id"]
+        assert x["governs"] or x["id"] in mod.PROJECT_SCOPED, f"{x['id']} constrains nothing"
+
+
 def test_every_check_the_design_ran_passed_and_its_figure_exists(d):
     failed = [k for k, v in d["checks"].items() if isinstance(v, bool) and not v]
     assert not failed, failed

@@ -103,6 +103,7 @@ def build() -> None:
     rc, ac = REC.get("counts", {}), A3.get("counts", {})
     closed = [s for s in LIFE if s["status"].startswith("closed")]
     opened = [s for s in LIFE if s["status"] == "open"]
+    finished = [s for s in LIFE if s["status"] == "done"]
     reports = _reports()
 
     doc.p("PROJECT SHIRONEKO", bold=True, size=11, color=GREY, after=2)
@@ -127,6 +128,11 @@ def build() -> None:
                     else "Nothing is closed yet"
                 )
                 + (f"; the {opened[0]['stage']} stage is open" if opened else "")
+                + (
+                    f"; the {finished[0]['stage']} stage is done, and closing it is the owner's call"
+                    if finished
+                    else ""
+                )
                 + ". What is left waits on work that can start now, on the owner's second copy of two "
                 "data files, or on a partner willing to share an accounts-receivable ledger.",
             ),
@@ -323,7 +329,8 @@ def build() -> None:
                 "the design stage. Design 01 consolidates the requirements, lays out the operating "
                 "cycle and records its decisions (steps 18 to 20), and the owner chose how the list "
                 "reaches a collector -- the local batch tool (step 21). Design 02 specifies the parts the "
-                "design adds (step 22); step 23 reviews the design against the requirements. Alongside it: record the external-drive copy "
+                "design adds (step 22), and its review found nothing untraced (step 23), so the design stage "
+                "is done. Next is the owner's call: close it and open the build. Alongside it: record the external-drive copy "
                 "with b2b7_retention.py --copy-to, which closes step 17, and set a horizon on gate G3.",
             ),
             (
