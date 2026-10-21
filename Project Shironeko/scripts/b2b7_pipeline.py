@@ -118,6 +118,7 @@ DOC_STAGES = [
     BUILDERS / "build_okseries_01.py",
     BUILDERS / "build_feasibility_02.py",
     BUILDERS / "build_design_01.py",
+    BUILDERS / "build_design_02.py",
     BUILDERS / "build_summary_02.py",
 ]
 

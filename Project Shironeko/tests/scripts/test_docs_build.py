@@ -63,6 +63,7 @@ BUILDERS = [
     "build_okseries_01",
     "build_feasibility_02",
     "build_design_01",
+    "build_design_02",
     "build_summary_02",
 ]
 

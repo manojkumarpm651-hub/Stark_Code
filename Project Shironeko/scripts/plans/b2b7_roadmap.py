@@ -380,7 +380,7 @@ STEPS = [
     {
         "id": 22,
         "title": "Specify the components the design adds",
-        "why": "Six components need work before the cycle runs: three are new (the delivery writer, the scheduler, and the trial's assignment and contact log), one moves into the package (the guard), and two are extended (the work list gains credit-control actions, the run ledger a cycle store). Each needs an interface and the tests that will prove it before it is built.",
+        "why": "Every component that is new, moves into the package or extends existing code needs an interface and the tests that will prove it before it is built: the delivery writer, the scheduler, the trial's assignment and contact log, the guard's move, and the extensions to ingest, the work list and the run ledger.",
         "closes": [],
         "unblocks": [23],
         "done_when": "Each component that is new, moves or extends has an interface, the tests that will prove it, and the requirement it serves.",

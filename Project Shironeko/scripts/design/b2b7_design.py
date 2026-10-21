@@ -400,15 +400,15 @@ COMPONENTS = [
     {
         "id": "C-1",
         "name": "Ingest",
-        "does": "Map the export onto the canonical ledger, validate it against the contract, and report what was supplied, derived, filled in and what each fill costs.",
+        "does": "Map the export onto the canonical ledger, validate it against the contract, and report what was supplied, derived, filled in and what each fill costs; carry the credit-control fields through when the ledger has them.",
         "inputs": "the team's accounts-receivable export (csv, tsv, parquet or xlsx) and a column mapping",
         "outputs": "the canonical ledger and its load report",
         "implemented_by": [
             "src/shironeko/data/ledger_adapter.py",
             "src/shironeko/data/ledger_schema.py",
         ],
-        "state": "exists",
-        "serves": ["R-2", "R-3", "R-4", "R-12"],
+        "state": "extends",
+        "serves": ["R-2", "R-3", "R-4", "R-12", "R-17"],
     },
     {
         "id": "C-2",
@@ -458,7 +458,7 @@ COMPONENTS = [
         "outputs": "a work list file and a run report, on the team's own disk",
         "implemented_by": [],
         "state": "new",
-        "serves": ["R-1", "R-12", "R-18"],
+        "serves": ["R-1", "R-3", "R-12", "R-18"],
     },
     {
         "id": "C-7",
@@ -478,7 +478,7 @@ COMPONENTS = [
         "outputs": "the run ledger and the cycle store",
         "implemented_by": ["src/shironeko/runs.py"],
         "state": "extends",
-        "serves": ["R-13", "R-15"],
+        "serves": ["R-12", "R-13", "R-15"],
     },
     {
         "id": "C-9",
@@ -883,6 +883,464 @@ OPEN = [
     },
 ]
 
+# --------------------------------------------------------------------------- step 22: the specifications
+#
+# Every component that is new, moves or extends, specified before it is built: where it will live,
+# its interface, the data it passes, the rules it follows, what it refuses, and the tests that will
+# prove it -- each test naming the requirements it proves, so the traceability step 23 reviews is
+# read from here rather than asserted.
+#
+# Specifying R-17 changed the architecture: credit-control fields enter through ingest, so C-1
+# extends rather than exists, and they reach the work list's action column and never the feature
+# build (decision D-13).
+
+SPECS = {
+    "C-1": {
+        "module": "src/shironeko/data/ledger_schema.py, src/shironeko/data/ledger_adapter.py",
+        "interface": [
+            {
+                "signature": "CANONICAL gains credit_limit: float, credit_hold: bool, order_block: bool -- all optional, partner group 'credit control'",
+                "does": "lets a team map the credit fields their ledger already carries; each states what its absence costs, like every optional field",
+            },
+            {
+                "signature": "load_ledger(source, mapping, *, net_terms_default=None, ...) -> tuple[DataFrame, LoadReport]",
+                "does": "unchanged signature; maps the three fields when present and reports them when absent",
+            },
+        ],
+        "behaviour": [
+            "Precedence for the due date is the agreed due date, then the invoice's terms, then a default the team declares -- and the report names which one each invoice used.",
+            "The credit fields are carried on the rows as exported: today's value, not the value on each invoice's date. They are marked so the feature build can refuse them.",
+        ],
+        "refuses": [
+            "a ledger with no due date and no terms unless a default is declared (unchanged)",
+            "a mixed-currency book (unchanged)",
+        ],
+        "tests": [
+            {
+                "name": "test_an_agreed_due_date_is_preferred_to_terms_and_terms_to_a_default",
+                "file": "tests/library/test_ledger_schema.py",
+                "asserts": "a row with all three uses the due date; without it, the terms; without both, the declared default -- and the load report counts each",
+                "proves": ["R-4"],
+            },
+            {
+                "name": "test_credit_fields_are_optional_and_their_absence_is_costed",
+                "file": "tests/library/test_ledger_schema.py",
+                "asserts": "a ledger without the three loads, and the report says the list cannot turn a score into a credit action",
+                "proves": ["R-2", "R-17"],
+            },
+            {
+                "name": "test_a_mapped_credit_field_is_loaded_and_typed",
+                "file": "tests/library/test_ledger_schema.py",
+                "asserts": "credit_limit arrives as a float and the two flags as booleans, whatever the export called them",
+                "proves": ["R-17"],
+            },
+            {
+                "name": "test_credit_fields_never_reach_the_feature_build",
+                "file": "tests/library/test_ledger_features.py",
+                "asserts": "build_ledger_features output carries none of the three, and the features of an old invoice do not move when today's hold flag changes",
+                "proves": ["R-6", "R-17"],
+            },
+        ],
+    },
+    "C-2": {
+        "module": "src/shironeko/data/guards.py (new module; the three functions move from scripts/solution/b2b7_evaluate_ledger.py)",
+        "interface": [
+            {
+                "signature": "maturity_days(frame, cap=WRITE_OFF_HORIZON_DAYS) -> tuple[int, str]",
+                "does": "moves unchanged: the book's own 95th-percentile settlement lag, capped",
+            },
+            {
+                "signature": "drop_payment_selected_head(frame, *, min_share=0.005, min_head_rate=0.5, odds_ratio=3.0) -> tuple[DataFrame, dict]",
+                "does": "moves unchanged: the rule step 15 fixed",
+            },
+            {
+                "signature": "mask_immature(frame, days) -> tuple[DataFrame, dict]",
+                "does": "moves unchanged: unlabels, never deletes",
+            },
+            {
+                "signature": "bound_terms(frame, lo=0, hi=180) -> tuple[DataFrame, dict]",
+                "does": "new: terms no contract could carry lose their due date, which is re-derived from a declared default or left unlabelled",
+            },
+            {
+                "signature": "guard(frame, *, as_of=None) -> tuple[DataFrame, GuardReport]",
+                "does": "new: runs the four in their fixed order and returns one report",
+            },
+        ],
+        "data": [
+            {
+                "name": "GuardReport",
+                "fields": "rows_in, rows_out, terms_bounded, selected_head (fired, rows, share, head_late_rate, odds_ratio), maturity_days and its basis, unlabelled",
+            },
+        ],
+        "behaviour": [
+            "The order is fixed: terms first, because the label depends on the due date; then the selected head, before anything is split; then maturity.",
+            "The evaluator imports these instead of defining them, so the cycle and the evaluator run one implementation (D-8).",
+        ],
+        "refuses": [
+            "nothing: a guard that fires reports what it removed rather than stopping the run"
+        ],
+        "tests": [
+            {
+                "name": "test_a_payment_extract_has_its_selected_head_removed",
+                "file": "tests/library/test_guards.py",
+                "asserts": "moves from test_ledger_schema.py unchanged",
+                "proves": ["R-5"],
+            },
+            {
+                "name": "test_an_invoice_ledger_keeps_its_first_months",
+                "file": "tests/library/test_guards.py",
+                "asserts": "moves unchanged: a ledger that is not payment-selected loses nothing",
+                "proves": ["R-5"],
+            },
+            {
+                "name": "test_terms_no_contract_could_carry_are_bounded_and_counted",
+                "file": "tests/library/test_guards.py",
+                "asserts": "terms of -5 or 4,000 days lose their due date, the report counts them, and nothing else moves",
+                "proves": ["R-4"],
+            },
+            {
+                "name": "test_the_guard_runs_terms_then_selection_then_maturity",
+                "file": "tests/library/test_guards.py",
+                "asserts": "the report's steps appear in that order and a fixture that needs all three comes out right only in that order",
+                "proves": ["R-4", "R-5"],
+            },
+            {
+                "name": "test_every_path_to_the_model_passes_the_guard",
+                "file": "tests/library/test_guards.py",
+                "asserts": "the cycle and the evaluator both call guard() before any split or fit",
+                "proves": ["R-5"],
+            },
+        ],
+    },
+    "C-5": {
+        "module": "src/shironeko/models/worklist.py",
+        "interface": [
+            {
+                "signature": "build_worklist(open_inv, model, as_of, giant_quantile=0.99, rank_by=DEFAULT_ORDERING) -> DataFrame",
+                "does": "unchanged signature; gains one output column, credit_action",
+            },
+            {
+                "signature": "PRODUCT_ORDERING = 'probability'",
+                "does": "the product's default (D-2); DEFAULT_ORDERING stays expected_late_value for the research figures already in print",
+            },
+            {
+                "signature": "credit_action(row) -> str",
+                "does": "the action the credit fields make available, or empty when the ledger carries none",
+            },
+        ],
+        "behaviour": [
+            "On hold or order-blocked: 'on hold -- confirm the hold is still wanted before chasing'.",
+            "Open exposure above the credit limit: 'over limit -- hold the next order until this is paid'.",
+            "No credit fields: the column is empty and every other column is exactly what it was.",
+        ],
+        "tests": [
+            {
+                "name": "test_without_credit_fields_the_list_is_unchanged",
+                "file": "tests/library/test_solution.py",
+                "asserts": "the list built with and without the change is identical apart from an empty credit_action",
+                "proves": ["R-1", "R-17"],
+            },
+            {
+                "name": "test_a_payer_over_its_limit_is_told_to_hold_the_next_order",
+                "file": "tests/library/test_solution.py",
+                "asserts": "open exposure above credit_limit yields the over-limit action",
+                "proves": ["R-17"],
+            },
+            {
+                "name": "test_a_payer_already_on_hold_is_marked_not_escalated",
+                "file": "tests/library/test_solution.py",
+                "asserts": "a held account gets the on-hold action and no escalation",
+                "proves": ["R-17"],
+            },
+            {
+                "name": "test_the_product_ranks_on_probability_and_says_so",
+                "file": "tests/library/test_solution.py",
+                "asserts": "a list built by the cycle has ranked_by == 'probability'",
+                "proves": ["R-1"],
+            },
+        ],
+    },
+    "C-6": {
+        "module": "src/shironeko/delivery.py and the command python -m shironeko.cycle (new) -- the local batch tool the owner chose (D-1)",
+        "interface": [
+            {
+                "signature": "python -m shironeko.cycle run --export FILE --mapping FILE --store DIR [--as-of DATE] [--trial-top-k N]",
+                "does": "one cycle: ingest, guard, decide, score, rank, deliver, record",
+            },
+            {
+                "signature": "python -m shironeko.cycle template --export FILE --out FILE",
+                "does": "a mapping template to correct, from the adapter that already writes one",
+            },
+            {
+                "signature": "write_worklist(worklist, out_dir, cycle_id) -> list[Path]",
+                "does": "the list as CSV and XLSX, columns exactly the output contract",
+            },
+            {
+                "signature": "write_run_report(report: RunReport, out_dir) -> Path",
+                "does": "the run report as JSON and as plain text",
+            },
+        ],
+        "data": [
+            {
+                "name": "RunReport",
+                "fields": "cycle_id, as_of, ledger_sha256, decision, load report, guard report, objective used, comparison with sorting by size on the latest matured cohort, monitor status, what the list cannot answer",
+            },
+        ],
+        "behaviour": [
+            "Writes only under the folder the team names, and opens no network connection.",
+            "The plain-text report leads with what the list cannot answer, then what was assumed, then the list's edge over sorting by size.",
+        ],
+        "refuses": ["a refused ledger produces a run report saying why, and no list"],
+        "tests": [
+            {
+                "name": "test_the_list_file_has_exactly_the_output_contract",
+                "file": "tests/library/test_delivery.py",
+                "asserts": "the CSV's header is the contract's columns, in order",
+                "proves": ["R-1"],
+            },
+            {
+                "name": "test_the_run_report_says_what_the_list_cannot_answer",
+                "file": "tests/library/test_delivery.py",
+                "asserts": "the text report's first section is the S-7 caveat",
+                "proves": ["R-18"],
+            },
+            {
+                "name": "test_a_refused_ledger_writes_a_report_and_no_list",
+                "file": "tests/library/test_delivery.py",
+                "asserts": "a ledger with neither due dates nor terms yields a report naming the refusal and no list file",
+                "proves": ["R-3"],
+            },
+            {
+                "name": "test_nothing_is_written_outside_the_chosen_folder",
+                "file": "tests/library/test_delivery.py",
+                "asserts": "a cycle run in a temporary folder leaves every other path untouched",
+                "proves": ["R-12"],
+            },
+            {
+                "name": "test_the_cycle_command_runs_end_to_end_on_the_synthetic_ledger",
+                "file": "tests/scripts/test_cycle.py",
+                "asserts": "two cycles on the generated ledger produce two lists, two reports and two cycle records",
+                "proves": ["R-1", "R-14"],
+            },
+        ],
+    },
+    "C-8": {
+        "module": "src/shironeko/cycles.py (new) beside src/shironeko/runs.py",
+        "interface": [
+            {
+                "signature": "CycleStore(root: Path)",
+                "does": "a store the team keeps wherever they choose, outside this repository",
+            },
+            {
+                "signature": "CycleStore.begin(as_of, ledger_path) -> Cycle",
+                "does": "opens a cycle named by its date and the export's digest",
+            },
+            {
+                "signature": "Cycle.record(decision, monitor, model_id, calibrator_cohort) and Cycle.save_list(worklist)",
+                "does": "what this cycle used and said",
+            },
+            {
+                "signature": "Cycle.close()",
+                "does": "seals the cycle; a closed cycle is never rewritten",
+            },
+            {
+                "signature": "CycleStore.latest_model() -> tuple[LatePaymentModel, dict]",
+                "does": "the model and calibrator the next cycle starts from",
+            },
+            {
+                "signature": "CycleStore.join_outcomes(ledger, maturity_days) -> DataFrame",
+                "does": "every past list's rows with the outcomes that have matured since",
+            },
+        ],
+        "data": [
+            {
+                "name": "the cycle store's record",
+                "fields": "the cycle_store contract in section 4 of Design 01",
+            },
+        ],
+        "behaviour": [
+            "Append-only: a cycle's record and list are written once and sealed.",
+            "An outcome joins a list only once its invoice is past the book's settlement horizon; before that it is unknown, not on time.",
+        ],
+        "refuses": [
+            "a root inside this repository, so a team's ledger can never be committed by accident"
+        ],
+        "tests": [
+            {
+                "name": "test_a_cycle_records_its_ledger_digest_model_and_decision",
+                "file": "tests/library/test_cycles.py",
+                "asserts": "a sealed cycle carries the export's sha256, the model id, the calibrator's cohort and C-10's decision",
+                "proves": ["R-13"],
+            },
+            {
+                "name": "test_a_closed_cycle_is_never_rewritten",
+                "file": "tests/library/test_cycles.py",
+                "asserts": "writing to a sealed cycle raises",
+                "proves": ["R-13"],
+            },
+            {
+                "name": "test_past_lists_join_to_outcomes_only_once_mature",
+                "file": "tests/library/test_cycles.py",
+                "asserts": "an invoice inside the settlement horizon joins as unknown, and as paid or late once past it",
+                "proves": ["R-7", "R-15"],
+            },
+            {
+                "name": "test_the_store_refuses_a_root_inside_the_repository",
+                "file": "tests/library/test_cycles.py",
+                "asserts": "CycleStore(PROJECT_ROOT / 'anything') raises",
+                "proves": ["R-12"],
+            },
+        ],
+    },
+    "C-9": {
+        "module": "src/shironeko/measure.py (new)",
+        "interface": [
+            {
+                "signature": "assign(worklist, *, top_k, seed, cycle_id) -> DataFrame",
+                "does": "the top k rows get arm 'contact' or 'hold', randomised within each payer; the seed is recorded with the cycle",
+            },
+            {
+                "signature": "CONTACT_EVENTS = ('reminder', 'call', 'escalation', 'promise_to_pay')",
+                "does": "the four events the contact log accepts",
+            },
+            {
+                "signature": "read_contact_log(path) -> DataFrame",
+                "does": "the team's contact log, validated against the contact_log contract",
+            },
+            {
+                "signature": "analyse(store, ledger, *, grace_days, min_cycles=3) -> dict",
+                "does": "Trial 01's primary endpoint: the share paid later than terms plus grace, contact against hold, stratified by payer",
+            },
+        ],
+        "behaviour": [
+            "The analysis is the one Trial 01 fixed before any data: the two-proportion test stratified by payer as the primary and nothing promoted afterwards; disputed or credited invoices excluded by a rule written first; segment, size band and tenure only as exploratory subgroups.",
+            "Run once, after the final cycle has matured. No interim look.",
+            "Reports the spillover check the protocol names as its principal threat beside the result.",
+        ],
+        "refuses": [
+            "a contact log with an event outside the four, or an invoice no list ever held",
+            "to report before the minimum number of cycles has matured",
+        ],
+        "tests": [
+            {
+                "name": "test_assignment_is_balanced_within_each_payer",
+                "file": "tests/library/test_measure.py",
+                "asserts": "for every payer with two or more selected invoices, the arms differ by at most one",
+                "proves": ["R-15"],
+            },
+            {
+                "name": "test_assignment_is_reproducible_from_its_recorded_seed",
+                "file": "tests/library/test_measure.py",
+                "asserts": "the same list and seed give the same arms",
+                "proves": ["R-15"],
+            },
+            {
+                "name": "test_a_contact_log_with_an_unknown_event_is_refused",
+                "file": "tests/library/test_measure.py",
+                "asserts": "'email blast' is refused with the four allowed events named",
+                "proves": ["R-16"],
+            },
+            {
+                "name": "test_the_analysis_refuses_to_report_before_the_minimum_cycles",
+                "file": "tests/library/test_measure.py",
+                "asserts": "two matured cycles give a refusal, not a p-value",
+                "proves": ["R-15"],
+            },
+            {
+                "name": "test_the_analysis_recovers_a_known_effect_on_a_synthetic_ledger",
+                "file": "tests/library/test_measure.py",
+                "asserts": "an effect planted in generated data at Trial 01's assumed size is detected at its stated power",
+                "proves": ["R-15"],
+            },
+        ],
+    },
+    "C-10": {
+        "module": "src/shironeko/schedule.py (new)",
+        "interface": [
+            {
+                "signature": "Decision(action: 'score' | 'recalibrate' | 'retrain', reasons: list[str], checks: dict)",
+                "does": "what this cycle does before scoring, and why",
+            },
+            {
+                "signature": "decide(*, monitor, model_trained_on, calibrator_fitted_on, as_of, last=None, recalibrate_every_days=91, retrain_every_days=365) -> Decision",
+                "does": "Runbook 01's responses, applied in code",
+            },
+        ],
+        "behaviour": [
+            "Retrain when the model is a year old: the model_age_days check, C4. There is no partial remedy for staleness.",
+            "Recalibrate when base_rate_vs_calibration (C1) or top_decile_calibration (C3) alarms, or when the calibrator is a quarter old.",
+            "Retrain when the last cycle recalibrated because of C3 and C3 still alarms: the gap survived a fresh calibrator, so the ranking has gone too.",
+            "Never act on prediction_psi (C2) or feature movement (C5) alone.",
+            "Otherwise score with what there is.",
+        ],
+        "tests": [
+            {
+                "name": "test_a_year_old_model_is_retrained",
+                "file": "tests/library/test_schedule.py",
+                "asserts": "model age of 365 days gives retrain",
+                "proves": ["R-8"],
+            },
+            {
+                "name": "test_a_quarter_old_calibrator_is_refitted",
+                "file": "tests/library/test_schedule.py",
+                "asserts": "a calibrator 91 days old gives recalibrate with a quiet monitor",
+                "proves": ["R-7"],
+            },
+            {
+                "name": "test_a_base_rate_alarm_refits_the_calibrator_not_the_trees",
+                "file": "tests/library/test_schedule.py",
+                "asserts": "C1 alarming on a young model gives recalibrate, never retrain",
+                "proves": ["R-7", "R-11"],
+            },
+            {
+                "name": "test_a_top_decile_gap_that_survives_a_fresh_calibrator_retrains",
+                "file": "tests/library/test_schedule.py",
+                "asserts": "C3 alarming after a C3-driven recalibration gives retrain",
+                "proves": ["R-8", "R-11"],
+            },
+            {
+                "name": "test_score_movement_alone_changes_nothing",
+                "file": "tests/library/test_schedule.py",
+                "asserts": "only C2 or C5 alarming gives score",
+                "proves": ["R-11"],
+            },
+            {
+                "name": "test_a_quiet_monitor_and_a_fresh_model_just_score",
+                "file": "tests/library/test_schedule.py",
+                "asserts": "nothing alarming and everything young gives score",
+                "proves": ["R-11"],
+            },
+        ],
+    },
+}
+
+D13 = {
+    "id": "D-13",
+    "question": "Do the credit-control fields feed the model?",
+    "options": [
+        {
+            "option": "as features",
+            "for": "a hold or an over-limit account is about as strong a signal of lateness as a ledger carries",
+            "against": "an export carries today's value on every invoice, including ones raised long before the hold -- and holds are usually placed because invoices went late, so the future leaks into the past",
+        },
+        {
+            "option": "as actions only, in the work list",
+            "for": "turns a score into something the team can do today, with no way to leak",
+            "against": "the model cannot learn from them",
+        },
+    ],
+    "evidence": [
+        "plans/roadmap.json: partner_fields.5.why",
+        "module: shironeko.features.ledger.FEATURES",
+    ],
+    "decided": "Actions only. The fields arrive through ingest, set the work list's credit_action, and never reach the feature build -- a test asserts it.",
+    "reverse_if": "a ledger that dates each hold and limit change, so a known-at-time credit feature can be built",
+    "owner": False,
+}
+
+# The decision specifying added, kept with the rest so every document renders it.
+DECISIONS.append({**D13, "added_by": "step 22"})
+
 # The owner's answer to D-1, recorded as given. A decision is typed rather than measured --
 # nothing in the repository can observe it -- so it carries who made it, when, and in what words.
 OWNER_CHOICE = {
@@ -1197,8 +1655,12 @@ def baseline() -> list[dict]:
     ]
 
 
-def traceability(reqs: list[dict]) -> dict:
-    """Requirement to component to test. Complete when every requirement has both."""
+def traceability(reqs: list[dict], components: list[dict]) -> dict:
+    """Requirement to component to test. Complete when every requirement has both.
+
+    A written test is one a requirement cites and that exists; a planned test is one a
+    component's specification names as proving the requirement (step 22).
+    """
     rows = [
         {
             "requirement": r["id"],
@@ -1206,7 +1668,14 @@ def traceability(reqs: list[dict]) -> dict:
             "tests_written": [
                 p["address"].removeprefix("test: ") for p in r["proven_by"] if p["value"] is True
             ],
-            "tests_planned": [],
+            "tests_planned": sorted(
+                {
+                    t["name"]
+                    for c in components
+                    for t in c.get("tests", [])
+                    if r["id"] in t["proves"]
+                }
+            ),
         }
         for r in reqs
     ]
@@ -1253,7 +1722,18 @@ def main() -> None:
         {c for r in REQUIREMENTS for c in []}
         | {x for c in COMPONENTS for x in c["serves"] if x not in served}
     )
+    components = [{**c, **SPECS.get(c["id"], {})} for c in COMPONENTS]
+    changed = [c for c in components if c["state"] != "exists"]
+    known = {r["id"] for r in REQUIREMENTS}
     checks = {
+        "every_changed_component_is_specified": all(
+            c.get("interface") and c.get("tests") for c in changed
+        ),
+        "every_planned_test_proves_a_requirement_its_component_serves": all(
+            t["proves"] and set(t["proves"]) <= known and set(t["proves"]) & set(c["serves"])
+            for c in changed
+            for t in c.get("tests", [])
+        ),
         "every_address_resolves": not unresolved,
         "unresolved": unresolved,
         "every_cited_test_exists": not tests_missing,
@@ -1282,7 +1762,7 @@ def main() -> None:
             s: sum(r["status"] == s for r in REQUIREMENTS)
             for s in ("met", "to design", "waits on a partner")
         },
-        "components": COMPONENTS,
+        "components": components,
         "component_counts": {
             s: sum(c["state"] == s for c in COMPONENTS)
             for s in ("exists", "extends", "moves", "new")
@@ -1310,7 +1790,7 @@ def main() -> None:
             "step": 21,
         },
         "open": open_items,
-        "traceability": traceability(reqs),
+        "traceability": traceability(reqs, components),
         "checks": checks,
         "runtime_s": round(time.time() - t0, 1),
     }

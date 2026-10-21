@@ -371,6 +371,14 @@ EVENTS = [
         "outcome": "The design reverses one research default on evidence the project already had: the product ranks on probability, because gate G2 found the product is collector time and the ranking study's own switching condition names that buyer -- while every published figure stays on expected late value. One decision was the owner's: how the list reaches a collector. Design 01 recommended a local batch tool -- the binding constraint has never been engineering but that no supplier has shared a ledger, and a tool that runs where the ledger already is inherits no such gate -- and the owner chose it the same day, which closes step 21.",
         "evidence": "Design 01; design.json",
     },
+    {
+        "date": "2026-10-21",
+        "kind": "build",
+        "title": "Design 02: the parts the design adds, specified before any is built",
+        "what": "Step 22. Every component that is new, moves into the package or extends existing code -- ingest, the guard, the work list, delivery, the cycle store, the trial's measurement and the scheduler -- specified with where it will live, its interface, the data it passes, the rules it follows, what it refuses, and thirty-three planned tests, each naming the requirements it proves. The delivery is the local batch tool the owner chose: one command a team runs on its own export, writing its list and run report to its own disk.",
+        "outcome": "Every one of the eighteen requirements now traces to a component and a test, written or planned, which is what step 23 reviews. Specifying found what laying out had not: the credit-control fields R-17 needs enter through ingest, so ingest extends rather than exists -- and they must never reach the model, because an export carries today's hold status on invoices raised long before the hold, and holds are placed because invoices went late. That is decision D-13: the fields set the list's action column only, and a planned test asserts the feature build never sees them.",
+        "evidence": "Design 02; design.json components",
+    },
 ]
 
 

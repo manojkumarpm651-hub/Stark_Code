@@ -107,7 +107,7 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "timeline_last_day": "2026-10-21",
-        "timeline_events": 42,
+        "timeline_events": 43,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -380,22 +380,22 @@
           {
             "id": 22,
             "title": "Specify the components the design adds",
-            "recorded_status": "not done",
+            "recorded_status": "done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "done",
             "clauses": {
-              "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves": false
+              "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves": true
             },
             "agrees": true
           },
           {
             "id": 23,
             "title": "Review the design against the requirements",
-            "recorded_status": "not done",
+            "recorded_status": "part done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "part done",
             "clauses": {
-              "every requirement traces to a component and to a test, written or planned": false,
+              "every requirement traces to a component and to a test, written or planned": true,
               "a review of the design against the requirements finds nothing untraced": false
             },
             "agrees": true
@@ -655,12 +655,12 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 42,
+          "timeline events": 43,
           "timeline span": 35,
-          "releases": 32,
+          "releases": 33,
           "raw files verified": 35,
           "raw bytes": 2.7,
-          "documents": 21
+          "documents": 22
         },
         "counts_the_readme_does_not_state": {},
         "status_line": "21 October 2026",
@@ -673,11 +673,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "248 passed in 38.62s",
+      "summary": "251 passed in 38.94s",
       "counts": {
-        "248": "passed"
+        "251": "passed"
       },
-      "seconds": 40.3
+      "seconds": 40.8
     },
     {
       "id": "H-2",
@@ -687,7 +687,7 @@
         "All checks passed!"
       ],
       "format": [
-        "105 files already formatted"
+        "106 files already formatted"
       ]
     },
     {
@@ -728,7 +728,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 193,
+      "tracked_files": 199,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -772,15 +772,16 @@
         18,
         19,
         20,
-        21
+        21,
+        22
       ],
-      "steps_part_done": [],
+      "steps_part_done": [
+        23
+      ],
       "steps_not_done": [
         1,
         7,
-        17,
-        22,
-        23
+        17
       ],
       "phases_done": [
         "A1",
@@ -908,7 +909,8 @@
       18,
       19,
       20,
-      21
+      21,
+      22
     ],
     "remaining": [
       {
@@ -957,28 +959,12 @@
         "blocked_because": "needs the partner to record contact events (gate G3)"
       },
       {
-        "step": 22,
-        "phase": "D1",
-        "title": "Specify the components the design adds",
-        "why": "Six components need work before the cycle runs: three are new (the delivery writer, the scheduler, and the trial's assignment and contact log), one moves into the package (the guard), and two are extended (the work list gains credit-control actions, the run ledger a cycle store). Each needs an interface and the tests that will prove it before it is built.",
-        "done_when": "Each component that is new, moves or extends has an interface, the tests that will prove it, and the requirement it serves.",
-        "unmet": [
-          "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves"
-        ],
-        "needs_data": "have",
-        "effort": "two days",
-        "risk_if_skipped": "the build stage designs as it goes, which is how the guard ended up living in one script.",
-        "disposition": "active",
-        "blocked_because": ""
-      },
-      {
         "step": 23,
         "phase": "D1",
         "title": "Review the design against the requirements",
         "why": "A requirement with no component meeting it and no test proving it is the design's version of a report nothing reads. Record 01 checks that property for materials; this checks it for the design, before anything is built on it.",
         "done_when": "Every requirement traces to a component and to a test, written or planned, and a review of the design against the requirements finds nothing untraced.",
         "unmet": [
-          "every requirement traces to a component and to a test, written or planned",
           "a review of the design against the requirements finds nothing untraced"
         ],
         "needs_data": "have",
@@ -1035,5 +1021,5 @@
     "track_a_work_days_remaining": 3
   },
   "done_when_clauses_measured": 51,
-  "runtime_s": 42.4
+  "runtime_s": 43.1
 }

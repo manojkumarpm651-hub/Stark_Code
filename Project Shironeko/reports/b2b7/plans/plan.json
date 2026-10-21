@@ -277,7 +277,6 @@
       "status": "part done",
       "status_is": "measured from the repository by shironeko.progress",
       "unmet_steps": [
-        22,
         23
       ],
       "closes": [],
@@ -306,15 +305,16 @@
       18,
       19,
       20,
-      21
+      21,
+      22
     ],
-    "steps_part_done": [],
+    "steps_part_done": [
+      23
+    ],
     "steps_not_done": [
       1,
       7,
-      17,
-      22,
-      23
+      17
     ],
     "phases_done": [
       "A1",

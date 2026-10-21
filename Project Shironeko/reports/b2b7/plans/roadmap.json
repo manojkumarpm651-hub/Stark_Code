@@ -274,6 +274,14 @@
       "files_changed": 4,
       "insertions": 224,
       "deletions": 189
+    },
+    {
+      "commit": "918acc2",
+      "date": "2026-10-21",
+      "subject": "Close the analysis stages and open the design stage: Design 01",
+      "files_changed": 71,
+      "insertions": 5085,
+      "deletions": 275
     }
   ],
   "corrections": [
@@ -391,6 +399,7 @@
       "build_closure_01.py",
       "build_costcase_01.py",
       "build_design_01.py",
+      "build_design_02.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
       "build_okseries_01.py",
@@ -443,15 +452,15 @@
       "test_tuning.py": 9,
       "test_audit2.py": 7,
       "test_closure.py": 15,
-      "test_design.py": 12,
+      "test_design.py": 14,
       "test_docs_build.py": 1,
       "test_feasibility2.py": 10,
       "test_retention.py": 4,
       "test_trial.py": 12,
       "test_environment.py": 11
     },
-    "test_functions": 204,
-    "tests_collected": 248,
+    "test_functions": 206,
+    "tests_collected": 251,
     "figures": 16
   },
   "state": {
@@ -1141,7 +1150,7 @@
     {
       "id": 22,
       "title": "Specify the components the design adds",
-      "why": "Six components need work before the cycle runs: three are new (the delivery writer, the scheduler, and the trial's assignment and contact log), one moves into the package (the guard), and two are extended (the work list gains credit-control actions, the run ledger a cycle store). Each needs an interface and the tests that will prove it before it is built.",
+      "why": "Every component that is new, moves into the package or extends existing code needs an interface and the tests that will prove it before it is built: the delivery writer, the scheduler, the trial's assignment and contact log, the guard's move, and the extensions to ingest, the work list and the run ledger.",
       "closes": [],
       "unblocks": [
         23
@@ -1151,14 +1160,12 @@
       "effort": "two days",
       "risk_if_skipped": "the build stage designs as it goes, which is how the guard ended up living in one script.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves": false
+        "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves": true
       },
-      "unmet": [
-        "each component that is new, moves or extends has an interface, the tests that will prove it and the requirement it serves"
-      ],
+      "unmet": [],
       "phase": "D1",
       "blocked_because": ""
     },
@@ -1173,14 +1180,13 @@
       "effort": "a day",
       "risk_if_skipped": "a requirement is discovered unmet after the build, which is the expensive time to find it.",
       "disposition": "active",
-      "status": "not done",
+      "status": "part done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "every requirement traces to a component and to a test, written or planned": false,
+        "every requirement traces to a component and to a test, written or planned": true,
         "a review of the design against the requirements finds nothing untraced": false
       },
       "unmet": [
-        "every requirement traces to a component and to a test, written or planned",
         "a review of the design against the requirements finds nothing untraced"
       ],
       "phase": "D1",

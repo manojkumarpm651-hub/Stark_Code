@@ -131,6 +131,24 @@ def test_traceability_says_what_its_rows_say(d):
     assert tr["complete"] == (not missing)
 
 
+def test_every_component_that_changes_is_specified(d):
+    """Step 22: nothing new, moved or extended is built before its interface and tests exist."""
+    for c in d["components"]:
+        if c["state"] != "exists":
+            assert c.get("interface"), f"{c['id']} has no interface"
+            assert c.get("tests"), f"{c['id']} has no planned tests"
+
+
+def test_every_planned_test_proves_a_requirement_its_component_serves(d):
+    ids = {r["id"] for r in d["requirements"]}
+    for c in d["components"]:
+        for t in c.get("tests", []):
+            assert t["proves"] and set(t["proves"]) <= ids, (c["id"], t["name"])
+            assert set(t["proves"]) & set(c["serves"]), (
+                f"{c['id']}'s {t['name']} proves nothing {c['id']} serves"
+            )
+
+
 def test_every_check_the_design_ran_passed_and_its_figure_exists(d):
     failed = [k for k, v in d["checks"].items() if isinstance(v, bool) and not v]
     assert not failed, failed

@@ -322,8 +322,8 @@ def build() -> None:
                 "Now -- ",
                 "the design stage. Design 01 consolidates the requirements, lays out the operating "
                 "cycle and records its decisions (steps 18 to 20), and the owner chose how the list "
-                "reaches a collector -- the local batch tool (step 21). Steps 22 and 23 specify the parts "
-                "the design adds and review it against the requirements. Alongside it: record the external-drive copy "
+                "reaches a collector -- the local batch tool (step 21). Design 02 specifies the parts the "
+                "design adds (step 22); step 23 reviews the design against the requirements. Alongside it: record the external-drive copy "
                 "with b2b7_retention.py --copy-to, which closes step 17, and set a horizon on gate G3.",
             ),
             (
