@@ -43,6 +43,11 @@ TODAY = str(date.today())
 
 WRITE_CALL = re.compile(r"write_text|to_parquet|to_csv|json\.dump|savefig")
 GENERATED_EXEMPT = {"runs.jsonl", "ok_fy2019_sample.json", "solution"}
+# Kept as written, and written by nothing now -- each with why, so A-1 can name it rather than
+# call it orphaned.
+FROZEN = {
+    "round_one.json": "assistant.json as step 31's run wrote it on 23 October 2026, kept when round two replaced it on 25 October",
+}
 
 # What each folder is for, so the inventory reads as a layout rather than a list.
 FOLDERS = {
@@ -253,6 +258,21 @@ def links(reports: list[str]) -> dict[str, dict[str, list[str]]]:
             window = not is_consumer_only and any(
                 WRITE_CALL.search(chr(10).join(lines[max(0, i - 3) : i + 4])) for i in hits
             )
+            # A path named once, as a constant -- OUT = REPORTS / ... / "simulation.json" -- and
+            # written far below through it: the window above misses that, and on 25 October
+            # called the simulation's, the file check's and the assistant's registers unwritten.
+            if not window and not is_consumer_only:
+                held = {
+                    m.group(1)
+                    for i in hits
+                    if (m := re.match(r"\s*([A-Z][A-Z0-9_]*)\s*=", lines[i]))
+                }
+                window = any(
+                    re.search(rf"\b{v}\.(write_text|open\()", ln)
+                    or re.search(rf"json\.dump\([^)]*\b{v}\b", ln)
+                    for v in held
+                    for ln in lines
+                )
             (edges[rep]["produced_by"] if window else edges[rep]["consumed_by"]).append(rel)
     return edges
 
@@ -288,9 +308,13 @@ def audit(
         [
             m["path"]
             for m in reports
-            if len(edges[m["path"]]["produced_by"]) != 1 and Path(m["path"]).name != "runs.jsonl"
+            if len(edges[m["path"]]["produced_by"]) != 1
+            and Path(m["path"]).name != "runs.jsonl"
+            and Path(m["path"]).name not in FROZEN
         ],
-        "runs.jsonl is exempt: the run ledger is appended to by every stage through shironeko.runs",
+        "runs.jsonl is exempt: the run ledger is appended to by every stage through shironeko.runs. "
+        + "Kept as written, by nothing now: "
+        + "; ".join(f"{k}, {v}" for k, v in FROZEN.items()),
     )
     add(
         "A-2",
