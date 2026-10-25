@@ -190,9 +190,9 @@
         "the 16 October transfer finding",
         "the retention exposure declared by step 13"
       ],
-      "remaining_work_days": 3,
+      "remaining_work_days": 1,
       "start": "2026-10-26",
-      "end": "2026-10-28"
+      "end": "2026-10-26"
     },
     {
       "phase": "B1",
@@ -246,9 +246,9 @@
         "S-4",
         "S-7"
       ],
-      "remaining_work_days": 6,
+      "remaining_work_days": 4,
       "start": "on the partner gate (G3)",
-      "end": "+6 working days from the gate"
+      "end": "+4 working days from the gate"
     },
     {
       "phase": "D1",
@@ -531,9 +531,9 @@
     }
   ],
   "track_a_work_days": 18,
-  "track_a_work_days_remaining": 3,
+  "track_a_work_days_remaining": 1,
   "track_b_work_days": 9,
-  "track_a_finishes": "2026-10-28",
+  "track_a_finishes": "2026-10-26",
   "track_d_work_days": 9,
   "track_d_work_days_remaining": 0,
   "track_d_finishes": "complete",

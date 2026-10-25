@@ -535,3 +535,6 @@
 {"at": "2026-10-25T05:41:31+00:00", "stage": "b2b7_files", "commit": "611feab", "dirty": true, "python": "3.13.9", "metrics": {"files": 247, "all_open": true, "raw_verified": true}, "seconds": 10.0}
 {"at": "2026-10-25T05:47:56+00:00", "stage": "record", "commit": "add14e6", "dirty": true, "python": "3.13.9", "metrics": {"materials": 247, "findings": 1}}
 {"at": "2026-10-25T05:49:25+00:00", "stage": "record", "commit": "add14e6", "dirty": true, "python": "3.13.9", "metrics": {"materials": 247, "findings": 0}}
+{"at": "2026-10-25T05:58:17+00:00", "stage": "record", "commit": "aba5df4", "dirty": true, "python": "3.13.9", "metrics": {"materials": 247, "findings": 0}}
+{"at": "2026-10-25T05:59:03+00:00", "stage": "b2b7_assistant", "commit": "aba5df4", "dirty": true, "python": "3.13.9", "metrics": {"documents_indexed": 24, "registers_indexed": 26, "passages": 4612, "sealed_evidence_in_first_8": 0.8205, "sealed_evidence_mrr": 0.593, "sealed_correct_results": 0.3774, "development_correct_results": 0.5349, "adopted": "k1 1.5, b 0.75, title x1, 8 facts, 220 words", "decline_coverage": 0.6, "only_published_material": true}, "seconds": 43.7}
+{"at": "2026-10-25T05:59:15+00:00", "stage": "b2b7_files", "commit": "aba5df4", "dirty": true, "python": "3.13.9", "metrics": {"files": 247, "all_open": true, "raw_verified": true}, "seconds": 10.5}

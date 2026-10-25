@@ -15,7 +15,7 @@
       "table": 4,
       "text": 20
     },
-    "bytes": 11200272,
+    "bytes": 11221205,
     "failures": [],
     "how": "documents: the zip's members tested and the document opened; registers: parsed; figures: verified and every pixel decoded; fixtures: read as tables; tables: every row the same width; code: compiled; settings: parsed; everything else: read as UTF-8 text"
   },
@@ -24,14 +24,14 @@
       "what": "documents (.docx)",
       "files": 25,
       "stored_as": "deflate level 9",
-      "bytes": 4012782,
+      "bytes": 4013392,
       "compared_with": "deflate level 6, as python-docx writes",
-      "bytes_compared": 4084716,
+      "bytes_compared": 4085389,
       "stored_is_smaller_by": 0.0176,
       "lossless": true,
       "in_git": true,
       "decision": "level 9: 1.8% smaller than python-docx's level 6 -- little, because a document's bulk is its figures, already compressed",
-      "bytes_at_level_9": 4012782,
+      "bytes_at_level_9": 4013392,
       "not_yet_at_level_9": []
     },
     {
@@ -235,7 +235,7 @@
     {
       "path": "Project Shironeko/docs/assistant/Assistant-01-Asking-the-Record.docx",
       "kind": "document",
-      "bytes": 48640,
+      "bytes": 48638,
       "ok": true,
       "read": "87 paragraphs, 17 tables"
     },
@@ -256,7 +256,7 @@
     {
       "path": "Project Shironeko/docs/audits/Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
       "kind": "document",
-      "bytes": 206932,
+      "bytes": 206922,
       "ok": true,
       "read": "387 paragraphs, 14 tables"
     },
@@ -312,7 +312,7 @@
     {
       "path": "Project Shironeko/docs/records/Record-01-Every-Material-in-Date-Order.docx",
       "kind": "document",
-      "bytes": 43135,
+      "bytes": 43774,
       "ok": true,
       "read": "32 paragraphs, 7 tables"
     },
@@ -389,7 +389,7 @@
     {
       "path": "Project Shironeko/docs/summaries/Summary-02-Everything-in-One-Place.docx",
       "kind": "document",
-      "bytes": 48529,
+      "bytes": 48512,
       "ok": true,
       "read": "56 paragraphs, 11 tables"
     },
@@ -508,7 +508,7 @@
     {
       "path": "Project Shironeko/reports/b2b7/assistant/assistant.json",
       "kind": "register",
-      "bytes": 90819,
+      "bytes": 90839,
       "ok": true,
       "read": "JSON"
     },
@@ -529,7 +529,7 @@
     {
       "path": "Project Shironeko/reports/b2b7/audits/audit3.json",
       "kind": "register",
-      "bytes": 48831,
+      "bytes": 48773,
       "ok": true,
       "read": "JSON"
     },
@@ -592,21 +592,21 @@
     {
       "path": "Project Shironeko/reports/b2b7/records/record.json",
       "kind": "register",
-      "bytes": 97507,
+      "bytes": 113515,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/runs.jsonl",
       "kind": "register",
-      "bytes": 102386,
+      "bytes": 103536,
       "ok": true,
-      "read": "534 records"
+      "read": "539 records"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/timeline.json",
       "kind": "register",
-      "bytes": 67780,
+      "bytes": 68490,
       "ok": true,
       "read": "JSON"
     },
@@ -984,7 +984,7 @@
     {
       "path": "Project Shironeko/scripts/documents/build_audit_03.py",
       "kind": "code",
-      "bytes": 22635,
+      "bytes": 22997,
       "ok": true,
       "read": "compiles"
     },
@@ -1117,7 +1117,7 @@
     {
       "path": "Project Shironeko/scripts/documents/build_timeline_01.py",
       "kind": "code",
-      "bytes": 11215,
+      "bytes": 11692,
       "ok": true,
       "read": "compiles"
     },
@@ -1138,7 +1138,7 @@
     {
       "path": "Project Shironeko/scripts/plans/b2b7_plan.py",
       "kind": "code",
-      "bytes": 26201,
+      "bytes": 26552,
       "ok": true,
       "read": "compiles"
     },
@@ -1166,14 +1166,14 @@
     {
       "path": "Project Shironeko/scripts/records/b2b7_record.py",
       "kind": "code",
-      "bytes": 26694,
+      "bytes": 27924,
       "ok": true,
       "read": "compiles"
     },
     {
       "path": "Project Shironeko/scripts/records/b2b7_timeline.py",
       "kind": "code",
-      "bytes": 65477,
+      "bytes": 65928,
       "ok": true,
       "read": "compiles"
     },
@@ -1796,7 +1796,7 @@
     {
       "path": "README.md",
       "kind": "text",
-      "bytes": 49356,
+      "bytes": 48978,
       "ok": true,
       "read": "text"
     },
@@ -1808,5 +1808,5 @@
       "read": "TOML"
     }
   ],
-  "runtime_s": 10.0
+  "runtime_s": 10.5
 }

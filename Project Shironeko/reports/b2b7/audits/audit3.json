@@ -110,10 +110,7 @@
         "timeline_events": 56,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
-        "unanchored_event_dates": [
-          "2026-10-22",
-          "2026-10-23"
-        ]
+        "unanchored_event_dates": []
       }
     },
     {
@@ -591,8 +588,8 @@
         ],
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 18,
-        "track_a_work_days_remaining": 3,
-        "track_a_finishes": "2026-10-28",
+        "track_a_work_days_remaining": 1,
+        "track_a_finishes": "2026-10-26",
         "readme_states_done_for": [
           "A1",
           "A2",
@@ -824,7 +821,7 @@
           "timeline events": 56,
           "timeline span": 39
         },
-        "status_line": "23 October 2026",
+        "status_line": "25 October 2026",
         "newest_report_generated": "2026-10-25"
       }
     }
@@ -834,11 +831,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "460 passed, 1 warning in 96.03s (0:01:36)",
+      "summary": "460 passed, 1 warning in 98.30s (0:01:38)",
       "counts": {
         "460": "passed"
       },
-      "seconds": 97.8
+      "seconds": 100.4
     },
     {
       "id": "H-2",
@@ -889,7 +886,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 201,
+      "tracked_files": 247,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -1220,9 +1217,9 @@
         "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
       }
     ],
-    "track_a_finishes": "2026-10-28",
-    "track_a_work_days_remaining": 3
+    "track_a_finishes": "2026-10-26",
+    "track_a_work_days_remaining": 1
   },
   "done_when_clauses_measured": 93,
-  "runtime_s": 100.2
+  "runtime_s": 103.0
 }

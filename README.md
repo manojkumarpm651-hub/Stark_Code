@@ -10,7 +10,7 @@ Python 3.13, CPU-only, one shared environment in `Dependencies/`, one project in
 `Project Shironeko/`. Every number in every document is produced by a script from the data
 in this repository's manifest; nothing is typed in by hand.
 
-## Status — 23 October 2026
+## Status — 25 October 2026
 
 | | |
 |---|---|

@@ -322,18 +322,22 @@ def main() -> None:
             "unmet_steps": [s for s in p["steps"] if steps[s]["status"] != "done"],
             "closes": sorted({c for s in p["steps"] for c in steps[s]["closes"]}),
         }
-        row["remaining_work_days"] = 0 if status == "done" else days
+        # A phase part done books only the days of the steps it has left. On 25 October A7 --
+        # steps 15 and 16 done, 17 not -- was booked at all three of its days, which put Track A's
+        # finish two days later than the one step left in it could: V-3's defect, one level down.
+        left = sum(DAYS[s] for s in row["unmet_steps"])
+        row["remaining_work_days"] = 0 if status == "done" else left
         if status == "done":
             row["start"] = "complete"
             row["end"] = "complete"
         elif p["track"] in cursors:
             cursor = cursors[p["track"]]
             row["start"] = str(cursor)
-            row["end"] = str(add_working_days(cursor, days - 1))
-            cursors[p["track"]] = add_working_days(cursor, days)
+            row["end"] = str(add_working_days(cursor, left - 1))
+            cursors[p["track"]] = add_working_days(cursor, left)
         else:
             row["start"] = "on the partner gate (G3)"
-            row["end"] = f"+{days} working days from the gate"
+            row["end"] = f"+{left} working days from the gate"
         out_phases.append(row)
 
     track_a = [p for p in out_phases if p["track"] == "A"]

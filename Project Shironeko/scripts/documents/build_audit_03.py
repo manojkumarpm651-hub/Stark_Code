@@ -178,6 +178,15 @@ def build() -> None:
                 italic=True,
                 after=6,
             )
+        elif T.get("runs_by_date", {}).get(day):
+            doc.p(
+                f"No commit of its own -- its work was committed later; the run ledger records "
+                f"{T['runs_by_date'][day]} stage runs that day.",
+                size=8.5,
+                color=GREY,
+                italic=True,
+                after=6,
+            )
         for e in evs:
             doc.rich(
                 [

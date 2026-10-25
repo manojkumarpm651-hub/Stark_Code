@@ -5,11 +5,11 @@
   "index": {
     "documents_indexed": 24,
     "registers_indexed": 26,
-    "passages": 4550,
-    "document_passages": 934,
-    "register_passages": 3616,
-    "register_facts": 16343,
-    "built_in_s": 2.7
+    "passages": 4612,
+    "document_passages": 935,
+    "register_passages": 3677,
+    "register_facts": 16726,
+    "built_in_s": 3.1
   },
   "corpus": {
     "sources": [
@@ -123,7 +123,7 @@
         "precise": {
           "evidence_in_the_first_8": 0.92,
           "evidence_first": 0.44,
-          "evidence_mrr": 0.5927
+          "evidence_mrr": 0.5867
         }
       }
     }
@@ -1570,17 +1570,17 @@
     "retrieval": {
       "rule": "of the defaults and each other way of reading terms and titles, the one with the most development questions whose evidence is in the first eight passages, then the highest mean reciprocal rank; a tie keeps the earlier, and the defaults are first. The score on round one's written questions is reported, not used: round one found it does not track a person's questions",
       "written_questions": {
-        "written": 15394,
+        "written": 15777,
         "dropped": {
-          "answered by a passage a protected question is answered by": 339,
-          "asks what another field's question asks": 11317,
+          "answered by a passage a protected question is answered by": 340,
+          "asks what another field's question asks": 11695,
           "held in a passage a protected question is answered by": 64,
           "is a protected question's answer": 72,
-          "no passage holds its answer": 9,
-          "too close to a protected question's words": 3,
+          "no passage holds its answer": 11,
+          "too close to a protected question's words": 2,
           "written from a register section a protected question is answered from": 253
         },
-        "used": 1885
+        "used": 1894
       },
       "candidates": [
         {
@@ -1612,7 +1612,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.897
+          "written_questions": 0.888
         },
         {
           "settings": {
@@ -1642,7 +1642,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8947
+          "written_questions": 0.8906
         },
         {
           "settings": {
@@ -1662,14 +1662,14 @@
             "evidence_at_1": 0.36,
             "evidence_at_3": 0.64,
             "evidence_at_k": 0.92,
-            "evidence_mrr": 0.536,
+            "evidence_mrr": 0.53,
             "field_at_k": 0.45
           },
           "development_missed": [
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8739
+          "written_questions": 0.8686
         },
         {
           "settings": {
@@ -1689,14 +1689,14 @@
             "evidence_at_1": 0.44,
             "evidence_at_3": 0.72,
             "evidence_at_k": 0.92,
-            "evidence_mrr": 0.5927,
+            "evidence_mrr": 0.5867,
             "field_at_k": 0.45
           },
           "development_missed": [
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.872
+          "written_questions": 0.8669
         }
       ],
       "selected": {
@@ -1717,21 +1717,21 @@
       "questions": {
         "written": {
           "address: bool": 1401,
-          "address: number": 6563,
+          "address: number": 6685,
           "address: share": 591,
-          "address: text": 5435,
-          "prose: number": 465,
+          "address: text": 5583,
+          "prose: number": 460,
           "prose: share": 308
         },
         "dropped": {
           "held in a passage a protected question is answered by": 120,
           "is a protected question's answer": 278,
-          "too close to a protected question's words": 72,
+          "too close to a protected question's words": 77,
           "written from a register section a protected question is answered from": 1104,
           "written from a section a protected question is answered by": 209
         },
-        "used": 3411,
-        "fitted_on": 2287,
+        "used": 3406,
+        "fitted_on": 2262,
         "held_out": 712,
         "held_out_files": [
           "docs/plans/Closure-01-If-the-Partner-Gate-Closes.docx",
@@ -1747,7 +1747,7 @@
           "reports/b2b7/studies/feasibility2.json",
           "reports/b2b7/studies/reproducibility.json"
         ],
-        "answer_among_the_passages": 0.8751,
+        "answer_among_the_passages": 0.8693,
         "per_file_cap": 120
       },
       "examples": [
@@ -1793,53 +1793,53 @@
         {
           "l2": 0.001,
           "held_out": {
-            "address": 0.5641,
-            "prose": 0.25
+            "address": 0.5734,
+            "prose": 0.2361
           },
-          "mean": 0.4071
+          "mean": 0.4047
         },
         {
           "l2": 0.01,
           "held_out": {
-            "address": 0.5578,
-            "prose": 0.25
+            "address": 0.5609,
+            "prose": 0.2361
           },
-          "mean": 0.4039
+          "mean": 0.3985
         },
         {
           "l2": 0.1,
           "held_out": {
-            "address": 0.5531,
+            "address": 0.5563,
             "prose": 0.2639
           },
-          "mean": 0.4085
+          "mean": 0.4101
         }
       ],
       "fitted": {
         "l2": 0.1,
         "weights": {
-          "coverage": 0.970086,
-          "heading_coverage": 0.297912,
-          "reciprocal_rank": 1.071161,
-          "fact": 0.338505,
-          "typed": 1.197514,
-          "near": 0.986906,
-          "bigrams": 0.60116,
-          "key_coverage": 0.888707,
-          "length": -0.112533,
-          "passage_score": 0.910447,
-          "target": 1.424125,
-          "echo": -0.343308,
+          "coverage": 0.984197,
+          "heading_coverage": 0.306562,
+          "reciprocal_rank": 1.084161,
+          "fact": 0.339966,
+          "typed": 1.174636,
+          "near": 0.997205,
+          "bigrams": 0.605114,
+          "key_coverage": 0.895451,
+          "length": -0.113256,
+          "passage_score": 0.917836,
+          "target": 1.422499,
+          "echo": -0.342524,
           "intercept": 0.0
         }
       },
       "held_out": {
         "prior": {
-          "address": 0.5531,
-          "prose": 0.2361
+          "address": 0.5609,
+          "prose": 0.2222
         },
         "fitted": {
-          "address": 0.5531,
+          "address": 0.5563,
           "prose": 0.2639
         }
       },
@@ -2241,7 +2241,7 @@
         }
       ]
     },
-    "seconds": 26.6,
+    "seconds": 29.9,
     "unit_features": [
       "coverage",
       "heading_coverage",
@@ -2259,10 +2259,10 @@
     "sealed": {
       "questions": 53,
       "selected": {
-        "evidence_at_1": 0.6154,
+        "evidence_at_1": 0.5897,
         "evidence_at_3": 0.7179,
         "evidence_at_k": 0.7949,
-        "evidence_mrr": 0.6767,
+        "evidence_mrr": 0.6639,
         "field_at_k": 0.5517,
         "correct_results": 0.3774,
         "fully_correct": 0.3077,
@@ -2337,9 +2337,9 @@
       "is_default": true
     },
     "what_this_round_shows": {
-      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 92% of them, against 76% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words (0.897) -- questions in their answers' own words still rank differently from a person's",
-      "answer_model": "the model fitted on 2,287 written questions read 55% of the held-out address questions and 26% of the prose ones right, against 55% and 24% for the prior; on the development set it gave 58% correct results against the prior's 65%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
-      "sealed": "Selected: evidence in the first eight 79%, correct results 38%; default: 82% and 38%. The selected configuration was better on the evidence's mean reciprocal rank (0.677 against 0.593), fully correct answers (31% against 26%); the gate asks for no worse on both of its measures, and it was set before the sealed set was read",
+      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 92% of them, against 76% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words, full titles (0.8906) -- questions in their answers' own words still rank differently from a person's",
+      "answer_model": "the model fitted on 2,262 written questions read 56% of the held-out address questions and 26% of the prose ones right, against 56% and 22% for the prior; on the development set it gave 58% correct results against the prior's 65%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
+      "sealed": "Selected: evidence in the first eight 79%, correct results 38%; default: 82% and 38%. The selected configuration was better on the evidence's mean reciprocal rank (0.664 against 0.593), fully correct answers (31% against 26%); the gate asks for no worse on both of its measures, and it was set before the sealed set was read",
       "next": "on the sealed set, the results that were not correct: 14 answered from the wrong unit, its evidence in the first eight; 8 declined, though its evidence was in the first eight; 7 its evidence not in the first eight; 4 answered, though the record does not say. A floor chosen on the development set turns sealed questions away whose words the record does not use, though their evidence is found; and what lexical reading cannot cross -- 'never seen' for 'unseen', 'chose' for 'chosen' -- Claude reading eight passages can. Measure Claude's answers on the sealed set with --live once a key is set, and write a fresh sealed set before any third round, since this one has now been read"
     },
     "round_one": {
@@ -2430,5 +2430,5 @@
       "how_to_enable": "set ANTHROPIC_API_KEY in the environment; the assistant never reads or stores the key itself"
     }
   },
-  "runtime_s": 40.2
+  "runtime_s": 43.7
 }

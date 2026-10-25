@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 import subprocess
-from datetime import date
+from datetime import date, datetime
 
 from shironeko.paths import PROJECT_ROOT, RAW_DATA, REPORTS
 
@@ -500,6 +500,20 @@ def commits_by_date() -> dict[str, list[dict]]:
     return out
 
 
+def runs_by_date() -> dict[str, int]:
+    """Stage runs the run ledger records on each day, in local time as the commits' dates are.
+    Work done one day and committed the next still shows here: on 25 October the build of 22 and
+    23 October was committed at once, and those days had no commit of their own."""
+    out: dict[str, int] = {}
+    for line in (OUT / "records" / "runs.jsonl").read_text(encoding="utf-8").splitlines():
+        try:
+            day = str(datetime.fromisoformat(json.loads(line)["at"]).astimezone().date())
+        except (ValueError, KeyError, TypeError):
+            continue
+        out[day] = out.get(day, 0) + 1
+    return out
+
+
 def main() -> None:
     commits = commits_by_date()
     man = json.loads((RAW_DATA / "b2b7" / "MANIFEST.json").read_text(encoding="utf-8"))
@@ -521,9 +535,14 @@ def main() -> None:
     for e in events:
         kinds[e["kind"]] = kinds.get(e["kind"], 0) + 1
 
-    # an event must not claim a date on which the repository shows no activity at all
-    known = set(commits) | set(acquisitions) | {str(date.today())}
+    # an event must not claim a date on which the repository shows no activity at all: a commit,
+    # a download, or a stage run the committed run ledger recorded
+    runs = runs_by_date()
+    known = set(commits) | set(acquisitions) | set(runs) | {str(date.today())}
     unanchored = sorted({e["date"] for e in events if e["date"] not in known})
+    by_runs_alone = sorted(
+        {e["date"] for e in events if e["date"] in runs and e["date"] not in commits}
+    )
 
     doc = {
         "generated": str(date.today()),
@@ -535,6 +554,8 @@ def main() -> None:
         "counts_by_kind": kinds,
         "commits_by_date": commits,
         "acquisitions_by_date": acquisitions,
+        "runs_by_date": runs,
+        "event_dates_anchored_by_runs_alone": by_runs_alone,
         "unanchored_event_dates": unanchored,
     }
     OUT.mkdir(parents=True, exist_ok=True)

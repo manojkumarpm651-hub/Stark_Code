@@ -62,11 +62,19 @@ def build() -> None:
             ),
             (
                 "Method",
-                "Dates are the dates the repository can evidence -- a commit, or a download recorded in the "
-                "dataset manifest. The generator checks every event against those sources and refuses to "
-                "leave an unanchored date unreported; three events first written against 19 September were "
-                "moved to the 20th, the date of the commit that recorded them, because the 19th was an "
-                "inference.",
+                "Dates are the dates the repository can evidence -- a commit, a download recorded in the "
+                "dataset manifest, or a stage run the committed run ledger recorded. The generator checks "
+                "every event against those sources and refuses to leave an unanchored date unreported; three "
+                "events first written against 19 September were moved to the 20th, the date of the commit "
+                "that recorded them, because the 19th was an inference."
+                + (
+                    " "
+                    + " and ".join(pretty(d) for d in T["event_dates_anchored_by_runs_alone"])
+                    + " have no commit of their own -- their work was committed later -- and are "
+                    "evidenced by the stage runs the ledger recorded on them."
+                    if T.get("event_dates_anchored_by_runs_alone")
+                    else ""
+                ),
             ),
             (
                 "Shape of it",
