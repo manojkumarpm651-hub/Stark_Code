@@ -12,10 +12,9 @@ it; step status is measured live by shironeko.progress.
 from __future__ import annotations
 
 import json
-from datetime import date
 
 from docx.shared import Cm
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 from shironeko.progress import carried_forward, step_status
 
@@ -48,11 +47,6 @@ def _cite(evidence: list[dict]) -> str:
     return "; ".join(f"{e['address']} = {_value(e['value'])}" for e in evidence) or "--"
 
 
-def _when(d: str) -> str:
-    day = date.fromisoformat(d)
-    return f"{day.day} {day:%B %Y}"
-
-
 def build() -> None:
     doc = Doc(footer_label="Design 01")
     # the design stage's record: requirements as the stage closed them, before the build met them
@@ -69,7 +63,7 @@ def build() -> None:
     )
     doc.kv_table(
         [
-            ("Date", _when(D["generated"])),
+            ("Date", when(D["generated"])),
             (
                 "What this is",
                 "The first document of the design stage. On 20 October 2026 the owner closed problem "
@@ -287,7 +281,7 @@ def build() -> None:
             rows.append(
                 (
                     "Whose decision",
-                    f"The owner's, step {x['step']}: {choice['chosen']}, chosen on {_when(choice['on'])} -- "
+                    f"The owner's, step {x['step']}: {choice['chosen']}, chosen on {when(choice['on'])} -- "
                     f"'{choice['in_their_words']}'."
                     if (choice := D["delivery"]["owner_choice"])
                     else f"The owner's: step {x['step']}. Recorded when it is taken.",

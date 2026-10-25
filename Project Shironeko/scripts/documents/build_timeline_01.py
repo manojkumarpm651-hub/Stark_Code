@@ -11,9 +11,8 @@ dates are checked against git and the dataset manifest before it is written.
 from __future__ import annotations
 
 import json
-from datetime import date
 
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "records" / "Timeline-01-What-Happened-When.docx"
@@ -30,11 +29,6 @@ KIND_LABEL = {
 }
 
 
-def pretty(iso: str) -> str:
-    d = date.fromisoformat(iso)
-    return f"{d.day} {d:%B} {d.year}"
-
-
 def build() -> None:
     doc = Doc(footer_label="Timeline 01")
     days = sorted({e["date"] for e in EVENTS})
@@ -46,12 +40,12 @@ def build() -> None:
     doc.p("What happened when, and what each thing changed", size=14, color=NAVY, after=14)
     doc.kv_table(
         [
-            ("Date", pretty(T["generated"])),
+            ("Date", when(T["generated"])),
             (
                 "Scope",
                 f"Every decision, acquisition, finding and correction in the order it happened: "
                 f"{len(EVENTS)} events across {T['span_days']} days, on {T['active_days']} days of work, "
-                f"from {pretty(T['first_day'])} to {pretty(T['last_day'])}.",
+                f"from {when(T['first_day'])} to {when(T['last_day'])}.",
             ),
             (
                 "Why this document exists",
@@ -69,7 +63,7 @@ def build() -> None:
                 "that recorded them, because the 19th was an inference."
                 + (
                     " "
-                    + " and ".join(pretty(d) for d in T["event_dates_anchored_by_runs_alone"])
+                    + " and ".join(when(d) for d in T["event_dates_anchored_by_runs_alone"])
                     + " have no commit of their own -- their work was committed later -- and are "
                     "evidenced by the stage runs the ledger recorded on them."
                     if T.get("event_dates_anchored_by_runs_alone")
@@ -91,22 +85,22 @@ def build() -> None:
         ["Date", "Events", "The day in one line"],
         [
             [
-                pretty("2026-09-17"),
+                when("2026-09-17"),
                 "2",
                 "Workspace isolated, Python fixed at 3.13, the full ML stack installed for a topic not yet chosen.",
             ],
             [
-                pretty("2026-09-18"),
+                when("2026-09-18"),
                 "4",
                 "Private repository created; pain points researched and re-ranked by effect; B2B-7 chosen; three datasets acquired, 480 MB.",
             ],
             [
-                pretty("2026-09-20"),
+                when("2026-09-20"),
                 "8",
                 "The big day: persistence confirmed at 0.86, three defects corrected, feasibility and behaviour and audit shipped, the Australian register added, and solution v0.1 built end to end.",
             ],
             [
-                pretty("2026-10-02"),
+                when("2026-10-02"),
                 "7",
                 "Audit 02 put the verdict and the plan to the test; two shipped defects fixed, the roadmap's first item deleted after being measured, and the repository and dependency stack pruned.",
             ],
@@ -127,7 +121,7 @@ def build() -> None:
     # ---------------------------------------------------------------- the timeline
     doc.h1("1. The timeline")
     for d in days:
-        doc.h2(pretty(d))
+        doc.h2(when(d))
         for e in [x for x in EVENTS if x["date"] == d]:
             doc.h3(f"{KIND_LABEL[e['kind']]}  ·  {e['title']}")
             doc.kv_table(
@@ -152,7 +146,7 @@ def build() -> None:
     )
     doc.table(
         ["When", "What was wrong", "What it changed"],
-        [[pretty(c["date"]), c["title"], c["outcome"]] for c in corrections],
+        [[when(c["date"]), c["title"], c["outcome"]] for c in corrections],
         widths_cm=(2.6, 4.8, 9.6),
         font_pt=8,
         bold_first_col=True,

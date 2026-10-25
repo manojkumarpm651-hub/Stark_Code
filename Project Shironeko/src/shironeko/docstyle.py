@@ -1,19 +1,24 @@
-"""The house style every document is built in: page, type, tables, callouts and footer.
+"""The house style every document is built in: page, type, tables, callouts, figures and footer,
+and how a share and a date are printed.
 
-Twenty documents share it. It was written inside the Brainstorm 01 generator, the first
+Twenty-five documents share it. It was written inside the Brainstorm 01 generator, the first
 document, and every later generator imported that generator to reach it -- so each of them
 depended on another document's builder, and the style lived in a file named for one piece of
 content. It moved here unchanged on 20 October 2026, when the repository was sorted into
-folders by kind of work and the generators into scripts/documents/.
+folders by kind of work and the generators into scripts/documents/. On 25 October the last of
+it joined: placing a figure with its caption, printing a share and printing a date had been
+copied into seven, seven and seven generators, one copy at a time.
 
-    from shironeko.docstyle import GREY, NAVY, Doc
+    from shironeko.docstyle import GREY, NAVY, Doc, pct, when
     doc = Doc("Audit 03")
-    doc.h1("...")
+    doc.h1(f"Measured {when('2026-10-25')}: {pct(0.489, 1)} late")
+    doc.figure(FIGURES / "audits" / "aud1.png", "Figure 1. ...")
     doc.save(OUT)
 """
 
 from __future__ import annotations
 
+from datetime import date
 from pathlib import Path
 
 from docx import Document
@@ -30,6 +35,39 @@ GREY = RGBColor(0x59, 0x59, 0x59)
 HEADER_FILL = "1F3864"
 ZEBRA_FILL = "F2F5FA"
 CALLOUT_FILL = "EAF1FB"
+# in English whatever the machine's locale: strftime's %B is the locale's
+MONTHS = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
+
+
+# --------------------------------------------------------------------------- shares and dates
+def pct(x: float | None, d: int = 0, *, signed: bool = False, missing: str = "n/a") -> str:
+    """A share as the documents print it: 0.489 is '49%' at no decimals and '48.9%' at one,
+    '+48.9%' signed; a value that is missing prints as ``missing``."""
+    if x is None:
+        return missing
+    return f"{x * 100:+.{d}f}%" if signed else f"{x * 100:.{d}f}%"
+
+
+def when(iso: str, *, short: bool = False) -> str:
+    """A date as the documents print it: '2026-10-25' is '25 October 2026', or '25 Oct 2026'
+    short. Raises ValueError for anything that is not an ISO date."""
+    day = date.fromisoformat(iso)
+    month = MONTHS[day.month - 1]
+    return f"{day.day} {month[:3] if short else month} {day.year}"
+
 
 # --------------------------------------------------------------------------- helpers
 
@@ -245,6 +283,20 @@ class Doc:
 
     def page_break(self):
         self.d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+
+    def figure(
+        self, path: Path, caption: str, width_cm: float = 16.5, *, skip_missing: bool = False
+    ) -> None:
+        """A figure, centred, its caption beneath in small grey italic. With ``skip_missing``
+        a figure that has not been drawn is left out, rather than failing the build."""
+        if skip_missing and not Path(path).exists():
+            return
+        self.d.add_picture(str(path), width=Cm(width_cm))
+        self.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cap = self.p(
+            caption, italic=True, size=8.5, color=GREY, align=WD_ALIGN_PARAGRAPH.CENTER, after=10
+        )
+        cap.paragraph_format.space_before = Pt(2)
 
     def table(self, headers, rows, widths_cm, *, font_pt=9, zebra=True, bold_first_col=False):
         t = self.d.add_table(rows=1, cols=len(headers))

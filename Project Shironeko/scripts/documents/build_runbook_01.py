@@ -71,10 +71,6 @@ CHECKS = [
 ]
 
 
-def pct(x, d=1):
-    return "n/a" if x is None else f"{x * 100:.{d}f}%"
-
-
 def check_row(run, name):
     return next((c for c in run["checks"] if c["name"] == name), None)
 

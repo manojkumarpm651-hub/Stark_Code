@@ -13,9 +13,7 @@ from __future__ import annotations
 
 import json
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm, Pt
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, pct
 from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "summaries" / "Summary-01-Project-Record-in-Plain-Terms.docx"
@@ -53,21 +51,8 @@ def retention_note(dataset: str) -> str:
     return ""
 
 
-def pct(x, d=0):
-    return f"{x * 100:.{d}f}%"
-
-
 def out_of_100(x):
     return f"{round(x * 100)} out of 100"
-
-
-def figure(doc: Doc, name: str, caption: str, width_cm: float = 16.5) -> None:
-    doc.d.add_picture(str(FIG / name), width=Cm(width_cm))
-    doc.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap = doc.p(
-        caption, italic=True, size=8.5, color=GREY, align=WD_ALIGN_PARAGRAPH.CENTER, after=10
-    )
-    cap.paragraph_format.space_before = Pt(2)
 
 
 def build() -> None:
@@ -258,9 +243,8 @@ def build() -> None:
     doc.p(
         f"Put more simply: we sorted companies into four groups by how late they paid in one period, then looked at the next period. The best group paid {UK['persistence_quartiles'][0]:.0f}% of invoices late. The worst group paid {UK['persistence_quartiles'][3]:.0f}% late. The same pattern showed up in all three datasets."
     )
-    figure(
-        doc,
-        "studies/fig1_persistence.png",
+    doc.figure(
+        FIG / "studies/fig1_persistence.png",
         "Figure 1. In every dataset, the customers who paid late before are the ones who pay late again. Left: IBM invoices. Middle: UK companies. Right: Oklahoma invoices. 'Q1 best' is the quarter of payers with the best past record; 'Q4 worst' the worst.",
     )
 
@@ -301,9 +285,8 @@ def build() -> None:
     doc.p(
         f"One honest wrinkle. In the Oklahoma data a handful of enormous invoices hold most of the money: the largest 1% of invoices carry about two-thirds of the value. When that is the case, 'biggest first' is almost impossible to beat on raw money, because it is chasing the giants. The fair comparison above caps those giants at the size of the 95th-largest-in-100 invoice, and then the tool's advantage is clear: {pct(ok['capture_top20_model_capped'])} against {pct(ok['capture_top20_amount_capped'])}. The practical design that falls out of this is simple: chase the giants by size, and let the tool order everything else."
     )
-    figure(
-        doc,
-        "studies/fig2_capture.png",
+    doc.figure(
+        FIG / "studies/fig2_capture.png",
         "Figure 2. Reading left to right: as the team works further down the list, how much of the late money has it reached? The blue line (the tool) rises faster than the gold line (biggest first). The dotted line marks the top fifth of the list.",
     )
 
@@ -314,9 +297,8 @@ def build() -> None:
     doc.p(
         "This is good news, not bad. It means the tool does not need clever or hard-to-get information. What a customer did before is nearly the whole story, and every business already has that in its own books. The extra value of a tool comes at the individual-invoice level, where the amount, a dispute, and the timing add to that history."
     )
-    figure(
-        doc,
-        "studies/fig3_uk.png",
+    doc.figure(
+        FIG / "studies/fig3_uk.png",
         f"Figure 3. Left: how late UK companies pay, one bar per report; the typical company pays {UK['pct_late_median']:.0f}% of invoices late, but a long tail pays far more. Right: the average has fallen from {UK['by_year']['2018']['mean_late']:.0f}% to {UK['by_year']['2025']['mean_late']:.0f}% since public reporting began in 2017, which suggests the reporting itself has changed behaviour.",
     )
 

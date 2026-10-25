@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import json
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm, Pt
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, pct
 from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "audits" / "Audit-02-Feasibility-and-Further-Steps.docx"
@@ -30,21 +28,8 @@ CONFIRMED = [k for k, v in A["register"].items() if v["verdict"] == "CONFIRMED"]
 NOT_CONFIRMED = [k for k, v in A["register"].items() if v["verdict"] == "NOT CONFIRMED"]
 
 
-def pct(x, d=0):
-    return f"{x * 100:.{d}f}%"
-
-
 def pts(x, d=1):
     return f"{x * 100:.{d}f} points"
-
-
-def figure(doc: Doc, name: str, caption: str, width_cm: float = 16.5) -> None:
-    doc.d.add_picture(str(FIG / name), width=Cm(width_cm))
-    doc.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap = doc.p(
-        caption, italic=True, size=8.5, color=GREY, align=WD_ALIGN_PARAGRAPH.CENTER, after=10
-    )
-    cap.paragraph_format.space_before = Pt(2)
 
 
 def finding(doc: Doc, ref: str, title: str, claim: str, test: str, verdict: str) -> None:
@@ -130,18 +115,16 @@ def build() -> None:
         bold_first_col=True,
     )
     doc.p()
-    figure(
-        doc,
-        "audits/aud1_calibration_unseen_recency.png",
+    doc.figure(
+        FIG / "audits/aud1_calibration_unseen_recency.png",
         "The three findings that change what happens next. Left: the model is well calibrated on the ledger this project "
         "generated and badly calibrated on real data, in the same direction the work list is read -- downwards from the top. "
         "Middle: what a payer with no history costs. Right: the fix the roadmap named, and an alternative, measured against "
         "the gap they were meant to close.",
     )
     doc.p()
-    figure(
-        doc,
-        "solution/sol1_capture_calibration_segments.png",
+    doc.figure(
+        FIG / "solution/sol1_capture_calibration_segments.png",
         "What v0.1 looks like on the ledger it was built on: value captured against list depth, "
         "calibration, and the per-segment gap. Every panel here is measured on generated data, "
         "which is F-3's whole point -- this is the picture that looked finished, and the panel "

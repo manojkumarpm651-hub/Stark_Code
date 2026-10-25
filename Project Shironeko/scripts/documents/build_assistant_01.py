@@ -13,9 +13,8 @@ sends, how well it answers, and how to use it. Every figure is read from assista
 from __future__ import annotations
 
 import json
-from datetime import date
 
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, pct, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "assistant" / "Assistant-01-Asking-the-Record.docx"
@@ -38,18 +37,9 @@ ANSWERS = [
 ]
 
 
-def _when(d: str) -> str:
-    day = date.fromisoformat(d)
-    return f"{day.day} {day:%B %Y}"
-
-
-def _pct(x: float) -> str:
-    return f"{x:.0%}"
-
-
 def _f(x: float, key: str = "") -> str:
     """A share as a percentage; a mean reciprocal rank as the number it is."""
-    return f"{x:.3f}" if key.endswith("mrr") else f"{x:.0%}"
+    return f"{x:.3f}" if key.endswith("mrr") else pct(x)
 
 
 def _cap(text: str) -> str:
@@ -78,7 +68,7 @@ def build() -> None:
     )
     doc.kv_table(
         [
-            ("Date", _when(A["generated"])),
+            ("Date", when(A["generated"])),
             (
                 "What this is",
                 "Steps 28, 31, 32 and 33. The project is two dozen documents and as many registers deep, "
@@ -108,10 +98,10 @@ def build() -> None:
             (
                 "How well it does",
                 f"On the {sets['sealed']['questions']} sealed questions, read once: the evidence in the first "
-                f"eight passages for {_pct(sea_r['evidence_at_k'])} of the answerable ones, first for "
-                f"{_pct(sea_r['evidence_at_1'])}; its own answer fully correct for "
-                f"{_pct(sea_a['fully_correct'])}; {_pct(sea_a['declined_when_unanswerable'])} of the "
-                f"unanswerable ones declined. Correct results overall: {_pct(sea_a['correct_results'])}.",
+                f"eight passages for {pct(sea_r['evidence_at_k'])} of the answerable ones, first for "
+                f"{pct(sea_r['evidence_at_1'])}; its own answer fully correct for "
+                f"{pct(sea_a['fully_correct'])}; {pct(sea_a['declined_when_unanswerable'])} of the "
+                f"unanswerable ones declined. Correct results overall: {pct(sea_a['correct_results'])}.",
             ),
             (
                 "How it learns",
@@ -184,7 +174,7 @@ def build() -> None:
     )
     doc.p(
         f"It declines -- 'The record does not say' -- when the best of the first eight passages holds "
-        f"less than {_pct(floor)} of the question's information, or when none of the best units states "
+        f"less than {pct(floor)} of the question's information, or when none of the best units states "
         "anything of the kind asked."
     )
     doc.h3("Answering with Claude")
@@ -251,19 +241,19 @@ def build() -> None:
         [
             [
                 "Step 28: the answer's value anywhere in the first eight",
-                *(_pct(on[k]["step_28"]["answer_value_in_the_first_8"]) for k in on),
+                *(pct(on[k]["step_28"]["answer_value_in_the_first_8"]) for k in on),
             ],
             [
                 "Step 28: the field or document itself in the first eight",
-                *(_pct(on[k]["step_28"]["field_or_document_in_the_first_8"]) for k in on),
+                *(pct(on[k]["step_28"]["field_or_document_in_the_first_8"]) for k in on),
             ],
             [
                 "Precise: the evidence in the first eight",
-                *(_pct(on[k]["precise"]["evidence_in_the_first_8"]) for k in on),
+                *(pct(on[k]["precise"]["evidence_in_the_first_8"]) for k in on),
             ],
             [
                 "Precise: the evidence first",
-                *(_pct(on[k]["precise"]["evidence_first"]) for k in on),
+                *(pct(on[k]["precise"]["evidence_first"]) for k in on),
             ],
             [
                 "Precise: its mean reciprocal rank",
@@ -290,8 +280,8 @@ def build() -> None:
         [
             [
                 c["label"].replace("k1 1.5, b 0.75, title x1, 8 facts, 220 words", "defaults"),
-                _pct(c["development"]["evidence_at_1"]),
-                _pct(c["development"]["evidence_at_k"]),
+                pct(c["development"]["evidence_at_1"]),
+                pct(c["development"]["evidence_at_k"]),
                 f"{c['development']['evidence_mrr']:.3f}",
                 f"{c['written_questions']:.3f}",
             ]
@@ -330,7 +320,7 @@ def build() -> None:
             ],
             [
                 "  with an answering unit among their passages",
-                _pct(qs["answer_among_the_passages"]),
+                pct(qs["answer_among_the_passages"]),
             ],
         ],
         [11.0, 6.0],
@@ -356,13 +346,13 @@ def build() -> None:
         [
             [
                 "The prior, written by hand",
-                _pct(an["held_out"]["prior"]["address"]),
-                _pct(an["held_out"]["prior"]["prose"]),
+                pct(an["held_out"]["prior"]["address"]),
+                pct(an["held_out"]["prior"]["prose"]),
             ],
             [
                 f"Fitted (penalty {an['fitted']['l2']})",
-                _pct(an["held_out"]["fitted"]["address"]),
-                _pct(an["held_out"]["fitted"]["prose"]),
+                pct(an["held_out"]["fitted"]["address"]),
+                pct(an["held_out"]["fitted"]["prose"]),
             ],
         ],
         [7.0, 5.0, 5.0],
@@ -374,9 +364,9 @@ def build() -> None:
         ["Floor", *(f"{m} model" for m in an["development"])],
         [
             [
-                _pct(row["decline_coverage"]),
+                pct(row["decline_coverage"]),
                 *(
-                    _pct(
+                    pct(
                         next(
                             r
                             for r in an["development"][m]["floors"]
@@ -423,7 +413,7 @@ def build() -> None:
     doc.h1(f"{next(n)}. How well it answers")
     doc.p(
         f"The adopted configuration -- {ms['settings']}, the {'prior' if adopted['is_default'] else tr['answer']['selected_model']} "
-        f"answer model, a floor of {_pct(floor)} -- on both sets, by the precise definition. The sealed "
+        f"answer model, a floor of {pct(floor)} -- on both sets, by the precise definition. The sealed "
         "figures are the gate's single read."
     )
     doc.table(
@@ -433,8 +423,8 @@ def build() -> None:
         + [
             [
                 f"Correct results, {KIND_NAMES[kind]} questions",
-                _pct(dev_a["by_kind"].get(kind, 0.0)),
-                _pct(sea_a["by_kind"].get(kind, 0.0)),
+                pct(dev_a["by_kind"].get(kind, 0.0)),
+                pct(sea_a["by_kind"].get(kind, 0.0)),
             ]
             for kind in ("register", "document", "none")
         ],
@@ -590,7 +580,7 @@ def build() -> None:
     doc.table(
         ["", ""],
         [
-            ["When", _when(r1["date"])],
+            ["When", when(r1["date"])],
             ["Measured by", r1["definition"]],
             ["Gated on", r1["sealed"]],
             [

@@ -12,9 +12,8 @@ built from too, so the two documents cannot disagree about a component.
 from __future__ import annotations
 
 import json
-from datetime import date
 
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "design" / "Design-02-The-Parts-the-Design-Adds-Specified.docx"
@@ -26,11 +25,6 @@ STATE = {
     "moves": "exists in a script, moves into the package",
     "new": "new",
 }
-
-
-def _when(d: str) -> str:
-    day = date.fromisoformat(d)
-    return f"{day.day} {day:%B %Y}"
 
 
 def _value(v) -> str:
@@ -53,7 +47,7 @@ def build() -> None:
     doc.p("The parts the design adds, specified", size=13, color=NAVY, after=14)
     doc.kv_table(
         [
-            ("Date", _when(D["generated"])),
+            ("Date", when(D["generated"])),
             (
                 "What this is",
                 "Step 22 of the design stage. Design 01 laid out a ten-part operating cycle; this "
@@ -224,7 +218,7 @@ def build() -> None:
             "matrix can still hide a requirement served only by parts nobody will touch, a "
             "requirement called met with no test behind it, or a decision that constrains nothing "
             "the build will change. The review asks those questions in code, the way Record 01 "
-            f"audits the materials. It ran on {_when(rv['ran'])}: "
+            f"audits the materials. It ran on {when(rv['ran'])}: "
             + (
                 "nothing is untraced and no check found anything."
                 if not rv["untraced"] and not rv["findings"]

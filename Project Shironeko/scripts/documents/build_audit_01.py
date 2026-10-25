@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import json
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm, Pt
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, pct
 from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "audits" / "Audit-01-Data-Issues-and-Loopholes.docx"
@@ -26,19 +24,6 @@ FIG = FIGURES / "b2b7"
 OK, IBM, UK = H["ok"], H["ibm"], H["uk"]
 CL = OK["cleaning"]
 UKCL = UK["cleaning"]
-
-
-def pct(x, d=0):
-    return f"{x * 100:.{d}f}%"
-
-
-def figure(doc: Doc, name: str, caption: str, width_cm: float = 16.5) -> None:
-    doc.d.add_picture(str(FIG / name), width=Cm(width_cm))
-    doc.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap = doc.p(
-        caption, italic=True, size=8.5, color=GREY, align=WD_ALIGN_PARAGRAPH.CENTER, after=10
-    )
-    cap.paragraph_format.space_before = Pt(2)
 
 
 def build() -> None:
@@ -560,9 +545,8 @@ def build() -> None:
         font_pt=7.5,
         bold_first_col=True,
     )
-    figure(
-        doc,
-        "audits/hard1_calibration_stability_tail.png",
+    doc.figure(
+        FIG / "audits/hard1_calibration_stability_tail.png",
         f"Figure 1. Left: reliability curve on the Oklahoma test set; the model is well calibrated where the invoices are and over-confident above 0.5. Middle: AUC and recall at the top fifth across five cutoffs. Right: share of the November 2018 cohort still unpaid, by days since invoice; {pct(surv['km_survival']['105'], 1)} at the 105-day follow-up the scoring window guarantees.",
     )
 

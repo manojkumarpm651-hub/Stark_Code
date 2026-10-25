@@ -12,9 +12,8 @@ Roadmap 01 cannot disagree about what a step is or what it depends on.
 from __future__ import annotations
 
 import json
-from datetime import date
 
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "plans" / "Roadmap-02-Execution-Plan.docx"
@@ -29,11 +28,11 @@ LIFE, CARRIED = P.get("lifecycle", []), P.get("carried_forward", [])
 
 
 def pretty(iso: str) -> str:
+    """A schedule's date, short; a cell that is not a date -- 'complete' -- as it stands."""
     try:
-        d = date.fromisoformat(iso)
+        return when(iso, short=True)
     except ValueError:
         return iso
-    return f"{d.day} {d:%b} {d.year}"
 
 
 def build() -> None:

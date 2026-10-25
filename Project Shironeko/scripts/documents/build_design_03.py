@@ -15,10 +15,9 @@ cannot disagree.
 from __future__ import annotations
 
 import json
-from datetime import date
 
 from docx.shared import Cm
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 from shironeko.progress import stage_status
 
@@ -32,11 +31,6 @@ STATE = {
     "moves": "exists in a script, moves into the package",
     "new": "new",
 }
-
-
-def _when(d: str) -> str:
-    day = date.fromisoformat(d)
-    return f"{day.day} {day:%B %Y}"
 
 
 def _short(v, n: int = 110) -> str:
@@ -64,7 +58,7 @@ def build() -> None:
     )
     doc.kv_table(
         [
-            ("Date", _when(D["generated"])),
+            ("Date", when(D["generated"])),
             (
                 "What this is",
                 "The whole design in one document. Design 01 keeps the reasoning behind the "
@@ -105,7 +99,7 @@ def build() -> None:
             ),
             (
                 "The owner's decision",
-                f"{owner['id']}: {choice['chosen']}, {_when(choice['on'])}."
+                f"{owner['id']}: {choice['chosen']}, {when(choice['on'])}."
                 if choice
                 else f"{owner['id']}: waiting.",
             ),

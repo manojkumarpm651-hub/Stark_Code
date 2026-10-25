@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import json
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm, Pt
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, pct
 from shironeko.paths import FIGURES, PROJECT_ROOT, RAW_DATA, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "studies" / "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx"
@@ -51,19 +49,6 @@ def retention_note(dataset: str) -> str:
                 "is reproducible from that copy and not from the publisher."
             )
     return ""
-
-
-def pct(x, d=0):
-    return f"{x * 100:.{d}f}%"
-
-
-def figure(doc: Doc, name: str, caption: str, width_cm: float = 16.5) -> None:
-    doc.d.add_picture(str(FIG / name), width=Cm(width_cm))
-    doc.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap = doc.p(
-        caption, italic=True, size=8.5, color=GREY, align=WD_ALIGN_PARAGRAPH.CENTER, after=10
-    )
-    cap.paragraph_format.space_before = Pt(2)
 
 
 def build() -> None:
@@ -256,9 +241,8 @@ def build() -> None:
     doc.p(
         "Every collections model rests on one assumption: how a customer paid last time predicts how they will pay next time. If that were false, no feature engineering would rescue it. So it was tested first, on all three datasets, in the same way: rank payers by their prior late-payment behaviour, split into quartiles, and look at what happened next."
     )
-    figure(
-        doc,
-        "studies/fig1_persistence.png",
+    doc.figure(
+        FIG / "studies/fig1_persistence.png",
         "Figure 1. In all three datasets, the worst quartile of prior behaviour pays late roughly five to ten times as often as the best quartile in the following period. IBM: invoice-level, prior late rate from invoices already settled. UK: company-level, previous statutory report. Oklahoma: agency-level, invoices paid before the month of the new invoice.",
     )
     doc.table(
@@ -321,9 +305,8 @@ def build() -> None:
         doc.p(
             f"Added after the owner accepted the Australian register's terms: {AU['reports_used']:,} reports from {AU['entities']:,} large Australian entities on their payments to small-business suppliers ({AU['period_min'][:4]} to {AU['period_max'][:4]}). A company's share of small-business invoices paid within 30 days correlates {AU['persistence_corr_pct30']:.2f} with its own next report, against {UK['persistence_corr_late']:.2f} in the UK. The best quartile goes on to pay {AU['quartiles_next_pct30_by_prev'][3]:.0f}% within 30 days, the worst {AU['quartiles_next_pct30_by_prev'][0]:.0f}%. Two countries, two schemes, one number."
         )
-        figure(
-            doc,
-            "studies/au1_register.png",
+        doc.figure(
+            FIG / "studies/au1_register.png",
             f"Figure 3b. The Australian register: persistence of payment behaviour across "
             f"consecutive reporting periods, {AU['entities']:,} entities. Shown here because the "
             "figure was being generated and displayed in no document (Audit 03, V-5).",
@@ -417,9 +400,8 @@ def build() -> None:
         font_pt=8.0,
         bold_first_col=True,
     )
-    figure(
-        doc,
-        "studies/fig2_capture.png",
+    doc.figure(
+        FIG / "studies/fig2_capture.png",
         "Figure 2. Cumulative share of late-invoice value reached as a collections team works down the list. The gap between the navy and gold lines is the model's contribution over ranking by amount. The dotted vertical line marks the top 20%.",
     )
     doc.h2("5.2 Reading the results honestly")
@@ -453,9 +435,8 @@ def build() -> None:
     doc.p(
         "The UK dataset is the only one that is both real and B2B. It is company-level, so it cannot rank invoices, but it can answer two things a supplier cares about: how bad is late payment across the customer base, and can a customer's next behaviour be predicted from its last."
     )
-    figure(
-        doc,
-        "studies/fig3_uk.png",
+    doc.figure(
+        FIG / "studies/fig3_uk.png",
         f"Figure 3. Left: share of invoices paid later than agreed terms, one bar per statutory report ({UK['reports_usable']:,} reports, {UK['companies_usable']:,} companies, {UK['period_min'][:4]} to {UK['period_max'][:4]}). Right: the mean has fallen from {UK['by_year']['2018']['mean_late']:.0f}% to {UK['by_year']['2025']['mean_late']:.0f}% since reporting began, consistent with the regulation having an effect.",
     )
     doc.table(
@@ -887,9 +868,8 @@ def build() -> None:
         font_pt=8.0,
         bold_first_col=True,
     )
-    figure(
-        doc,
-        "studies/fig4_ok_days.png",
+    doc.figure(
+        FIG / "studies/fig4_ok_days.png",
         "Figure 4. Oklahoma days from invoice to payment. The mass is under 30 days, as expected for a prompt-payment payer; the tail beyond 45 days is the target class.",
         width_cm=12,
     )

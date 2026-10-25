@@ -17,9 +17,7 @@ from __future__ import annotations
 
 import json
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm, Pt
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "audits" / "Audit-03-Steps-Taken-Errors-and-Next-Steps.docx"
@@ -53,34 +51,6 @@ KIND_LABEL = {
 }
 
 
-def figure(doc: Doc, name: str, caption: str, width_cm: float = 16.5) -> None:
-    doc.d.add_picture(str(FIG / name), width=Cm(width_cm))
-    doc.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap = doc.p(
-        caption, italic=True, size=8.5, color=GREY, align=WD_ALIGN_PARAGRAPH.CENTER, after=10
-    )
-    cap.paragraph_format.space_before = Pt(2)
-
-
-def pretty_date(iso: str) -> str:
-    y, m, d = iso.split("-")
-    months = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ]
-    return f"{int(d)} {months[int(m) - 1]} {y}"
-
-
 def build() -> None:
     doc = Doc(footer_label="Audit 03")
 
@@ -95,7 +65,7 @@ def build() -> None:
     )
     doc.kv_table(
         [
-            ("Date", pretty_date(A["generated"])),
+            ("Date", when(A["generated"])),
             (
                 "What this is",
                 "An audit of the project's account of itself. Audit 01 audited the data; Audit 02 "
@@ -169,7 +139,7 @@ def build() -> None:
     for day in sorted({e["date"] for e in T["events"]}):
         evs = [e for e in T["events"] if e["date"] == day]
         commits = T["commits_by_date"].get(day, [])
-        doc.h3(f"{pretty_date(day)} — {len(evs)} event{'s' if len(evs) != 1 else ''}")
+        doc.h3(f"{when(day)} — {len(evs)} event{'s' if len(evs) != 1 else ''}")
         if commits:
             doc.p(
                 "Commits: " + "; ".join(f"{c['commit']} {c['subject']}" for c in commits),
@@ -289,9 +259,8 @@ def build() -> None:
         f"{decay['auc']['4']['mean_auc']:.3f}. A step, not a slope. Something that is true within a "
         "year is not true between years, and whatever it is goes stale all at once."
     )
-    figure(
-        doc,
-        "studies/drift1_base_rate_decay_turnover.png",
+    doc.figure(
+        FIG / "studies/drift1_base_rate_decay_turnover.png",
         "The five-year series. Left: the late rate by fiscal year, with the layout boundary marked — "
         "the base rate moves across it no more than it moves elsewhere, which is what rules out the "
         "change of export format as the cause. Middle: mean AUC by how old the model is, every cell "

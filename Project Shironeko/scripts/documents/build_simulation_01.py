@@ -13,10 +13,9 @@ analysis tested on a planted effect. Every figure is read from simulation.json.
 from __future__ import annotations
 
 import json
-from datetime import date
 
 from docx.shared import Cm
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, pct, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "solution" / "Simulation-01-The-Cycle-Run-Many-Times.docx"
@@ -26,15 +25,9 @@ DESIGN = json.loads((REPORTS / "b2b7" / "design" / "design.json").read_text(enco
 FOUND = [f for f in DESIGN["flaws"] if "step 27" in f.get("found", "")]
 
 
-def _when(d: str) -> str:
-    day = date.fromisoformat(d)
-    return f"{day.day} {day:%B %Y}"
-
-
 def _pct(v, signed: bool = False) -> str:
-    if v is None:
-        return "--"
-    return f"{v:+.1%}" if signed else f"{v:.1%}"
+    """This document's shares: one decimal, and '--' where a run produced none."""
+    return pct(v, 1, signed=signed, missing="--")
 
 
 def _actions(rules: dict) -> str:
@@ -105,7 +98,7 @@ def build() -> None:
     )
     doc.kv_table(
         [
-            ("Date", _when(S["generated"])),
+            ("Date", when(S["generated"])),
             (
                 "What this is",
                 "Step 27. A unit test proves a rule; it cannot show what the rules do together over "

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, pct
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "plans" / "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx"
@@ -35,10 +35,6 @@ NEEDS_LABEL = {
     "assumptions, not data": "Assumptions, not data",
     "have, better with step 2": "Have it; better after step 2",
 }
-
-
-def pct(x, d=0):
-    return "n/a" if x is None else f"{x * 100:.{d}f}%"
 
 
 def mb(b):

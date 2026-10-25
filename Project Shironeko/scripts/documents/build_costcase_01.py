@@ -12,8 +12,6 @@ from __future__ import annotations
 
 import json
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm, Pt
 from shironeko.docstyle import GREY, NAVY, Doc
 from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS
 
@@ -86,15 +84,6 @@ def _be_range() -> tuple[float, float]:
     cpc = C["central_assumptions"]["cost_per_chase"]
     vals = [cost / (d * cpc) for d in a["depth_saved_per_cell"] if d]
     return (min(vals), max(vals)) if vals else (float("inf"), float("inf"))
-
-
-def figure(doc: Doc, name: str, caption: str, width_cm: float = 16.5) -> None:
-    doc.d.add_picture(str(FIG / name), width=Cm(width_cm))
-    doc.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap = doc.p(
-        caption, italic=True, size=8.5, color=GREY, align=WD_ALIGN_PARAGRAPH.CENTER, after=10
-    )
-    cap.paragraph_format.space_before = Pt(2)
 
 
 def build() -> None:
@@ -324,9 +313,8 @@ def build() -> None:
         "invoice size. On these numbers the monitoring is not hygiene around the product. It is "
         "the product."
     )
-    figure(
-        doc,
-        "studies/cost1_breakeven.png",
+    doc.figure(
+        FIG / "studies/cost1_breakeven.png",
         "Top left: a year on, the stale model tracks size-ordering and the same trees recalibrated "
         "separate from it. Top right: the edge under all three conditions, every year pair with its "
         "bootstrap interval. Bottom left: what transfers regardless — ordering by probability alone "

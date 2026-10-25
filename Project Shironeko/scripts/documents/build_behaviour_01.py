@@ -12,9 +12,7 @@ from __future__ import annotations
 
 import json
 
-from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.shared import Cm, Pt
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, pct
 from shironeko.paths import FIGURES, PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "studies" / "Behaviour-01-Payer-Psychology-Matrix.docx"
@@ -31,19 +29,6 @@ FIG = FIGURES / "b2b7"
 OK, IBM, UK = B["ok"], B["ibm"], B["uk"]
 AU_PATH = REPORTS / "b2b7" / "studies" / "au.json"
 AU = json.loads(AU_PATH.read_text(encoding="utf-8")) if AU_PATH.exists() else None
-
-
-def pct(x, d=0):
-    return f"{x * 100:.{d}f}%"
-
-
-def figure(doc: Doc, name: str, caption: str, width_cm: float = 16.5) -> None:
-    doc.d.add_picture(str(FIG / name), width=Cm(width_cm))
-    doc.d.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
-    cap = doc.p(
-        caption, italic=True, size=8.5, color=GREY, align=WD_ALIGN_PARAGRAPH.CENTER, after=10
-    )
-    cap.paragraph_format.space_before = Pt(2)
 
 
 def build() -> None:
@@ -281,9 +266,8 @@ def build() -> None:
     doc.p(
         "If payers were timing payments to the last permitted day, the Oklahoma data would show a heap of payments at 43 to 45 days and a cliff after. It shows neither: the share of invoices paid at 43 to 45 days is almost identical to the days either side, and the decline through the deadline is smooth. The IBM data shows the same at its 30-day due date: 61% of invoices are settled early, only 3% land exactly on the due date, and there is no pile-up in the days before it."
     )
-    figure(
-        doc,
-        "studies/beh1_deadline.png",
+    doc.figure(
+        FIG / "studies/beh1_deadline.png",
         "Figure 1. Days from invoice to payment, one-day bins. Left: Oklahoma, with the 30-day interest clock and the 45-day statutory deadline marked; the curve passes through both without a bump. The spikes at 7, 14, 21 and 28 days are weekly payment runs. Right: IBM invoices relative to their 30-day due date.",
     )
     doc.p(
@@ -296,9 +280,8 @@ def build() -> None:
     doc.p(
         f"Month-end batching, the signature of cash window-dressing, is absent: the last five days of each month carry {pct(OK['share_last5_days'], 1)} of payments, exactly the {pct(OK['expected_5day_share'], 1)} an even spread would give. The fiscal year does leave a mark. June, the last month of Oklahoma's fiscal year, carried {pct(OK['june_share_of_value'], 1)} of the year's payment value against {pct(1 / 12, 1)} for an even year, consistent with budgets being spent before they lapse, and January was the slowest month at {jan['mean_days']:.1f} days on average with {pct(jan['late45'], 1)} paid after 45 days: the holiday backlog."
     )
-    figure(
-        doc,
-        "studies/beh2_calendar.png",
+    doc.figure(
+        FIG / "studies/beh2_calendar.png",
         "Figure 2. Oklahoma payment timing. Left: by weekday (flat). Middle: by day of month (no month-end pile-up; the last five days are shaded). Right: value paid by month; June (fiscal year end) in red, January (holiday backlog) in gold.",
     )
     doc.callout(
@@ -309,9 +292,8 @@ def build() -> None:
     doc.p(
         f"Invoice size matters in the expected direction: the share paid after 45 days rises steadily from {pct(a1, 1)} for the smallest tenth of invoices to {pct(a10, 1)} for the largest. Bigger amounts pass through more approvals and hurt more to release. Supplier size does not work the way the hypothesis predicts. Measured one row per supplier (9,643 suppliers with ten or more invoices), the smallest tenth by annual billing are paid late {pct(v1, 1)} of the time and the largest tenth {pct(v10, 1)}: if anything the big suppliers wait longer, because they send the big invoices."
     )
-    figure(
-        doc,
-        "studies/beh3_amount_power.png",
+    doc.figure(
+        FIG / "studies/beh3_amount_power.png",
         "Figure 3. Oklahoma. Left: lateness by invoice-amount decile. Right: lateness by supplier-size decile, one row per supplier with ten or more invoices.",
     )
     doc.p(
@@ -333,9 +315,8 @@ def build() -> None:
     doc.p(
         f"The strongest support for deliberate working-capital management is not lateness at all; it is terms. UK companies on 30-day terms pay in a median {bt['<=30']['med_avg_days']:.0f} days and are late on {bt['<=30']['med_pct_late']:.0f}% of invoices. Companies on terms over 60 days take a median {bt['>60']['med_avg_days']:.0f} days, pay {bt['>60']['med_pct_60p']:.0f}% of invoices after 60 days, and are still late on {bt['>60']['med_pct_late']:.0f}%. Long terms do not buy punctuality; they buy time, legally, before lateness even starts. A supplier who accepts 90-day terms has already lost two months of cash before the first reminder."
     )
-    figure(
-        doc,
-        "studies/beh4_uk.png",
+    doc.figure(
+        FIG / "studies/beh4_uk.png",
         "Figure 4. UK statutory reports. Left: mean and median share of invoices paid late, by the order of a company's published reports; lateness falls the longer a company has been publishing. Right: lateness and days-to-pay by standard payment terms.",
     )
     doc.p(
@@ -361,9 +342,8 @@ def build() -> None:
     doc.p(
         "Segmenting payers by their own history turns the psychology into something a collections team can act on. Two segmentations, one per dataset that allows it. The thresholds are stated and are deliberately simple."
     )
-    figure(
-        doc,
-        "studies/beh5_typology.png",
+    doc.figure(
+        FIG / "studies/beh5_typology.png",
         f"Figure 5. Left: the 100 IBM customers, by share of invoices paid late (under 15% reliable; 15 to 50% occasional; 50%+ chronic) and, for chronic payers, by whether their lag is consistent (spread of days-to-settle of 8 days or less) or erratic. Right: {UK['companies_typed']:,} UK companies with four or more reports, by level (under 10% prompt; 40%+ chronic) and trend (2+ points per report improving or worsening).",
     )
     doc.table(
