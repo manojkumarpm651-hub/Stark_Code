@@ -27,7 +27,13 @@ import pandas as pd  # noqa: E402
 from shironeko.features.ledger import FEATURES, build_ledger_features  # noqa: E402
 from shironeko.models.late_payment import LatePaymentModel  # noqa: E402
 from shironeko.models.worklist import MIN_HISTORY, build_worklist  # noqa: E402
-from shironeko.paths import FIGURES, MODELS, PROCESSED_DATA, REPORTS  # noqa: E402
+from shironeko.paths import (  # noqa: E402
+    FIGURES,
+    MODELS,
+    PARQUET_COMPRESSION,
+    PROCESSED_DATA,
+    REPORTS,
+)
 from shironeko.synth.ledger import LedgerParams, calibration_report, generate_ledger  # noqa: E402
 from sklearn.metrics import (
     average_precision_score,
@@ -239,9 +245,11 @@ def main() -> None:
     calib = calibration_report(inv)
     pdir = PROCESSED_DATA / "synthetic_ledger"
     pdir.mkdir(parents=True, exist_ok=True)
-    inv.to_parquet(pdir / "invoices.parquet", index=False)
-    cust.reset_index().to_parquet(pdir / "customers.parquet", index=False)
-    credits.to_parquet(pdir / "credit_notes.parquet", index=False)
+    inv.to_parquet(pdir / "invoices.parquet", index=False, compression=PARQUET_COMPRESSION)
+    cust.reset_index().to_parquet(
+        pdir / "customers.parquet", index=False, compression=PARQUET_COMPRESSION
+    )
+    credits.to_parquet(pdir / "credit_notes.parquet", index=False, compression=PARQUET_COMPRESSION)
     print(
         f"ledger: {len(inv):,} invoices, {len(cust)} customers, {len(credits):,} credit notes ({time.time() - t0:.0f}s)"
     )

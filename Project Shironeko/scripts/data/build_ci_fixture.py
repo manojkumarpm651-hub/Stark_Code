@@ -31,7 +31,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 from shironeko.data.loaders import load_ok
-from shironeko.paths import PROJECT_ROOT
+from shironeko.paths import PARQUET_COMPRESSION, PROJECT_ROOT
 
 OUT = PROJECT_ROOT / "tests" / "fixtures"
 PARQUET = OUT / "ok_fy2019_sample.parquet"
@@ -79,7 +79,7 @@ def main() -> None:
     fx = fx.sort_values(["inv_dt", "vendor"]).reset_index(drop=True)
 
     OUT.mkdir(parents=True, exist_ok=True)
-    fx.to_parquet(PARQUET, index=False)
+    fx.to_parquet(PARQUET, index=False, compression=PARQUET_COMPRESSION)
     digest = hashlib.sha256(PARQUET.read_bytes()).hexdigest()
 
     meta = {

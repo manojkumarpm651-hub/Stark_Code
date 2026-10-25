@@ -27,8 +27,8 @@
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "expires": "2026-11-11",
-        "argument": "35 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "expires": "2026-11-12",
+        "argument": "36 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
@@ -37,7 +37,7 @@
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "The anchors disagree: Track A's 18 working days is about 25 calendar days against the project's 35.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 18 working days is about 25 calendar days against the project's 36.",
     "recommendation": "Set a date and write it into the gate. Which date is a judgement about how much a partner is worth waiting for, which is the owner's to make and not a thing to derive from a register. What is not a judgement is that the field should hold a value: an open-ended gate is indistinguishable from an abandoned one, and the difference matters only if it is written down.",
     "whose_decision": "the owner's. This file states the defect and the options, and does not pick one.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."
@@ -116,7 +116,7 @@
     {
       "ref": "C-8",
       "claim": "The work list's headline performance on a B2B ledger.",
-      "figure": 0.791,
+      "figure": 0.792,
       "source": "solution/solution.json: test.auc",
       "evidence": "generated",
       "evidence_means": "measured on the generated ledger",
@@ -166,7 +166,7 @@
     {
       "ref": "C-13",
       "claim": "The work list finds more late invoices than sorting by size on every real ledger tested.",
-      "figure": 0.8058,
+      "figure": 0.8061,
       "source": "studies/feasibility2.json: what_changes.headline.auc_min",
       "evidence": "public_government",
       "evidence_means": "measured on real public data from a government payer",

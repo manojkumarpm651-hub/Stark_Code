@@ -55,7 +55,8 @@ def _when(d: str) -> str:
 
 def build() -> None:
     doc = Doc(footer_label="Design 01")
-    rc, cc = D["requirement_counts"], D["component_counts"]
+    # the design stage's record: requirements as the stage closed them, before the build met them
+    rc, cc = D.get("requirement_counts_at_design", D["requirement_counts"]), D["component_counts"]
     owner = next(x for x in D["decisions"] if x["owner"])
 
     doc.p("PROJECT SHIRONEKO", bold=True, size=11, color=GREY, after=2)
@@ -146,9 +147,14 @@ def build() -> None:
             [
                 r["id"],
                 r["need"],
-                r["status"],
+                r.get("at_design", r["status"]),
                 ", ".join(r["served_by"]),
-                "; ".join(p["address"].split("::")[-1] for p in r["proven_by"]) or "--",
+                "; ".join(
+                    p["address"].split("::")[-1]
+                    for p in r["proven_by"]
+                    if p["address"] not in r.get("proven_by_the_build", [])
+                )
+                or "--",
             ]
             for r in D["requirements"]
         ],

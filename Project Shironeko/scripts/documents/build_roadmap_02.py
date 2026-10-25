@@ -24,6 +24,7 @@ PHASES, GATES, RISKS, BRANCH = P["phases"], P["gates"], P["risks"], P["no_partne
 TRACK_A = [p for p in PHASES if p["track"] == "A"]
 TRACK_B = [p for p in PHASES if p["track"] == "B"]
 TRACK_D = [p for p in PHASES if p["track"] == "D"]
+TRACK_E = [p for p in PHASES if p["track"] == "E"]
 LIFE, CARRIED = P.get("lifecycle", []), P.get("carried_forward", [])
 
 
@@ -71,7 +72,9 @@ def build() -> None:
                 f"{P['track_b_work_days']} working days of work, and is gated on one supplier sharing a ledger -- a gate that cannot be "
                 "opened by working harder. "
                 f"Track D, the design stage the owner opened on 20 October 2026, is {P['steps_in_track_d']} steps and "
-                f"{P['track_d_work_days']} working days; its one owner's decision, the delivery surface, was taken on 21 October.",
+                f"{P['track_d_work_days']} working days; its one owner's decision, the delivery surface, was taken on 21 October. "
+                f"Track E, the build the owner asked for on 21 October, is {P['steps_in_track_e']} steps and "
+                f"{P['track_e_work_days']} working days.",
             ),
             (
                 "The honest headline",
@@ -90,6 +93,7 @@ def build() -> None:
             "Track A: everything that needs no partner",
             "Track B: everything that does",
             "Track D: the design stage",
+            "Track E: the build",
             "The three gates",
             "If no partner ever appears",
             "Risks, and what is already done about them",
@@ -235,6 +239,18 @@ def build() -> None:
             "planning and requirement analysis. Its one decision that was the owner's -- how the work list reaches a "
             "collector -- was taken on 21 October: the local batch tool. Nothing left in it waits on anyone outside the project.",
         ),
+        (
+            "E",
+            TRACK_E,
+            "6. Track E: the build",
+            f"{P['steps_in_track_e']} steps and {P['track_e_work_days']} working days, finishing {pretty(P['track_e_finishes'])} "
+            "if worked straight through. The owner opened it on 21 October with the order of the work: document the "
+            "design completely and check it for flaws, build and simulate the cycle, confirm everything still works, "
+            "and then build an assistant over the project's own record. On 23 October the owner added two more: check, "
+            "compress and optimise everything, the assistant training itself behind guardrails (E3); then complete the "
+            "assistant's model and pipe for correct results, its definition of correctness made accurate first (E4). "
+            "Nothing in it waits on anyone outside the project.",
+        ),
     ):
         doc.h1(heading)
         doc.p(lead)
@@ -247,7 +263,7 @@ def build() -> None:
                     ", ".join(str(s) for s in p["steps"]),
                     str(p["work_days"]),
                     f"{pretty(p['start'])} – {pretty(p['end'])}"
-                    if track in ("A", "D")
+                    if track in ("A", "D", "E")
                     else p["start"],
                     ", ".join(p["closes"]) or "--",
                 ]
@@ -276,7 +292,7 @@ def build() -> None:
                         f"{p['work_days']} working day{'s' if p['work_days'] != 1 else ''}"
                         + (
                             f", {pretty(p['start'])} to {pretty(p['end'])}"
-                            if track in ("A", "D")
+                            if track in ("A", "D", "E")
                             else ", once the gate opens"
                         ),
                     ),
@@ -288,7 +304,7 @@ def build() -> None:
         doc.page_break()
 
     # ---------------------------------------------------------------- 4
-    doc.h1("6. The three gates")
+    doc.h1("7. The three gates")
     doc.p(
         "A gate is a question with a date and a piece of evidence attached. Each of these can send the plan somewhere "
         "other than forward, which is the only thing that makes it a gate rather than a milestone."
@@ -315,7 +331,7 @@ def build() -> None:
     doc.page_break()
 
     # ---------------------------------------------------------------- 5
-    doc.h1("7. If no partner ever appears")
+    doc.h1("8. If no partner ever appears")
     doc.p(BRANCH["trigger"], bold=True)
     doc.p(BRANCH["principle"])
     doc.p("What to do instead:", bold=True)
@@ -329,7 +345,7 @@ def build() -> None:
     )
 
     # ---------------------------------------------------------------- 6
-    doc.h1("8. Risks, and what is already done about them")
+    doc.h1("9. Risks, and what is already done about them")
     doc.table(
         ["Risk", "Likelihood", "If it happens", "Already done about it"],
         [[r["risk"], r["likelihood"], r["impact"], r["mitigation"]] for r in RISKS],
@@ -338,7 +354,7 @@ def build() -> None:
         bold_first_col=True,
     )
     doc.p()
-    doc.h2("6.1 The next action")
+    doc.h2("7.1 The next action")
     doc.p(
         f"Phase {TRACK_A[0]['phase']}: {TRACK_A[0]['name'].lower()}. "
         f"{TRACK_A[0]['work_days']} working days, starting {pretty(TRACK_A[0]['start'])}, and it needs nothing but the "
@@ -347,7 +363,7 @@ def build() -> None:
     doc.p()
     doc.p(
         f"Generated from reports/b2b7/plans/plan.json on {P['generated']}: {len(PHASES)} phases over "
-        f"{P['track_a_work_days'] + P['track_b_work_days'] + P['track_d_work_days']} working days, {len(GATES)} gates, {len(RISKS)} risks, "
+        f"{P['track_a_work_days'] + P['track_b_work_days'] + P['track_d_work_days'] + P['track_e_work_days']} working days, {len(GATES)} gates, {len(RISKS)} risks, "
         f"{P['steps_total']} steps read from roadmap.json. Consistency checks passed: "
         + "; ".join(P["checks_passed"])
         + ".",

@@ -48,6 +48,30 @@
         "with": "0 on every row",
         "cost": "`disputed` and `h_dispute_rate` become constants. Disputes roughly double the late rate on the one source that records them, so this is a real loss of signal rather than a cosmetic one",
         "severity": "signal"
+      },
+      {
+        "field": "open_amount",
+        "with": "the invoice amount on every row",
+        "cost": "a part-paid invoice counts at its full amount towards its payer's exposure, the credit-limit check and the giant flag (flaw FL-9)",
+        "severity": "unverified"
+      },
+      {
+        "field": "credit_limit",
+        "with": "none: no credit-limit check is made",
+        "cost": "the list cannot turn a score into a credit action: a payer over its limit is not told to hold its next order",
+        "severity": "action"
+      },
+      {
+        "field": "credit_hold",
+        "with": "none: no account is known to be on hold",
+        "cost": "the list cannot turn a score into a credit action: an account already on hold is chased as if it were not",
+        "severity": "action"
+      },
+      {
+        "field": "order_block",
+        "with": "none: no account is known to be blocked",
+        "cost": "the list cannot turn a score into a credit action: a blocked account is chased as if its orders still flowed",
+        "severity": "action"
       }
     ],
     "dropped": [],
@@ -56,6 +80,9 @@
     "open_rows": 0,
     "currency": null,
     "net_terms_default": 30.0,
+    "due_date_source": {
+      "declared default": 852604
+    },
     "warnings": [],
     "degraded": [
       {
@@ -81,6 +108,30 @@
         "with": "0 on every row",
         "cost": "`disputed` and `h_dispute_rate` become constants. Disputes roughly double the late rate on the one source that records them, so this is a real loss of signal rather than a cosmetic one",
         "severity": "signal"
+      },
+      {
+        "field": "open_amount",
+        "with": "the invoice amount on every row",
+        "cost": "a part-paid invoice counts at its full amount towards its payer's exposure, the credit-limit check and the giant flag (flaw FL-9)",
+        "severity": "unverified"
+      },
+      {
+        "field": "credit_limit",
+        "with": "none: no credit-limit check is made",
+        "cost": "the list cannot turn a score into a credit action: a payer over its limit is not told to hold its next order",
+        "severity": "action"
+      },
+      {
+        "field": "credit_hold",
+        "with": "none: no account is known to be on hold",
+        "cost": "the list cannot turn a score into a credit action: an account already on hold is chased as if it were not",
+        "severity": "action"
+      },
+      {
+        "field": "order_block",
+        "with": "none: no account is known to be blocked",
+        "cost": "the list cannot turn a score into a credit action: a blocked account is chased as if its orders still flowed",
+        "severity": "action"
       }
     ],
     "usable_for": "training, evaluation and scoring"
@@ -92,6 +143,16 @@
     "features_unchanged": true,
     "features_that_moved": [],
     "verdict": "no leakage detected on this ledger"
+  },
+  "terms_bounds": {
+    "bounds_days": [
+      0,
+      180
+    ],
+    "rows_out_of_bounds": 0,
+    "shortest": null,
+    "longest": null,
+    "verdict": "every term is one a contract could carry"
   },
   "payment_selection": {
     "first_settlement": "2018-07-02",
@@ -122,20 +183,20 @@
   },
   "base_rate_train": 0.2554,
   "base_rate_test": 0.1972,
-  "auc": 0.7555,
-  "ece_calibrated": 0.0759,
+  "auc": 0.7578,
+  "ece_calibrated": 0.0731,
   "feature_sets": {
     "published_feature_set": {
       "n_features": 23,
-      "auc": 0.7555,
-      "ece_calibrated": 0.0759,
-      "mean_predicted": 0.2731
+      "auc": 0.7578,
+      "ece_calibrated": 0.0731,
+      "mean_predicted": 0.2703
     },
     "transferable_subset": {
       "n_features": 15,
-      "auc": 0.742,
-      "ece_calibrated": 0.0782,
-      "mean_predicted": 0.2754
+      "auc": 0.7427,
+      "ece_calibrated": 0.0773,
+      "mean_predicted": 0.2745
     }
   },
   "feature_drift": {
@@ -150,16 +211,16 @@
       },
       {
         "feature": "h_n",
-        "share_of_test_outside_training_range": 0.0458,
-        "train_max": 6273.0,
-        "test_max": 8216.0,
+        "share_of_test_outside_training_range": 0.0456,
+        "train_max": 6457.0,
+        "test_max": 8464.0,
         "named_transfer_unsafe": true
       },
       {
         "feature": "t_n",
-        "share_of_test_outside_training_range": 0.0153,
-        "train_max": 3699.0,
-        "test_max": 4196.0,
+        "share_of_test_outside_training_range": 0.0168,
+        "train_max": 3606.0,
+        "test_max": 4212.0,
         "named_transfer_unsafe": true
       },
       {
@@ -188,24 +249,24 @@
   },
   "comparison_at_20pct_depth": {
     "model_expected_late_value": {
-      "auc": 0.6168,
-      "late_invoices_found_at_20pct": 0.2619,
-      "late_value_reached_at_20pct": 0.9608
+      "auc": 0.6173,
+      "late_invoices_found_at_20pct": 0.2625,
+      "late_value_reached_at_20pct": 0.9612
     },
     "model_probability": {
-      "auc": 0.7555,
-      "late_invoices_found_at_20pct": 0.4602,
-      "late_value_reached_at_20pct": 0.4666
+      "auc": 0.7578,
+      "late_invoices_found_at_20pct": 0.4648,
+      "late_value_reached_at_20pct": 0.4564
     },
     "transferable_expected_late_value": {
-      "auc": 0.606,
-      "late_invoices_found_at_20pct": 0.259,
-      "late_value_reached_at_20pct": 0.9597
+      "auc": 0.6057,
+      "late_invoices_found_at_20pct": 0.2584,
+      "late_value_reached_at_20pct": 0.9595
     },
     "transferable_probability": {
-      "auc": 0.742,
-      "late_invoices_found_at_20pct": 0.453,
-      "late_value_reached_at_20pct": 0.5065
+      "auc": 0.7427,
+      "late_invoices_found_at_20pct": 0.455,
+      "late_value_reached_at_20pct": 0.4885
     },
     "amount_largest_first": {
       "auc": 0.5252,
@@ -213,9 +274,9 @@
       "late_value_reached_at_20pct": 0.9506
     },
     "payer_history_only": {
-      "auc": 0.7231,
-      "late_invoices_found_at_20pct": 0.4473,
-      "late_value_reached_at_20pct": 0.4244
+      "auc": 0.7233,
+      "late_invoices_found_at_20pct": 0.4475,
+      "late_value_reached_at_20pct": 0.4256
     },
     "random": {
       "auc": 0.5006,
@@ -223,26 +284,26 @@
       "late_value_reached_at_20pct": 0.1911
     }
   },
-  "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (96.1%), and the most late invoices from model_probability (46.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+  "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (96.1%), and the most late invoices from model_probability (46.5%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
   "by_payer_history": {
     "min_history": 3,
     "known_payer": {
-      "n": 61776,
+      "n": 61859,
       "scorable": true,
-      "base_rate": 0.2097,
-      "auc": 0.7995,
-      "recall_at_20": 0.4995,
+      "base_rate": 0.21,
+      "auc": 0.803,
+      "recall_at_20": 0.4997,
       "basis": "prediction"
     },
     "no_payer_history": {
-      "n": 46437,
+      "n": 46354,
       "scorable": true,
-      "base_rate": 0.1806,
-      "auc": 0.6788,
-      "recall_at_20": 0.3758,
+      "base_rate": 0.1801,
+      "auc": 0.6778,
+      "recall_at_20": 0.3711,
       "basis": "prior (< 3 settled)"
     },
-    "gap_auc": 0.1207,
+    "gap_auc": 0.1252,
     "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
   },
   "model_meta": {
@@ -258,7 +319,7 @@
     "ranked_by": "expected_late_value",
     "overdue": 214238
   },
-  "generated": "2026-10-21",
-  "runtime_s": 331.2,
+  "generated": "2026-10-23",
+  "runtime_s": 118.3,
   "what_this_does_not_answer": "whether contacting an invoice changes when it is paid. Nothing in this file measures that, no public dataset records it, and the cost case depends on it -- see Trial 01 for the experiment that would settle it."
 }

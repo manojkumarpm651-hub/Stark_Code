@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-21",
+  "generated": "2026-10-23",
   "what": "A real-data fixture so CI exercises the loader, feature and model path rather than only synthetic data (Audit 02, S-3).",
   "derived_from": "State of Oklahoma vendor payments FY2019, via shironeko.data.loaders.load_ok",
   "attribution": "State of Oklahoma vendor payments, Office of Management and Enterprise Services, licensed Creative Commons Attribution.",
@@ -19,8 +19,8 @@
     "2018-10-01",
     "2019-03-31"
   ],
-  "bytes": 1013604,
-  "sha256": "24d21670c050a86b6070dc1b816a3dc129b4fb46467fbebb2c37fc320bba5ffc",
+  "bytes": 781387,
+  "sha256": "92b6356137b8df54518567d3e3f74f7e416c6288bad9f69ec67f1e9081260849",
   "columns": [
     "acct",
     "agency",

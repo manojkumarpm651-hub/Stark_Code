@@ -146,11 +146,11 @@
       "capture_amount_first": 0.858
     },
     "synthetic": {
-      "mean_diff": 0.043,
-      "lo": 0.016,
+      "mean_diff": 0.045,
+      "lo": 0.017,
       "hi": 0.067,
-      "share_of_resamples_positive": 0.998,
-      "capture_model": 0.808,
+      "share_of_resamples_positive": 1.0,
+      "capture_model": 0.807,
       "capture_amount_first": 0.763
     },
     "verdict": "NOT CONFIRMED"
@@ -158,72 +158,66 @@
   "f3": {
     "claim": "the synthetic headline is circular: the generated ledger cannot show the defect real data shows",
     "real_top_decile_gap": 0.126,
-    "synthetic_top_decile_gap": 0.036,
+    "synthetic_top_decile_gap": 0.032,
     "real_ece": 0.025,
     "synthetic_ece": 0.021,
     "real_auc_lift_over_history": 0.107,
-    "synthetic_auc_lift_over_history": 0.033,
+    "synthetic_auc_lift_over_history": 0.034,
     "verdict": "CONFIRMED",
     "synthetic_bins": [
       {
         "bin": 0,
-        "n": 1131,
-        "pred": 0.033,
-        "actual": 0.052
+        "n": 1069,
+        "pred": 0.032,
+        "actual": 0.05
       },
       {
         "bin": 1,
-        "n": 1032,
-        "pred": 0.157,
-        "actual": 0.147
+        "n": 732,
+        "pred": 0.133,
+        "actual": 0.139
       },
       {
         "bin": 2,
-        "n": 1027,
-        "pred": 0.239,
-        "actual": 0.235
+        "n": 1738,
+        "pred": 0.242,
+        "actual": 0.223
       },
       {
         "bin": 3,
-        "n": 684,
-        "pred": 0.339,
-        "actual": 0.3
+        "n": 486,
+        "pred": 0.376,
+        "actual": 0.377
       },
       {
         "bin": 4,
-        "n": 360,
-        "pred": 0.436,
-        "actual": 0.433
+        "n": 47,
+        "pred": 0.4,
+        "actual": 0.383
       },
       {
         "bin": 5,
-        "n": 210,
-        "pred": 0.52,
-        "actual": 0.567
+        "n": 413,
+        "pred": 0.562,
+        "actual": 0.492
       },
       {
         "bin": 6,
-        "n": 442,
-        "pred": 0.635,
-        "actual": 0.586
-      },
-      {
-        "bin": 7,
-        "n": 61,
-        "pred": 0.776,
-        "actual": 0.705
+        "n": 457,
+        "pred": 0.642,
+        "actual": 0.626
       },
       {
         "bin": 8,
-        "n": 70,
-        "pred": 0.882,
-        "actual": 0.829
+        "n": 66,
+        "pred": 0.851,
+        "actual": 0.803
       },
       {
         "bin": 9,
-        "n": 161,
-        "pred": 0.942,
-        "actual": 0.913
+        "n": 170,
+        "pred": 0.965,
+        "actual": 0.906
       }
     ]
   },
@@ -280,78 +274,128 @@
     "claim": "recency-weighted history is the proposed fix for the segment gap but has never been shown to close it",
     "halflife_days": 120,
     "baseline_expanding_history": {
-      "auc": 0.788,
-      "recall20": 0.465,
+      "auc": 0.789,
+      "recall20": 0.462,
       "ece": 0.021,
       "segments": {
         "chronic_consistent": {
           "n": 276,
           "actual": 0.674,
-          "mean_p": 0.599,
-          "gap": -0.075
+          "mean_p": 0.594,
+          "gap": -0.08
         },
         "chronic_erratic": {
           "n": 316,
           "actual": 0.671,
-          "mean_p": 0.553,
-          "gap": -0.118
+          "mean_p": 0.564,
+          "gap": -0.106
         },
         "improving": {
           "n": 1043,
           "actual": 0.375,
-          "mean_p": 0.454,
-          "gap": 0.079
+          "mean_p": 0.46,
+          "gap": 0.085
         },
         "prompt": {
           "n": 1384,
           "actual": 0.048,
-          "mean_p": 0.064,
-          "gap": 0.016
+          "mean_p": 0.066,
+          "gap": 0.018
         },
         "steady": {
           "n": 1724,
           "actual": 0.278,
-          "mean_p": 0.278,
-          "gap": -0.0
+          "mean_p": 0.281,
+          "gap": 0.002
         },
         "worsening": {
           "n": 435,
           "actual": 0.239,
-          "mean_p": 0.237,
-          "gap": -0.002
+          "mean_p": 0.235,
+          "gap": -0.004
         }
       },
-      "max_abs_segment_gap": 0.118,
-      "mean_abs_segment_gap": 0.048
+      "max_abs_segment_gap": 0.106,
+      "mean_abs_segment_gap": 0.049
     },
     "with_recency_weighted_history": {
-      "auc": 0.789,
-      "recall20": 0.467,
+      "auc": 0.788,
+      "recall20": 0.459,
       "ece": 0.024,
       "segments": {
         "chronic_consistent": {
           "n": 276,
           "actual": 0.674,
-          "mean_p": 0.577,
-          "gap": -0.097
+          "mean_p": 0.585,
+          "gap": -0.089
         },
         "chronic_erratic": {
           "n": 316,
           "actual": 0.671,
-          "mean_p": 0.546,
-          "gap": -0.125
+          "mean_p": 0.56,
+          "gap": -0.11
         },
         "improving": {
           "n": 1043,
           "actual": 0.375,
-          "mean_p": 0.452,
-          "gap": 0.077
+          "mean_p": 0.46,
+          "gap": 0.086
         },
         "prompt": {
           "n": 1384,
           "actual": 0.048,
-          "mean_p": 0.059,
+          "mean_p": 0.058,
           "gap": 0.011
+        },
+        "steady": {
+          "n": 1724,
+          "actual": 0.278,
+          "mean_p": 0.285,
+          "gap": 0.006
+        },
+        "worsening": {
+          "n": 435,
+          "actual": 0.239,
+          "mean_p": 0.245,
+          "gap": 0.006
+        }
+      },
+      "max_abs_segment_gap": 0.11,
+      "mean_abs_segment_gap": 0.051
+    },
+    "with_trend_stratified_calibration": {
+      "auc": 0.785,
+      "recall20": 0.456,
+      "ece": 0.034,
+      "strata_fitted": [
+        0,
+        1,
+        2
+      ],
+      "segments": {
+        "chronic_consistent": {
+          "n": 276,
+          "actual": 0.674,
+          "mean_p": 0.604,
+          "gap": -0.07
+        },
+        "chronic_erratic": {
+          "n": 316,
+          "actual": 0.671,
+          "mean_p": 0.568,
+          "gap": -0.103
+        },
+        "improving": {
+          "n": 1043,
+          "actual": 0.375,
+          "mean_p": 0.467,
+          "gap": 0.092
+        },
+        "prompt": {
+          "n": 1384,
+          "actual": 0.048,
+          "mean_p": 0.056,
+          "gap": 0.008
         },
         "steady": {
           "n": 1724,
@@ -362,73 +406,23 @@
         "worsening": {
           "n": 435,
           "actual": 0.239,
-          "mean_p": 0.24,
-          "gap": 0.001
+          "mean_p": 0.228,
+          "gap": -0.011
         }
       },
-      "max_abs_segment_gap": 0.125,
-      "mean_abs_segment_gap": 0.052
+      "max_abs_segment_gap": 0.103,
+      "mean_abs_segment_gap": 0.048
     },
-    "with_trend_stratified_calibration": {
-      "auc": 0.785,
-      "recall20": 0.455,
-      "ece": 0.026,
-      "strata_fitted": [
-        0,
-        1,
-        2
-      ],
-      "segments": {
-        "chronic_consistent": {
-          "n": 276,
-          "actual": 0.674,
-          "mean_p": 0.609,
-          "gap": -0.065
-        },
-        "chronic_erratic": {
-          "n": 316,
-          "actual": 0.671,
-          "mean_p": 0.557,
-          "gap": -0.114
-        },
-        "improving": {
-          "n": 1043,
-          "actual": 0.375,
-          "mean_p": 0.459,
-          "gap": 0.084
-        },
-        "prompt": {
-          "n": 1384,
-          "actual": 0.048,
-          "mean_p": 0.059,
-          "gap": 0.011
-        },
-        "steady": {
-          "n": 1724,
-          "actual": 0.278,
-          "mean_p": 0.28,
-          "gap": 0.001
-        },
-        "worsening": {
-          "n": 435,
-          "actual": 0.239,
-          "mean_p": 0.235,
-          "gap": -0.004
-        }
-      },
-      "max_abs_segment_gap": 0.114,
-      "mean_abs_segment_gap": 0.047
-    },
-    "mean_abs_segment_gap_baseline": 0.048,
-    "mean_abs_segment_gap_recency": 0.052,
-    "mean_abs_segment_gap_stratified": 0.047,
-    "auc_change_recency": 0.001,
-    "auc_change_stratified": -0.003,
+    "mean_abs_segment_gap_baseline": 0.049,
+    "mean_abs_segment_gap_recency": 0.051,
+    "mean_abs_segment_gap_stratified": 0.048,
+    "auc_change_recency": -0.001,
+    "auc_change_stratified": -0.004,
     "verdict": "NOT CONFIRMED",
     "recency_weighting_works": false,
     "trend_stratified_calibration_works": false,
     "dominant_gap_segment": "chronic_erratic",
-    "dominant_gap_pts": 11.8,
+    "dominant_gap_pts": 10.6,
     "dominant_gap_survives_both_fixes": true,
     "reading": "neither intervention moves the segment gap materially; the two that matter (chronic-erratic under-predicted, improving over-predicted) survive both, so the gap is a limit of the available features, not of the weighting or of the probability mapping"
   },
@@ -460,10 +454,10 @@
   "s4": {
     "open_invoices": 1587,
     "chased_per_arm": 158,
-    "list_precision": 0.494,
+    "list_precision": 0.489,
     "mde_rate_one_cycle": 0.158,
-    "n_per_arm_for_5pt_effect": 1563,
-    "n_per_arm_for_10pt_effect": 387,
+    "n_per_arm_for_5pt_effect": 1561,
+    "n_per_arm_for_10pt_effect": 386,
     "n_per_arm_for_15pt_effect": 169,
     "cycles_needed_for_10pt_effect": 3,
     "value_coefficient_of_variation": 7.95,
@@ -474,7 +468,7 @@
   },
   "s3": {
     "claim": "CI proves nothing about the real-data path",
-    "project_test_functions": 193,
+    "project_test_functions": 297,
     "real_data_test_functions": 5,
     "real_data_tests_skip_guarded": 5,
     "real_data_tests_that_run_in_ci": 0,
@@ -529,6 +523,7 @@
   "s7": {
     "claim": "nothing tests whether chasing an invoice changes when it is paid",
     "hits_for_intervention_analysis": [
+      "scripts/assistant/b2b7_assistant.py",
       "scripts/audits/b2b7_audit3.py",
       "scripts/audits/b2b7_hardening.py",
       "scripts/data/b2b7_evidence.py",
@@ -540,6 +535,7 @@
       "scripts/records/b2b7_record.py",
       "scripts/solution/b2b7_evaluate_ledger.py",
       "scripts/solution/b2b7_monitor.py",
+      "scripts/solution/b2b7_simulate.py",
       "scripts/studies/b2b7_ranking.py",
       "scripts/studies/b2b7_reproducibility.py",
       "scripts/studies/b2b7_transfer.py",
@@ -548,7 +544,7 @@
     "note": "difference-in-differences exists for the 2021 UK reform, not for a collections action; no source records a chase",
     "verdict": "CONFIRMED"
   },
-  "runtime_s": 82.4,
+  "runtime_s": 230.0,
   "register": {
     "f1": {
       "claim": "the model over-predicts at the top of the list on real data and the v0.1 isotonic step does not fix it",
@@ -611,5 +607,5 @@
       "verdict": "CONFIRMED"
     }
   },
-  "generated": "2026-10-21"
+  "generated": "2026-10-23"
 }

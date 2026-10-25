@@ -10,7 +10,7 @@ Python 3.13, CPU-only, one shared environment in `Dependencies/`, one project in
 `Project Shironeko/`. Every number in every document is produced by a script from the data
 in this repository's manifest; nothing is typed in by hand.
 
-## Status — 21 October 2026
+## Status — 23 October 2026
 
 | | |
 |---|---|
@@ -20,8 +20,8 @@ in this repository's manifest; nothing is typed in by hand.
 | **Audit 01** | 26 data issues and 16 methodological loopholes catalogued; most closed with validation, leakage tests, bootstrap intervals, rolling cutoffs, calibration, survival analysis, cross-fitting and a difference-in-differences design. |
 | **Audit 02** | The feasibility verdict and the roadmap re-examined as 15 falsifiable claims. 11 confirmed, 4 did not. The verdict survives. One shipped defect found (the model over-predicts by 12.6 points in the top decile on real data, and v0.1's own calibration step makes it worse) with a tested fix, since applied; two roadmap items built, measured, and removed. |
 | **Solution v0.1** | Built: calibrated synthetic B2B ledger → leak-tested feature pipeline → calibrated model with per-invoice reasons, recalibrated on a matured cohort before scoring → ranked collections work list. On unseen months: AUC 0.79, calibration error 0.02; the top fifth of the list captures 85 % of eventually-late value among not-yet-due invoices vs 80 % for largest-first. Those figures are measured on the generated ledger — read them with Audit 02, F-3. |
-| **Roadmap 01** | The change record (35 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
-| **Timeline 01** | 44 dated events over 35 days — 6 decisions, 4 acquisitions, 13 builds, 9 findings and 12 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
+| **Roadmap 01** | The change record (36 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
+| **Timeline 01** | 53 dated events over 37 days — 8 decisions, 4 acquisitions, 17 builds, 12 findings and 12 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
 | **Repository** | Pruned 2 October 2026: the dependency stack cut to what the project imports (1.98 GiB and 181 packages → **0.58 GiB and 53**), plus a regenerated 573 KB work list, a config template nothing read, two docstring-only packages and four unused directories. |
 | **Phase A1** | Done. Behaviour 01's M10 is reclassified as selection-dominated (the builder never read `hardening.json`, which is why the correction sat unpublished for twelve days), and the work list now labels every row `prediction` or `prior` and routes payers without history to a credit-control rule. |
 | **Evidence** | `Project Shironeko/evidence/` — all 35 raw files re-hashed and verified against their manifests (2.70 GB), a column profile of each dataset and of the five-year series after loading, and a licensed extract from the four sources whose licence permits one. No extract of the IBM sample: our manifest classes it as not for redistribution. |
@@ -32,17 +32,24 @@ in this repository's manifest; nothing is typed in by hand.
 | **Phase A5** | Done. **Track A is complete.** Step 10's title names four tools; its definition of done names four capabilities, so the capabilities were built and each tool had to earn its place. Tuned against a rolling-origin objective the model came out **0.021 worse in its own year and 0.025 better a year later** — the opposite of the usual tuning story, because the objective selects for transfer and picks a smaller, more regularised model. Optuna **kept** (+0.016 over random search on the same budget); MLflow **declined** for an append-only ledger that commits; DVC **declined for now**, with the exposure recorded. |
 | **Data provenance** | Verification is not versioning. All 35 files hash-check, and only **10 of 12 sampled can actually be fetched back**: the UK register is a live export and the Australian file is gone from a publisher that is still up. Both sit behind the persistence correlations the project rests on. |
 | **Phase A6** | Done, and it took back three of the four things A4 and A5 had concluded. **Re-ranking** is a trade, not a fix: probability-ordering finds 40.7 % of late invoices against 25.7 % but reaches 48.2 % of late value against 88.7 %, so the list can now be built either way and the switching condition is written down. **Tuning** does not repeat: across three seeds and two tuning years the in-year cost showed in all six runs and the cross-year benefit in five, mean range including zero — **do not adopt**. The **payer-identity signal** is dismissed; across five years the gap is 0.011, 0.041, 0.017, 0.035, 0.053, which is noise and not a trend. |
-| **Step 6** | Done. The partner trial redesigned and **sized against the question it exists to answer**. Rate primary (value needs 25× the sample), capped value secondary declared underpowered, within-payer assignment, three cycles as a floor. The finding: three cycles detect A4's central assumption about chase effectiveness (12.3 pts, reachable in two) and **cannot distinguish its pessimistic case from no effect** — that needs **eleven**. Three cycles can find a good result and cannot rule out the bad one. |
+| **Step 6** | Done. The partner trial redesigned and **sized against the question it exists to answer**. Rate primary (value needs 25× the sample), capped value secondary declared underpowered, within-payer assignment, three cycles as a floor. The finding: three cycles detect A4's central assumption about chase effectiveness (12.2 pts, reachable in two) and **cannot distinguish its pessimistic case from no effect** — that needs **eleven**. Three cycles can find a good result and cannot rule out the bad one. |
 | **Closure 01** | No partner yet, so the no-partner branch was resolved against the registers instead of left as four bullets. **8 of 11 headline claims outlive the gate closing** — what is lost is the commercial claim, not the findings: the synthetic headline (already retired as circular), the cost case (4 of its 9 inputs are unmeasured) and the chase assumption under it. The five-year Oklahoma series becomes the headline it had been all along. Two things came out of writing it. **The gate cannot close as written** — it asks about a horizon the plan never gives a value, while the risk register claimed it forced the decision by a deadline, so the mitigation was the drift it was written to prevent; corrected, and setting the date is the owner's call. And three of the branch's four actions are publishing, while **the fourth is engineering G3 never blocked**: a generic ledger schema so a supplier can evaluate the model without a data-sharing agreement. |
 | **Run it on your own ledger** | Built 15 October: a generic schema, an adapter that maps an arbitrary export onto it, and one entry point from file to answer — so a supplier can judge the model on their own book **without a data-sharing agreement and without sending anybody their data**. Four columns required (invoice id, payer id, invoice date, amount); everything else is derived or optional with its cost stated. It refuses two things rather than guessing: a file with no due date **and** no terms (assuming a term invents the label) and a mixed-currency book. ~~Finding from the worked example: the published feature set scores 0.485 on real data against 0.749 without the calendar-growing features.~~ **Withdrawn 18 October by step 15** — see Phase A7. The number reproduces, but it was the demo file, not the features: Oklahoma's files record *payments*, so an old invoice is in one only because it was paid late. The evaluator now detects and removes that payment-selected head. |
 | **Phase A7** | Done except step 17, which is yours. **Step 15 withdrew my own 15 October finding.** It reproduces at three seeds (gap +0.264) — and with the payment-selected head removed on an *identical* test set it becomes **−0.009**; on the five-year series in clean invoice-year cohorts the published set **wins every year pair** (−0.023, −0.011, −0.013, −0.010). The mechanism I gave was backwards: dropping the four features I said were extrapolating changed nothing (0.482), and dropping month and the December–January flag recovered the whole gap — they had learned where an invoice sat in a payment file. Its last clause needed a second *real* ledger, and IBM's sample is demonstration data, so it waited on a partner until Feasibility 02 found three — now done. **Step 16**: the five-year study published as its own result, **OKSeries 01**. **Step 17**: a mechanism that makes a verified second copy or records the decision not to — **waiting on your choice of destination**. |
-| **Feasibility 02** | 19 October. Spot-checking two portals the data audit had written off confirmed them — Delaware and Vermont publish no invoice date — and the same search found three that publish both dates: **Los Angeles, Fulton County GA and Baton Rouge**. 1,177,058 invoices fetched, tested against rules fixed before the data was read: **all three are feasible second real invoice ledgers.** Payer persistence 0.66–0.83 by the rule Oklahoma passes at 0.83; AUC 0.81–0.89; the work list beats sorting by size on each, and on two of them sorting by size is **worse than random**. **Los Angeles carries agreed due dates** in two of its three systems — the first lateness in the project measured against terms anyone agreed — and there the 30-day convention behind every Oklahoma figure **overstates lateness 4.7×**. Our own Oklahoma files hold an unused spend category with a 56-point lateness spread. All government payers, so F-6 and S-7 stay open. It closed **step 15**: on twelve year pairs across the three, the published features beat the subset in every one but a +0.003 tie, so the 15 October withdrawal holds on four real ledgers. |
+| **Feasibility 02** | 19 October. Spot-checking two portals the data audit had written off confirmed them — Delaware and Vermont publish no invoice date — and the same search found three that publish both dates: **Los Angeles, Fulton County GA and Baton Rouge**. 1,177,058 invoices fetched, tested against rules fixed before the data was read: **all three are feasible second real invoice ledgers.** Payer persistence 0.66–0.83 by the rule Oklahoma passes at 0.83; AUC 0.81–0.90; the work list beats sorting by size on each, and on two of them sorting by size is **worse than random**. **Los Angeles carries agreed due dates** in two of its three systems — the first lateness in the project measured against terms anyone agreed — and there the 30-day convention behind every Oklahoma figure **overstates lateness 4.7×**. Our own Oklahoma files hold an unused spend category with a 56-point lateness spread. All government payers, so F-6 and S-7 stay open. It closed **step 15**: on twelve year pairs across the three, the published features beat the subset in every one but a +0.002 tie, so the 15 October withdrawal holds on four real ledgers. |
 | **Layout** | 20 October. Every file sorted into a folder by the kind of work it is, with one set of names across `scripts/`, `reports/b2b7/` and `docs/` — data, studies, solution, audits, plans, records — so the script that computed a number, the JSON that holds it and the document that prints it are found the same way. 130 files moved as exact renames, so each keeps its history on GitHub. Doing it found one defect that would have shipped with it: Record 01 dated every material by its path, so all 130 would have looked new on the day they moved. It now follows renames. |
 | **Stages** | 21 October. The owner closed problem statement, data planning and requirement analysis on 20 October, and the registers now carry it as a lifecycle: each stage's exit clauses are measured from the repository the way every step's definition of done is, and all of them hold. What the stages could not finish is carried forward by name — steps 1 and 7 wait on a partner, step 17 on the owner's external drive (now recorded as deferred), gate G3 on a horizon — and two field groups, contact events and credit control, exist in no public source, so the design has to capture them itself. Re-running everything after the move also found four records that had drifted — a declaration date that moved with every run, a check that recorded no counts, a verdict line that contradicted the one below it, a stale docstring — each corrected where it is produced. |
-| **Design 01** | The first design document. **Eighteen requirements** consolidated from six places, each traced to the measurement or test that set it — 11 already met by tested code, 6 for the design, 1 waiting on a partner; a **ten-part operating cycle** a finance team runs on its own ledger every collections cycle, of which three parts exist as tested modules, three are extended, one moves into the package and three are new (delivery, the scheduler, and the trial's assignment and contact log); and its **decisions**, each with its evidence and what would reverse it. It reverses one research default on evidence already held: the product **ranks on probability**, because the product is collector time and that is the buyer the ranking study's own switching condition names. **One decision was yours** (step 21): how the list reaches a collector. Design 01 recommended a local batch tool — a tool that runs where the ledger already is needs no data-sharing agreement, and that agreement is the one thing no supplier has given — and **you chose it on 21 October**. |
-| **Design 02** | Step 22: the **seven parts that are new, move or extend, specified before any is built** — where each will live, its interface, the data it passes, its rules, what it refuses — with **33 planned tests**, each naming the requirements it proves, so **all 18 requirements now trace to a component and a test**. The delivery is the local batch tool you chose: one command a team runs on its own export. Specifying found what laying out had not: the credit-control fields enter through ingest, so ingest extends — and they **never reach the model** (decision D-13), because an export carries today's hold status on invoices raised long before the hold, and holds are placed because invoices went late. |
+| **Design 01** | The first design document. **Nineteen requirements** consolidated from six places, each traced to the measurement or test that set it — 11 already met by tested code, 7 for the design (the seventh, R-19, added when the flaw check found nothing covered a list being safe to open), 1 waiting on a partner; a **ten-part operating cycle** a finance team runs on its own ledger every collections cycle, of which three parts exist as tested modules, three are extended, one moves into the package and three are new (delivery, the scheduler, and the trial's assignment and contact log); and its **decisions**, each with its evidence and what would reverse it. It reverses one research default on evidence already held: the product **ranks on probability**, because the product is collector time and that is the buyer the ranking study's own switching condition names. **One decision was yours** (step 21): how the list reaches a collector. Design 01 recommended a local batch tool — a tool that runs where the ledger already is needs no data-sharing agreement, and that agreement is the one thing no supplier has given — and **you chose it on 21 October**. |
+| **Design 02** | Step 22: the **seven parts that are new, move or extend, specified before any is built** — where each will live, its interface, the data it passes, its rules, what it refuses — with **33 planned tests**, each naming the requirements it proves (48 once the flaw check added its own), so **every requirement traces to a component and a test**. The delivery is the local batch tool you chose: one command a team runs on its own export. Specifying found what laying out had not: the credit-control fields enter through ingest, so ingest extends — and they **never reach the model** (decision D-13), because an export carries today's hold status on invoices raised long before the hold, and holds are placed because invoices went late. |
 | **Design review** | 21 October. Step 23, the last of the design stage: the design checked against its requirements in code — every requirement traces to a component and a test, everything the design must meet is served by a part that changes, everything called met has a written test today, every decision constrains a named component (or, for D-12, says it concerns the project), and every planned test has its own name. **Seven checks pass; nothing is untraced.** It also records what the build must not forget: two tests move with the guard, and R-5's citations with them, and the work list's new `credit_action` column changes the output contract. **The design stage is done.** |
-| **Next** | **Close the design stage and open the build** — your call; the build starts from Design 02's specifications. Alongside it, **step 17**, deferred by you on 19 October: the project will be copied to an external drive, after which `b2b7_retention.py --copy-to` on that drive verifies and records the copy. Steps 1 and 7 need a partner; gate **G3**'s horizon is still unset. |
+| **Flaws and Design 03** | 21 October. You closed the design stage and asked for the build, in an order: document the design completely, check it for flaws, build and simulate, confirm everything still works, then an AI assistant with a retrieval pipeline. Step 24 read every part against the code it extends and found **13 flaws** before anything was built — two high: a payer name or invoice id that would **run as a formula** when the list is opened, and a first cycle with **no model to score with** — each fixed by a rule and a planned test, mitigated with what remains stated, or accepted with its reason. Step 25, **Design 03**: the whole design in one document, from who uses the tool to how it is installed. |
+| **Build** | 22 October. Step 26: the seven parts built where their specifications said, and **every one of the 48 planned tests written** under the name and in the file the design gave it. One command a team runs on its own export — `python -m shironeko.cycle run` — ingests, guards, **decides for itself whether to score, recalibrate or retrain** (Runbook 01 in code, acting on an alarm only beyond twice its own sampling error), ranks on probability with the largest invoices in a section of their own and a **credit action** where the ledger allows, writes a formula-safe list and a run report that leads with what the list cannot answer, and seals a record of the cycle. The seven requirements the design had to meet are met, each read as met only because the tests the build cites exist. |
+| **Simulation 01** | 22 October. Step 27: the cycle run month after month — **25 cycles** on a generated ledger with a base-rate drop planted half-way, **43 cycles** of Oklahoma's five years replayed as each day's export would have shown them, and Trial 01's analysis on an effect planted at the size the cost case assumes. **Every scheduler decision is the one the runbook's rules give**, and the list beat sorting by size in every cycle measured on invoices the model had not seen. Running it found three defects: the trial could assign invoices already past due (FL-14) and invoices its own analysis excludes (FL-15) — and **payer history undercounted any day a payer settled several invoices** (FL-16), because a merge sorted settlements unstably. Nothing leaked, so no test had caught it; every published figure built on the features was regenerated with the fix. |
+| **Assistant 01** | 22 October. Step 28: a **knowledge assistant over the project's own record** — `python -m shironeko.assistant "your question"`. The 25 documents and every register indexed as passages, register facts keeping the addresses the design resolves; BM25 retrieval, offline; and with `ANTHROPIC_API_KEY` set, **Claude answers from the retrieved passages alone, and the API's citations return the passage behind every cited sentence**. Retrieval is measured on questions whose answer is a known register field. Nothing but published material is indexed or sent. |
+| **Files and code** | 23 October. Steps 29 and 30, on your instruction to check and compress the files and optimise all the code. A new pipeline stage opens **every file a commit would hold as its kind** — documents, registers, figures, the fixture, tables, code, settings — and re-measures compression each run: parquet in zstd, **23 % smaller** for the committed fixture and **40 %** for the local caches; the model saved compressed, **58 %**; documents at the highest deflate level, 1.8 % — little, because their bulk is figures already compressed. Everything reads back unchanged, and the raw data is never touched. The code got faster without changing what it computes — the workbook streams (2.5× faster), segments and credit actions are judged a column at a time, explanations sorted in one call, the store's records read once a run, the assistant's corpus cached and its retrieval batched — and **each optimised path is held by a test to the output of the one it replaced**. The check also found figures that had gone stale: this README gave the raw data as 505 MB and Record 01 as 990 MB, against 2.70 GB; each is now read from what it describes. |
+| **The assistant trains itself** | 23 October. Step 31. The assistant **writes its own questions from the record** — from register addresses, register values and document sentences, each answered by construction — drops every one the 25 hand-written questions could have contributed to, and tunes its retrieval on three quarters of the files, confirming on the rest: BM25's constants, how the corpus is cut, query feedback and a learned reranker. The hand-written questions are **sealed**: never trained on, read once, and the judge. This round, what it chose beat the defaults on its own held-out questions and **did worse on the sealed ones, so the defaults stand** — its questions are drawn from their answers' own words, and a person's are not. **Guardrails on both sides of Claude**: a question carrying a key, a password, an address, a card number or pasted rows is answered on this machine and never sent; every citation must quote its passage, every figure must appear in what was sent, and a minute and two retries bound the wait. |
+| **Correct, precisely** | 23–25 October. Steps 32 and 33, on your instruction to complete the model and the pipe for correct results, with the definition of correctness made accurate first. **A result is correct only if it is correct four ways at once**: the evidence retrieved, the answer stated at the precision the record gives it, a cited passage carrying it, every figure in what it cites — and a question the record does not answer has one correct result, **declining**. Step 28's measure said the answer was in the first eight passages for 88 % of its questions; **the precise one says 76 %** — the rest were coincidences. Round one's 25 questions became the development set and **53 sealed questions were written before anything changed**. The assistant now **reads its own answer** — the figure, the yes or no, the finding, or 'The record does not say' — and round two chose its retrieval and answer step on the development set, then read the sealed set once: the choice was better on mean reciprocal rank and fully correct answers but found one question's evidence fewer in the first eight passages, so **the default configuration stands**. On the sealed set: evidence in the first eight for **82 %**, its own answer fully correct for **26 %**, and **71 %** of the unanswerable questions declined. |
+| **Next** | Yours: set `ANTHROPIC_API_KEY` to let Claude write the assistant's answers, and run `b2b7_assistant.py --live` to measure them by the same definition (it spends money); **step 17**, deferred on 19 October — copy the project to the external drive, then run `b2b7_retention.py --copy-to` on it; and gate **G3**'s horizon, still unset. Steps 1 and 7 need a partner, and the cycle is ready for one: a team can run it on its own export without sending anybody anything. A third round of the assistant's training would need a fresh sealed set, because this one has now been read. |
 
 ## Results at a glance
 
@@ -75,6 +82,7 @@ same name in `scripts/documents/` — `build_audit_03.py` builds Audit 03 — fr
 |  | OKSeries 01 | The five-year Oklahoma study as the project's result: how lateness behaves, how far ahead it is predictable, what decays and why, and what the files are not |
 |  | Feasibility 02 | Three municipal invoice ledgers found and tested — Los Angeles, Fulton County, Baton Rouge — what Los Angeles's due dates actually are, and the columns in our own Oklahoma files we never read |
 | `solution/` — running the model | Runbook 01 | Monitoring and retraining: five checks with thresholds traced to measurements, what to do when each fires, what deliberately does not alarm, and the CI guard |
+|  | Simulation 01 | The cycle run many times: two years of it on a generated book and a real one, every scheduler decision checked against the runbook, the list's edge over sorting by size cycle by cycle, the trial's power on a planted effect, and the three defects running it found |
 | `audits/` — the audits of the work | Audit 01 | Leftovers, data-issue register, loophole register, what changed, software topology |
 |  | Audit 02 | The feasibility verdict and the roadmap as 15 falsifiable claims, each tested; the revised verdict and the re-ranked roadmap |
 |  | Audit 03 | Every step taken in order, the project's account of itself audited against the repository, the five-year study that had no document, and what is left with status measured rather than recorded |
@@ -82,10 +90,12 @@ same name in `scripts/documents/` — `build_audit_03.py` builds Audit 03 — fr
 |  | Roadmap 02 | The execution plan: Track A (no partner, 11 working days), Track B (partner-gated), three decision gates, and what to do if no partner appears |
 |  | Trial 01 | The protocol for the first partner engagement: what is measured, how long it must run, why the money is a secondary endpoint, and the threat the design creates for itself |
 |  | Closure 01 | What the project becomes if the partner gate closes: which claims outlive it, what is permanently lost, what is still worth building, and what expires if a partner arrives later |
-| `records/` — what happened when, and what exists | Timeline 01 | The project as a chronology: 44 dated events over 35 days, the corrections in order, and what the sequence shows |
+| `records/` — what happened when, and what exists | Timeline 01 | The project as a chronology: 53 dated events over 37 days, the corrections in order, and what the sequence shows |
 |  | Record 01 | Every tracked material in date order, what is in which folder, and the audit of whether they still form a connected whole |
 | `design/` — the solution the analysis hands over to | Design 01 | The first design document: the requirements traced to the measurements that set them, the operating cycle and the contracts between its parts, and every design decision with its evidence and what would reverse it |
 |  | Design 02 | The parts the design adds, specified: each new, moved or extended component's interface, data, rules and refusals, the tests that will prove it, and the requirement-to-test matrix step 23 reviews |
+|  | Design 03 | The complete design in one document: who uses the tool and how, one cycle in order, every part specified, the data and where it is kept, every setting with the source of its default, the qualities it must hold, the decisions, every flaw found and its answer, the tests, the review and how it is installed |
+| `assistant/` — asking the record a question | Assistant 01 | The knowledge assistant: what it indexes, how it retrieves and reads its own answer, what a correct result is and how precisely it is measured, how it trains itself and what the sealed set made of that, what it sends to Claude and what it never sends, and how well it answers |
 
 ## Evaluating it on your own ledger
 
@@ -125,10 +135,52 @@ sorting by size, against payer history alone, and against random, at a fifth of 
 It does not answer whether chasing an invoice changes when it is paid. Nothing in a ledger
 does. See **Trial 01** for the experiment that would.
 
+## Running a collections cycle
+
+The evaluator answers whether the model is worth having on your book; the cycle is the tool a
+team runs every collections cycle once it is. It keeps its model, its settings and a sealed
+record of every list in a store folder you choose — never inside this repository — and opens no
+network connection.
+
+```bash
+Dependencies/.venv/Scripts/python.exe -m shironeko.cycle template --export ar.csv --out mapping.json
+```
+
+```bash
+Dependencies/.venv/Scripts/python.exe -m shironeko.cycle run --export ar.csv --mapping mapping.json --store D:/collections/store
+```
+
+Each run decides first: train on the first cycle (or say how much more history it needs),
+recalibrate when the base rate or the top decile has drifted beyond its own sampling error or the
+calibrator is a quarter old, retrain at a year, otherwise score. It writes `worklist.csv`,
+`worklist.xlsx` and a run report to `outputs/<cycle>/` in the store. The same export run twice is
+refused rather than recorded twice. `--trial-top-k N` switches on Trial 01's assignment.
+
+## Asking the record
+
+```bash
+Dependencies/.venv/Scripts/python.exe -m shironeko.assistant "Why does the product rank on probability?"
+```
+
+Without a key it gives its own answer, read from the passages -- the figure, the yes or no, the
+finding, with the passage and words it rests on -- or says the record does not say, then the
+passages themselves with their document sections and register addresses. With
+`ANTHROPIC_API_KEY` set in the environment, Claude writes the answer from those passages and
+cites them, and the assistant's own answer is recorded beside it; the question and the passages
+are all that is sent.
+
+A question carrying what looks like an API key, a password, an email address, a card or account
+number or rows of pasted data is never sent: it is answered from the passages on this machine,
+and what was matched is removed from the answer's copy of the question. When the answer comes
+back, every citation must quote the passage it points at and every figure must appear in what was
+sent; anything that does not is named beside the answer. The pipeline retrains the assistant
+whenever the record changes -- its retrieval and its answer step chosen on the development
+questions -- and adopts what it chose only if the sealed questions say it is no worse.
+
 ## Getting started
 
 ```powershell
-# environment (Python 3.13; 53 packages, ~0.6 GB)
+# environment (Python 3.13; 72 pinned packages, about 0.62 GiB)
 python -m venv Dependencies\.venv
 Dependencies\.venv\Scripts\python.exe -m pip install -r Dependencies\requirements-lock.txt
 Dependencies\.venv\Scripts\python.exe -m pip install -e "Project Shironeko"
@@ -146,7 +198,7 @@ cd "Project Shironeko"; ..\Dependencies\.venv\Scripts\python.exe -m pytest -q # 
 
 ## Data
 
-Raw data is git-ignored (505 MB). `Project Shironeko/data/raw/b2b7/README.md` records every
+Raw data is git-ignored (2.70 GB). `Project Shironeko/data/raw/b2b7/README.md` records every
 file's source URL, licence, size, row count and SHA-256 so it can be re-acquired exactly.
 
 | Source | Grain | Licence |
@@ -155,6 +207,10 @@ file's source URL, licence, size, row count and SHA-256 so it can be re-acquired
 | Australian Payment Times Reports Register (Treasury) | entity × period, 84,456 reports, payments to small businesses | CC BY 4.0 |
 | State of Oklahoma vendor payments FY2019 (OMES) | payment line, 1.17 M lines → 852,604 invoices | CC BY |
 | IBM Watson Analytics accounts-receivable sample | invoice, 2,466 | demo data, no explicit licence |
+| State of Oklahoma vendor payments FY2017–FY2021 (OMES), the five-year series | invoice, 4.19 M | CC BY |
+| Checkbook L.A. (City of Los Angeles, Office of the Controller) | invoice, 508,206 | CC BY 4.0 |
+| Vendor Payments, Fulton County Government, Georgia | invoice, 195,898 | CC BY 4.0 |
+| Open Checkbook BR (City of Baton Rouge / Parish of East Baton Rouge) | invoice, 472,954 | public domain |
 
 Loaders (`src/shironeko/data/`) validate every frame against a pandera schema and record
 every row they drop; their parquet caches live in `data/interim/`.
@@ -174,25 +230,30 @@ Stark_Code/
 │   ├── src/shironeko/         paths · progress (status, measured) · data (validated loaders,
 │   │                          schemas) · features (known-at-time) · synth (calibrated ledger)
 │   │                          · models (late payment, work list) · monitoring (per-retrain
-│   │                          checks) · docstyle (the house style every document is built in)
-│   ├── scripts/               b2b7_pipeline runs the 26 stages below in dependency order;
-│   │   │                      validate is opt-in behind --search (hours), transfer behind --retest
+│   │                          checks) · the cycle: guards · schedule · cycles (the store) ·
+│   │                          delivery · measure (the trial) · cycle (the command) ·
+│   │                          assistant (the knowledge assistant) · docstyle (the house style)
+│   ├── scripts/               b2b7_pipeline runs the 28 stages below in dependency order;
+│   │   │                      opt-in: validate behind --search (hours), transfer behind
+│   │   │                      --retest, the simulation behind --simulate
 │   │   ├── data/              fetch, record, verify, keep: the manifest, provenance, retention,
 │   │   │                      the evidence folder, the CI fixture. ok_series_* and fs2_acquire
 │   │   │                      reach the network, so they run once, outside the pipeline
 │   │   ├── studies/           feasibility · au · behaviour · drift · cost · ranking · validate ·
 │   │   │                      reproducibility · transfer · feasibility2
-│   │   ├── solution/          solution_run · evaluate_ledger (your own ledger) · monitor
+│   │   ├── solution/          solution_run · evaluate_ledger (your own ledger) · monitor ·
+│   │   │                      simulate (the cycle run many times)
 │   │   ├── audits/            hardening · audit2 · audit3
 │   │   ├── plans/             roadmap · plan · trial · closure
-│   │   ├── records/           timeline · record
-│   │   ├── design/            the design stage: requirements, components, decisions
+│   │   ├── records/           timeline · record · files (every file opened, compression measured)
+│   │   ├── design/            the design stage: requirements, components, decisions, flaws
+│   │   ├── assistant/         the assistant: its own answer, trained, gated on the sealed set, measured
 │   │   └── documents/         one generator per document
 │   ├── reports/b2b7/          the JSON every document is built from, in the folder named like
 │   │                          the script that writes it; the work lists in solution/ are ignored
 │   ├── reports/figures/b2b7/  the figures, the same way
-│   ├── docs/                  the twenty-two documents: topic-choice · studies · solution ·
-│   │                          audits · plans · records · summaries · design
+│   ├── docs/                  the twenty-five documents: topic-choice · studies · solution ·
+│   │                          audits · plans · records · summaries · design · assistant
 │   ├── evidence/              checksums, profiles, licensed extracts, per-phase figure tracing
 │   ├── models/                late_payment_v0.1.joblib (ignored)
 │   ├── data/                  raw (ignored) · interim caches (ignored) · manifests (tracked)
@@ -206,22 +267,31 @@ Stark_Code/
 ## Methods and tooling
 
 scikit-learn, LightGBM, statsmodels (fixed-effects and difference-in-differences), lifelines
-(Kaplan–Meier, Cox), pandera (validation), matplotlib, python-docx. Deliberately not adopted
+(Kaplan–Meier, Cox), pandera (validation), matplotlib, python-docx; and the Anthropic SDK, used
+only by the knowledge assistant, the one part of the project that reaches the network. Deliberately not adopted
 yet: feature stores, model servers, workflow engines — wrong size for one model on static data.
-DVC, MLflow and Optuna remain proposed rather than adopted, and Audit 02 moved them down the
-roadmap: they are hygiene, not the thing standing between the project and a defensible claim.
+Of the tools step 10 named, each had to earn its place against a measurement (Phase A5): Optuna
+was kept, MLflow declined in favour of an append-only run ledger that commits, and DVC declined
+for now with the exposure recorded.
 
 ## Roadmap
 
 Full detail in **Roadmap 01**: what finishes each step, what it would change, and what data it
 needs; the schedule is in **Roadmap 02** and what remains is in **Audit 03**, Section 5.
-Twenty-three steps, twenty measured done. The analysis stages are closed and the design stage
-is done; what remains is the owner's copy of the data (step 17) and two
+Thirty-three steps, thirty measured done. The analysis and design stages are closed and
+the build -- the operating cycle, its simulation, the knowledge assistant, the checking,
+compression, optimisation and self-training that followed, and the precise definition of a
+correct answer the assistant is now measured by -- is done; what
+remains is the owner's copy of the data (step 17) and two
 steps that need a partner -- a real partner ledger and the intervention test, whose protocol is
-already written. What the project
+already written and whose assignment and analysis are now built. What the project
 becomes if no partner arrives is in **Closure 01**, written while the gate was still open. Status is computed from the repository by
 `shironeko.progress`, not recorded by hand — Audit 03 (V-2) found five finished steps still
 marked open.
+
+The list below is the roadmap as Audit 02 re-ranked it on 4 October, kept for the reasoning behind
+each item. Its numbering predates the register's, and all of it has since been done except the two
+items that need a partner, 6 and 12; Roadmap 01 has the thirty-three steps as they stand.
 
 1. ~~**Synthetic B2B ledger**~~ done (v0.1): calibrated to UK/AU persistence and lateness
    quartiles, terms mix, dispute and size effects, weekly runs, credit notes, write-offs.

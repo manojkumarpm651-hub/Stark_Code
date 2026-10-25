@@ -39,41 +39,14 @@ import time
 from datetime import date
 
 import numpy as np
-from scipy import stats
+
+# The two-proportion power functions moved into the package with the trial's analysis (C-9),
+# so the protocol and the analysis that will one day run it share one implementation.
+from shironeko.measure import ALPHA, POWER, Z_A, Z_B, mde_rate, n_per_arm_rate  # noqa: F401
 from shironeko.paths import REPORTS
 from shironeko.runs import record
 
 OUT = REPORTS / "b2b7"
-ALPHA = 0.05
-POWER = 0.80
-Z_A = stats.norm.ppf(1 - ALPHA / 2)
-Z_B = stats.norm.ppf(POWER)
-
-
-def n_per_arm_rate(p_control: float, effect_pts: float) -> float:
-    """Invoices per arm for a two-proportion test at the stated alpha and power.
-
-    ``effect_pts`` is an absolute reduction in the share going late, so an effect of 0.05 against
-    a control rate of 0.49 means 49 % falling to 44 %.
-    """
-    p1 = p_control
-    p2 = max(1e-6, min(1 - 1e-6, p_control - effect_pts))
-    if p1 == p2:
-        return float("inf")
-    return float((Z_A + Z_B) ** 2 * (p1 * (1 - p1) + p2 * (1 - p2)) / (p1 - p2) ** 2)
-
-
-def mde_rate(p_control: float, n_per_arm: float) -> float:
-    """The smallest absolute rate difference this many invoices could detect. Solved numerically
-    because the variance term depends on the effect being solved for."""
-    lo, hi = 1e-5, p_control - 1e-5
-    for _ in range(200):
-        mid = (lo + hi) / 2
-        if n_per_arm_rate(p_control, mid) > n_per_arm:
-            lo = mid
-        else:
-            hi = mid
-    return float((lo + hi) / 2)
 
 
 def n_per_arm_value(cv: float, relative_shift: float) -> float:

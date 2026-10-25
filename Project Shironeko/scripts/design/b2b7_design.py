@@ -70,6 +70,7 @@ def at(address: str) -> Any:
         "module: shironeko.models.worklist.MIN_HISTORY"   a constant in the package
         "test: tests/library/test_leakage.py::test_x"     whether that test exists
         "doc: Runbook-01"                                 whether that document is built
+        "flaw: FL-1"                                      a flaw the design check found
         "scan: network"                                   the cycle's code that imports a
                                                           network library -- empty, it should be
 
@@ -88,6 +89,8 @@ def at(address: str) -> Any:
         return any(isinstance(n, ast.FunctionDef) and n.name == func for n in tree.body)
     if kind == "doc":
         return any((PROJECT_ROOT / "docs").rglob(f"{rest}-*.docx"))
+    if kind == "flaw":
+        return next(f["title"] for f in FLAWS if f["id"] == rest)
     if kind == "scan":
         if rest != "network":
             raise ValueError(f"no scan called {rest!r}")
@@ -196,8 +199,8 @@ REQUIREMENTS = [
         "status": "to design",
         "met_by": ["scripts/solution/b2b7_evaluate_ledger.py"],
         "proven_by": [
-            "test: tests/library/test_ledger_schema.py::test_a_payment_extract_has_its_selected_head_removed",
-            "test: tests/library/test_ledger_schema.py::test_an_invoice_ledger_keeps_its_first_months",
+            "test: tests/library/test_guards.py::test_a_payment_extract_has_its_selected_head_removed",
+            "test: tests/library/test_guards.py::test_an_invoice_ledger_keeps_its_first_months",
         ],
         "note": "Met in the evaluator script only. Decision D-8 moves it into the package so that every path through the cycle passes it.",
     },
@@ -388,6 +391,18 @@ REQUIREMENTS = [
         ],
         "note": "The evaluator says it; the run report written beside each cycle's list (C-6) has to carry it too.",
     },
+    # Found by the flaw check (FL-1), not by the analysis: no requirement covered what the tool
+    # writes being safe to open.
+    {
+        "id": "R-19",
+        "kind": "security",
+        "need": "Open safely: nothing the tool writes can run as a formula when a spreadsheet opens it.",
+        "why": "The list carries text from the team's own export into a spreadsheet, and a cell that begins with = runs. No requirement covered it until the flaw check found it.",
+        "evidence": ["flaw: FL-1"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
 ]
 
 # --------------------------------------------------------------------------- components
@@ -458,7 +473,7 @@ COMPONENTS = [
         "outputs": "a work list file and a run report, on the team's own disk",
         "implemented_by": [],
         "state": "new",
-        "serves": ["R-1", "R-3", "R-12", "R-18"],
+        "serves": ["R-1", "R-3", "R-12", "R-18", "R-19"],
     },
     {
         "id": "C-7",
@@ -1361,6 +1376,900 @@ GOVERNS = {
 }
 PROJECT_SCOPED = {"D-12": "the project's own raw data, not the product a team runs"}
 
+# --------------------------------------------------------------------------- step 24: the flaw check
+#
+# A design can trace every requirement to a component and a test and still be wrong. These are
+# the ways this one could fail in use, found by reading each component against the code it
+# extends and the evidence it rests on. Each is answered: fixed by a rule and a planned test in
+# the component that owns it, mitigated with the residual risk stated, or accepted with the
+# reason. The fixes are applied to the specifications below, so the build implements them.
+
+FLAWS = [
+    {
+        "id": "FL-1",
+        "title": "A payer name or invoice id can run as a formula when the list is opened",
+        "category": "security",
+        "severity": "high",
+        "where": ["C-6"],
+        "what_goes_wrong": "The work list carries text from the team's own export -- payer names, invoice ids, reasons. A cell that begins with =, +, - or @ is a formula to Excel and LibreOffice, so an export containing one, by accident or by design, runs it on the collector's machine when the list is opened. Nothing in the project sanitises what it writes today: solution_run writes the work list with a bare to_csv.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-6",
+                "Any text cell that begins with =, +, -, @, a tab or a carriage return is written with a leading apostrophe in the CSV and as a text cell in the XLSX, so no cell the tool writes can run.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-6",
+                "test_cells_that_would_run_as_formulas_are_written_as_text",
+                "tests/library/test_delivery.py",
+                "an invoice id of '=HYPERLINK(...)' arrives in both files as inert text",
+                ["R-19"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-2",
+        "title": "The first cycle on a new book has no model to score with",
+        "category": "operation",
+        "severity": "high",
+        "where": ["C-10", "C-6"],
+        "what_goes_wrong": "The scheduler's inputs are the model's age and the calibrator's age. On a team's first run there is no model, and on a young book there may not be enough matured history to fit one. The design said nothing about either, so the first thing a new team met would have been undefined.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-10",
+                "With no model in the store the decision is 'train'. Training needs at least 1,000 matured invoices of which at least 100 went late -- with 100 late invoices the model's AUC is known to about plus or minus 0.05 -- and below that the decision is 'cannot train yet'.",
+            ),
+            (
+                "C-6",
+                "A cycle that cannot train writes a run report saying how many more matured invoices it needs, and no list.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-10",
+                "test_the_first_cycle_trains",
+                "tests/library/test_schedule.py",
+                "a store with no model gives the decision 'train'",
+                ["R-8"],
+            ),
+            (
+                "C-10",
+                "test_a_book_without_enough_matured_history_cannot_train_yet",
+                "tests/library/test_schedule.py",
+                "999 matured invoices, or 99 late ones, gives 'cannot train yet' with the shortfall stated",
+                ["R-8"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-3",
+        "title": "A health check can fire on noise when the book is small",
+        "category": "statistics",
+        "severity": "medium",
+        "where": ["C-10"],
+        "what_goes_wrong": "The thresholds were measured on Oklahoma years of around 800,000 invoices. The top-decile check compares predicted and observed lateness in the top tenth of the scored list; on a book of 2,000 open invoices that is 200 rows, whose observed rate has a sampling error of about 3.5 points against a threshold of 4.7. The check would alarm on chance about one cycle in ten, and each false alarm refits a calibrator or retrains a model for nothing.",
+        "evidence": ["solution/monitor.json: thresholds.top_decile_gap"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-10",
+                "An alarm from the base-rate or the top-decile check acts only when its gap exceeds twice its own sampling error, computed from the rows it was measured on; a smaller one is reported as unconfirmed and the cycle scores.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-10",
+                "test_a_gap_within_sampling_noise_does_not_act",
+                "tests/library/test_schedule.py",
+                "a top-decile gap above the threshold but inside two sampling errors gives 'score', reported as unconfirmed",
+                ["R-11"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-4",
+        "title": "Every threshold was measured on one state government's payments",
+        "category": "statistics",
+        "severity": "medium",
+        "where": ["C-10", "C-6"],
+        "what_goes_wrong": "The base-rate alarm, the top-decile threshold and the one-year retrain all come from Oklahoma's five fiscal years. A commercial book may drift faster or slower, and nothing here has been shown on commercial trade credit (F-6).",
+        "evidence": [
+            "studies/drift.json: recommendations.base_rate_alert_relative",
+            "studies/feasibility2.json: what_changes.f6_commercial_b2b",
+        ],
+        "answer": "mitigated",
+        "residual": "Whether Oklahoma's thresholds fit a commercial book stays unknown until a partner's book has run long enough to measure its own.",
+        "rules": [
+            (
+                "C-10",
+                "Each threshold is a store setting whose default is the measured value; a team can override it, and the value in force is recorded with every cycle.",
+            ),
+            ("C-6", "The run report states each threshold in force and where its value came from."),
+        ],
+        "tests": [
+            (
+                "C-10",
+                "test_a_threshold_override_is_recorded_with_the_cycle",
+                "tests/library/test_schedule.py",
+                "an overridden base-rate threshold is the one the decision uses and the one the cycle records",
+                ["R-11"],
+            ),
+            (
+                "C-6",
+                "test_the_report_says_where_its_thresholds_came_from",
+                "tests/library/test_delivery.py",
+                "each threshold in the text report names its source",
+                ["R-18"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-5",
+        "title": "The trial's hold arm withholds contact from invoices the list says are likely late",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-9"],
+        "what_goes_wrong": "Holding a large invoice to measure the effect of chasing it can cost more than the trial is worth; and a collector who contacts a held invoice anyway contaminates the contrast without anyone knowing.",
+        "evidence": ["plans/trial.json: protocol.unit_of_assignment"],
+        "answer": "fixed",
+        "rules": [
+            ("C-9", "Giants -- the invoices the list flags by size -- are never assigned to hold."),
+            (
+                "C-9",
+                "The analysis reports compliance -- the share of held invoices contacted anyway, from the contact log -- beside the intention-to-treat estimate, which stays the primary.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-9",
+                "test_giants_are_never_assigned_to_hold",
+                "tests/library/test_measure.py",
+                "no invoice flagged giant is ever in the hold arm",
+                ["R-15"],
+            ),
+            (
+                "C-9",
+                "test_the_analysis_reports_compliance_beside_the_estimate",
+                "tests/library/test_measure.py",
+                "held invoices that were contacted appear as a compliance share, and the primary estimate stays intention-to-treat",
+                ["R-15"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-6",
+        "title": "Running the same export twice would record two cycles",
+        "category": "data",
+        "severity": "medium",
+        "where": ["C-8"],
+        "what_goes_wrong": "A collector who re-runs the tool on last week's export -- to re-print the list, say -- would create a second cycle with the same invoices, double-counting them in the outcome history and, during a trial, assigning them twice.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-8",
+                "A cycle is refused when the store already holds one for an export with the same digest; the existing cycle's outputs are written again instead.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-8",
+                "test_the_same_export_twice_is_refused",
+                "tests/library/test_cycles.py",
+                "a second begin() with an export of the same digest raises, and the first cycle is untouched",
+                ["R-13"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-7",
+        "title": "On a young book the maturity horizon comes out too short",
+        "category": "statistics",
+        "severity": "medium",
+        "where": ["C-2"],
+        "what_goes_wrong": "maturity_days takes the 95th percentile of days late among invoices that have settled. On a book with little history only the quick late payers have settled; the slow ones are still open, so the percentile is biased low, invoices are labelled before their outcome can be known, and the model learns that recent invoices pay well. The 30-day floor limits the damage without removing it.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-2",
+                "maturity_days estimates the 95th percentile with Kaplan-Meier, counting overdue invoices that are still open as censored at their current age, so slow payers count before they pay; when the curve does not reach 95 % within the history, the cap applies.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-2",
+                "test_maturity_on_a_young_book_counts_the_invoices_still_open",
+                "tests/library/test_guards.py",
+                "a ledger whose slow payers are still open gives a longer horizon than the settled invoices alone would",
+                ["R-4"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-8",
+        "title": "Putting the largest invoices first contradicts ranking by probability",
+        "category": "product",
+        "severity": "medium",
+        "where": ["C-5"],
+        "what_goes_wrong": "build_worklist puts the top 1 % of invoices by amount first, whatever the objective. With the product ranking on probability (D-2), those giants push down the invoices most likely to go late -- the very thing a collector-time list exists to reach.",
+        "evidence": ["studies/ranking.json: decision.when_to_switch"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-5",
+                "Under the product's ordering the list is ranked by probability alone; giants keep their flag and are listed in a section of their own -- the largest invoices, to watch regardless -- instead of at the top. The research ordering is unchanged.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-5",
+                "test_giants_do_not_displace_the_probability_ranking",
+                "tests/library/test_solution.py",
+                "under the product ordering, rank follows probability and a giant with a low probability sits where its probability puts it",
+                ["R-1"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-9",
+        "title": "Exposure is measured on the original amount, not on what is still owed",
+        "category": "data",
+        "severity": "low",
+        "where": ["C-1", "C-5"],
+        "what_goes_wrong": "A part-paid invoice counts at its full amount towards a payer's exposure, the credit-limit check and the giant flag.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-1",
+                "An optional open_amount -- the outstanding balance -- is accepted; when it is absent, amount is used and the load report says so.",
+            ),
+            (
+                "C-5",
+                "Exposure, the credit-limit check and the giant flag use open_amount when the ledger has it.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-5",
+                "test_an_outstanding_balance_replaces_the_original_amount_where_present",
+                "tests/library/test_solution.py",
+                "a part-paid invoice counts at its open amount towards exposure and the limit check",
+                ["R-17"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-10",
+        "title": "The cycle store keeps every list it has ever written",
+        "category": "privacy",
+        "severity": "low",
+        "where": ["C-8"],
+        "what_goes_wrong": "Each cycle's list names payers and amounts. Kept for ever, the store becomes the largest copy of the team's ledger on the machine.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-8",
+                "Lists older than a retention period -- by default two years, long enough for the slowest trial -- are pruned once their outcomes have joined; every run report states the store's location and size.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-8",
+                "test_lists_past_retention_are_pruned_once_their_outcomes_join",
+                "tests/library/test_cycles.py",
+                "a list older than the retention period is deleted after its outcomes join, and not before",
+                ["R-12"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-11",
+        "title": "A null trial result could be read as 'chasing does not work'",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-9"],
+        "what_goes_wrong": "Three cycles detect the effect the cost case assumes but cannot rule out its pessimistic case, which needs eleven. A result that is not significant after three cycles is not evidence of no effect, and a report that prints only a p-value invites exactly that reading.",
+        "evidence": ["plans/trial.json: protocol.duration.minimum_cycles"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-9",
+                "The analysis reports the smallest effect the achieved sample could have detected; a result below it is stated as 'not evidence of no effect'.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-9",
+                "test_a_null_result_reports_what_it_could_have_detected",
+                "tests/library/test_measure.py",
+                "a non-significant result carries its minimum detectable effect and the words 'not evidence of no effect'",
+                ["R-15"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-12",
+        "title": "The cycle's date defaults to today, not to when the export was taken",
+        "category": "data",
+        "severity": "low",
+        "where": ["C-6"],
+        "what_goes_wrong": "Run on an export taken last Friday, every invoice's days to due -- and so whether it reads as overdue -- would be computed from today instead.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-6",
+                "--as-of defaults to the latest date in the export, and the run report states the date it used.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-6",
+                "test_as_of_defaults_to_the_exports_latest_date",
+                "tests/library/test_delivery.py",
+                "with no --as-of, the cycle's date is the export's latest invoice or payment date",
+                ["R-1"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-13",
+        "title": "A book in more than one currency cannot use the tool at all",
+        "category": "scope",
+        "severity": "low",
+        "where": ["C-1"],
+        "what_goes_wrong": "Mixed-currency books are refused, because ranking by value would compare unlike amounts.",
+        "evidence": [
+            "test: tests/library/test_ledger_schema.py::test_a_mixed_currency_book_is_refused"
+        ],
+        "answer": "accepted",
+        "reason": "Converting needs the exchange rate as of each invoice's date, which the tool has no source for, and a converted list would look exactly like a correct one. Refusing is the honest answer, and the refusal names the fix: export one currency at a time.",
+        "rules": [],
+        "tests": [],
+    },
+    # Found after the design stage closed, while building the trial simulation (step 27): planting
+    # an effect meant deciding which invoices a contact could still change, and the assignment
+    # had never asked.
+    {
+        "id": "FL-14",
+        "title": "The trial could assign invoices whose outcome is already settled",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-9"],
+        "found": "step 27, building the trial simulation",
+        "what_goes_wrong": "The top of the list includes invoices already past their due date. Under the trial's endpoint -- paid later than terms plus grace -- such an invoice is late whatever a collector does, so randomising it spends the trial's sample on rows that cannot respond and pulls the measured effect toward zero, the same direction as the spillover the protocol already worries about.",
+        "evidence": ["plans/trial.json: protocol.primary_endpoint.measure"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-9",
+                "Only an invoice that can still be paid within its terms plus the grace period is assigned; top_k counts the invoices that can still respond.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-9",
+                "test_only_invoices_that_can_still_be_paid_on_time_are_assigned",
+                "tests/library/test_measure.py",
+                "an invoice past terms plus grace is never assigned an arm, and one inside the grace period can be",
+                ["R-15"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-15",
+        "title": "The trial would spend most of its sample on invoices its own analysis excludes",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-9"],
+        "found": "step 27, the end-to-end trial simulation",
+        "what_goes_wrong": "Trial 01 excludes disputed invoices by a rule written before the data, and a dispute raises an invoice's score, so disputed invoices crowd the top of the list the trial draws from. In the first end-to-end run 553 of the 963 invoices assigned over three cycles were disputed and the analysis dropped them -- the trial ran at well under half the size it was planned at, and nothing said so until the analysis.",
+        "evidence": ["plans/trial.json: protocol.analysis_plan_fixed_in_advance.2"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-9",
+                "An invoice the analysis will exclude by its pre-written rule -- a disputed one -- is never assigned; it is chased as usual, and top_k counts the invoices the analysis will keep.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-9",
+                "test_invoices_the_analysis_excludes_are_never_assigned",
+                "tests/library/test_measure.py",
+                "no excluded invoice is assigned an arm, and top_k is met from the invoices the analysis keeps",
+                ["R-15"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-16",
+        "title": "Payer history undercounted a day on which the payer settled several invoices",
+        "category": "model quality",
+        "severity": "medium",
+        "where": ["C-3"],
+        "found": "step 27, the replay's check that features computed once equal a fresh build",
+        "what_goes_wrong": "The as-of merge that gives each invoice its payer's history sorted settlements by date with an unstable sort. When a payer settled several invoices on one day -- every payment run does -- the merge could take an earlier settlement of that day as the last one and miss the rest, so h_n, the late rate, the trailing window and open exposure could all come out short, and differently on a subset of the same ledger. No test caught it: nothing leaked from the future, the past was merely undercounted. On a fixture of 300 payers paying six invoices each on one run, 729 of 900 histories came out short.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-3",
+                "Settlements are merged in a stable order, so every settlement on a shared day counts in the payer's history, whatever order the rows arrive in; and an invoice's features do not depend on any invoice raised after it.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-3",
+                "test_history_counts_every_settlement_on_a_shared_day",
+                "tests/library/test_ledger_features.py",
+                "six settlements on one payment run count as six, over three shuffles of three hundred payers",
+                ["R-6"],
+            ),
+            (
+                "C-3",
+                "test_features_do_not_depend_on_invoices_raised_later",
+                "tests/library/test_ledger_features.py",
+                "features built on the ledger cut at a date equal those built on the whole ledger, row for row",
+                ["R-6"],
+            ),
+        ],
+    },
+]
+
+# --------------------------------------------------------------------------- step 25: the rest of a complete design
+
+USERS = [
+    (
+        "collector",
+        "works the list from the top each cycle",
+        "each row's likelihood, reason and action, and nothing to set up",
+    ),
+    (
+        "team lead",
+        "runs the tool each cycle and owns the column mapping",
+        "the run report: what was assumed, refused and decided, and whether a trial is on",
+    ),
+    (
+        "finance controller",
+        "owns the collections process and the decision to adopt",
+        "the edge over sorting by size on their own book, and what the list cannot answer",
+    ),
+    (
+        "administrator",
+        "installs the tool and keeps the machine",
+        "where the store lives, how big it is, and that nothing leaves the machine",
+    ),
+]
+
+JOURNEYS = [
+    {
+        "name": "Before trusting it",
+        "who": "team lead",
+        "steps": [
+            "write a mapping template from the export and correct it",
+            "run the evaluator on the team's own book: does the model beat sorting by size, on known and on unseen payers?",
+            "read what it had to assume, and what it cannot answer",
+        ],
+        "components": ["C-1", "C-2", "C-3", "C-4"],
+    },
+    {
+        "name": "The first cycle",
+        "who": "team lead",
+        "steps": [
+            "run the cycle on the latest export",
+            "with no model in the store the scheduler trains one on matured history -- or, on a young book, says how much more history it needs",
+            "the list and its run report land in the store's outputs folder",
+        ],
+        "components": ["C-1", "C-2", "C-10", "C-4", "C-5", "C-6", "C-8"],
+    },
+    {
+        "name": "Every cycle after",
+        "who": "team lead and collectors",
+        "steps": [
+            "export, run, open the list",
+            "collectors work it from the top; the largest invoices sit in their own section",
+            "outcomes that have matured since earlier cycles join their lists",
+        ],
+        "components": ["C-1", "C-2", "C-3", "C-4", "C-5", "C-6", "C-8"],
+    },
+    {
+        "name": "When a check fires",
+        "who": "team lead",
+        "steps": [
+            "the scheduler refits the calibrator or retrains, as Runbook 01 prescribes, before scoring",
+            "an alarm inside its own sampling error is reported as unconfirmed and changes nothing",
+            "the run report says what fired, what was done, and which threshold was in force",
+        ],
+        "components": ["C-7", "C-10", "C-4", "C-6"],
+    },
+    {
+        "name": "Measuring whether chasing works",
+        "who": "team lead and collectors",
+        "steps": [
+            "switch the trial on with the number of top invoices to assign",
+            "collectors chase the contact arm and log every contact; giants are never held",
+            "after at least three matured cycles, run the analysis Trial 01 fixed, with its compliance and its minimum detectable effect",
+        ],
+        "components": ["C-9", "C-8", "C-6"],
+    },
+    {
+        "name": "When the export is refused",
+        "who": "team lead",
+        "steps": [
+            "the run report names the refusal -- no due date and no terms, or more than one currency, or an export already run -- and the fix",
+            "no list is written",
+        ],
+        "components": ["C-1", "C-8", "C-6"],
+    },
+]
+
+SEQUENCE = [
+    (
+        "read",
+        "Read the export and the mapping; compute the export's digest; refuse an export the store already holds.",
+        ["C-6", "C-8"],
+    ),
+    (
+        "ingest",
+        "Map, validate and derive; refuse a book with no due dates and no terms, or more than one currency.",
+        ["C-1"],
+    ),
+    (
+        "guard",
+        "Bound impossible terms, remove a payment-selected head, estimate maturity with Kaplan-Meier, unlabel what has not matured.",
+        ["C-2"],
+    ),
+    (
+        "decide",
+        "Train, cannot train yet, score, recalibrate or retrain -- from the store's model and calibrator and the last confirmed alarms.",
+        ["C-10"],
+    ),
+    ("features", "Build known-at-time features on the whole guarded ledger.", ["C-3"]),
+    (
+        "fit",
+        "Train or retrain on matured invoices, or refit the calibrator on the latest matured cohort, when the decision says so.",
+        ["C-4"],
+    ),
+    (
+        "score",
+        "Score the open invoices; run the five checks on the matured cohort.",
+        ["C-4", "C-7"],
+    ),
+    (
+        "rank",
+        "Rank by probability; flag the giants into their own section; add credit actions where the ledger allows.",
+        ["C-5"],
+    ),
+    (
+        "assign",
+        "With a trial on, assign the top invoices to contact or hold within each payer, never holding a giant.",
+        ["C-9"],
+    ),
+    (
+        "deliver",
+        "Write the list, formula-safe, and the run report: what it cannot answer, what it assumed, the edge over sorting by size, the thresholds and their source, the store's size.",
+        ["C-6"],
+    ),
+    (
+        "record",
+        "Seal the cycle; join outcomes that have matured since earlier cycles; prune lists past retention.",
+        ["C-8"],
+    ),
+]
+
+STORE_LAYOUT = [
+    (
+        "store.json",
+        "the settings in force: thresholds with their sources, the objective, retention",
+    ),
+    ("model/", "the current trees and calibrator, with when each was fitted and on what"),
+    ("cycles/<cycle_id>/cycle.json", "the sealed record of one cycle"),
+    ("cycles/<cycle_id>/list.parquet", "every row the team was given that cycle"),
+    ("contacts/", "the contact logs the team adds, one per cycle"),
+    ("outputs/<cycle_id>/", "worklist.csv, worklist.xlsx, run_report.txt, run_report.json"),
+]
+
+CONFIG = [
+    ("objective", "probability", "studies/ranking.json: decision.when_to_switch", "team lead"),
+    (
+        "minimum settled invoices before a score is a prediction",
+        "3",
+        "module: shironeko.models.worklist.MIN_HISTORY",
+        "fixed",
+    ),
+    (
+        "refit the calibrator every",
+        "91 days",
+        "studies/drift.json: recommendations.recalibration_interval",
+        "team lead",
+    ),
+    ("retrain every", "365 days", "solution/monitor.json: thresholds.model_age_days", "team lead"),
+    (
+        "base-rate alarm (relative change)",
+        "0.119",
+        "studies/drift.json: recommendations.base_rate_alert_relative",
+        "team lead (FL-4)",
+    ),
+    (
+        "top-decile alarm (points)",
+        "0.047",
+        "solution/monitor.json: thresholds.top_decile_gap",
+        "team lead (FL-4)",
+    ),
+    (
+        "prediction PSI alarm",
+        "0.25",
+        "solution/monitor.json: thresholds.prediction_psi",
+        "team lead",
+    ),
+    (
+        "maturity cap",
+        "180 days",
+        "module: shironeko.data.ledger_schema.WRITE_OFF_HORIZON_DAYS",
+        "fixed",
+    ),
+    ("fewest matured invoices to train on", "1,000, of which 100 late", "flaw: FL-2", "fixed"),
+    (
+        "trial: minimum cycles before analysis",
+        "3",
+        "plans/trial.json: protocol.duration.minimum_cycles",
+        "fixed",
+    ),
+    (
+        "trial: invoices assigned per cycle",
+        "off",
+        "plans/trial.json: protocol.unit_of_assignment",
+        "team lead",
+    ),
+    ("list retention", "2 years", "flaw: FL-10", "administrator"),
+]
+
+NFRS = [
+    (
+        "privacy",
+        "No ledger leaves the machine; the store lives where the team chooses, never in this repository; lists past retention are pruned.",
+        ["R-12"],
+        ["FL-10"],
+    ),
+    (
+        "security",
+        "Nothing the tool writes can run when a spreadsheet opens it; no network connection, no credentials.",
+        ["R-19", "R-12"],
+        ["FL-1"],
+    ),
+    (
+        "performance",
+        "A book of the size at which the list pays -- about 300,000 invoices a year -- runs in minutes on one ordinary CPU.",
+        ["R-14"],
+        [],
+    ),
+    (
+        "reliability",
+        "Cycles are sealed and never rewritten; an export already run is refused; a cycle that fails part-way leaves no record.",
+        ["R-13"],
+        ["FL-6"],
+    ),
+    (
+        "explainability",
+        "Every row carries the reason that moved its score and whether its score is a prediction or a prior.",
+        ["R-9", "R-10"],
+        [],
+    ),
+    (
+        "honesty",
+        "The run report leads with what the list cannot answer, and a trial's null result states what it could have detected.",
+        ["R-18"],
+        ["FL-11"],
+    ),
+    ("portability", "Python 3.13 on Windows and Linux, the two systems CI runs on.", [], []),
+    (
+        "maintainability",
+        "One definition of the model, one implementation of the guards, and a register that fails its tests when it drifts from the code.",
+        [],
+        [],
+    ),
+]
+
+TEST_STRATEGY = [
+    ("unit", "each component's rules", "tests/library", "every push, in CI"),
+    (
+        "contract",
+        "the design's contracts against the code",
+        "tests/scripts/test_design.py",
+        "every push",
+    ),
+    (
+        "leakage",
+        "features use only what was known on the invoice date",
+        "tests/library/test_leakage.py, test_ledger_features.py; the evaluator on the reader's own data",
+        "every push, and every evaluation",
+    ),
+    (
+        "real data",
+        "the model on a committed sample of a real ledger",
+        "tests/library/test_ci_fixture.py",
+        "every push",
+    ),
+    (
+        "integration",
+        "the whole cycle, end to end, on the generated ledger",
+        "tests/scripts/test_cycle.py",
+        "every push",
+    ),
+    (
+        "simulation",
+        "many cycles on a generated and a replayed real series, and the trial's power",
+        "scripts/solution/b2b7_simulate.py",
+        "on demand; results committed",
+    ),
+    (
+        "documents",
+        "every document builds from its register",
+        "tests/scripts/test_docs_build.py",
+        "every push",
+    ),
+]
+
+DEPLOYMENT = [
+    "Python 3.13 and the locked requirements; the package installs with pip.",
+    "python -m shironeko.cycle template --export FILE --out mapping.json, once, to start the mapping.",
+    "python -m shironeko.cycle run --export FILE --mapping mapping.json --store DIR, every cycle.",
+    "No server, no account, no network connection.",
+    "An upgrade reinstalls the package; the store's settings, model and cycles carry over.",
+]
+
+GLOSSARY = [
+    ("cycle", "one run of the tool on one export -- the team's own collections period"),
+    (
+        "store",
+        "the folder the team chooses where the model, the sealed cycles and the outputs live",
+    ),
+    ("matured", "an invoice old enough that whether it was paid late is known, not guessed"),
+    (
+        "payment-selected head",
+        "the old invoices a file of payments holds only because they were paid late",
+    ),
+    ("giant", "an invoice in the top 1 % by amount, listed in its own section"),
+    (
+        "basis",
+        "whether a row's score is a prediction or, for a payer with too little history, a prior",
+    ),
+    ("recalibrate", "refit the calibrator on a recent matured cohort, leaving the trees alone"),
+    ("retrain", "fit new trees -- the remedy when the ranking itself has degraded"),
+    ("arm", "in a trial, contact or hold"),
+    ("intention to treat", "comparing the arms as assigned, whatever collectors actually did"),
+    ("minimum detectable effect", "the smallest effect the trial's sample could have found"),
+    (
+        "address",
+        "where a figure comes from -- 'studies/cost.json: gate_g2.verdict' -- resolved, not copied",
+    ),
+]
+
+
+# --------------------------------------------------------------------------- the build (step 26)
+#
+# What step 26 built against the specifications above, and which requirements that met. The
+# design's own statuses stay as the design stage closed them -- "to design" meant this design had
+# to meet it -- and each requirement also carries its status now. A requirement the design had to
+# meet reads as met only once every test the build cites for it exists, so the status is measured
+# from the suite rather than typed here.
+
+BUILT_IN_STEP = 26
+BUILT_COMPONENTS = {
+    "C-1": ["src/shironeko/data/ledger_schema.py", "src/shironeko/data/ledger_adapter.py"],
+    "C-2": ["src/shironeko/data/guards.py"],
+    "C-5": ["src/shironeko/models/worklist.py"],
+    "C-6": ["src/shironeko/delivery.py", "src/shironeko/cycle.py"],
+    "C-8": ["src/shironeko/cycles.py"],
+    "C-9": ["src/shironeko/measure.py"],
+    "C-10": ["src/shironeko/schedule.py"],
+    # not specified to change, and changed anyway: step 27's replay found FL-16 in the merge
+    "C-3": ["src/shironeko/features/ledger.py"],
+}
+BUILT_STEP_OF = {"C-3": 27}
+BUILT = {
+    "R-4": {
+        "met_by": ["src/shironeko/data/ledger_adapter.py", "src/shironeko/data/guards.py"],
+        "proven_by": [
+            "test: tests/library/test_ledger_schema.py::test_an_agreed_due_date_is_preferred_to_terms_and_terms_to_a_default",
+            "test: tests/library/test_guards.py::test_terms_no_contract_could_carry_are_bounded_and_counted",
+            "test: tests/library/test_guards.py::test_maturity_on_a_young_book_counts_the_invoices_still_open",
+        ],
+    },
+    "R-5": {
+        "met_by": ["src/shironeko/data/guards.py"],
+        "proven_by": [
+            "test: tests/library/test_guards.py::test_the_guard_runs_terms_then_selection_then_maturity",
+            "test: tests/library/test_guards.py::test_every_path_to_the_model_passes_the_guard",
+        ],
+    },
+    "R-7": {
+        "met_by": ["src/shironeko/schedule.py", "src/shironeko/cycle.py"],
+        "proven_by": [
+            "test: tests/library/test_schedule.py::test_a_quarter_old_calibrator_is_refitted",
+            "test: tests/library/test_schedule.py::test_a_base_rate_alarm_refits_the_calibrator_not_the_trees",
+            "test: tests/library/test_cycles.py::test_past_lists_join_to_outcomes_only_once_mature",
+        ],
+    },
+    "R-8": {
+        "met_by": ["src/shironeko/schedule.py", "src/shironeko/cycle.py"],
+        "proven_by": [
+            "test: tests/library/test_schedule.py::test_a_year_old_model_is_retrained",
+            "test: tests/library/test_schedule.py::test_a_top_decile_gap_that_survives_a_fresh_calibrator_retrains",
+            "test: tests/library/test_schedule.py::test_the_first_cycle_trains",
+            "test: tests/library/test_schedule.py::test_a_book_without_enough_matured_history_cannot_train_yet",
+        ],
+    },
+    "R-15": {
+        "met_by": ["src/shironeko/measure.py"],
+        "proven_by": [
+            "test: tests/library/test_measure.py::test_assignment_is_balanced_within_each_payer",
+            "test: tests/library/test_measure.py::test_the_analysis_recovers_a_known_effect_on_a_synthetic_ledger",
+        ],
+    },
+    "R-16": {
+        "met_by": ["src/shironeko/measure.py"],
+        "proven_by": [
+            "test: tests/library/test_measure.py::test_a_contact_log_with_an_unknown_event_is_refused",
+        ],
+    },
+    "R-17": {
+        "met_by": [
+            "src/shironeko/data/ledger_schema.py",
+            "src/shironeko/data/ledger_adapter.py",
+            "src/shironeko/models/worklist.py",
+        ],
+        "proven_by": [
+            "test: tests/library/test_ledger_schema.py::test_credit_fields_are_optional_and_their_absence_is_costed",
+            "test: tests/library/test_ledger_schema.py::test_a_mapped_credit_field_is_loaded_and_typed",
+            "test: tests/library/test_ledger_features.py::test_credit_fields_never_reach_the_feature_build",
+            "test: tests/library/test_solution.py::test_a_payer_over_its_limit_is_told_to_hold_the_next_order",
+            "test: tests/library/test_solution.py::test_a_payer_already_on_hold_is_marked_not_escalated",
+            "test: tests/library/test_solution.py::test_an_outstanding_balance_replaces_the_original_amount_where_present",
+        ],
+    },
+    "R-19": {
+        "met_by": ["src/shironeko/delivery.py"],
+        "proven_by": [
+            "test: tests/library/test_delivery.py::test_cells_that_would_run_as_formulas_are_written_as_text",
+        ],
+    },
+}
+
+
+def _as_built(r: dict) -> dict:
+    """A requirement as the design set it and as the build left it."""
+    b = BUILT.get(r["id"], {})
+    cited = [*r["proven_by"], *[p for p in b.get("proven_by", []) if p not in r["proven_by"]]]
+    proven = resolve(cited)
+    by_build = [p for p in proven if p["address"] in b.get("proven_by", [])]
+    status = r["status"]
+    if status == "to design" and by_build and all(p["value"] is True for p in by_build):
+        status = "met"
+    return {
+        **r,
+        "at_design": r["status"],
+        "status": status,
+        "evidence": resolve(r["evidence"]),
+        "proven_by": proven,
+        "met_by": sorted({*r["met_by"], *b.get("met_by", [])}),
+        **(
+            {"built_in_step": BUILT_IN_STEP, "proven_by_the_build": b.get("proven_by", [])}
+            if b
+            else {}
+        ),
+    }
+
+
 # The owner's answer to D-1, recorded as given. A decision is typed rather than measured --
 # nothing in the repository can observe it -- so it carries who made it, when, and in what words.
 OWNER_CHOICE = {
@@ -1373,8 +2282,13 @@ OWNER_CHOICE = {
 }
 
 NETWORK = re.compile(
-    r"^\s*(?:import|from)\s+(requests|urllib|http\.client|httpx|aiohttp|socket|ftplib)\b", re.M
+    r"^\s*(?:import|from)\s+(requests|urllib|http\.client|httpx2?|aiohttp|socket|ftplib|anthropic)\b",
+    re.M,
 )
+# The knowledge assistant (step 28) talks to Claude's API by design. It is not part of the cycle
+# and a team never runs it on a ledger, so the cycle's network check does not cover it -- and the
+# pattern above flags the Anthropic SDK the moment any of the cycle's own code imports it.
+NOT_THE_CYCLE = ("src/shironeko/assistant/",)
 
 
 def network_scan() -> list[str]:
@@ -1382,25 +2296,25 @@ def network_scan() -> list[str]:
     files = sorted((PROJECT_ROOT / "src" / "shironeko").rglob("*.py")) + sorted(
         (PROJECT_ROOT / "scripts" / "solution").glob("*.py")
     )
+    rel = [(f, str(f.relative_to(PROJECT_ROOT)).replace("\\", "/")) for f in files]
     return [
-        str(f.relative_to(PROJECT_ROOT)).replace("\\", "/")
-        for f in files
-        if NETWORK.search(f.read_text(encoding="utf-8"))
+        r
+        for f, r in rel
+        if not r.startswith(NOT_THE_CYCLE) and NETWORK.search(f.read_text(encoding="utf-8"))
     ]
 
 
 def worklist_columns() -> list[str]:
-    """The output contract as the code states it: the column list build_worklist returns."""
+    """The output contract as the code states it: OUTPUT_COLUMNS in the work-list module."""
     tree = ast.parse(
         (PROJECT_ROOT / "src/shironeko/models/worklist.py").read_text(encoding="utf-8")
     )
-    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "build_worklist")
-    cols = next(
+    node = next(
         n.value
-        for n in ast.walk(fn)
-        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "cols"
+        for n in tree.body
+        if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "OUTPUT_COLUMNS"
     )
-    return [e.value for e in cols.elts]
+    return [e.value for e in node.elts]
 
 
 CONTACT_LOG = [
@@ -1408,7 +2322,10 @@ CONTACT_LOG = [
     ("customer_id", "the payer, so the analysis can stratify by it"),
     ("event_dt", "when the contact was made"),
     ("event", "one of reminder, call, escalation, promise to pay"),
-    ("arm", "contact or hold, when the invoice is in the trial; empty otherwise"),
+    (
+        "arm",
+        "contact or hold when the invoice is in the trial, held-out payer when its payer is held out to measure spillover; empty otherwise",
+    ),
     ("cycle_id", "the cycle whose list put the invoice in front of the collector"),
     ("collector", "optional: who made the contact, if the team records it"),
 ]
@@ -1600,10 +2517,130 @@ def figure(path) -> None:
     plt.close(fig)
 
 
+def figure_schedule(path) -> None:
+    """C-10's decision as a flow: what a cycle does before it scores, and why."""
+    fig, ax = plt.subplots(figsize=(13.5, 8.2))
+    ax.set_xlim(0, 13.5)
+    ax.set_ylim(0.3, 8.4)
+    ax.axis("off")
+    navy, grey, amber = "#1F3864", "#595959", "#B26A00"
+
+    def question(x, y, text, w=4.4):
+        ax.add_patch(
+            FancyBboxPatch(
+                (x - w / 2, y - 0.45),
+                w,
+                0.9,
+                boxstyle="round,pad=0.02,rounding_size=0.35",
+                fc="#FFFFFF",
+                ec=navy,
+                lw=1.5,
+            )
+        )
+        ax.text(x, y, text, ha="center", va="center", fontsize=8.6, color=navy, linespacing=1.2)
+
+    def outcome(x, y, text, sub, colour, w=2.9):
+        ax.add_patch(
+            FancyBboxPatch(
+                (x - w / 2, y - 0.42),
+                w,
+                0.84,
+                boxstyle="round,pad=0.02,rounding_size=0.1",
+                fc=colour,
+                ec=grey,
+                lw=1.2,
+            )
+        )
+        ax.text(
+            x, y + 0.13, text, ha="center", va="center", fontsize=9.5, weight="bold", color=navy
+        )
+        ax.text(x, y - 0.18, sub, ha="center", va="center", fontsize=7.2, color="#404040")
+
+    def arrow(points, label="", at=0.5, dx=0.1, dy=0.0, ha="left"):
+        for a, b in zip(points, points[1:-1], strict=False):
+            ax.plot([a[0], b[0]], [a[1], b[1]], color=grey, lw=1.1)
+        ax.add_patch(
+            FancyArrowPatch(
+                points[-2], points[-1], arrowstyle="-|>", mutation_scale=12, lw=1.1, color=grey
+            )
+        )
+        if label:
+            a, b = points[0], points[1]
+            ax.text(
+                a[0] + (b[0] - a[0]) * at + dx,
+                a[1] + (b[1] - a[1]) * at + dy,
+                label,
+                fontsize=7.6,
+                color=grey,
+                style="italic",
+                ha=ha,
+                va="center",
+            )
+
+    qx, ox, lx = 6.0, 11.4, 1.75
+    ys = [7.7, 6.4, 5.1, 3.8, 2.5]
+    question(qx, ys[0], "Is there a model in the store?")
+    question(qx, ys[1], "Is the model a year old? (C4)")
+    question(
+        qx,
+        ys[2],
+        "Did the last cycle refit for a top-decile alarm,\nand does it still fire beyond its sampling error?",
+    )
+    question(
+        qx,
+        ys[3],
+        "Does the base-rate or top-decile check fire\nbeyond twice its sampling error? (C1, C3)",
+    )
+    question(qx, ys[4], "Is the calibrator a quarter old?")
+    for i, (a, b) in enumerate(zip(ys, ys[1:], strict=False)):
+        arrow([(qx, a - 0.45), (qx, b + 0.45)], "yes" if i == 0 else "no", dx=0.12)
+
+    # no model: can one be trained?
+    question(lx, 5.1, "1,000 matured invoices,\n100 of them late?", w=3.1)
+    arrow([(qx - 2.2, ys[0]), (lx, ys[0]), (lx, 5.1 + 0.45)], "no", at=0.5, dy=0.15, ha="center")
+    outcome(lx, 3.6, "train", "trees and calibrator\non matured history", "#EAF1FB", w=2.7)
+    outcome(lx, 2.0, "cannot train yet", "report the shortfall;\nno list", "#F2F2F2", w=2.7)
+    arrow([(lx, 5.1 - 0.45), (lx, 3.6 + 0.42)], "yes", dx=0.12)
+    ax.plot([lx - 1.55, lx - 1.55], [5.1, 2.0], color=grey, lw=1.1)
+    ax.plot([lx - 1.55, lx - 1.55 + 0.0], [5.1, 5.1], color=grey, lw=1.1)
+    arrow(
+        [(lx - 1.55, 5.1), (lx - 1.55, 2.0), (lx - 1.35, 2.0)], "no", at=0.55, dx=-0.1, ha="right"
+    )
+
+    outcome(ox, ys[1], "retrain", "staleness has no partial remedy", "#FCE9C8")
+    outcome(ox, ys[2], "retrain", "the ranking has degraded too", "#FCE9C8")
+    outcome(ox, ys[3], "recalibrate", "refit the calibrator first", "#EAF1FB")
+    outcome(ox, ys[4], "recalibrate", "the quarterly refresh", "#EAF1FB")
+    outcome(qx, 1.05, "score", "with the model as it is", "#FFFFFF")
+    for y in ys[1:]:
+        arrow([(qx + 2.2, y), (ox - 1.45, y)], "yes", dy=0.15, ha="center")
+    arrow([(qx, ys[4] - 0.45), (qx, 1.05 + 0.42)], "no", dx=0.12)
+    ax.text(
+        13.4,
+        8.35,
+        "Prediction PSI (C2) and feature movement (C5) never act alone.\nAn alarm inside its own sampling error is reported as unconfirmed.",
+        ha="right",
+        va="top",
+        fontsize=8,
+        color=amber,
+        style="italic",
+    )
+    ax.set_title(
+        "C-10 Schedule: what a cycle does before it scores", fontsize=12, color=navy, loc="left"
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=170, bbox_inches="tight")
+    plt.close(fig)
+
+
 # --------------------------------------------------------------------------- assembly
 
 
-WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 18: "eighteen"}
+WORDS = {
+    1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight",
+    9: "nine", 10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen",
+    15: "fifteen", 16: "sixteen", 17: "seventeen", 18: "eighteen", 19: "nineteen", 20: "twenty",
+}  # fmt: skip
 
 
 def _group(fields: str) -> str:
@@ -1664,7 +2701,7 @@ def baseline() -> list[dict]:
         {
             "stage": "requirement analysis",
             "settled": (
-                f"{WORDS.get(len(REQUIREMENTS), len(REQUIREMENTS)).capitalize()} requirements, consolidated "
+                f"{str(WORDS.get(len(REQUIREMENTS), len(REQUIREMENTS))).capitalize()} requirements, consolidated "
                 "below from the roadmap, the audits, the cost case, the trial protocol and the code: "
                 f"{n['met']} met by code a test already proves, {n['to design']} for this design to meet, "
                 f"and {WORDS.get(n['waits on a partner'], n['waits on a partner'])} that no design can meet "
@@ -1673,6 +2710,46 @@ def baseline() -> list[dict]:
             "evidence": [],
         },
     ]
+
+
+def _with_flaw_fixes(c: dict) -> dict:
+    """A component's specification with the rules and planned tests the flaw check added."""
+    rules = [f"({f['id']}) {text}" for f in FLAWS for cid, text in f["rules"] if cid == c["id"]]
+    tests = [
+        {"name": name, "file": file, "asserts": asserts, "proves": proves, "answers": f["id"]}
+        for f in FLAWS
+        for cid, name, file, asserts, proves in f["tests"]
+        if cid == c["id"]
+    ]
+    if not rules and not tests:
+        return c
+    return {
+        **c,
+        "behaviour": [*c.get("behaviour", []), *rules],
+        "tests": [*c.get("tests", []), *tests],
+    }
+
+
+def flaws_answered(components: list[dict]) -> list[str]:
+    """Flaws not answered: fixed needs a rule and a planned test where the flaw lives; mitigated
+    needs those and its residual risk stated; accepted needs its reason."""
+    planned = {t["name"]: c["id"] for c in components for t in c.get("tests", [])}
+    names = {c["id"] for c in components}
+    bad = []
+    for f in FLAWS:
+        if f["answer"] == "accepted":
+            ok = bool(f.get("reason"))
+        else:
+            ok = (
+                bool(f["rules"])
+                and bool(f["tests"])
+                and all(cid in names for cid, _r in f["rules"])
+                and all(planned.get(name) == cid for cid, name, *_ in f["tests"])
+                and (f["answer"] == "fixed" or bool(f.get("residual")))
+            )
+        if not ok:
+            bad.append(f["id"])
+    return bad
 
 
 def traceability(reqs: list[dict], components: list[dict]) -> dict:
@@ -1760,7 +2837,11 @@ def review(reqs: list[dict], components: list[dict], decisions: list[dict], trac
     add(
         "RV-2",
         "every requirement the design must meet is served by a component that changes",
-        [r["id"] for r in reqs if r["status"] == "to design" and not set(r["served_by"]) & changed],
+        [
+            r["id"]
+            for r in reqs
+            if r.get("at_design", r["status"]) == "to design" and not set(r["served_by"]) & changed
+        ],
         "a requirement served only by components nobody will touch is a requirement nothing will meet",
     )
     add(
@@ -1790,12 +2871,24 @@ def review(reqs: list[dict], components: list[dict], decisions: list[dict], trac
     add(
         "RV-6",
         "no planned test collides with a written test in the file it is planned for",
-        [t["name"] for _, t in planned if written.get(t["name"]) == t["file"]],
+        [
+            t["name"]
+            for cid, t in planned
+            if cid not in BUILT_COMPONENTS and written.get(t["name"]) == t["file"]
+        ],
+        "a check made before the build: once a component is built (step 26), the written test of a "
+        "planned name is the planned test itself",
     )
     add(
         "RV-7",
         "every flow joins components the design names",
         [f"{a} -> {b}" for a, b, _ in FLOWS if not ({a, b} - {"export", "team"}) <= set(comp)],
+    )
+    add(
+        "RV-8",
+        "every flaw the design check found is fixed by a rule and a planned test, mitigated with its residual stated, or accepted with its reason",
+        flaws_answered(components),
+        "a flaw found and left unanswered is a defect scheduled for the build",
     )
     moving = sorted(
         {
@@ -1821,7 +2914,7 @@ def review(reqs: list[dict], components: list[dict], decisions: list[dict], trac
         for x in comp["C-5"].get("interface", [])
         if "column" in x["does"] and "gains" in x["does"]
     ]
-    if added:
+    if added and "credit_action" not in worklist_columns():
         notes.append(
             "The work list gains a credit_action column when C-5 is built; the output contract in "
             "design.json follows the code, so test_the_output_contract_is_the_work_lists will pass "
@@ -1841,10 +2934,7 @@ def review(reqs: list[dict], components: list[dict], decisions: list[dict], trac
 
 def main() -> None:
     t0 = time.time()
-    reqs = [
-        {**r, "evidence": resolve(r["evidence"]), "proven_by": resolve(r["proven_by"])}
-        for r in REQUIREMENTS
-    ]
+    reqs = [_as_built(r) for r in REQUIREMENTS]
     decisions = [
         {**d, "evidence": resolve(d["evidence"]), "governs": GOVERNS[d["id"]]} for d in DECISIONS
     ]
@@ -1861,7 +2951,8 @@ def main() -> None:
         r["served_by"] = served[r["id"]]
     paths = sorted(
         {p for c in COMPONENTS for p in c["implemented_by"]}
-        | {p for r in REQUIREMENTS for p in r["met_by"]}
+        | {p for r in reqs for p in r["met_by"]}
+        | {p for ps in BUILT_COMPONENTS.values() for p in ps}
     )
     missing_paths = [p for p in paths if not (PROJECT_ROOT / p).exists()]
     unresolved = [
@@ -1876,10 +2967,33 @@ def main() -> None:
         {c for r in REQUIREMENTS for c in []}
         | {x for c in COMPONENTS for x in c["serves"] if x not in served}
     )
-    components = [{**c, **SPECS.get(c["id"], {})} for c in COMPONENTS]
+    components = [
+        {
+            **_with_flaw_fixes({**c, **SPECS.get(c["id"], {})}),
+            **(
+                {
+                    "built": {
+                        "step": BUILT_STEP_OF.get(c["id"], BUILT_IN_STEP),
+                        "by": BUILT_COMPONENTS[c["id"]],
+                    }
+                }
+                if c["id"] in BUILT_COMPONENTS
+                else {}
+            ),
+        }
+        for c in COMPONENTS
+    ]
     changed = [c for c in components if c["state"] != "exists"]
     known = {r["id"] for r in REQUIREMENTS}
+    written_now = _written_tests()
     checks = {
+        "every_built_component_has_its_planned_tests_written": all(
+            written_now.get(t["name"]) == t["file"]
+            for c in components
+            if c["id"] in BUILT_COMPONENTS
+            for t in c.get("tests", [])
+        ),
+        "every_flaw_is_answered": not flaws_answered(components),
         "every_changed_component_is_specified": all(
             c.get("interface") and c.get("tests") for c in changed
         ),
@@ -1905,6 +3019,8 @@ def main() -> None:
     }
     figure_path = FIG / "design" / "design1_architecture.png"
     figure(figure_path)
+    schedule_path = FIG / "design" / "design2_schedule.png"
+    figure_schedule(schedule_path)
 
     doc = {
         "what": "Design 01: the solution the analysis stages hand over to -- the requirements it must meet, the operating cycle that meets them, the contracts between its parts, and the decisions that shape it, each resolved from the register that measured it.",
@@ -1913,8 +3029,25 @@ def main() -> None:
         "baseline": base,
         "requirements": reqs,
         "requirement_counts": {
+            s: sum(r["status"] == s for r in reqs)
+            for s in ("met", "to design", "waits on a partner")
+        },
+        "requirement_counts_at_design": {
             s: sum(r["status"] == s for r in REQUIREMENTS)
             for s in ("met", "to design", "waits on a partner")
+        },
+        "build": {
+            "step": BUILT_IN_STEP,
+            "components": BUILT_COMPONENTS,
+            "requirements_met_by_the_build": [
+                r["id"] for r in reqs if r["at_design"] == "to design" and r["status"] == "met"
+            ],
+            "planned_tests": sum(len(c.get("tests", [])) for c in components),
+            "planned_tests_written": sum(
+                _written_tests().get(t["name"]) == t["file"]
+                for c in components
+                for t in c.get("tests", [])
+            ),
         },
         "components": components,
         "component_counts": {
@@ -1923,6 +3056,7 @@ def main() -> None:
         },
         "flows": [{"from": a, "to": b, "carries": c} for a, b, c in FLOWS],
         "figure": str(figure_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
+        "figure_schedule": str(schedule_path.relative_to(PROJECT_ROOT)).replace("\\", "/"),
         "contracts": {
             "input": {
                 "required": sorted(required_names()),
@@ -1931,7 +3065,11 @@ def main() -> None:
                 "fields": len(LEDGER_SCHEMA.columns),
                 "source": "src/shironeko/data/ledger_schema.py",
             },
-            "output": {"columns": worklist_columns(), "source": "src/shironeko/models/worklist.py"},
+            "output": {
+                "columns": worklist_columns(),
+                "source": "src/shironeko/models/worklist.py",
+                "with_a_trial": "one column more, arm, written last, so a collector knows which invoices to hold",
+            },
             "contact_log": [{"field": f, "means": m} for f, m in CONTACT_LOG],
             "cycle_store": [{"field": f, "means": m} for f, m in CYCLE_STORE],
         },
@@ -1944,6 +3082,49 @@ def main() -> None:
             "step": 21,
         },
         "open": open_items,
+        "flaws": [
+            {
+                **{k: v for k, v in f.items() if k not in ("rules", "tests", "evidence")},
+                "evidence": resolve(f["evidence"]),
+                "rules": [{"component": c, "rule": r} for c, r in f["rules"]],
+                "tests": [
+                    {"component": c, "name": n, "file": fl, "asserts": a, "proves": p}
+                    for c, n, fl, a, p in f["tests"]
+                ],
+            }
+            for f in FLAWS
+        ],
+        "flaw_counts": {
+            "by_answer": {
+                a: sum(f["answer"] == a for f in FLAWS) for a in ("fixed", "mitigated", "accepted")
+            },
+            "by_severity": {
+                s: sum(f["severity"] == s for f in FLAWS) for s in ("high", "medium", "low")
+            },
+        },
+        "users": [{"who": w, "does": d, "needs": n} for w, d, n in USERS],
+        "journeys": JOURNEYS,
+        "sequence": [{"step": s, "does": d, "components": c} for s, d, c in SEQUENCE],
+        "store_layout": [{"path": p, "holds": h} for p, h in STORE_LAYOUT],
+        "config": [
+            {
+                "setting": s,
+                "default": dflt,
+                "source": src,
+                "source_value": _brief(at(src)),
+                "changed_by": who,
+            }
+            for s, dflt, src, who in CONFIG
+        ],
+        "nfrs": [
+            {"quality": q, "requirement": r, "requirements": rs, "flaws": fs}
+            for q, r, rs, fs in NFRS
+        ],
+        "test_strategy": [
+            {"layer": la, "proves": p, "where": w, "runs": r} for la, p, w, r in TEST_STRATEGY
+        ],
+        "deployment": DEPLOYMENT,
+        "glossary": [{"term": a, "means": b} for a, b in GLOSSARY],
         "traceability": (trace := traceability(reqs, components)),
         "review": review(reqs, components, decisions, trace),
         "checks": checks,

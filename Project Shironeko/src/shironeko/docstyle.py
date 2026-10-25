@@ -306,5 +306,18 @@ class Doc:
         return t
 
     def save(self, path: Path) -> None:
+        """Save, every part deflated at the highest level: lossless, and 1.8 % smaller than the
+        level python-docx writes at -- little, because a document's bulk is its figures, which are
+        compressed already. records/files.json re-measures the saving each run."""
+        import io
+        import zipfile
+
         path.parent.mkdir(parents=True, exist_ok=True)
-        self.d.save(str(path))
+        buf = io.BytesIO()
+        self.d.save(buf)
+        with (
+            zipfile.ZipFile(io.BytesIO(buf.getvalue())) as zin,
+            zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zout,
+        ):
+            for info in zin.infolist():
+                zout.writestr(info, zin.read(info.filename), compresslevel=9)

@@ -30,6 +30,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 from .ledger_schema import (
@@ -61,6 +62,8 @@ class LoadReport:
     open_rows: int = 0
     currency: str | None = None
     net_terms_default: float | None = None
+    # which convention each invoice's due date came from, counted (R-4)
+    due_date_source: dict[str, int] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
 
     @property
@@ -93,6 +96,11 @@ class LoadReport:
             f"{self.label_rows:,} settled, {self.open_rows:,} open",
             f"usable for: {self.usable_for()}",
         ]
+        if self.due_date_source:
+            out.append(
+                "due dates: "
+                + ", ".join(f"{n:,} from the {k}" for k, n in self.due_date_source.items())
+            )
         if self.derived:
             out.append("derived: " + ", ".join(f"{d['field']} ({d['how']})" for d in self.derived))
         # Loudest first. A missing dispute flag and an unverifiable currency are not the same
@@ -100,6 +108,7 @@ class LoadReport:
         for level, tag in (
             ("label", "LABEL"),
             ("signal", "SIGNAL LOST"),
+            ("action", "NO ACTION"),
             ("unverified", "assumed"),
         ):
             for f in self.by_severity(level):
@@ -219,17 +228,41 @@ def load_ledger(
         )
 
     # ---------------------------------------------------------------- due date and terms
+    # Precedence, invoice by invoice: the due date the customer agreed, then the invoice's own
+    # terms, then a default the team declares (R-4). Where Los Angeles publishes agreed dates,
+    # the thirty-day convention overstates lateness several times over (Feasibility 02), so a
+    # convention fills only the rows nothing better covers, and the report counts each source.
     has_due, has_terms = "due_dt" in df.columns, "terms" in df.columns
+    due = df.due_dt if has_due else pd.Series(pd.NaT, index=df.index, dtype="datetime64[ns]")
+    terms = df.terms if has_terms else pd.Series(np.nan, index=df.index, dtype=float)
+    agreed = due.notna()
+    by_terms = ~agreed & terms.notna()
+    neither = ~agreed & ~by_terms
+    if neither.all() and net_terms_default is None:
+        raise LedgerLoadError(
+            "no due date and no terms. Lateness has to be measured against something, and "
+            "assuming a term invents the label -- the resulting figures would be "
+            "indistinguishable from real ones. Supply `due_dt`, or `terms`, or declare "
+            "`net_terms_default=<days>` to state the assumption on the record."
+        )
+    df["due_dt"] = due.where(agreed, df.inv_dt + pd.to_timedelta(terms, unit="D"))
+    df["terms"] = terms.where(terms.notna(), (due - df.inv_dt).dt.days.astype(float))
+    if net_terms_default is not None and neither.any():
+        df.loc[neither, "terms"] = float(net_terms_default)
+        df.loc[neither, "due_dt"] = df.inv_dt[neither] + pd.to_timedelta(
+            float(net_terms_default), unit="D"
+        )
+    df["due_source"] = np.select(
+        [agreed, by_terms, neither & (net_terms_default is not None)],
+        ["agreed due date", "terms", "declared default"],
+        default="none",
+    )
+    rep.due_date_source = {
+        k: int((df.due_source == k).sum())
+        for k in ("agreed due date", "terms", "declared default")
+        if (df.due_source == k).any()
+    }
     if not has_due and not has_terms:
-        if net_terms_default is None:
-            raise LedgerLoadError(
-                "no due date and no terms. Lateness has to be measured against something, and "
-                "assuming a term invents the label -- the resulting figures would be "
-                "indistinguishable from real ones. Supply `due_dt`, or `terms`, or declare "
-                "`net_terms_default=<days>` to state the assumption on the record."
-            )
-        df["terms"] = float(net_terms_default)
-        df["due_dt"] = df.inv_dt + pd.to_timedelta(df.terms, unit="D")
         rep.derived.append(
             {
                 "field": "due_dt",
@@ -244,12 +277,27 @@ def load_ledger(
                 "severity": BY_NAME["terms"].severity,
             }
         )
-    elif not has_due:
-        df["due_dt"] = df.inv_dt + pd.to_timedelta(df.terms, unit="D")
-        rep.derived.append({"field": "due_dt", "how": "inv_dt + terms"})
-    elif not has_terms:
-        df["terms"] = (df.due_dt - df.inv_dt).dt.days.astype(float)
-        rep.derived.append({"field": "terms", "how": "(due_dt - inv_dt) in days"})
+    else:
+        if not has_due:
+            rep.derived.append({"field": "due_dt", "how": "inv_dt + terms"})
+        elif by_terms.any():
+            rep.derived.append(
+                {
+                    "field": "due_dt",
+                    "how": f"inv_dt + terms, for the {int(by_terms.sum()):,} invoices with no "
+                    "agreed due date",
+                }
+            )
+        if not has_terms:
+            rep.derived.append({"field": "terms", "how": "(due_dt - inv_dt) in days"})
+        if net_terms_default is not None and neither.any():
+            rep.derived.append(
+                {
+                    "field": "due_dt",
+                    "how": f"inv_dt + declared net_terms_default of {net_terms_default:g} days, "
+                    f"for the {int(neither.sum()):,} invoices with neither a due date nor terms",
+                }
+            )
 
     # ---------------------------------------------------------------- settlement and label
     if "pay_dt" not in df.columns:
@@ -301,6 +349,40 @@ def load_ledger(
             )
     df["disputed"] = _to_flag(df.disputed)
 
+    # ---------------------------------------------------------------- outstanding balance (FL-9)
+    if "open_amount" in df.columns:
+        df["open_amount"] = pd.to_numeric(df.open_amount, errors="coerce")
+        df["open_amount"] = df.open_amount.fillna(df.amount).clip(lower=0).astype(float)
+    else:
+        df["open_amount"] = df.amount.astype(float)
+        rep.filled.append(
+            {
+                "field": "open_amount",
+                "with": "the invoice amount on every row",
+                "cost": BY_NAME["open_amount"].absent_cost,
+                "severity": BY_NAME["open_amount"].severity,
+            }
+        )
+
+    # ---------------------------------------------------------------- credit control (R-17)
+    # Carried as exported, today's value: they may drive an action on today's list and never a
+    # feature, which is why the feature build refuses them (D-13).
+    if "credit_limit" in df.columns:
+        df["credit_limit"] = pd.to_numeric(df.credit_limit, errors="coerce").astype(float)
+    for name in ("credit_hold", "order_block"):
+        if name in df.columns:
+            df[name] = _to_flag(df[name]).astype(bool)
+    for name in ("credit_limit", "credit_hold", "order_block"):
+        if name not in df.columns:
+            rep.filled.append(
+                {
+                    "field": name,
+                    "with": BY_NAME[name].fallback,
+                    "cost": BY_NAME[name].absent_cost,
+                    "severity": BY_NAME[name].severity,
+                }
+            )
+
     if "days_late" not in df.columns:
         df["days_late"] = (df.pay_dt - df.due_dt).dt.days.clip(lower=0).astype(float)
         rep.derived.append({"field": "days_late", "how": "(pay_dt - due_dt) in days, clipped at 0"})
@@ -324,6 +406,7 @@ def load_ledger(
             lambda d: d[["customer_id", "inv_dt", "amount"]].isna().any(axis=1),
         ),
         ("amount not positive", lambda d: d.amount.le(0).fillna(False)),
+        ("no due date, no terms and no declared default", lambda d: d.due_dt.isna()),
         ("due date before invoice date", lambda d: (d.due_dt < d.inv_dt).fillna(False)),
         (
             "settled before invoiced",
@@ -378,7 +461,7 @@ def _to_flag(s: pd.Series) -> pd.Series:
     num = pd.to_numeric(s, errors="coerce")
     if num.notna().all():
         return num.gt(0).astype(int)
-    truthy = {"y", "yes", "true", "t", "1", "disputed", "x"}
+    truthy = {"y", "yes", "true", "t", "1", "disputed", "x", "hold", "on hold", "blocked", "block"}
     return s.astype(str).str.strip().str.lower().isin(truthy).astype(int)
 
 

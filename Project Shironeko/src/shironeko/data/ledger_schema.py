@@ -53,12 +53,17 @@ class FieldSpec:
     absent_cost: str = ""
     # How bad the absence is, which a flat list of warnings cannot convey. "signal" is a real
     # loss of predictive information, "label" changes what is being predicted or its base rate,
-    # and "unverified" is an assumption that happens to be true on most books but cannot be
+    # "action" leaves the prediction intact but takes away something the business could do with
+    # it, and "unverified" is an assumption that happens to be true on most books but cannot be
     # checked. Reporting a missing currency column at the same volume as a missing dispute flag
     # teaches a reader to skim all of them.
     severity: str = "unverified"
     partner_group: int | None = None
     aliases: tuple[str, ...] = field(default_factory=tuple)
+    # A snapshot field carries the value on the day of the export, not on each invoice's date.
+    # A credit hold set this morning says nothing about an invoice raised last year, so a
+    # snapshot field may drive an action on today's list but never a feature (D-13).
+    snapshot: bool = False
 
     @property
     def obtainable(self) -> str:
@@ -206,6 +211,62 @@ CANONICAL: tuple[FieldSpec, ...] = (
         partner_group=1,
         aliases=("currency_code", "ccy", "curr", "waerk"),
     ),
+    FieldSpec(
+        name="open_amount",
+        dtype="float",
+        what="the balance still outstanding on the invoice, after part-payments and credit notes",
+        fallback="the invoice amount, i.e. no invoice is part-paid",
+        absent_cost="a part-paid invoice counts at its full amount towards its payer's exposure, "
+        "the credit-limit check and the giant flag (flaw FL-9)",
+        severity="unverified",
+        partner_group=2,
+        aliases=(
+            "open_balance",
+            "outstanding_amount",
+            "amount_open",
+            "balance_due",
+            "residual_amount",
+            "amount_outstanding",
+        ),
+    ),
+    # The credit-control group (roadmap partner field group 6), in no public source. Each is
+    # carried as exported -- today's value -- and is therefore a snapshot field.
+    FieldSpec(
+        name="credit_limit",
+        dtype="float",
+        what="the payer's credit limit, as it stands on the day of the export",
+        fallback="none: no credit-limit check is made",
+        absent_cost="the list cannot turn a score into a credit action: a payer over its limit is "
+        "not told to hold its next order",
+        severity="action",
+        partner_group=6,
+        snapshot=True,
+        aliases=("credit_line", "credit_limit_amount", "approved_limit", "klimk"),
+    ),
+    FieldSpec(
+        name="credit_hold",
+        dtype="bool",
+        what="whether the payer's account is on credit hold on the day of the export",
+        fallback="none: no account is known to be on hold",
+        absent_cost="the list cannot turn a score into a credit action: an account already on "
+        "hold is chased as if it were not",
+        severity="action",
+        partner_group=6,
+        snapshot=True,
+        aliases=("on_hold", "account_on_hold", "credit_hold_flag", "hold_flag"),
+    ),
+    FieldSpec(
+        name="order_block",
+        dtype="bool",
+        what="whether the payer's orders are blocked on the day of the export",
+        fallback="none: no account is known to be blocked",
+        absent_cost="the list cannot turn a score into a credit action: a blocked account is "
+        "chased as if its orders still flowed",
+        severity="action",
+        partner_group=6,
+        snapshot=True,
+        aliases=("order_blocked", "delivery_block", "credit_block", "sales_block"),
+    ),
 )
 
 BY_NAME: dict[str, FieldSpec] = {f.name: f for f in CANONICAL}
@@ -222,6 +283,11 @@ def derivable_names() -> list[str]:
 
 def optional_names() -> list[str]:
     return [f.name for f in CANONICAL if not f.required and not f.derive_from]
+
+
+def snapshot_names() -> list[str]:
+    """Fields carried as they stand on the day of the export: actions only, never features."""
+    return [f.name for f in CANONICAL if f.snapshot]
 
 
 def alias_index() -> dict[str, str]:
@@ -250,7 +316,9 @@ LEDGER_SCHEMA = DataFrameSchema(
         "inv_dt": Column("datetime64[ns]", nullable=False),
         "due_dt": Column("datetime64[ns]", nullable=False),
         "amount": Column(float, Check.gt(0), nullable=False),
-        "terms": Column(float, Check.in_range(0, 400), nullable=False),
+        # Bounded by the guard (C-2) at what a contract can say, not here: one mistyped row
+        # refused the whole export, where the guard unlabels that row and reports it.
+        "terms": Column(float, Check.ge(0), nullable=False),
         "pay_dt": Column("datetime64[ns]", nullable=True),
         "days_late": Column(float, Check.ge(0), nullable=True),
         # float, not int: an open invoice has no label and pandas int64 cannot hold null.
@@ -258,6 +326,10 @@ LEDGER_SCHEMA = DataFrameSchema(
         "late": Column(float, Check.isin([0.0, 1.0]), nullable=True),
         "written_off": Column(int, Check.isin([0, 1]), nullable=False),
         "disputed": Column(int, Check.isin([0, 1]), nullable=False),
+        "open_amount": Column(float, Check.ge(0), nullable=False, required=False),
+        "credit_limit": Column(float, Check.ge(0), nullable=True, required=False),
+        "credit_hold": Column(bool, nullable=False, required=False),
+        "order_block": Column(bool, nullable=False, required=False),
     },
     checks=[
         Check(
@@ -313,6 +385,7 @@ __all__ = [
     "required_names",
     "derivable_names",
     "optional_names",
+    "snapshot_names",
     "alias_index",
     "pa",
 ]

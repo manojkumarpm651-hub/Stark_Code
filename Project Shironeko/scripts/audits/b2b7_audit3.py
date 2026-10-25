@@ -692,11 +692,22 @@ def h_health() -> list[dict]:
     body = " ".join(
         f.read_text(encoding="utf-8") for f in code_files(SCRIPTS, TESTS) + list(SRC.rglob("*.py"))
     )
-    orphans = [
-        m.stem
-        for m in modules
-        if f"shironeko.{m.stem}" not in body and f".{m.stem} import" not in body
-    ]
+
+    def reached(m: Path) -> bool:
+        # a module inside a subpackage is reached by its dotted path, or imported by name from its
+        # package -- 'from shironeko.assistant import evaluation' -- which the first two forms
+        # miss: on 25 October that reported the assistant's evaluation module as unreachable
+        package = ".".join(("shironeko", *m.relative_to(SRC).parent.parts))
+        named = rf"\b{re.escape(m.stem)}\b"
+        return (
+            f"shironeko.{m.stem}" in body
+            or f"{package}.{m.stem}" in body
+            or f".{m.stem} import" in body
+            or re.search(rf"from {re.escape(package)} import [^\n(]*{named}", body) is not None
+            or re.search(rf"from {re.escape(package)} import \(([^)]*){named}", body) is not None
+        )
+
+    orphans = [m.stem for m in modules if not reached(m)]
     out.append(
         check(
             "H-5",

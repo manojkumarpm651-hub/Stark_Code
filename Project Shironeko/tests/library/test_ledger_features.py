@@ -76,3 +76,54 @@ def test_builder_scales_to_the_synthetic_ledger():
     assert (X.open_n >= 0).all() and (X.open_amt >= -1e-6).all()
     with_hist = X.dropna(subset=["h_late_rate"])
     assert with_hist.h_late_rate.between(0, 1).all()
+
+
+def test_credit_fields_never_reach_the_feature_build():
+    """D-13: credit limit, hold and block are carried as they stand on the export's day. A hold
+    set this morning says nothing about an invoice raised last year, so the feature build refuses
+    them, and an old invoice's features cannot move when today's flag does."""
+    df = _ledger().assign(credit_limit=1000.0, credit_hold=False, order_block=False)
+    X = build_ledger_features(df)
+    assert not {"credit_limit", "credit_hold", "order_block"} & set(X.columns)
+    before = X.iloc[2][FEATURES]
+    after = build_ledger_features(df.assign(credit_hold=True, order_block=True)).iloc[2][FEATURES]
+    pd.testing.assert_series_equal(before, after, check_names=False)
+
+
+def test_history_counts_every_settlement_on_a_shared_day():
+    """A payer that settles six invoices on one payment run has six invoices of history the next
+    month, whatever order the rows arrive in. The as-of merge used an unstable sort, which could
+    take an earlier settlement of the day as the last one and undercount the rest (FL-16, found by
+    the step 27 replay). Three hundred payers, because a sort of a handful of rows is stable by
+    accident: on this fixture the old merge undercounted 729 of 900 histories."""
+    rng = np.random.default_rng(0)
+    rows = []
+    for p in range(300):
+        run = pd.Timestamp("2024-02-15") + pd.Timedelta(int(rng.integers(0, 5)), unit="D")
+        for d in rng.choice(np.arange(1, 28), 6, replace=False):
+            rows.append((f"P{p:03d}", pd.Timestamp(2024, 1, int(d)), run))
+        rows.append((f"P{p:03d}", pd.Timestamp("2024-03-01"), pd.NaT))
+    df = pd.DataFrame(rows, columns=["customer_id", "inv_dt", "pay_dt"])
+    df["terms"], df["amount"], df["disputed"], df["written_off"] = 30.0, 100.0, 0, 0
+    df["due_dt"] = df.inv_dt + pd.to_timedelta(df.terms, unit="D")
+    df["days_late"] = (df.pay_dt - df.due_dt).dt.days.clip(lower=0).astype(float)
+    df["late"] = (df.days_late > 0).astype(float).where(df.pay_dt.notna())
+    df["invoice_id"] = [f"I{i:05d}" for i in range(len(df))]
+    later = df.loc[df.pay_dt.isna(), "invoice_id"]
+    for seed in range(3):
+        X = build_ledger_features(df.sample(frac=1.0, random_state=seed)).set_index("invoice_id")
+        assert (X.loc[later, "h_n"] == 6).all(), f"shuffle {seed} undercounted a shared day"
+
+
+def test_features_do_not_depend_on_invoices_raised_later():
+    """An invoice's features are the same whether the ledger ends the day after it or a year
+    later -- which is what lets a replay compute them once (step 27)."""
+    from shironeko.data.guards import as_of_view
+
+    inv, _, _ = generate_ledger(LedgerParams(n_customers=60, months=12, seed=4))
+    full = build_ledger_features(inv)
+    cut = pd.Timestamp("2024-08-31")
+    early = build_ledger_features(as_of_view(inv, cut))
+    pd.testing.assert_frame_equal(
+        early[FEATURES], full.loc[early.index, FEATURES], check_dtype=False
+    )

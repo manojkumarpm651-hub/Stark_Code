@@ -125,6 +125,25 @@ def top_decile_gap(y, p, frac: float = 0.1) -> float:
     return float(p[top].mean() - y[top].mean())
 
 
+def top_decile_sampling_error(p, frac: float = 0.1) -> float:
+    """The standard error of the top-decile gap if the model were exactly calibrated there.
+
+    Each of the k top rows is late with its own predicted probability, so the observed share
+    varies by sqrt(sum p(1-p)) / k around the predicted one on noise alone.
+    """
+    p = np.asarray(p, dtype=float)
+    k = max(1, int(frac * len(p)))
+    top = np.sort(p)[::-1][:k]
+    return float(np.sqrt(np.sum(top * (1 - top))) / k)
+
+
+def base_rate_sampling_error(rate: float, n: int) -> float | None:
+    """The standard error of a relative change in the base rate, measured on ``n`` invoices."""
+    if not (0.0 < rate < 1.0) or n <= 0:
+        return None
+    return float(np.sqrt(rate * (1 - rate) / n) / rate)
+
+
 @dataclass
 class Check:
     name: str
@@ -134,6 +153,10 @@ class Check:
     reading: str
     provenance: str = ""
     informational: bool = False
+    # How far the value could move on noise alone, from the rows it was measured on. The
+    # thresholds were measured on years of ~800,000 invoices; a small book's top decile is a few
+    # hundred rows, and the scheduler acts only beyond twice this (flaw FL-3).
+    sampling_error: float | None = None
 
 
 @dataclass
@@ -172,6 +195,9 @@ class MonitorReport:
                     "reading": c.reading,
                     "provenance": c.provenance,
                     "informational": c.informational,
+                    "sampling_error": None
+                    if c.sampling_error is None
+                    else round(float(c.sampling_error), 4),
                 }
                 for c in self.checks
             ],
@@ -199,6 +225,7 @@ def monitor(
     label: str,
     prediction: str,
     reference_predictions=None,
+    current_predictions=None,
     calibration_rate: float | None = None,
     model_trained_on: pd.Timestamp | None = None,
     as_of: pd.Timestamp | None = None,
@@ -213,6 +240,11 @@ def monitor(
     fitted at -- the thing C1 compares against, and the reason the F-1 failure was invisible.
     ``payee_features`` and ``agency_features`` map a feature name to (reference, current) arrays
     and are reported without ever raising the overall status on their own.
+
+    ``current_predictions`` is what C2 compares with ``reference_predictions`` when the two should
+    be read on a different population from the matured one -- the operating cycle compares the
+    open list's scores now with the open list's when the model was fitted, because matured
+    invoices and open ones are not the same population and their scores differ on that alone.
     """
     lim = {**thresholds(), **(limits or {})}
     y = scored[label].to_numpy(dtype=float)
@@ -232,6 +264,7 @@ def monitor(
                 f"observed {observed:.3f} against {calibration_rate:.3f} calibrated"
                 f" ({rel:+.1%} relative)",
                 PROVENANCE["base_rate_relative"],
+                sampling_error=base_rate_sampling_error(calibration_rate, len(y)),
             )
         )
     else:
@@ -249,7 +282,7 @@ def monitor(
 
     # C2 -- prediction PSI
     if reference_predictions is not None:
-        v = psi(reference_predictions, p)
+        v = psi(reference_predictions, p if current_predictions is None else current_predictions)
         rep.checks.append(
             Check(
                 "prediction_psi",
@@ -274,6 +307,7 @@ def monitor(
             f"top decile predicts {p[np.argsort(-p)[: max(1, len(p) // 10)]].mean():.3f},"
             f" observes {y[np.argsort(-p)[: max(1, len(p) // 10)]].mean():.3f}",
             PROVENANCE["top_decile_gap"],
+            sampling_error=top_decile_sampling_error(p),
         )
     )
 
@@ -318,6 +352,8 @@ __all__ = [
     "thresholds",
     "psi",
     "top_decile_gap",
+    "top_decile_sampling_error",
+    "base_rate_sampling_error",
     "DEFAULTS",
     "PROVENANCE",
     "WARN_FRACTION",

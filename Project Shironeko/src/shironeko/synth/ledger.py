@@ -211,6 +211,35 @@ def generate_ledger(
     return inv, cust, credits
 
 
+def as_exported(inv: pd.DataFrame, as_of, *, write_off_horizon: int = 180) -> pd.DataFrame:
+    """The generated ledger as an accounts-receivable export taken on ``as_of`` would carry it.
+
+    The generator knows every invoice's whole future; an export does not. Invoices raised after the
+    day are absent, a payment made after it has not happened so its invoice is open, a write-off
+    is known only once its horizon has passed, and the hidden segment and the derived outcome
+    columns are not exported at all. This is what the operating cycle reads, one export a cycle.
+    """
+    as_of = pd.Timestamp(as_of)
+    e = inv[inv.inv_dt <= as_of].copy()
+    e.loc[e.pay_dt.notna() & (e.pay_dt > as_of), "pay_dt"] = pd.NaT
+    unknown = (e.written_off == 1) & (
+        e.due_dt + pd.to_timedelta(write_off_horizon, unit="D") > as_of
+    )
+    e.loc[unknown, "written_off"] = 0
+    keep = [
+        "invoice_id",
+        "customer_id",
+        "inv_dt",
+        "due_dt",
+        "terms",
+        "amount",
+        "disputed",
+        "pay_dt",
+        "written_off",
+    ]
+    return e[keep].reset_index(drop=True)
+
+
 def calibration_report(inv: pd.DataFrame) -> dict:
     """Measure the ledger against the calibration targets in the module docstring."""
     paid = inv[inv.written_off == 0]
@@ -268,6 +297,7 @@ def calibration_report(inv: pd.DataFrame) -> dict:
 
 __all__ = [
     "LedgerParams",
+    "as_exported",
     "generate_ledger",
     "calibration_report",
     "SEGMENT_BEHAVIOUR",

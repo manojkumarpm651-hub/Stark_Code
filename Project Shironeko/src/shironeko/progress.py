@@ -79,6 +79,114 @@ PHASE_OF_STEP = {
     21: "D1",
     22: "D1",
     23: "D1",
+    24: "D1",
+    25: "D1",
+    # Track E, the build stage, opened on 21 October 2026 on the owner's instruction to build.
+    26: "E1",
+    27: "E1",
+    28: "E2",
+    # E3 is the owner's instruction of 23 October: check and compress the files, optimise all
+    # the code, and have the assistant train itself with careful guardrails.
+    29: "E3",
+    30: "E3",
+    31: "E3",
+    # E4 is the owner's instruction of 23 October, after E3: complete the model and the pipe,
+    # optimising for correct results -- but first make the definition of correctness accurate.
+    32: "E4",
+    33: "E4",
+}
+
+# Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
+DEFINITION_TESTS = [
+    (
+        "tests/library/test_assistant_evaluation.py",
+        "test_every_piece_of_gold_resolves_in_the_record_as_it_stands",
+    ),
+    (
+        "tests/library/test_assistant_evaluation.py",
+        "test_the_value_a_register_holds_is_judged_correct_by_its_own_rule",
+    ),
+    (
+        "tests/library/test_assistant_evaluation.py",
+        "test_a_figure_counts_at_the_precision_it_is_printed_to",
+    ),
+]
+SEAL_TESTS = [
+    (
+        "tests/library/test_assistant_training.py",
+        "test_every_protected_answer_is_out_of_trainings_reach",
+    ),
+    (
+        "tests/library/test_assistant_training.py",
+        "test_round_two_keeps_no_asking_a_protected_question_is_answered_by",
+    ),
+    (
+        "tests/library/test_assistant_training.py",
+        "test_an_askings_units_never_come_from_a_protected_passage_or_its_own_section",
+    ),
+    (
+        "tests/library/test_assistant_training.py",
+        "test_round_two_never_scores_a_sealed_question",
+    ),
+]
+RECORDED_TESTS = [
+    (
+        "tests/library/test_assistant.py",
+        "test_without_a_key_the_assistant_gives_its_own_answer_first",
+    ),
+    (
+        "tests/library/test_assistant.py",
+        "test_the_assistants_own_answer_is_recorded_beside_claudes",
+    ),
+]
+
+# Step 30's done_when, as the tests that hold each optimised path to what it replaced.
+EQUIVALENCE_TESTS = {
+    "the segments, the credit actions and the reasons are held to the row-by-row rules": [
+        ("tests/library/test_solution.py", "test_the_vectorised_segments_are_the_row_by_row_rule"),
+        (
+            "tests/library/test_solution.py",
+            "test_the_vectorised_credit_actions_are_the_row_by_row_rule",
+        ),
+        (
+            "tests/library/test_solution.py",
+            "test_reasons_are_unchanged_by_sorting_all_rows_at_once",
+        ),
+    ],
+    "the streamed workbook is held to the CSV": [
+        (
+            "tests/library/test_delivery.py",
+            "test_the_streamed_workbook_holds_exactly_what_the_csv_holds",
+        ),
+    ],
+    "the feature joins are held on a shared day and as of any date": [
+        (
+            "tests/library/test_ledger_features.py",
+            "test_history_counts_every_settlement_on_a_shared_day",
+        ),
+        (
+            "tests/library/test_ledger_features.py",
+            "test_features_do_not_depend_on_invoices_raised_later",
+        ),
+    ],
+    "the store's cached records are held to a fresh read": [
+        (
+            "tests/library/test_cycles.py",
+            "test_the_stores_cached_records_are_what_a_fresh_read_finds",
+        ),
+    ],
+    "the cached corpus is held to a built one": [
+        (
+            "tests/library/test_assistant.py",
+            "test_the_cached_corpus_is_the_built_one_and_any_mismatch_rebuilds_it",
+        ),
+    ],
+    "the batched retrieval is held to one question at a time": [
+        (
+            "tests/library/test_assistant_training.py",
+            "test_a_batch_ranks_each_question_as_it_ranks_alone",
+        ),
+    ],
 }
 
 
@@ -148,6 +256,20 @@ def clauses() -> dict[int, dict[str, bool]]:
         design.get(k, []) for k in ("requirements", "components", "decisions")
     )
     changed = [c for c in comps if c.get("state") != "exists"]
+    flaws = design.get("flaws", [])
+    simulation = _json(B / "solution" / "simulation.json")
+    assistant = _json(B / "assistant" / "assistant.json")
+    files = _json(B / "records" / "files.json")
+    training = assistant.get("training", {})
+    guards = assistant.get("guardrails", {})
+    # round one's record, as step 31 wrote it; round two replaced it in assistant.json (step 33)
+    round_one = _json(B / "assistant" / "round_one.json").get("training", {})
+    measured = assistant.get("measured", {})
+    definition = assistant.get("definition", {})
+    answer_training = training.get("answer", {})
+
+    def written(tests: list[tuple[str, str]]) -> bool:
+        return all(re.search(rf"^def {name}\(", _read(PROJECT_ROOT / f), re.M) for f, name in tests)
 
     return {
         1: {
@@ -403,6 +525,180 @@ def clauses() -> dict[int, dict[str, bool]]:
             ).get("untraced")
             == [],
         },
+        24: {
+            "every flaw says what goes wrong, how badly and where": bool(flaws)
+            and all(
+                f.get("what_goes_wrong") and f.get("severity") and f.get("where") for f in flaws
+            ),
+            "every flaw is fixed, mitigated with its residual stated, or accepted with its reason": bool(
+                flaws
+            )
+            and bool(design_checks.get("every_flaw_is_answered")),
+            "the design review checks that every flaw is answered": any(
+                c.get("id") == "RV-8" and c.get("verdict") == "PASS"
+                for c in design.get("review", {}).get("checks", [])
+            ),
+        },
+        25: {
+            "Design 03 is built": any(DOCS.rglob("Design-03-*.docx")),
+            "it covers users, journeys, sequence, store, settings, qualities, tests, deployment and terms": all(
+                design.get(k)
+                for k in (
+                    "users",
+                    "journeys",
+                    "sequence",
+                    "store_layout",
+                    "config",
+                    "nfrs",
+                    "test_strategy",
+                    "deployment",
+                    "glossary",
+                )
+            ),
+            "every setting's default names a source that resolves": bool(design.get("config"))
+            and all(c.get("source_value") is not None for c in design.get("config", [])),
+        },
+        26: {
+            "every changed component exists where its specification says": bool(changed)
+            and all(
+                (PROJECT_ROOT / m).exists()
+                for c in changed
+                for m in re.findall(r"src/[\w/]+\.py", c.get("module", ""))
+            ),
+            "every planned test is written in the file its specification names": bool(changed)
+            and all(
+                re.search(rf"^def {t['name']}\(", _read(PROJECT_ROOT / t["file"]), re.M)
+                for c in changed
+                for t in c.get("tests", [])
+            ),
+        },
+        27: {
+            "the cycle runs over a generated series and a replayed real one": all(
+                len(simulation.get(k, {}).get("cycles", [])) >= 12 for k in ("synthetic", "replay")
+            ),
+            "the scheduler's decisions follow the runbook's rules at every cycle": bool(
+                simulation.get("decisions_follow_the_rules")
+            ),
+            "the edge over sorting by size is measured cycle by cycle": all(
+                all("edge_over_size" in c for c in simulation.get(k, {}).get("cycles", []))
+                and simulation.get(k)
+                for k in ("synthetic", "replay")
+            ),
+            "the trial's analysis recovers an effect planted at Trial 01's assumed size": bool(
+                simulation.get("trial", {}).get("recovers_the_planted_effect")
+            ),
+            "the results are published": any(DOCS.rglob("Simulation-01-*.docx")),
+        },
+        28: {
+            "every document and register is indexed": bool(assistant.get("index"))
+            and assistant.get("index", {}).get("documents_indexed", 0)
+            >= len(list(DOCS.rglob("*.docx"))) - 1
+            and assistant.get("index", {}).get("registers_indexed", 0) >= 20,
+            "retrieval is measured on questions with known answers": bool(
+                measured.get("development_questions", {}).get("retrieval")
+            ),
+            "answers cite the documents and register fields they rest on": bool(
+                assistant.get("answers_cite_their_sources")
+            ),
+            "it runs offline as retrieval, and with Claude when a key is set": (
+                (SRC / "assistant" / "rag.py").exists()
+                and bool(assistant.get("modes", {}).get("retrieval_only"))
+            ),
+            "nothing but the project's own published material is sent": bool(
+                assistant.get("corpus", {}).get("only_published_material")
+            ),
+        },
+        29: {
+            "every file a commit would hold opens as its kind": bool(
+                files.get("integrity", {}).get("files_checked")
+            )
+            and bool(files["integrity"].get("all_open")),
+            "each class of compressed file is measured against how it was stored before, and reads back unchanged": bool(
+                files.get("compression")
+            )
+            and all(c.get("lossless") and c.get("bytes_compared") for c in files["compression"]),
+            "the raw data stays verified against its manifest": bool(
+                files.get("raw_data", {}).get("verified_against_the_manifest")
+            ),
+        },
+        30: {clause: written(tests) for clause, tests in EQUIVALENCE_TESTS.items()},
+        31: {
+            "the assistant writes its own questions and chooses its retrieval settings on them": bool(
+                round_one.get("questions", {}).get("used")
+            )
+            and bool(round_one.get("candidates")),
+            "the settings are confirmed on files it never trained on": bool(
+                round_one.get("questions", {}).get("held_out_sources")
+            )
+            and bool(round_one.get("held_out", {}).get("chain")),
+            "it adopts nothing the sealed questions say is worse": bool(round_one.get("sealed"))
+            and (
+                round_one.get("adopted", {}).get("is_default_retrieval", False)
+                or all(round_one["sealed"].get("no_worse_on", {}).values())
+            )
+            and not (
+                round_one.get("abstention_gate", {}).get("adopted")
+                and round_one["abstention_gate"].get("sealed_questions_turned_away")
+            ),
+            "a question carrying a secret or pasted data is never sent": bool(guards.get("probes"))
+            and bool(guards.get("no_probe_was_sent")),
+            "every answer's citations and figures are checked against the passages sent": bool(
+                guards.get("output_checks")
+            )
+            and all(guards["output_checks"].values()),
+        },
+        32: {
+            "a correct result is defined part by part, each part decided by a rule": (
+                SRC / "assistant" / "evaluation.py"
+            ).exists()
+            and set(definition.get("a_correct_result", {}))
+            >= {"evidence", "answer", "supported", "faithful", "unanswerable"},
+            "every piece of gold is checked to resolve in the record as it stands": written(
+                DEFINITION_TESTS
+            ),
+            "a sealed set, written before any change, is kept apart from the development set": definition.get(
+                "sets", {}
+            )
+            .get("sealed", {})
+            .get("questions", 0)
+            > 0
+            and definition.get("sets", {}).get("development", {}).get("questions", 0) > 0,
+            "step 28's measure and the precise one are reported side by side": bool(
+                definition.get("old_and_new")
+            ),
+            "retrieval and answers are measured on both sets by the precise definition": all(
+                measured.get(s, {}).get(k)
+                for s in ("development", "sealed")
+                for k in ("retrieval", "answers")
+            ),
+        },
+        33: {
+            "the assistant reads its own answer from the passages, or declines": (
+                SRC / "assistant" / "answer.py"
+            ).exists()
+            and "declined_when_unanswerable" in measured.get("sealed", {}).get("answers", {}),
+            "its answer model is fitted on questions it writes, sealed against every protected question, and confirmed on files it never saw": bool(
+                answer_training.get("questions", {}).get("used")
+            )
+            and bool(answer_training.get("questions", {}).get("held_out_files"))
+            and bool(answer_training.get("fits"))
+            and written(SEAL_TESTS),
+            "retrieval and the answer step are chosen on the development set alone": bool(
+                training.get("retrieval", {}).get("candidates")
+            )
+            and bool(answer_training.get("development"))
+            and written(SEAL_TESTS[-1:]),
+            "nothing is adopted that the sealed set says is worse": bool(training.get("sealed"))
+            and (
+                training.get("adopted", {}).get("is_default", False)
+                or all(training["sealed"].get("no_worse_on", {}).values())
+            ),
+            "the assistant's own answer leads without Claude and is recorded beside Claude's": bool(
+                assistant.get("answers_cite_their_sources")
+            )
+            and bool(guards.get("system_prompt_leads_with_the_answer_or_declines"))
+            and written(RECORDED_TESTS),
+        },
     }
 
 
@@ -551,14 +847,17 @@ STAGES = [
     {
         "stage": "design",
         "answers": "the solution the first three hand over to: its requirements, architecture, contracts and decisions",
-        "documents": ["Design-01"],
+        "documents": ["Design-01", "Design-02", "Design-03"],
         "phases": ["D1"],
-        "closed": "",
+        # The owner's instruction of 21 October -- document the design completely, check it for
+        # flaws, then build a model and run simulations -- closes it once those two are done.
+        "closed": "2026-10-21, by the owner",
     },
     {
         "stage": "build",
-        "answers": "the product the design specifies, built and tested",
-        "documents": [],
+        "answers": "the product the design specifies, built, simulated and tested -- and an assistant over the project's record",
+        "documents": ["Simulation-01", "Assistant-01"],
+        "phases": ["E1", "E2", "E3", "E4"],
         "closed": "",
     },
     {
@@ -587,6 +886,7 @@ def stage_clauses() -> dict[str, dict[str, bool]]:
     audit2 = _json(B / "audits" / "audit2.json")
     verification = _json(PROJECT_ROOT / "evidence" / "verification.json")
     steps = clauses()
+    design = _json(B / "design" / "design.json")
     return {
         "problem statement": {
             "the topic was chosen from evidenced alternatives": _built("Brainstorm-01")
@@ -636,7 +936,24 @@ def stage_clauses() -> dict[str, dict[str, bool]]:
                 _json(B / "plans" / "closure.json").get("survival")
             ),
         },
+        "design": {
+            "every step of the design stage is measured done": all(
+                s["status"] == "done" for s in step_status().values() if s["phase"] == "D1"
+            ),
+            "the review finds nothing untraced and every flaw answered": (
+                design.get("review", {}).get("untraced") == []
+                and any(
+                    c.get("id") == "RV-8" and c.get("verdict") == "PASS"
+                    for c in design.get("review", {}).get("checks", [])
+                )
+            ),
+        },
     }
+
+
+# The phases of the stages under way after analysis closed: their unfinished steps are their own
+# work, not something an earlier stage handed on.
+OWN_STAGE_PHASES = {"D1", "E1", "E2", "E3"}
 
 
 def carried_forward() -> list[dict]:
@@ -649,7 +966,7 @@ def carried_forward() -> list[dict]:
             "why": s["blocked"] or s["deferred"] or "open",
         }
         for sid, s in sorted(step_status().items())
-        if s["status"] != "done" and s["phase"] != "D1"
+        if s["status"] != "done" and s["phase"] not in OWN_STAGE_PHASES
     ]
 
 
@@ -698,5 +1015,9 @@ __all__ = [
     "STAGES",
     "BLOCKED",
     "DEFERRED",
+    "DEFINITION_TESTS",
+    "EQUIVALENCE_TESTS",
     "PHASE_OF_STEP",
+    "RECORDED_TESTS",
+    "SEAL_TESTS",
 ]

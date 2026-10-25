@@ -63,8 +63,8 @@ def build() -> None:
             ("Span", f"{C['first_day']} to {C['last_day']}"),
             (
                 "Tracked",
-                f"{C['bytes_tracked'] / 1e6:.1f} MB. The 990 MB of raw data has never entered "
-                "git and is verified by checksum instead.",
+                f"{C['bytes_tracked'] / 1e6:.1f} MB. The {C['raw_bytes'] / 1e9:.2f} GB of raw data "
+                "has never entered git and is verified by checksum instead.",
             ),
             (
                 "Reproduce",
@@ -77,7 +77,8 @@ def build() -> None:
     # ---------------------------------------------------------------- 1
     doc.h1("1. The sequence")
     doc.p(
-        "Nine days of work over a month. Each row is the materials that first appeared that day, "
+        f"{C['days_the_repository_grew']} days of work between {C['first_day']} and "
+        f"{C['last_day']}. Each row is the materials that first appeared that day, "
         "beside what the chronology says was happening -- read from timeline.json, so the two "
         "documents cannot disagree about a date."
     )

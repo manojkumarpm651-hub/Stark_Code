@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-21",
+  "generated": "2026-10-25",
   "phases": [
     {
       "phase": "A1",
@@ -191,8 +191,8 @@
         "the retention exposure declared by step 13"
       ],
       "remaining_work_days": 3,
-      "start": "2026-10-22",
-      "end": "2026-10-26"
+      "start": "2026-10-26",
+      "end": "2026-10-28"
     },
     {
       "phase": "B1",
@@ -260,7 +260,9 @@
         20,
         21,
         22,
-        23
+        23,
+        24,
+        25
       ],
       "entry": "Problem statement, data planning and requirement analysis closed -- by the owner on 20 October 2026, with every exit clause measured as holding.",
       "exit": "The requirements are consolidated and traced; the operating cycle is laid out with its contracts; every decision has its evidence; the owner has chosen the delivery surface; every new part has an interface and its tests; and a review finds no requirement untraced.",
@@ -271,9 +273,107 @@
         "Record each design decision with the evidence that made it",
         "Choose how the work list reaches a collector",
         "Specify the components the design adds",
-        "Review the design against the requirements"
+        "Review the design against the requirements",
+        "Check the design for flaws, and answer each one",
+        "Document the design completely"
       ],
-      "work_days": 7,
+      "work_days": 9,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
+      "phase": "E1",
+      "track": "E",
+      "name": "Build the operating cycle, and run it many times",
+      "steps": [
+        26,
+        27
+      ],
+      "entry": "The design documented completely and checked for flaws, and the owner's instruction to build.",
+      "exit": "Every specified component built where its specification says, every planned test written and passing, and the cycle simulated over a generated and a replayed real series with the trial's power measured.",
+      "why_first": "It is what the design was for. Building before simulating means the simulation runs the real code rather than a model of it.",
+      "step_titles": [
+        "Build the operating cycle the design specifies",
+        "Run the cycle many times: simulate it"
+      ],
+      "work_days": 4,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
+      "phase": "E2",
+      "track": "E",
+      "name": "An assistant over the project's own record",
+      "steps": [
+        28
+      ],
+      "entry": "The cycle built and simulated, and everything confirmed working as before -- the order the owner asked for.",
+      "exit": "Every document and register indexed, retrieval measured on questions with known answers, answers citing their sources, and the assistant running offline and with Claude.",
+      "why_first": "Last, because it answers questions about everything above it.",
+      "step_titles": [
+        "A knowledge assistant that answers from the project's own record"
+      ],
+      "work_days": 2,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
+      "phase": "E3",
+      "track": "E",
+      "name": "Check, compress and optimise what was built; let the assistant train itself, guarded",
+      "steps": [
+        29,
+        30,
+        31
+      ],
+      "entry": "Everything built and confirmed working, and the owner's instruction of 23 October to check and compress the files, optimise all the code, and have the assistant train itself with careful guardrails.",
+      "exit": "Every file opens as its kind and compression is measured and lossless; every optimisation is tested to give the outputs it gave before; and the assistant chooses its own retrieval settings on questions it writes, adopts nothing the sealed questions say is worse, never sends a question carrying a secret, and checks every answer's citations and figures.",
+      "why_first": "Last, because it reworks what the phases above built and must leave every one of their results standing.",
+      "step_titles": [
+        "Check every file, and compress what pays",
+        "Make the code faster without changing what it computes",
+        "Let the assistant train its own retrieval, behind guardrails"
+      ],
+      "work_days": 3,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
+      "phase": "E4",
+      "track": "E",
+      "name": "Define a correct result precisely, then complete the assistant's model and pipe for it",
+      "steps": [
+        32,
+        33
+      ],
+      "entry": "Phase E3 complete, and the owner's instruction of 23 October to complete the model and the pipe while optimising it to give correct results -- but before that, to make the definition of correctness accurate, with precise results.",
+      "exit": "A correct result is defined part by part and every piece of its gold checked against the record; retrieval and answers are measured by it on a development set and on a sealed set written before any change; the assistant reads its own answer or declines; and what round two chose on the development set is adopted only if the sealed set says it is no worse.",
+      "why_first": "The definition first, because every optimisation is only as good as the measure it optimises: step 28's counted a number printed in another sentence as an answer found.",
+      "step_titles": [
+        "Define a correct result precisely, and measure the assistant by it",
+        "Complete the assistant's model and pipe: its own answer, trained, and gated"
+      ],
+      "work_days": 3,
       "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "unmet_steps": [],
@@ -284,7 +384,7 @@
     }
   ],
   "progress": {
-    "measured": "2026-10-21",
+    "measured": "2026-10-25",
     "steps_done": [
       2,
       3,
@@ -305,7 +405,17 @@
       20,
       21,
       22,
-      23
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
     ],
     "steps_part_done": [],
     "steps_not_done": [
@@ -320,7 +430,11 @@
       "A4",
       "A5",
       "A6",
-      "D1"
+      "D1",
+      "E1",
+      "E2",
+      "E3",
+      "E4"
     ],
     "phases_open": [
       "A7",
@@ -419,14 +533,18 @@
   "track_a_work_days": 18,
   "track_a_work_days_remaining": 3,
   "track_b_work_days": 9,
-  "track_a_finishes": "2026-10-26",
-  "track_d_work_days": 7,
+  "track_a_finishes": "2026-10-28",
+  "track_d_work_days": 9,
   "track_d_work_days_remaining": 0,
   "track_d_finishes": "complete",
-  "steps_total": 23,
+  "track_e_work_days": 12,
+  "track_e_work_days_remaining": 0,
+  "track_e_finishes": "complete",
+  "steps_total": 33,
   "steps_in_track_a": 14,
   "steps_in_track_b": 3,
-  "steps_in_track_d": 6,
+  "steps_in_track_d": 8,
+  "steps_in_track_e": 8,
   "lifecycle": [
     {
       "stage": "problem statement",
@@ -511,28 +629,47 @@
       "stage": "design",
       "answers": "the solution the first three hand over to: its requirements, architecture, contracts and decisions",
       "documents": [
-        "Design-01"
+        "Design-01",
+        "Design-02",
+        "Design-03"
       ],
       "phases": [
         "D1"
+      ],
+      "closed": "2026-10-21, by the owner",
+      "status": "closed",
+      "clauses": {
+        "every step of the design stage is measured done": true,
+        "the review finds nothing untraced and every flaw answered": true
+      },
+      "unmet": [],
+      "documents_built": [
+        "Design-01",
+        "Design-02",
+        "Design-03"
+      ]
+    },
+    {
+      "stage": "build",
+      "answers": "the product the design specifies, built, simulated and tested -- and an assistant over the project's record",
+      "documents": [
+        "Simulation-01",
+        "Assistant-01"
+      ],
+      "phases": [
+        "E1",
+        "E2",
+        "E3",
+        "E4"
       ],
       "closed": "",
       "status": "done",
       "clauses": {},
       "unmet": [],
       "documents_built": [
-        "Design-01"
+        "Simulation-01",
+        "Assistant-01"
       ]
-    },
-    {
-      "stage": "build",
-      "answers": "the product the design specifies, built and tested",
-      "documents": [],
-      "closed": "",
-      "status": "not started",
-      "clauses": {},
-      "unmet": [],
-      "documents_built": []
     },
     {
       "stage": "validation with a partner",

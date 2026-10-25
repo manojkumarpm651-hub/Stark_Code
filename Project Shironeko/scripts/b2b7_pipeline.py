@@ -35,6 +35,9 @@ its own script and can be run alone once its inputs exist. In order:
   11. data/b2b7_evidence            evidence/ -- checksums, profiles, extracts (re-hashes 2.70 GB)
   12. data/b2b7_evidence_readme     evidence/README.md + VERIFICATION.md
   13. records/b2b7_record           record.json (every material, dated and audited)
+  13b. assistant/b2b7_assistant     assistant.json (its own answer, chosen and gated precisely)
+  13d. records/b2b7_files           files.json (every committable file opened; compression measured)
+  13c. solution/b2b7_simulate       simulation.json + simulation*.png (OPT-IN: --simulate, ~25 min)
   14. documents/build_*             the .docx documents, into docs/<kind>/ (only with --docs)
 """
 
@@ -81,6 +84,15 @@ STAGES = [
     HERE / "data" / "b2b7_evidence.py",
     HERE / "data" / "b2b7_evidence_readme.py",
     HERE / "records" / "b2b7_record.py",
+    # Step 28's register: the corpus indexed and retrieval measured, offline. It indexes the
+    # documents as the previous --docs run left them, which is the published state -- and since
+    # step 33 it chooses its retrieval and its answer step on the development questions and is
+    # gated once on the sealed ones, every result judged by the precise definition (a minute).
+    HERE / "assistant" / "b2b7_assistant.py",
+    # Step 29: every file a commit would hold opened as its kind, and compression re-measured.
+    # Last, so it opens what every stage above wrote; it reads the evidence stage's checksums
+    # rather than hash the raw data twice.
+    HERE / "records" / "b2b7_files.py",
 ]
 # Opt-in, behind --search. b2b7_validate runs six Optuna searches over the five-year series,
 # each trial fitting a model on real data, and it had always been run on its own before. Inside a
@@ -95,6 +107,10 @@ OPT_IN = {
     # run. Opt-in for the same reason as the search -- it re-derives a conclusion by repeated
     # fitting, and its result changes only when its inputs do.
     "--retest": [HERE / "studies" / "b2b7_transfer.py"],
+    # Step 27: the operating cycle run month after month -- two years on a generated ledger, the
+    # end-to-end trial, and forty-three months of Oklahoma replayed. Opt-in for the same reason:
+    # it re-derives its findings by fitting dozens of models, and they change only with the code.
+    "--simulate": [HERE / "solution" / "b2b7_simulate.py"],
 }
 
 DOC_STAGES = [
@@ -119,6 +135,9 @@ DOC_STAGES = [
     BUILDERS / "build_feasibility_02.py",
     BUILDERS / "build_design_01.py",
     BUILDERS / "build_design_02.py",
+    BUILDERS / "build_design_03.py",
+    BUILDERS / "build_simulation_01.py",
+    BUILDERS / "build_assistant_01.py",
     BUILDERS / "build_summary_02.py",
 ]
 

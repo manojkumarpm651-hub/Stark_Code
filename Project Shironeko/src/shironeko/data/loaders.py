@@ -14,7 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from shironeko.data.schemas import AU_SCHEMA, IBM_SCHEMA, OK_SCHEMA, UK_SCHEMA
-from shironeko.paths import INTERIM_DATA, RAW_DATA
+from shironeko.paths import INTERIM_DATA, PARQUET_COMPRESSION, RAW_DATA
 
 RAW = RAW_DATA / "b2b7"
 
@@ -118,7 +118,7 @@ def load_uk(validate: bool = True, use_cache: bool = True) -> pd.DataFrame:
         "kept": int(len(core)),
     }
     INTERIM_DATA.mkdir(parents=True, exist_ok=True)
-    core.to_parquet(cache, index=False)
+    core.to_parquet(cache, index=False, compression=PARQUET_COMPRESSION)
     return UK_SCHEMA.validate(core) if validate else core
 
 
@@ -223,7 +223,7 @@ def load_ok(validate: bool = True, use_cache: bool = True) -> tuple[int, pd.Data
     inv.attrs["cleaning"] = cleaning
     inv.attrs["payment_lines"] = int(n_lines)
     INTERIM_DATA.mkdir(parents=True, exist_ok=True)
-    inv.to_parquet(cache, index=False)
+    inv.to_parquet(cache, index=False, compression=PARQUET_COMPRESSION)
     return n_lines, (OK_SCHEMA.validate(inv) if validate else inv)
 
 
@@ -438,7 +438,7 @@ def load_ok_series(validate: bool = True, use_cache: bool = True) -> pd.DataFram
     if validate:
         inv = OK_SCHEMA.validate(inv)
     INTERIM_DATA.mkdir(parents=True, exist_ok=True)
-    inv.to_parquet(cache, index=False)
+    inv.to_parquet(cache, index=False, compression=PARQUET_COMPRESSION)
     return inv
 
 
@@ -544,7 +544,7 @@ def load_au(validate: bool = True, use_cache: bool = True) -> pd.DataFrame:
     if validate:
         df = AU_SCHEMA.validate(df)  # validate BEFORE caching so a bad frame is never cached
     INTERIM_DATA.mkdir(parents=True, exist_ok=True)
-    df.to_parquet(cache, index=False)
+    df.to_parquet(cache, index=False, compression=PARQUET_COMPRESSION)
     return df
 
 

@@ -23,7 +23,10 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from shironeko.data.ledger_schema import snapshot_names
+
 WRITE_OFF_HORIZON_DAYS = 180
+SNAPSHOT = frozenset(snapshot_names())
 
 FEATURES = [
     "h_n",
@@ -76,7 +79,7 @@ def _events(inv: pd.DataFrame) -> pd.DataFrame:
     ev["dbt2"] = ev.dbt**2
     ev["disp"] = ev.disputed.astype(float)
     ev["pay_wd"] = ev.pay_dt.dt.dayofweek.astype(float)
-    ev = ev.sort_values(["event_dt", "customer_id"]).reset_index(drop=True)
+    ev = ev.sort_values(["event_dt", "customer_id"], kind="stable").reset_index(drop=True)
     g = ev.groupby("customer_id")
     for c in ("late", "dbt", "dbt2", "disp", "amount"):
         ev[f"cum_{c}"] = g[c].cumsum()
@@ -91,10 +94,16 @@ def _asof(
     left: pd.DataFrame, ev: pd.DataFrame, on_left: str, cols: list[str], suffix: str
 ) -> pd.DataFrame:
     right = ev[["customer_id", "event_dt", *cols]].rename(columns={c: f"{c}{suffix}" for c in cols})
-    left_sorted = left.sort_values(on_left)
+    # Both sorts stable. A payer that settles several invoices on one day leaves events that share
+    # an event_dt, and merge_asof takes the last of them -- which has to be the one whose running
+    # totals include all of them. The default sort is not stable, so it could put an earlier tie
+    # last and undercount the payer's history by the rest of that day's settlements, differently
+    # on a subset of the same ledger. Payment runs make such days common. Found by the step 27
+    # replay, whose features computed once disagreed with a fresh build on 22 October.
+    left_sorted = left.sort_values(on_left, kind="stable")
     merged = pd.merge_asof(
         left_sorted,
-        right.sort_values("event_dt"),
+        right.sort_values("event_dt", kind="stable"),
         left_on=on_left,
         right_on="event_dt",
         by="customer_id",
@@ -175,12 +184,16 @@ def build_ledger_features(
     X["due_dow"] = X.due_dt.dt.dayofweek
     X["dec_jan"] = X.month.isin([12, 1]).astype(int)
 
+    # Snapshot fields -- credit limit, hold and block, carried as they stand on the export's day --
+    # are refused here (D-13): a hold set this morning says nothing about an invoice raised last
+    # year, and a feature built from one would read the future. They reach the list as actions.
     drop = [
         c
         for c in X.columns
         if c.startswith("cum_")
         or c.startswith("_")
         or c in ("last_late", "last_event_dt", "last_pay_wd", "issued_n", "issued_amt", "first_dt")
+        or c in SNAPSHOT
     ]
     return X.drop(columns=drop)
 

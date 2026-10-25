@@ -1,7 +1,7 @@
 {
   "what": "Feasibility 02: three newly found municipal invoice ledgers, and the unused columns in Oklahoma's own files",
   "why": "every model result in the project rests on one real invoice ledger with no due dates; this asks what three more are worth, with the rules fixed before their data was read",
-  "generated": "2026-10-21",
+  "generated": "2026-10-23",
   "decision_rules": {
     "written": "2026-10-19, before any extract was analysed",
     "D1_usable_ledger": "At least 50,000 labelled invoices after cleaning and at least 1,000 payers, with the invoice date on at least 95 % of rows.",
@@ -124,33 +124,33 @@
         "split_date": "2024-01-12",
         "n_train": 404384,
         "n_test": 101815,
-        "auc": 0.8279,
-        "ece": 0.0263,
+        "auc": 0.8271,
+        "ece": 0.0261,
         "feature_sets": {
           "published_feature_set": {
             "n_features": 23,
-            "auc": 0.8279,
-            "ece_calibrated": 0.0263,
-            "mean_predicted": 0.2676
+            "auc": 0.8271,
+            "ece_calibrated": 0.0261,
+            "mean_predicted": 0.2683
           },
           "transferable_subset": {
             "n_features": 15,
-            "auc": 0.8273,
-            "ece_calibrated": 0.0338,
-            "mean_predicted": 0.2765
+            "auc": 0.8277,
+            "ece_calibrated": 0.0334,
+            "mean_predicted": 0.2759
           }
         },
-        "published_minus_robustness_auc": 0.0006,
+        "published_minus_robustness_auc": -0.0006,
         "at_20pct": {
           "model_probability": {
-            "auc": 0.8279,
-            "late_invoices_found_at_20pct": 0.5101,
-            "late_value_reached_at_20pct": 0.4948
+            "auc": 0.8271,
+            "late_invoices_found_at_20pct": 0.5104,
+            "late_value_reached_at_20pct": 0.4971
           },
           "model_expected_late_value": {
-            "auc": 0.6143,
+            "auc": 0.6159,
             "late_invoices_found_at_20pct": 0.2665,
-            "late_value_reached_at_20pct": 0.9467
+            "late_value_reached_at_20pct": 0.9459
           },
           "amount_largest_first": {
             "auc": 0.4829,
@@ -158,9 +158,9 @@
             "late_value_reached_at_20pct": 0.9241
           },
           "payer_history_only": {
-            "auc": 0.8168,
-            "late_invoices_found_at_20pct": 0.4956,
-            "late_value_reached_at_20pct": 0.4571
+            "auc": 0.817,
+            "late_invoices_found_at_20pct": 0.4964,
+            "late_value_reached_at_20pct": 0.458
           },
           "random": {
             "auc": 0.4994,
@@ -171,25 +171,25 @@
         "by_payer_history": {
           "min_history": 3,
           "known_payer": {
-            "n": 97795,
+            "n": 97852,
             "scorable": true,
-            "base_rate": 0.2413,
-            "auc": 0.8323,
-            "recall_at_20": 0.5189,
+            "base_rate": 0.2414,
+            "auc": 0.8317,
+            "recall_at_20": 0.5178,
             "basis": "prediction"
           },
           "no_payer_history": {
-            "n": 4020,
+            "n": 3963,
             "scorable": true,
-            "base_rate": 0.3065,
-            "auc": 0.6983,
-            "recall_at_20": 0.3369,
+            "base_rate": 0.3053,
+            "auc": 0.6808,
+            "recall_at_20": 0.3355,
             "basis": "prior (< 3 settled)"
           },
-          "gap_auc": 0.134,
+          "gap_auc": 0.1509,
           "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
         },
-        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (94.7%), and the most late invoices from model_probability (51.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
+        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (94.6%), and the most late invoices from model_probability (51.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
       },
       "rules": {
         "D1_usable": true,
@@ -251,33 +251,33 @@
         "split_date": "2024-02-21",
         "n_train": 127730,
         "n_test": 32380,
-        "auc": 0.7826,
-        "ece": 0.0086,
+        "auc": 0.7854,
+        "ece": 0.0085,
         "feature_sets": {
           "published_feature_set": {
             "n_features": 23,
-            "auc": 0.7826,
-            "ece_calibrated": 0.0086,
-            "mean_predicted": 0.074
+            "auc": 0.7854,
+            "ece_calibrated": 0.0085,
+            "mean_predicted": 0.0732
           },
           "transferable_subset": {
             "n_features": 15,
-            "auc": 0.7649,
+            "auc": 0.7645,
             "ece_calibrated": 0.0069,
-            "mean_predicted": 0.0735
+            "mean_predicted": 0.072
           }
         },
-        "published_minus_robustness_auc": 0.0177,
+        "published_minus_robustness_auc": 0.0209,
         "at_20pct": {
           "model_probability": {
-            "auc": 0.7826,
-            "late_invoices_found_at_20pct": 0.5643,
-            "late_value_reached_at_20pct": 0.4138
+            "auc": 0.7854,
+            "late_invoices_found_at_20pct": 0.5629,
+            "late_value_reached_at_20pct": 0.4247
           },
           "model_expected_late_value": {
-            "auc": 0.5971,
-            "late_invoices_found_at_20pct": 0.3182,
-            "late_value_reached_at_20pct": 0.9
+            "auc": 0.5985,
+            "late_invoices_found_at_20pct": 0.3164,
+            "late_value_reached_at_20pct": 0.9019
           },
           "amount_largest_first": {
             "auc": 0.4584,
@@ -285,8 +285,8 @@
             "late_value_reached_at_20pct": 0.8364
           },
           "payer_history_only": {
-            "auc": 0.7536,
-            "late_invoices_found_at_20pct": 0.5111,
+            "auc": 0.7535,
+            "late_invoices_found_at_20pct": 0.5106,
             "late_value_reached_at_20pct": 0.3856
           },
           "random": {
@@ -298,25 +298,25 @@
         "by_payer_history": {
           "min_history": 3,
           "known_payer": {
-            "n": 31603,
+            "n": 31630,
             "scorable": true,
             "base_rate": 0.0653,
-            "auc": 0.7823,
-            "recall_at_20": 0.5591,
+            "auc": 0.7853,
+            "recall_at_20": 0.5639,
             "basis": "prediction"
           },
           "no_payer_history": {
-            "n": 777,
+            "n": 750,
             "scorable": true,
-            "base_rate": 0.1261,
-            "auc": 0.7436,
-            "recall_at_20": 0.4796,
+            "base_rate": 0.128,
+            "auc": 0.7382,
+            "recall_at_20": 0.4792,
             "basis": "prior (< 3 settled)"
           },
-          "gap_auc": 0.0387,
+          "gap_auc": 0.0471,
           "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
         },
-        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (90.0%), and the most late invoices from model_probability (56.4%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
+        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (90.2%), and the most late invoices from model_probability (56.3%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
       },
       "rules": {
         "D1_usable": true,
@@ -382,33 +382,33 @@
         "split_date": "2025-06-06",
         "n_train": 141435,
         "n_test": 35429,
-        "auc": 0.8949,
-        "ece": 0.0293,
+        "auc": 0.899,
+        "ece": 0.0247,
         "feature_sets": {
           "published_feature_set": {
             "n_features": 23,
-            "auc": 0.8949,
-            "ece_calibrated": 0.0293,
-            "mean_predicted": 0.5181
+            "auc": 0.899,
+            "ece_calibrated": 0.0247,
+            "mean_predicted": 0.522
           },
           "transferable_subset": {
             "n_features": 15,
-            "auc": 0.8752,
-            "ece_calibrated": 0.0523,
-            "mean_predicted": 0.5046
+            "auc": 0.8785,
+            "ece_calibrated": 0.037,
+            "mean_predicted": 0.527
           }
         },
-        "published_minus_robustness_auc": 0.0197,
+        "published_minus_robustness_auc": 0.0205,
         "at_20pct": {
           "model_probability": {
-            "auc": 0.8949,
-            "late_invoices_found_at_20pct": 0.3697,
-            "late_value_reached_at_20pct": 0.014
+            "auc": 0.899,
+            "late_invoices_found_at_20pct": 0.3695,
+            "late_value_reached_at_20pct": 0.0142
           },
           "model_expected_late_value": {
-            "auc": 0.5563,
-            "late_invoices_found_at_20pct": 0.1813,
-            "late_value_reached_at_20pct": 0.9595
+            "auc": 0.5557,
+            "late_invoices_found_at_20pct": 0.1815,
+            "late_value_reached_at_20pct": 0.9602
           },
           "amount_largest_first": {
             "auc": 0.367,
@@ -416,9 +416,9 @@
             "late_value_reached_at_20pct": 0.9531
           },
           "payer_history_only": {
-            "auc": 0.8745,
-            "late_invoices_found_at_20pct": 0.3621,
-            "late_value_reached_at_20pct": 0.0396
+            "auc": 0.8747,
+            "late_invoices_found_at_20pct": 0.3602,
+            "late_value_reached_at_20pct": 0.0393
           },
           "random": {
             "auc": 0.5024,
@@ -429,22 +429,22 @@
         "by_payer_history": {
           "min_history": 3,
           "known_payer": {
-            "n": 33825,
+            "n": 33874,
             "scorable": true,
-            "base_rate": 0.5391,
-            "auc": 0.9025,
+            "base_rate": 0.5386,
+            "auc": 0.9063,
             "recall_at_20": 0.3661,
             "basis": "prediction"
           },
           "no_payer_history": {
-            "n": 1604,
+            "n": 1555,
             "scorable": true,
-            "base_rate": 0.4271,
-            "auc": 0.5845,
-            "recall_at_20": 0.2365,
+            "base_rate": 0.4347,
+            "auc": 0.5945,
+            "recall_at_20": 0.2278,
             "basis": "prior (< 3 settled)"
           },
-          "gap_auc": 0.318,
+          "gap_auc": 0.3118,
           "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
         },
         "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (96.0%), and the most late invoices from model_probability (37.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
@@ -520,33 +520,33 @@
         "split_date": "2024-04-02",
         "n_train": 374900,
         "n_test": 93969,
-        "auc": 0.8058,
-        "ece": 0.0081,
+        "auc": 0.8061,
+        "ece": 0.0082,
         "feature_sets": {
           "published_feature_set": {
             "n_features": 23,
-            "auc": 0.8058,
-            "ece_calibrated": 0.0081,
-            "mean_predicted": 0.1709
+            "auc": 0.8061,
+            "ece_calibrated": 0.0082,
+            "mean_predicted": 0.1723
           },
           "transferable_subset": {
             "n_features": 15,
-            "auc": 0.794,
-            "ece_calibrated": 0.0112,
-            "mean_predicted": 0.1805
+            "auc": 0.7947,
+            "ece_calibrated": 0.0097,
+            "mean_predicted": 0.1807
           }
         },
-        "published_minus_robustness_auc": 0.0118,
+        "published_minus_robustness_auc": 0.0114,
         "at_20pct": {
           "model_probability": {
-            "auc": 0.8058,
-            "late_invoices_found_at_20pct": 0.5078,
-            "late_value_reached_at_20pct": 0.648
+            "auc": 0.8061,
+            "late_invoices_found_at_20pct": 0.5071,
+            "late_value_reached_at_20pct": 0.6581
           },
           "model_expected_late_value": {
-            "auc": 0.6826,
-            "late_invoices_found_at_20pct": 0.3065,
-            "late_value_reached_at_20pct": 0.9756
+            "auc": 0.6817,
+            "late_invoices_found_at_20pct": 0.3066,
+            "late_value_reached_at_20pct": 0.9753
           },
           "amount_largest_first": {
             "auc": 0.5838,
@@ -554,9 +554,9 @@
             "late_value_reached_at_20pct": 0.9697
           },
           "payer_history_only": {
-            "auc": 0.7824,
-            "late_invoices_found_at_20pct": 0.4802,
-            "late_value_reached_at_20pct": 0.4619
+            "auc": 0.7825,
+            "late_invoices_found_at_20pct": 0.48,
+            "late_value_reached_at_20pct": 0.4591
           },
           "random": {
             "auc": 0.501,
@@ -567,25 +567,25 @@
         "by_payer_history": {
           "min_history": 3,
           "known_payer": {
-            "n": 91541,
+            "n": 91569,
             "scorable": true,
             "base_rate": 0.1772,
-            "auc": 0.8111,
-            "recall_at_20": 0.5191,
+            "auc": 0.8116,
+            "recall_at_20": 0.5176,
             "basis": "prediction"
           },
           "no_payer_history": {
-            "n": 2428,
+            "n": 2400,
             "scorable": true,
-            "base_rate": 0.2072,
-            "auc": 0.6696,
-            "recall_at_20": 0.3658,
+            "base_rate": 0.2083,
+            "auc": 0.6751,
+            "recall_at_20": 0.37,
             "basis": "prior (< 3 settled)"
           },
-          "gap_auc": 0.1415,
+          "gap_auc": 0.1365,
           "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
         },
-        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (97.6%), and the most late invoices from model_probability (50.8%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
+        "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (97.5%), and the most late invoices from model_probability (50.7%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year."
       },
       "rules": {
         "D1_usable": true,
@@ -710,8 +710,8 @@
       "new_real_ledgers": 3,
       "persistence_min": 0.6582,
       "persistence_max": 0.8295,
-      "auc_min": 0.8058,
-      "auc_max": 0.8949,
+      "auc_min": 0.8061,
+      "auc_max": 0.899,
       "beats_sorting_by_size_on": [
         "los_angeles",
         "fulton_county",
@@ -773,5 +773,5 @@
       "purchase order present: available in Oklahoma, not missing everywhere"
     ]
   },
-  "runtime_s": 78.2
+  "runtime_s": 65.3
 }

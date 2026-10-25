@@ -33,6 +33,8 @@ USED = [
     "lightgbm",
     "docx",
     "pytest",
+    # the knowledge assistant's client for Claude (step 28); the only one that reaches the network
+    "anthropic",
 ]
 
 # the layers removed in the October 2026 prune. `pip uninstall` leaves a package's own
@@ -161,3 +163,29 @@ def test_python_docx_writes_a_document() -> None:
     buf = io.BytesIO()
     d.save(buf)
     assert buf.getbuffer().nbytes > 1000
+
+
+def test_the_assistant_sdk_takes_the_request_the_assistant_sends() -> None:
+    """The knowledge assistant's layer. Offline: a client builds without a network call, and its
+    beta messages endpoint takes every parameter the assistant sends -- the server-side fallback
+    in its "default" form among them -- so an SDK upgrade that drops one fails here, not on a
+    team's first question."""
+    import inspect
+    import typing
+
+    import anthropic
+
+    client = anthropic.Anthropic(api_key="placeholder, never sent")
+    params = inspect.signature(client.beta.messages.create).parameters
+    assert {
+        "model",
+        "max_tokens",
+        "system",
+        "messages",
+        "betas",
+        "fallbacks",
+        "output_config",
+    } <= set(params)
+    from anthropic.types.beta.beta_fallbacks_param import BetaFallbacksParam
+
+    assert "default" in str(typing.get_args(BetaFallbacksParam))

@@ -35,6 +35,14 @@ DAYS = {
     15: 1, 16: 1, 17: 1,
     # Phase D1, the design stage. Step 21 is the owner's decision: a day on the calendar, not of work.
     18: 1, 19: 1, 20: 1, 21: 1, 22: 2, 23: 1,
+    # The design stage's last two, then Track E: build, simulate, and the assistant.
+    24: 1, 25: 1, 26: 3, 27: 1, 28: 2,
+    # Phase E3: the file check and compression are hours, so a day; the optimisation and the
+    # assistant's training a day each.
+    29: 1, 30: 1, 31: 1,
+    # Phase E4: the definition and its two sets a day; the answer step, its training and the
+    # sealed gate two.
+    32: 1, 33: 2,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -124,10 +132,46 @@ PHASES = [
         "phase": "D1",
         "track": "D",
         "name": "Design the solution the analysis hands over to",
-        "steps": [18, 19, 20, 21, 22, 23],
+        "steps": [18, 19, 20, 21, 22, 23, 24, 25],
         "entry": "Problem statement, data planning and requirement analysis closed -- by the owner on 20 October 2026, with every exit clause measured as holding.",
         "exit": "The requirements are consolidated and traced; the operating cycle is laid out with its contracts; every decision has its evidence; the owner has chosen the delivery surface; every new part has an interface and its tests; and a review finds no requirement untraced.",
         "why_first": "It is the next stage, and nothing in it waits on a partner. The prototype was built on 20 September, before most of the requirements existed; this is the first time the solution is designed against them rather than ahead of them.",
+    },
+    {
+        "phase": "E1",
+        "track": "E",
+        "name": "Build the operating cycle, and run it many times",
+        "steps": [26, 27],
+        "entry": "The design documented completely and checked for flaws, and the owner's instruction to build.",
+        "exit": "Every specified component built where its specification says, every planned test written and passing, and the cycle simulated over a generated and a replayed real series with the trial's power measured.",
+        "why_first": "It is what the design was for. Building before simulating means the simulation runs the real code rather than a model of it.",
+    },
+    {
+        "phase": "E2",
+        "track": "E",
+        "name": "An assistant over the project's own record",
+        "steps": [28],
+        "entry": "The cycle built and simulated, and everything confirmed working as before -- the order the owner asked for.",
+        "exit": "Every document and register indexed, retrieval measured on questions with known answers, answers citing their sources, and the assistant running offline and with Claude.",
+        "why_first": "Last, because it answers questions about everything above it.",
+    },
+    {
+        "phase": "E3",
+        "track": "E",
+        "name": "Check, compress and optimise what was built; let the assistant train itself, guarded",
+        "steps": [29, 30, 31],
+        "entry": "Everything built and confirmed working, and the owner's instruction of 23 October to check and compress the files, optimise all the code, and have the assistant train itself with careful guardrails.",
+        "exit": "Every file opens as its kind and compression is measured and lossless; every optimisation is tested to give the outputs it gave before; and the assistant chooses its own retrieval settings on questions it writes, adopts nothing the sealed questions say is worse, never sends a question carrying a secret, and checks every answer's citations and figures.",
+        "why_first": "Last, because it reworks what the phases above built and must leave every one of their results standing.",
+    },
+    {
+        "phase": "E4",
+        "track": "E",
+        "name": "Define a correct result precisely, then complete the assistant's model and pipe for it",
+        "steps": [32, 33],
+        "entry": "Phase E3 complete, and the owner's instruction of 23 October to complete the model and the pipe while optimising it to give correct results -- but before that, to make the definition of correctness accurate, with precise results.",
+        "exit": "A correct result is defined part by part and every piece of its gold checked against the record; retrieval and answers are measured by it on a development set and on a sealed set written before any change; the assistant reads its own answer or declines; and what round two chose on the development set is adopted only if the sealed set says it is no worse.",
+        "why_first": "The definition first, because every optimisation is only as good as the measure it optimises: step 28's counted a number printed in another sentence as an answer found.",
     },
 ]
 
@@ -263,7 +307,7 @@ def main() -> None:
     measured = phase_status()
     # One cursor per scheduled track. Track D does not wait for Track A: the only step Track A has
     # left is one the owner deferred, and design needs nothing from it.
-    cursors = {t: next_working_day(date.today() + timedelta(days=1)) for t in ("A", "D")}
+    cursors = {t: next_working_day(date.today() + timedelta(days=1)) for t in ("A", "D", "E")}
     out_phases = []
     for p in PHASES:
         days = sum(DAYS[s] for s in p["steps"])
@@ -295,6 +339,7 @@ def main() -> None:
     track_a = [p for p in out_phases if p["track"] == "A"]
     track_b = [p for p in out_phases if p["track"] == "B"]
     track_d = [p for p in out_phases if p["track"] == "D"]
+    track_e = [p for p in out_phases if p["track"] == "E"]
     doc = {
         "generated": str(date.today()),
         "phases": out_phases,
@@ -309,10 +354,14 @@ def main() -> None:
         "track_d_work_days": sum(p["work_days"] for p in track_d),
         "track_d_work_days_remaining": sum(p["remaining_work_days"] for p in track_d),
         "track_d_finishes": track_d[-1]["end"] if track_d else None,
+        "track_e_work_days": sum(p["work_days"] for p in track_e),
+        "track_e_work_days_remaining": sum(p["remaining_work_days"] for p in track_e),
+        "track_e_finishes": track_e[-1]["end"] if track_e else None,
         "steps_total": len(steps),
         "steps_in_track_a": sum(len(p["steps"]) for p in track_a),
         "steps_in_track_b": sum(len(p["steps"]) for p in track_b),
         "steps_in_track_d": sum(len(p["steps"]) for p in track_d),
+        "steps_in_track_e": sum(len(p["steps"]) for p in track_e),
         # The lifecycle in the owner's terms, measured: which stages are closed, whether their
         # exit clauses still hold, and what they handed on unfinished.
         "lifecycle": stage_status(),
@@ -336,6 +385,10 @@ def main() -> None:
     print(
         f"Track D: {doc['steps_in_track_d']} steps, {doc['track_d_work_days_remaining']} of "
         f"{doc['track_d_work_days']} working days remaining, finishes {doc['track_d_finishes']}"
+    )
+    print(
+        f"Track E: {doc['steps_in_track_e']} steps, {doc['track_e_work_days_remaining']} of "
+        f"{doc['track_e_work_days']} working days remaining, finishes {doc['track_e_finishes']}"
     )
     print("stages: " + "; ".join(f"{s['stage']} {s['status']}" for s in doc["lifecycle"]))
     print(f"gates: {len(GATES)}   risks: {len(RISKS)}   all 3 consistency checks passed")

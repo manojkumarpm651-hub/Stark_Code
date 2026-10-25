@@ -1,6 +1,6 @@
 # Verification log
 
-Generated 2026-10-21. 35/35 files verified, 2.70 GB total — 529.7 MB across the four datasets and 2.18 GB in the fiscal-year series. Machine-readable form, including every series checksum: `verification.json`.
+Generated 2026-10-23. 35/35 files verified, 2.70 GB total — 529.7 MB across the four datasets and 2.18 GB in the fiscal-year series. Machine-readable form, including every series checksum: `verification.json`.
 
 ## Checksums
 

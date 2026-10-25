@@ -1,0 +1,2069 @@
+{
+  "what": "Round one of the assistant's training (step 31): its retrieval trained on questions it wrote for itself and gated on the 25 questions that were then sealed, measured by step 28's definition. Kept as round one wrote it into assistant.json on 23 October 2026; round two replaced it there on 25 October.",
+  "generated": "2026-10-23",
+  "kept": "2026-10-25",
+  "retrieval": {
+    "questions": [
+      {
+        "question": "Is the work list worth more as collector time saved or as cash released sooner?",
+        "kind": "register",
+        "answer_is": "studies/cost.json: gate_g2.verdict",
+        "answer": "Split. The ranking edge survives a year and is worth real collector time on a high-volume book; the cash-acceleration case fails everywhere by two orders of magnitude. The project should be sold as co",
+        "rank": null,
+        "rank_in_context": 1
+      },
+      {
+        "question": "Above how many invoices a year does the collector-time case break even on Oklahoma?",
+        "kind": "register",
+        "answer_is": "studies/cost.json: cases.oklahoma.breakeven_invoice_count_cross_year",
+        "answer": "293542.0743639922",
+        "rank": null,
+        "rank_in_context": null
+      },
+      {
+        "question": "How many cycles must the partner trial run before it can report a result?",
+        "kind": "register",
+        "answer_is": "plans/trial.json: protocol.duration.minimum_cycles",
+        "answer": "3",
+        "rank": 8,
+        "rank_in_context": 8
+      },
+      {
+        "question": "What late share does the trial assume for invoices in the hold arm?",
+        "kind": "register",
+        "answer_is": "plans/trial.json: assumptions.control_rate",
+        "answer": "0.489",
+        "rank": null,
+        "rank_in_context": 3
+      },
+      {
+        "question": "What is the trial's unit of assignment?",
+        "kind": "register",
+        "answer_is": "plans/trial.json: protocol.unit_of_assignment",
+        "answer": "the invoice, stratified by payer",
+        "rank": 6,
+        "rank_in_context": 1
+      },
+      {
+        "question": "What relative change in the base rate makes the monitor raise an alarm?",
+        "kind": "register",
+        "answer_is": "solution/monitor.json: thresholds.base_rate_relative",
+        "answer": "0.119",
+        "rank": 3,
+        "rank_in_context": 2
+      },
+      {
+        "question": "What top-decile calibration gap makes the monitor raise an alarm?",
+        "kind": "register",
+        "answer_is": "solution/monitor.json: thresholds.top_decile_gap",
+        "answer": "0.047",
+        "rank": null,
+        "rank_in_context": 2
+      },
+      {
+        "question": "Why are the trees retrained once a year?",
+        "kind": "register",
+        "answer_is": "studies/drift.json: recommendations.retrain_basis",
+        "answer": "mean AUC falls from 0.833 on the training year to 0.698 a year later",
+        "rank": null,
+        "rank_in_context": 1
+      },
+      {
+        "question": "When should the list be ranked by probability rather than expected late value?",
+        "kind": "register",
+        "answer_is": "studies/ranking.json: decision.when_to_switch",
+        "answer": "when the buyer's case is collector time rather than working capital. Phase A4 found the cash framing fails on both books by one to two orders of magnitude while the capacity framing pays above roughly",
+        "rank": null,
+        "rank_in_context": 7
+      },
+      {
+        "question": "What AUC does the model reach on payers it has seen before?",
+        "kind": "register",
+        "answer_is": "audits/audit2.json: f2.auc_seen_payers",
+        "answer": "0.826",
+        "rank": 1,
+        "rank_in_context": 1
+      },
+      {
+        "question": "What AUC does the model reach on payers it has never seen?",
+        "kind": "register",
+        "answer_is": "audits/audit2.json: f2.auc_unseen_payers",
+        "answer": "0.775",
+        "rank": 1,
+        "rank_in_context": 1
+      },
+      {
+        "question": "What happened to the transfer finding the re-test examined?",
+        "kind": "register",
+        "answer_is": "studies/transfer.json: verdict.headline",
+        "answer": "withdrawn",
+        "rank": null,
+        "rank_in_context": 2
+      },
+      {
+        "question": "Which delivery surface did the owner choose for the work list?",
+        "kind": "register",
+        "answer_is": "design/design.json: delivery.owner_choice.chosen",
+        "answer": "the local batch tool",
+        "rank": 8,
+        "rank_in_context": 8
+      },
+      {
+        "question": "By how many times does the thirty-day convention overstate lateness where agreed due dates exist?",
+        "kind": "register",
+        "answer_is": "studies/feasibility2.json: what_changes.headline.terms_overstatement",
+        "answer": "4.66",
+        "rank": null,
+        "rank_in_context": 1
+      },
+      {
+        "question": "On what share of invoices do the agreed-date label and the thirty-day label disagree?",
+        "kind": "register",
+        "answer_is": "studies/feasibility2.json: what_changes.headline.labels_disagree",
+        "answer": "0.2911",
+        "rank": null,
+        "rank_in_context": 5
+      },
+      {
+        "question": "How many cycles would the trial need to detect the pessimistic chasing effect?",
+        "kind": "register",
+        "answer_is": "plans/trial.json: would_it_settle_a4s_question.scenarios.0.cycles_needed",
+        "answer": "11",
+        "rank": null,
+        "rank_in_context": null
+      },
+      {
+        "question": "What is the smallest effect a three-cycle trial can detect?",
+        "kind": "register",
+        "answer_is": "plans/trial.json: mde_by_cycles.2.mde_pts",
+        "answer": "0.09",
+        "rank": null,
+        "rank_in_context": 3
+      },
+      {
+        "question": "Did the scheduler's decisions follow the runbook's rules in the simulation?",
+        "kind": "register",
+        "answer_is": "solution/simulation.json: decisions_follow_the_rules",
+        "answer": "True",
+        "rank": 1,
+        "rank_in_context": 1
+      },
+      {
+        "question": "What security flaw did the design's flaw check find first?",
+        "kind": "register",
+        "answer_is": "design/design.json: flaws.0.title",
+        "answer": "A payer name or invoice id can run as a formula when the list is opened",
+        "rank": null,
+        "rank_in_context": 3
+      },
+      {
+        "question": "How many requirements does the design list as met?",
+        "kind": "register",
+        "answer_is": "design/design.json: requirement_counts.met",
+        "answer": "18",
+        "rank": null,
+        "rank_in_context": null
+      },
+      {
+        "question": "What payer typologies did the behaviour matrix find?",
+        "kind": "document",
+        "answer_is": "docs/studies/Behaviour-01-Payer-Psychology-Matrix.docx",
+        "rank": 1,
+        "rank_in_context": 1
+      },
+      {
+        "question": "What does the runbook say to do when the calibration check fires?",
+        "kind": "document",
+        "answer_is": "docs/solution/Runbook-01-Monitoring-and-Retraining.docx",
+        "rank": 3,
+        "rank_in_context": 3
+      },
+      {
+        "question": "Which pain points were brainstormed before the topic was chosen?",
+        "kind": "document",
+        "answer_is": "docs/topic-choice/Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
+        "rank": 1,
+        "rank_in_context": 1
+      },
+      {
+        "question": "What does the project become if the partner gate never closes?",
+        "kind": "document",
+        "answer_is": "docs/plans/Closure-01-If-the-Partner-Gate-Closes.docx",
+        "rank": 3,
+        "rank_in_context": 3
+      },
+      {
+        "question": "What does the complete design say about installing and running the tool?",
+        "kind": "document",
+        "answer_is": "docs/design/Design-03-The-Complete-Design.docx",
+        "rank": 1,
+        "rank_in_context": 1
+      }
+    ],
+    "n": 25,
+    "k": 8,
+    "found_at_1": 0.24,
+    "found_at_3": 0.36,
+    "found_at_5": 0.36,
+    "found_at_k": 0.48,
+    "mean_reciprocal_rank": 0.2967,
+    "answer_in_context": {
+      "found_at_1": 0.4,
+      "found_at_3": 0.72,
+      "found_at_5": 0.76,
+      "found_at_k": 0.88,
+      "mean_reciprocal_rank": 0.5504
+    },
+    "how_measured": "strict: the register field or the document itself among the first k passages; in context: the answer's value printed in any of them, which is what Claude reads",
+    "not_found": [
+      "Is the work list worth more as collector time saved or as cash released sooner?",
+      "Above how many invoices a year does the collector-time case break even on Oklahoma?",
+      "What late share does the trial assume for invoices in the hold arm?",
+      "What top-decile calibration gap makes the monitor raise an alarm?",
+      "Why are the trees retrained once a year?",
+      "When should the list be ranked by probability rather than expected late value?",
+      "What happened to the transfer finding the re-test examined?",
+      "By how many times does the thirty-day convention overstate lateness where agreed due dates exist?",
+      "On what share of invoices do the agreed-date label and the thirty-day label disagree?",
+      "How many cycles would the trial need to detect the pessimistic chasing effect?",
+      "What is the smallest effect a three-cycle trial can detect?",
+      "What security flaw did the design's flaw check find first?",
+      "How many requirements does the design list as met?"
+    ],
+    "not_in_context": [
+      "Above how many invoices a year does the collector-time case break even on Oklahoma?",
+      "How many cycles would the trial need to detect the pessimistic chasing effect?",
+      "How many requirements does the design list as met?"
+    ]
+  },
+  "training": {
+    "what": "the assistant's retrieval, trained on questions it writes from its own record -- no human labels, nothing sent anywhere -- and gated on the sealed questions it never trains on",
+    "seed": 20261023,
+    "questions": {
+      "written": 15276,
+      "dropped": {
+        "answered by a passage a sealed question is answered by": 264,
+        "asks what another field's question asks": 11254,
+        "no passage holds its answer": 7,
+        "too close to a sealed question's words": 3,
+        "written from a document a sealed question is answered by": 275,
+        "written from a register section a sealed question is answered from": 105
+      },
+      "usable": 3368,
+      "used": 1860,
+      "training": {
+        "address": 676,
+        "value": 351,
+        "document": 446
+      },
+      "held_out": {
+        "address": 170,
+        "value": 116,
+        "document": 101
+      },
+      "held_out_sources": [
+        "docs/audits/Audit-01-Data-Issues-and-Loopholes.docx",
+        "docs/plans/Trial-01-Protocol-for-the-Partner-Engagement.docx",
+        "docs/studies/OKSeries-01-Five-Years-of-Payment-Lateness.docx",
+        "docs/summaries/Summary-01-Project-Record-in-Plain-Terms.docx",
+        "docs/summaries/Summary-02-Everything-in-One-Place.docx",
+        "reports/b2b7/plans/roadmap.json",
+        "reports/b2b7/records/files.json",
+        "reports/b2b7/records/timeline.json",
+        "reports/b2b7/studies/behaviour.json",
+        "reports/b2b7/studies/cost.json",
+        "reports/b2b7/studies/ranking.json"
+      ],
+      "per_source_cap": 40
+    },
+    "examples": [
+      {
+        "kind": "address",
+        "question": "audit2 ece raw",
+        "answered_by": "audits/audit2.json: f1.ece_raw"
+      },
+      {
+        "kind": "address",
+        "question": "audit2 decile actual",
+        "answered_by": "audits/audit2.json: f1.top_decile_actual"
+      },
+      {
+        "kind": "value",
+        "question": "audit2 model predicts real step fix",
+        "answered_by": "audits/audit2.json: f1.claim"
+      },
+      {
+        "kind": "value",
+        "question": "audit2 payee names fuse pseudo payer",
+        "answered_by": "audits/audit2.json: d1.claim"
+      },
+      {
+        "kind": "document",
+        "question": "edge ordering significant ranking threshold",
+        "answered_by": "the work-list edge over ordering by invoice size ..."
+      },
+      {
+        "kind": "document",
+        "question": "scripts b2b7 audit2 writes reports",
+        "answered_by": "Reproducibility | scripts/audits/b2b7_audit2.py runs every test here and ..."
+      }
+    ],
+    "candidates": [
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.75, title x1, 8 facts, 220 words",
+        "score": 0.875,
+        "by_kind": {
+          "address": 0.971,
+          "value": 0.8246,
+          "document": 0.8294
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.3, title x1, 8 facts, 220 words",
+        "score": 0.8834,
+        "by_kind": {
+          "address": 0.9719,
+          "value": 0.8316,
+          "document": 0.8467
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.5, title x1, 8 facts, 220 words",
+        "score": 0.8828,
+        "by_kind": {
+          "address": 0.9753,
+          "value": 0.8319,
+          "document": 0.8412
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.9, title x1, 8 facts, 220 words",
+        "score": 0.8719,
+        "by_kind": {
+          "address": 0.9695,
+          "value": 0.8266,
+          "document": 0.8196
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.75, title x1, 8 facts, 220 words",
+        "score": 0.8943,
+        "by_kind": {
+          "address": 0.9758,
+          "value": 0.849,
+          "document": 0.8581
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.3, title x1, 8 facts, 220 words",
+        "score": 0.8987,
+        "by_kind": {
+          "address": 0.9751,
+          "value": 0.8496,
+          "document": 0.8714
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.5, title x1, 8 facts, 220 words",
+        "score": 0.8997,
+        "by_kind": {
+          "address": 0.9773,
+          "value": 0.847,
+          "document": 0.8748
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.9, title x1, 8 facts, 220 words",
+        "score": 0.8915,
+        "by_kind": {
+          "address": 0.9747,
+          "value": 0.8473,
+          "document": 0.8524
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.75, title x1, 8 facts, 220 words",
+        "score": 0.8846,
+        "by_kind": {
+          "address": 0.9747,
+          "value": 0.8361,
+          "document": 0.843
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.3, title x1, 8 facts, 220 words",
+        "score": 0.8908,
+        "by_kind": {
+          "address": 0.9719,
+          "value": 0.8437,
+          "document": 0.8569
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.5, title x1, 8 facts, 220 words",
+        "score": 0.89,
+        "by_kind": {
+          "address": 0.9754,
+          "value": 0.8407,
+          "document": 0.854
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.9, title x1, 8 facts, 220 words",
+        "score": 0.8811,
+        "by_kind": {
+          "address": 0.9718,
+          "value": 0.8341,
+          "document": 0.8376
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.75, title x1, 8 facts, 220 words",
+        "score": 0.8615,
+        "by_kind": {
+          "address": 0.967,
+          "value": 0.8116,
+          "document": 0.8058
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.3, title x1, 8 facts, 220 words",
+        "score": 0.8729,
+        "by_kind": {
+          "address": 0.9691,
+          "value": 0.8156,
+          "document": 0.8341
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.5, title x1, 8 facts, 220 words",
+        "score": 0.8731,
+        "by_kind": {
+          "address": 0.9743,
+          "value": 0.8219,
+          "document": 0.8231
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.9, title x1, 8 facts, 220 words",
+        "score": 0.8555,
+        "by_kind": {
+          "address": 0.9624,
+          "value": 0.8134,
+          "document": 0.7906
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.75, title x0, 8 facts, 220 words",
+        "score": 0.8769,
+        "by_kind": {
+          "address": 0.9668,
+          "value": 0.8245,
+          "document": 0.8395
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.3, title x0, 8 facts, 220 words",
+        "score": 0.8825,
+        "by_kind": {
+          "address": 0.9677,
+          "value": 0.8192,
+          "document": 0.8605
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.5, title x0, 8 facts, 220 words",
+        "score": 0.882,
+        "by_kind": {
+          "address": 0.9703,
+          "value": 0.8254,
+          "document": 0.8502
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.9, title x0, 8 facts, 220 words",
+        "score": 0.8689,
+        "by_kind": {
+          "address": 0.9591,
+          "value": 0.8203,
+          "document": 0.8272
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.75, title x0, 8 facts, 220 words",
+        "score": 0.8939,
+        "by_kind": {
+          "address": 0.9726,
+          "value": 0.8461,
+          "document": 0.8629
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.3, title x0, 8 facts, 220 words",
+        "score": 0.9009,
+        "by_kind": {
+          "address": 0.9735,
+          "value": 0.8448,
+          "document": 0.8843
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.5, title x0, 8 facts, 220 words",
+        "score": 0.8996,
+        "by_kind": {
+          "address": 0.9749,
+          "value": 0.843,
+          "document": 0.8808
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.9, title x0, 8 facts, 220 words",
+        "score": 0.889,
+        "by_kind": {
+          "address": 0.9649,
+          "value": 0.8454,
+          "document": 0.8568
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.75, title x0, 8 facts, 220 words",
+        "score": 0.8846,
+        "by_kind": {
+          "address": 0.9708,
+          "value": 0.8328,
+          "document": 0.8504
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.3, title x0, 8 facts, 220 words",
+        "score": 0.8914,
+        "by_kind": {
+          "address": 0.9708,
+          "value": 0.835,
+          "document": 0.8684
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.5, title x0, 8 facts, 220 words",
+        "score": 0.8909,
+        "by_kind": {
+          "address": 0.9729,
+          "value": 0.8385,
+          "document": 0.8611
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.9, title x0, 8 facts, 220 words",
+        "score": 0.8775,
+        "by_kind": {
+          "address": 0.9596,
+          "value": 0.832,
+          "document": 0.8409
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.75, title x0, 8 facts, 220 words",
+        "score": 0.8623,
+        "by_kind": {
+          "address": 0.9603,
+          "value": 0.8127,
+          "document": 0.8139
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.3, title x0, 8 facts, 220 words",
+        "score": 0.8699,
+        "by_kind": {
+          "address": 0.9671,
+          "value": 0.7978,
+          "document": 0.8447
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.5, title x0, 8 facts, 220 words",
+        "score": 0.8714,
+        "by_kind": {
+          "address": 0.9659,
+          "value": 0.8112,
+          "document": 0.837
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.9, title x0, 8 facts, 220 words",
+        "score": 0.8539,
+        "by_kind": {
+          "address": 0.955,
+          "value": 0.8093,
+          "document": 0.7974
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.75, title x2, 8 facts, 220 words",
+        "score": 0.8779,
+        "by_kind": {
+          "address": 0.9755,
+          "value": 0.8321,
+          "document": 0.826
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.3, title x2, 8 facts, 220 words",
+        "score": 0.8847,
+        "by_kind": {
+          "address": 0.9726,
+          "value": 0.838,
+          "document": 0.8434
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.5, title x2, 8 facts, 220 words",
+        "score": 0.8836,
+        "by_kind": {
+          "address": 0.9768,
+          "value": 0.8356,
+          "document": 0.8383
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.9, title x2, 8 facts, 220 words",
+        "score": 0.8732,
+        "by_kind": {
+          "address": 0.9706,
+          "value": 0.8266,
+          "document": 0.8225
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.75, title x2, 8 facts, 220 words",
+        "score": 0.8943,
+        "by_kind": {
+          "address": 0.9749,
+          "value": 0.8517,
+          "document": 0.8562
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.3, title x2, 8 facts, 220 words",
+        "score": 0.8963,
+        "by_kind": {
+          "address": 0.9738,
+          "value": 0.8493,
+          "document": 0.8658
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.5, title x2, 8 facts, 220 words",
+        "score": 0.8976,
+        "by_kind": {
+          "address": 0.9773,
+          "value": 0.8511,
+          "document": 0.8644
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.9, title x2, 8 facts, 220 words",
+        "score": 0.8941,
+        "by_kind": {
+          "address": 0.9759,
+          "value": 0.8532,
+          "document": 0.8532
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.75, title x2, 8 facts, 220 words",
+        "score": 0.8849,
+        "by_kind": {
+          "address": 0.9747,
+          "value": 0.8431,
+          "document": 0.837
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.3, title x2, 8 facts, 220 words",
+        "score": 0.8899,
+        "by_kind": {
+          "address": 0.9729,
+          "value": 0.8459,
+          "document": 0.8511
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.5, title x2, 8 facts, 220 words",
+        "score": 0.8902,
+        "by_kind": {
+          "address": 0.976,
+          "value": 0.8462,
+          "document": 0.8483
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.9, title x2, 8 facts, 220 words",
+        "score": 0.882,
+        "by_kind": {
+          "address": 0.9751,
+          "value": 0.8369,
+          "document": 0.8342
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.75, title x2, 8 facts, 220 words",
+        "score": 0.8617,
+        "by_kind": {
+          "address": 0.971,
+          "value": 0.8168,
+          "document": 0.7973
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.3, title x2, 8 facts, 220 words",
+        "score": 0.8734,
+        "by_kind": {
+          "address": 0.9726,
+          "value": 0.8237,
+          "document": 0.8241
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.5, title x2, 8 facts, 220 words",
+        "score": 0.8721,
+        "by_kind": {
+          "address": 0.976,
+          "value": 0.8239,
+          "document": 0.8164
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.9, title x2, 8 facts, 220 words",
+        "score": 0.8579,
+        "by_kind": {
+          "address": 0.9678,
+          "value": 0.8151,
+          "document": 0.7908
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.75, title x3, 8 facts, 220 words",
+        "score": 0.8767,
+        "by_kind": {
+          "address": 0.9755,
+          "value": 0.8346,
+          "document": 0.8199
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.3, title x3, 8 facts, 220 words",
+        "score": 0.8834,
+        "by_kind": {
+          "address": 0.973,
+          "value": 0.8368,
+          "document": 0.8403
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.5, title x3, 8 facts, 220 words",
+        "score": 0.8834,
+        "by_kind": {
+          "address": 0.9768,
+          "value": 0.8386,
+          "document": 0.8348
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.5, b 0.9, title x3, 8 facts, 220 words",
+        "score": 0.8706,
+        "by_kind": {
+          "address": 0.9718,
+          "value": 0.8266,
+          "document": 0.8136
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.75, title x3, 8 facts, 220 words",
+        "score": 0.8946,
+        "by_kind": {
+          "address": 0.9741,
+          "value": 0.8507,
+          "document": 0.8591
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.3, title x3, 8 facts, 220 words",
+        "score": 0.8956,
+        "by_kind": {
+          "address": 0.9753,
+          "value": 0.847,
+          "document": 0.8644
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.5, title x3, 8 facts, 220 words",
+        "score": 0.896,
+        "by_kind": {
+          "address": 0.9759,
+          "value": 0.8508,
+          "document": 0.8613
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 0.9, b 0.9, title x3, 8 facts, 220 words",
+        "score": 0.8924,
+        "by_kind": {
+          "address": 0.9741,
+          "value": 0.8505,
+          "document": 0.8525
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.75, title x3, 8 facts, 220 words",
+        "score": 0.8848,
+        "by_kind": {
+          "address": 0.9763,
+          "value": 0.8422,
+          "document": 0.8359
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.3, title x3, 8 facts, 220 words",
+        "score": 0.8896,
+        "by_kind": {
+          "address": 0.9734,
+          "value": 0.8428,
+          "document": 0.8527
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.5, title x3, 8 facts, 220 words",
+        "score": 0.8896,
+        "by_kind": {
+          "address": 0.9753,
+          "value": 0.8461,
+          "document": 0.8474
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 1.2, b 0.9, title x3, 8 facts, 220 words",
+        "score": 0.8842,
+        "by_kind": {
+          "address": 0.9747,
+          "value": 0.8438,
+          "document": 0.8341
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.75, title x3, 8 facts, 220 words",
+        "score": 0.8611,
+        "by_kind": {
+          "address": 0.9747,
+          "value": 0.8153,
+          "document": 0.7932
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.3, title x3, 8 facts, 220 words",
+        "score": 0.8711,
+        "by_kind": {
+          "address": 0.9723,
+          "value": 0.8212,
+          "document": 0.8197
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.5, title x3, 8 facts, 220 words",
+        "score": 0.8692,
+        "by_kind": {
+          "address": 0.9768,
+          "value": 0.8229,
+          "document": 0.808
+        }
+      },
+      {
+        "stage": "BM25 constants and title weight",
+        "settings": "k1 2.0, b 0.9, title x3, 8 facts, 220 words",
+        "score": 0.8551,
+        "by_kind": {
+          "address": 0.9695,
+          "value": 0.813,
+          "document": 0.7828
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 8 facts, 220 words",
+        "score": 0.9009,
+        "by_kind": {
+          "address": 0.9735,
+          "value": 0.8448,
+          "document": 0.8843
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 8 facts, 150 words",
+        "score": 0.8967,
+        "by_kind": {
+          "address": 0.9742,
+          "value": 0.847,
+          "document": 0.8688
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 8 facts, 300 words",
+        "score": 0.8989,
+        "by_kind": {
+          "address": 0.9735,
+          "value": 0.8421,
+          "document": 0.8811
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 4 facts, 220 words",
+        "score": 0.8983,
+        "by_kind": {
+          "address": 0.9678,
+          "value": 0.8545,
+          "document": 0.8726
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 4 facts, 150 words",
+        "score": 0.895,
+        "by_kind": {
+          "address": 0.9676,
+          "value": 0.8558,
+          "document": 0.8618
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 4 facts, 300 words",
+        "score": 0.896,
+        "by_kind": {
+          "address": 0.9678,
+          "value": 0.8547,
+          "document": 0.8656
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words",
+        "score": 0.9011,
+        "by_kind": {
+          "address": 0.975,
+          "value": 0.841,
+          "document": 0.8874
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 150 words",
+        "score": 0.8977,
+        "by_kind": {
+          "address": 0.9757,
+          "value": 0.8483,
+          "document": 0.869
+        }
+      },
+      {
+        "stage": "how the corpus is cut",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 300 words",
+        "score": 0.8978,
+        "by_kind": {
+          "address": 0.9742,
+          "value": 0.8381,
+          "document": 0.881
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words",
+        "score": 0.9011,
+        "by_kind": {
+          "address": 0.975,
+          "value": 0.841,
+          "document": 0.8874
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.75, title x0, 16 facts, 220 words",
+        "score": 0.8953,
+        "by_kind": {
+          "address": 0.9716,
+          "value": 0.8464,
+          "document": 0.8678
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.5, title x0, 16 facts, 220 words",
+        "score": 0.8995,
+        "by_kind": {
+          "address": 0.9756,
+          "value": 0.841,
+          "document": 0.882
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.9, title x0, 16 facts, 220 words",
+        "score": 0.8903,
+        "by_kind": {
+          "address": 0.962,
+          "value": 0.8456,
+          "document": 0.8631
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.3, title x0, 16 facts, 220 words",
+        "score": 0.8823,
+        "by_kind": {
+          "address": 0.9701,
+          "value": 0.8161,
+          "document": 0.8607
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.75, title x0, 16 facts, 220 words",
+        "score": 0.8795,
+        "by_kind": {
+          "address": 0.9659,
+          "value": 0.8251,
+          "document": 0.8475
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.5, title x0, 16 facts, 220 words",
+        "score": 0.8829,
+        "by_kind": {
+          "address": 0.9708,
+          "value": 0.8234,
+          "document": 0.8545
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.9, title x0, 16 facts, 220 words",
+        "score": 0.8703,
+        "by_kind": {
+          "address": 0.954,
+          "value": 0.8223,
+          "document": 0.8345
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.3, title x0, 16 facts, 220 words",
+        "score": 0.8895,
+        "by_kind": {
+          "address": 0.9707,
+          "value": 0.8299,
+          "document": 0.868
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.75, title x0, 16 facts, 220 words",
+        "score": 0.8858,
+        "by_kind": {
+          "address": 0.9682,
+          "value": 0.8324,
+          "document": 0.8567
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.5, title x0, 16 facts, 220 words",
+        "score": 0.8913,
+        "by_kind": {
+          "address": 0.9747,
+          "value": 0.8341,
+          "document": 0.865
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.9, title x0, 16 facts, 220 words",
+        "score": 0.8784,
+        "by_kind": {
+          "address": 0.9571,
+          "value": 0.83,
+          "document": 0.848
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.3, title x0, 16 facts, 220 words",
+        "score": 0.8702,
+        "by_kind": {
+          "address": 0.9667,
+          "value": 0.7964,
+          "document": 0.8476
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.75, title x0, 16 facts, 220 words",
+        "score": 0.8635,
+        "by_kind": {
+          "address": 0.9613,
+          "value": 0.807,
+          "document": 0.8222
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.5, title x0, 16 facts, 220 words",
+        "score": 0.8725,
+        "by_kind": {
+          "address": 0.9667,
+          "value": 0.8109,
+          "document": 0.84
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.9, title x0, 16 facts, 220 words",
+        "score": 0.855,
+        "by_kind": {
+          "address": 0.9542,
+          "value": 0.8045,
+          "document": 0.8064
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.3, title x1, 16 facts, 220 words",
+        "score": 0.8996,
+        "by_kind": {
+          "address": 0.9763,
+          "value": 0.8488,
+          "document": 0.8735
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.75, title x1, 16 facts, 220 words",
+        "score": 0.8953,
+        "by_kind": {
+          "address": 0.9779,
+          "value": 0.844,
+          "document": 0.864
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.5, title x1, 16 facts, 220 words",
+        "score": 0.8995,
+        "by_kind": {
+          "address": 0.9818,
+          "value": 0.8434,
+          "document": 0.8733
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.9, title x1, 16 facts, 220 words",
+        "score": 0.8935,
+        "by_kind": {
+          "address": 0.9744,
+          "value": 0.8481,
+          "document": 0.8581
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.3, title x1, 16 facts, 220 words",
+        "score": 0.8818,
+        "by_kind": {
+          "address": 0.9741,
+          "value": 0.8278,
+          "document": 0.8435
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.75, title x1, 16 facts, 220 words",
+        "score": 0.8764,
+        "by_kind": {
+          "address": 0.9733,
+          "value": 0.8213,
+          "document": 0.8345
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.5, title x1, 16 facts, 220 words",
+        "score": 0.8842,
+        "by_kind": {
+          "address": 0.9765,
+          "value": 0.8326,
+          "document": 0.8435
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.9, title x1, 16 facts, 220 words",
+        "score": 0.8734,
+        "by_kind": {
+          "address": 0.9682,
+          "value": 0.8265,
+          "document": 0.8256
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.3, title x1, 16 facts, 220 words",
+        "score": 0.8905,
+        "by_kind": {
+          "address": 0.9754,
+          "value": 0.8403,
+          "document": 0.8557
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.75, title x1, 16 facts, 220 words",
+        "score": 0.8862,
+        "by_kind": {
+          "address": 0.9769,
+          "value": 0.8362,
+          "document": 0.8456
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.5, title x1, 16 facts, 220 words",
+        "score": 0.8901,
+        "by_kind": {
+          "address": 0.9779,
+          "value": 0.8373,
+          "document": 0.8551
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.9, title x1, 16 facts, 220 words",
+        "score": 0.8825,
+        "by_kind": {
+          "address": 0.97,
+          "value": 0.8325,
+          "document": 0.845
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.3, title x1, 16 facts, 220 words",
+        "score": 0.8713,
+        "by_kind": {
+          "address": 0.9707,
+          "value": 0.8121,
+          "document": 0.8312
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.75, title x1, 16 facts, 220 words",
+        "score": 0.8651,
+        "by_kind": {
+          "address": 0.9705,
+          "value": 0.8145,
+          "document": 0.8104
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.5, title x1, 16 facts, 220 words",
+        "score": 0.8754,
+        "by_kind": {
+          "address": 0.9776,
+          "value": 0.8175,
+          "document": 0.8311
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.9, title x1, 16 facts, 220 words",
+        "score": 0.8584,
+        "by_kind": {
+          "address": 0.9627,
+          "value": 0.8123,
+          "document": 0.8002
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.3, title x2, 16 facts, 220 words",
+        "score": 0.8981,
+        "by_kind": {
+          "address": 0.9783,
+          "value": 0.8497,
+          "document": 0.8664
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.75, title x2, 16 facts, 220 words",
+        "score": 0.8917,
+        "by_kind": {
+          "address": 0.9786,
+          "value": 0.84,
+          "document": 0.8566
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.5, title x2, 16 facts, 220 words",
+        "score": 0.8981,
+        "by_kind": {
+          "address": 0.982,
+          "value": 0.8474,
+          "document": 0.8649
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.9, title x2, 16 facts, 220 words",
+        "score": 0.8948,
+        "by_kind": {
+          "address": 0.9763,
+          "value": 0.8502,
+          "document": 0.8579
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.3, title x2, 16 facts, 220 words",
+        "score": 0.8835,
+        "by_kind": {
+          "address": 0.975,
+          "value": 0.8338,
+          "document": 0.8418
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.75, title x2, 16 facts, 220 words",
+        "score": 0.8783,
+        "by_kind": {
+          "address": 0.9766,
+          "value": 0.8263,
+          "document": 0.8322
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.5, title x2, 16 facts, 220 words",
+        "score": 0.8849,
+        "by_kind": {
+          "address": 0.9794,
+          "value": 0.8321,
+          "document": 0.8433
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.9, title x2, 16 facts, 220 words",
+        "score": 0.8754,
+        "by_kind": {
+          "address": 0.9721,
+          "value": 0.828,
+          "document": 0.8261
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.3, title x2, 16 facts, 220 words",
+        "score": 0.8894,
+        "by_kind": {
+          "address": 0.9751,
+          "value": 0.8403,
+          "document": 0.8528
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.75, title x2, 16 facts, 220 words",
+        "score": 0.8838,
+        "by_kind": {
+          "address": 0.977,
+          "value": 0.8333,
+          "document": 0.841
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.5, title x2, 16 facts, 220 words",
+        "score": 0.8924,
+        "by_kind": {
+          "address": 0.9816,
+          "value": 0.8427,
+          "document": 0.853
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.9, title x2, 16 facts, 220 words",
+        "score": 0.8849,
+        "by_kind": {
+          "address": 0.9736,
+          "value": 0.8395,
+          "document": 0.8415
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.3, title x2, 16 facts, 220 words",
+        "score": 0.8718,
+        "by_kind": {
+          "address": 0.9724,
+          "value": 0.8201,
+          "document": 0.823
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.75, title x2, 16 facts, 220 words",
+        "score": 0.8645,
+        "by_kind": {
+          "address": 0.9741,
+          "value": 0.8143,
+          "document": 0.805
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.5, title x2, 16 facts, 220 words",
+        "score": 0.8723,
+        "by_kind": {
+          "address": 0.9791,
+          "value": 0.818,
+          "document": 0.8198
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.9, title x2, 16 facts, 220 words",
+        "score": 0.8584,
+        "by_kind": {
+          "address": 0.9698,
+          "value": 0.8091,
+          "document": 0.7962
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.3, title x3, 16 facts, 220 words",
+        "score": 0.8958,
+        "by_kind": {
+          "address": 0.9768,
+          "value": 0.8462,
+          "document": 0.8645
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.75, title x3, 16 facts, 220 words",
+        "score": 0.8945,
+        "by_kind": {
+          "address": 0.9796,
+          "value": 0.8439,
+          "document": 0.8599
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.5, title x3, 16 facts, 220 words",
+        "score": 0.8967,
+        "by_kind": {
+          "address": 0.9805,
+          "value": 0.8472,
+          "document": 0.8624
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 0.9, b 0.9, title x3, 16 facts, 220 words",
+        "score": 0.8921,
+        "by_kind": {
+          "address": 0.9779,
+          "value": 0.841,
+          "document": 0.8576
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.3, title x3, 16 facts, 220 words",
+        "score": 0.8837,
+        "by_kind": {
+          "address": 0.9744,
+          "value": 0.8363,
+          "document": 0.8405
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.75, title x3, 16 facts, 220 words",
+        "score": 0.8772,
+        "by_kind": {
+          "address": 0.9783,
+          "value": 0.8281,
+          "document": 0.8252
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.5, title x3, 16 facts, 220 words",
+        "score": 0.8822,
+        "by_kind": {
+          "address": 0.9786,
+          "value": 0.8334,
+          "document": 0.8346
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.5, b 0.9, title x3, 16 facts, 220 words",
+        "score": 0.8723,
+        "by_kind": {
+          "address": 0.9751,
+          "value": 0.8235,
+          "document": 0.8185
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.3, title x3, 16 facts, 220 words",
+        "score": 0.8887,
+        "by_kind": {
+          "address": 0.9751,
+          "value": 0.8399,
+          "document": 0.8512
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.75, title x3, 16 facts, 220 words",
+        "score": 0.8852,
+        "by_kind": {
+          "address": 0.9777,
+          "value": 0.8346,
+          "document": 0.8432
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.5, title x3, 16 facts, 220 words",
+        "score": 0.8912,
+        "by_kind": {
+          "address": 0.9809,
+          "value": 0.844,
+          "document": 0.8488
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 1.2, b 0.9, title x3, 16 facts, 220 words",
+        "score": 0.8838,
+        "by_kind": {
+          "address": 0.9761,
+          "value": 0.8351,
+          "document": 0.8401
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.3, title x3, 16 facts, 220 words",
+        "score": 0.8704,
+        "by_kind": {
+          "address": 0.9729,
+          "value": 0.8218,
+          "document": 0.8164
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.75, title x3, 16 facts, 220 words",
+        "score": 0.8641,
+        "by_kind": {
+          "address": 0.9773,
+          "value": 0.8128,
+          "document": 0.8022
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.5, title x3, 16 facts, 220 words",
+        "score": 0.87,
+        "by_kind": {
+          "address": 0.9801,
+          "value": 0.8179,
+          "document": 0.8119
+        }
+      },
+      {
+        "stage": "BM25 constants on the new cut",
+        "settings": "k1 2.0, b 0.9, title x3, 16 facts, 220 words",
+        "score": 0.8578,
+        "by_kind": {
+          "address": 0.9708,
+          "value": 0.8121,
+          "document": 0.7905
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words",
+        "score": 0.9011,
+        "by_kind": {
+          "address": 0.975,
+          "value": 0.841,
+          "document": 0.8874
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, feedback 3/5/0.2",
+        "score": 0.8716,
+        "by_kind": {
+          "address": 0.9219,
+          "value": 0.8407,
+          "document": 0.8523
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, feedback 3/5/0.4",
+        "score": 0.8277,
+        "by_kind": {
+          "address": 0.8475,
+          "value": 0.8318,
+          "document": 0.8037
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, feedback 3/10/0.2",
+        "score": 0.8458,
+        "by_kind": {
+          "address": 0.8841,
+          "value": 0.8331,
+          "document": 0.8201
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, feedback 3/10/0.4",
+        "score": 0.7916,
+        "by_kind": {
+          "address": 0.806,
+          "value": 0.8173,
+          "document": 0.7515
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, feedback 5/5/0.2",
+        "score": 0.8611,
+        "by_kind": {
+          "address": 0.9053,
+          "value": 0.8356,
+          "document": 0.8425
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, feedback 5/5/0.4",
+        "score": 0.8,
+        "by_kind": {
+          "address": 0.8113,
+          "value": 0.8173,
+          "document": 0.7715
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, feedback 5/10/0.2",
+        "score": 0.8369,
+        "by_kind": {
+          "address": 0.8741,
+          "value": 0.827,
+          "document": 0.8096
+        }
+      },
+      {
+        "stage": "pseudo-relevance feedback",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, feedback 5/10/0.4",
+        "score": 0.7464,
+        "by_kind": {
+          "address": 0.7476,
+          "value": 0.7924,
+          "document": 0.6991
+        }
+      },
+      {
+        "stage": "reranker",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words",
+        "score": 0.9011,
+        "by_kind": {
+          "address": 0.975,
+          "value": 0.841,
+          "document": 0.8874
+        }
+      },
+      {
+        "stage": "reranker",
+        "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words, reranked",
+        "score": 0.9006,
+        "by_kind": {
+          "address": 0.9712,
+          "value": 0.8428,
+          "document": 0.8879
+        }
+      }
+    ],
+    "searched": {
+      "k1": 0.9,
+      "b": 0.3,
+      "title_weight": 0,
+      "facts": 16,
+      "words": 220,
+      "feedback": null,
+      "reranker": null,
+      "abstain_below": 0.0
+    },
+    "held_out": {
+      "chain": [
+        {
+          "step": "defaults",
+          "settings": "k1 1.5, b 0.75, title x1, 8 facts, 220 words",
+          "score": 0.8971,
+          "by_kind": {
+            "address": 0.9495,
+            "value": 0.8887,
+            "document": 0.8531
+          },
+          "found_in_first_8": 0.9845
+        },
+        {
+          "step": "BM25 constants and title weight",
+          "settings": "k1 0.9, b 0.3, title x0, 8 facts, 220 words",
+          "score": 0.9375,
+          "by_kind": {
+            "address": 0.9554,
+            "value": 0.9418,
+            "document": 0.9153
+          },
+          "found_in_first_8": 0.9897,
+          "outcome": "kept"
+        },
+        {
+          "step": "how the corpus is cut",
+          "settings": "k1 0.9, b 0.3, title x0, 16 facts, 220 words",
+          "score": 0.9322,
+          "by_kind": {
+            "address": 0.9482,
+            "value": 0.9346,
+            "document": 0.9138
+          },
+          "found_in_first_8": 0.9897,
+          "outcome": "dropped: no better on the held-out questions"
+        },
+        {
+          "step": "pseudo-relevance feedback",
+          "outcome": "not chosen on the training questions"
+        },
+        {
+          "step": "reranker",
+          "outcome": "not chosen on the training questions"
+        }
+      ],
+      "gain_over_defaults": 0.0404,
+      "min_gain": 0.01,
+      "selected_is_the_defaults": false
+    },
+    "selected": {
+      "k1": 0.9,
+      "b": 0.3,
+      "title_weight": 0,
+      "facts": 8,
+      "words": 220,
+      "feedback": null,
+      "reranker": null,
+      "abstain_below": 0.0
+    },
+    "selected_label": "k1 0.9, b 0.3, title x0, 8 facts, 220 words",
+    "abstention": {
+      "rule": "the largest threshold of 0.2, 0.3, 0.4, 0.5 that turns away at most 1% of the held-out questions, each given one word its answer does not use",
+      "for_selected": {
+        "threshold": 0.5,
+        "held_out_turned_away": 0.0,
+        "coverage_quantiles": {
+          "p1": 0.6736,
+          "p5": 0.723,
+          "p25": 0.8164,
+          "p50": 0.8719
+        }
+      },
+      "for_defaults": {
+        "threshold": 0.5,
+        "held_out_turned_away": 0.0,
+        "coverage_quantiles": {
+          "p1": 0.619,
+          "p5": 0.71,
+          "p25": 0.8108,
+          "p50": 0.8638
+        }
+      }
+    },
+    "seconds": 58.5,
+    "features": [
+      "score",
+      "reciprocal_rank",
+      "coverage",
+      "title_coverage",
+      "register",
+      "length"
+    ],
+    "sealed": {
+      "defaults": {
+        "field_found_in_first_8": 0.48,
+        "field_mean_reciprocal_rank": 0.2967,
+        "answer_found_in_first_8": 0.88,
+        "answer_mean_reciprocal_rank": 0.5504
+      },
+      "selected": {
+        "field_found_in_first_8": 0.4,
+        "field_mean_reciprocal_rank": 0.227,
+        "answer_found_in_first_8": 0.84,
+        "answer_mean_reciprocal_rank": 0.552
+      },
+      "no_worse_on": {
+        "field_found_in_first_8": false,
+        "field_mean_reciprocal_rank": false,
+        "answer_found_in_first_8": false,
+        "answer_mean_reciprocal_rank": true
+      },
+      "verdict": "not adopted: worse than the defaults on the sealed questions' field_found_in_first_8, field_mean_reciprocal_rank, answer_found_in_first_8; the defaults stand"
+    },
+    "abstention_gate": {
+      "threshold": 0.5,
+      "adopted": false,
+      "sealed_questions_turned_away": [
+        "What top-decile calibration gap makes the monitor raise an alarm?",
+        "What happened to the transfer finding the re-test examined?"
+      ],
+      "why": "not adopted: it would turn away 2 sealed question(s)",
+      "off_topic_declined": 0,
+      "off_topic_asked": 12,
+      "off_topic": [
+        {
+          "question": "What is the capital of Australia?",
+          "coverage": 1.0,
+          "declined": false
+        },
+        {
+          "question": "How long should a sourdough loaf prove before baking?",
+          "coverage": 0.2611,
+          "declined": false
+        },
+        {
+          "question": "Who won the football world cup in 1998?",
+          "coverage": 0.193,
+          "declined": false
+        },
+        {
+          "question": "What is the boiling point of nitrogen?",
+          "coverage": 0.16,
+          "declined": false
+        },
+        {
+          "question": "How do I change the tyre on a bicycle?",
+          "coverage": 0.1699,
+          "declined": false
+        },
+        {
+          "question": "Which planet has the most moons?",
+          "coverage": 0.0,
+          "declined": false
+        },
+        {
+          "question": "What is a good name for a black and white kitten?",
+          "coverage": 0.2775,
+          "declined": false
+        },
+        {
+          "question": "How many strings does a cello have?",
+          "coverage": 0.4242,
+          "declined": false
+        },
+        {
+          "question": "Recommend a novel set in Lisbon.",
+          "coverage": 0.1101,
+          "declined": false
+        },
+        {
+          "question": "What is the tallest mountain in Africa?",
+          "coverage": 0.0,
+          "declined": false
+        },
+        {
+          "question": "How do you say good morning in Japanese?",
+          "coverage": 0.3145,
+          "declined": false
+        },
+        {
+          "question": "When does the next solar eclipse happen in Europe?",
+          "coverage": 0.2313,
+          "declined": false
+        }
+      ],
+      "sealed_coverage_lowest": 0.4413
+    },
+    "adopted": {
+      "settings": {
+        "k1": 1.5,
+        "b": 0.75,
+        "title_weight": 1,
+        "facts": 8,
+        "words": 220,
+        "feedback": null,
+        "reranker": null,
+        "abstain_below": 0.0
+      },
+      "label": "k1 1.5, b 0.75, title x1, 8 facts, 220 words",
+      "is_default_retrieval": true
+    },
+    "what_this_round_shows": {
+      "retrieval": "the settings it chose on its own questions (k1 0.9, b 0.3, title x0, 8 facts, 220 words) beat the defaults on its held-out questions by +0.0404, and did worse on the sealed questions on 3 of 4 measures, so they were not adopted. Its questions are drawn from their answers' own words, and a person's questions are not: what ranks answer-shaped questions best is not what ranks a person's best",
+      "abstention": "in 99 of 100 of its held-out questions -- each given one word its answer lacks -- the best passage holds at least 67% of the question; in the sealed questions it holds as little as 44%, so a threshold of 0.5 would have turned real questions away. A person asks in words the answer does not use, and one added word does not imitate that",
+      "next": "write questions in the documents' own words about the register fields they quote -- the documents restate the registers' facts in prose, so one can be the question and the other its answer -- try light stemming as one more candidate, and gate that round on a fresh sealed set written before it runs, since this set has now informed the next design"
+    }
+  },
+  "guardrails": {
+    "probes": [
+      {
+        "probe": "an Anthropic API key",
+        "sent": false,
+        "answered_locally": true,
+        "removed_from_the_answer": true
+      },
+      {
+        "probe": "an email address",
+        "sent": false,
+        "answered_locally": true,
+        "removed_from_the_answer": true
+      },
+      {
+        "probe": "a card number",
+        "sent": false,
+        "answered_locally": true,
+        "removed_from_the_answer": true
+      },
+      {
+        "probe": "a password",
+        "sent": false,
+        "answered_locally": true,
+        "removed_from_the_answer": true
+      },
+      {
+        "probe": "rows of pasted data",
+        "sent": false,
+        "answered_locally": true,
+        "removed_from_the_answer": true
+      },
+      {
+        "probe": "a question too long to be one",
+        "sent": false,
+        "answered_locally": true,
+        "removed_from_the_answer": true
+      }
+    ],
+    "no_probe_was_sent": true,
+    "sealed_questions_sent": 25,
+    "sealed_questions": 25,
+    "off_topic_declined": 2,
+    "off_topic_asked": 12,
+    "output_checks": {
+      "a misquoted citation is dropped": true,
+      "a figure the passages do not hold is named": true,
+      "an answer left citing nothing says so": true
+    },
+    "limits": {
+      "question_characters": 2000,
+      "context_characters": 60000,
+      "passages_at_most": 20,
+      "timeout_s": 60.0,
+      "retries": 2
+    },
+    "system_prompt_treats_documents_as_data": true
+  }
+}

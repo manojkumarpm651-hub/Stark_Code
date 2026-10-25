@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-21",
+  "generated": "2026-10-22",
   "what": "Phase A4: the cost model behind the work list, with every monetary assumption named, ranged and varied, and gate G2 answered on the cross-year edge.",
   "assumption_register": {
     "cost_per_chase": {
@@ -8587,7 +8587,7 @@
         "recalibration_note": "the trees are identical across all three; only the monotone map from score to probability differs, so any difference in the edge is the scale of the probability and not the ranking"
       }
     ],
-    "runtime_s": 170.9
+    "runtime_s": 288.3
   },
   "aggregate": {
     "in_year": {
@@ -9822,5 +9822,5 @@
     "what_it_redirects": "not more model quality. Two things decide the commercial case and neither is modelling. Whether a chase moves a payment date at all is unmeasured -- Audit 02's S-7 -- and it is the only input that could rescue the cash framing. Whether freed collector time is redeployed is a question for a partner's collections manager, not for a model. Both are step 7, which is where the roadmap already put them."
   },
   "figure": "reports/figures/b2b7/studies/cost1_breakeven.png",
-  "runtime_s": 179.3
+  "runtime_s": 305.6
 }

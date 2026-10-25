@@ -39,7 +39,7 @@ def d():
 
 
 def _evidence(d):
-    for group in ("requirements", "decisions", "cycle", "open", "baseline"):
+    for group in ("requirements", "decisions", "cycle", "open", "baseline", "flaws"):
         for item in d[group]:
             yield from item["evidence"]
 
@@ -110,7 +110,12 @@ def test_the_cycle_opens_no_network_connection(mod):
     assert mod.network_scan() == []
     assert mod.NETWORK.search("import requests\n")
     assert mod.NETWORK.search("from urllib import request\n")
+    assert mod.NETWORK.search("    import anthropic\n"), (
+        "the assistant's SDK, imported by cycle code"
+    )
     assert not mod.NETWORK.search("from shironeko.paths import REPORTS\n")
+    # the assistant talks to Claude by design and is named as outside the cycle, not hidden
+    assert mod.NOT_THE_CYCLE == ("src/shironeko/assistant/",)
 
 
 def test_statuses_are_the_three_allowed_and_the_counts_agree(d):
@@ -170,3 +175,31 @@ def test_every_check_the_design_ran_passed_and_its_figure_exists(d):
     failed = [k for k, v in d["checks"].items() if isinstance(v, bool) and not v]
     assert not failed, failed
     assert (PROJECT_ROOT / d["figure"]).exists()
+    assert (PROJECT_ROOT / d["figure_schedule"]).exists()
+
+
+def test_every_setting_still_holds_the_value_its_source_gave_it(mod, d):
+    """A default is only as good as its source: if the register it came from moves, this fails."""
+    for c in d["config"]:
+        live = mod._brief(mod.at(c["source"]))
+        assert live == c["source_value"], f"{c['setting']}: {c['source']} now holds {live!r}"
+
+
+def test_every_flaw_is_answered_by_the_components_it_lives_in(mod, d):
+    ids = {c["id"] for c in d["components"]}
+    planned = {(c["id"], t["name"]) for c in d["components"] for t in c.get("tests", [])}
+    assert not mod.flaws_answered(d["components"])
+    for f in d["flaws"]:
+        assert f["where"] and set(f["where"]) <= ids, f["id"]
+        assert {r["component"] for r in f["rules"]} <= set(f["where"]), f["id"]
+        for t in f["tests"]:
+            assert (t["component"], t["name"]) in planned, f"{f['id']}: {t['name']} is not planned"
+        if f["answer"] == "accepted":
+            assert f.get("reason") and not f["rules"], f["id"]
+
+
+def test_the_flaw_counts_say_what_the_flaws_say(d):
+    fc = d["flaw_counts"]
+    assert sum(fc["by_answer"].values()) == sum(fc["by_severity"].values()) == len(d["flaws"])
+    for answer, n in fc["by_answer"].items():
+        assert n == sum(f["answer"] == answer for f in d["flaws"]), answer

@@ -4,7 +4,7 @@ Proof of the data this project required and used.
 
 The raw data is **529.7 MB across 7 files** and is deliberately never committed: it is large, it is obtainable from its publishers, and one of the four sources must not be redistributed. What *is* committed is everything needed to verify it without holding it — a checksum per file, a column-level profile of what each one contains after the project's own loader has read it, and a small licensed extract from the three sources whose licence permits one.
 
-All figures below are generated from `verification.json` on 2026-10-21.
+All figures below are generated from `verification.json` on 2026-10-23.
 
 ## Verification
 

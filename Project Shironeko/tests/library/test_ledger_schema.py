@@ -89,7 +89,9 @@ def test_every_optional_field_states_what_its_absence_costs():
         if spec.required:
             continue
         assert spec.absent_cost, f"{spec.name} does not say what is lost without it"
-        assert spec.severity in {"signal", "label", "unverified"}, spec.name
+        # "action" joined the three on 22 October, with the credit-control fields: their absence
+        # costs neither signal nor label, only what the business could do with a score
+        assert spec.severity in {"signal", "label", "action", "unverified"}, spec.name
     assert optional_names(), "nothing is optional, which cannot be right"
 
 
@@ -177,6 +179,68 @@ def test_a_file_with_nothing_usable_is_refused(export):
         load_ledger(broken, suggest_mapping(list(broken.columns)))
 
 
+# ------------------------------------------------------------------ due dates and credit (C-1)
+def test_an_agreed_due_date_is_preferred_to_terms_and_terms_to_a_default(export):
+    """R-4, invoice by invoice: the agreed due date, then the invoice's terms, then the declared
+    default -- and the report counts which each invoice used."""
+    e = export.copy()
+    ids = e["Document No"]
+    by_terms, by_default = set(ids.iloc[10:20]), set(ids.iloc[20:30])
+    e["Payment Terms"] = 45.0
+    e.loc[e["Document No"].isin(by_terms | by_default), "Net Due Date"] = pd.NaT
+    e.loc[e["Document No"].isin(by_default), "Payment Terms"] = np.nan
+    agreed = e.loc[~e["Document No"].isin(by_terms | by_default)].set_index("Document No")
+    frame, rep = load_ledger(e, suggest_mapping(list(e.columns)), net_terms_default=60)
+    f = frame.set_index("invoice_id")
+    src = f.due_source
+    assert set(src[src == "terms"].index) == by_terms
+    assert set(src[src == "declared default"].index) == by_default
+    assert (src.drop(list(by_terms | by_default)) == "agreed due date").all()
+    gap = (f.due_dt - f.inv_dt).dt.days
+    assert (gap[list(by_terms)] == 45).all()
+    assert (gap[list(by_default)] == 60).all()
+    kept = f.index.intersection(agreed.index)
+    assert (f.loc[kept, "due_dt"] == pd.to_datetime(agreed.loc[kept, "Net Due Date"])).all()
+    assert rep.due_date_source == {
+        "agreed due date": len(f) - 20,
+        "terms": 10,
+        "declared default": 10,
+    }
+    assert any("due dates:" in line for line in rep.summary_lines())
+
+
+def test_credit_fields_are_optional_and_their_absence_is_costed(export):
+    frame, rep = load_ledger(export, suggest_mapping(list(export.columns)))
+    for name in ("credit_limit", "credit_hold", "order_block"):
+        spec = BY_NAME[name]
+        assert not spec.required and spec.snapshot and spec.partner_group == 6, name
+        assert name not in frame.columns, f"{name} is invented rather than left absent"
+        filled = next(f for f in rep.filled if f["field"] == name)
+        assert "cannot turn a score into a credit action" in filled["cost"], name
+        assert filled["severity"] == "action"
+
+
+def test_a_mapped_credit_field_is_loaded_and_typed(export):
+    e = export.copy()
+    n = len(e)
+    e["Credit Line"] = ["5000" if i % 3 else "12,500" for i in range(n)]
+    e["Account On Hold"] = ["Y" if i % 7 == 0 else "N" for i in range(n)]
+    e["Delivery Block"] = [1 if i % 11 == 0 else 0 for i in range(n)]
+    m = suggest_mapping(list(e.columns))
+    assert m["Credit Line"] == "credit_limit"
+    assert m["Account On Hold"] == "credit_hold"
+    assert m["Delivery Block"] == "order_block"
+    e["Credit Line"] = e["Credit Line"].str.replace(",", "")
+    frame, rep = load_ledger(e, m)
+    assert frame.credit_limit.dtype == float
+    assert frame.credit_hold.dtype == bool and frame.order_block.dtype == bool
+    held = set(e.loc[e["Account On Hold"] == "Y", "Document No"])
+    assert set(frame.loc[frame.credit_hold, "invoice_id"]) == held & set(frame.invoice_id)
+    assert not [
+        f for f in rep.filled if f["field"] in ("credit_limit", "credit_hold", "order_block")
+    ]
+
+
 # ------------------------------------------------------------------ derivation and labels
 def test_days_late_is_recomputed_not_trusted(export):
     """A supplied days-overdue column is often computed against another convention -- from the
@@ -208,7 +272,7 @@ def test_a_placeholder_payer_key_is_warned_about(export):
 
 def test_the_report_distinguishes_a_lost_signal_from_an_unverified_assumption(export):
     _, rep = load_ledger(export, suggest_mapping(list(export.columns)))
-    assert [f["field"] for f in rep.by_severity("unverified")] == ["currency"]
+    assert [f["field"] for f in rep.by_severity("unverified")] == ["currency", "open_amount"]
     assert any(f["field"] == "written_off" for f in rep.by_severity("label"))
 
 
@@ -255,7 +319,10 @@ def test_the_robustness_subset_is_disjoint_from_what_it_excludes(entry):
 
 
 def _selection_frame(head_rate: float, n_head: int, n_body: int = 2000, body_rate: float = 0.2):
-    """A minimal canonical frame with a controllable head before the first settlement."""
+    """A minimal canonical frame with a controllable head before the first settlement.
+
+    The two tests that proved the rule's core moved to test_guards.py with the rule itself (C-2);
+    the two edge cases below still reach it through the evaluator, which imports it."""
     rng = np.random.default_rng(3)
     first_pay = pd.Timestamp("2024-07-01")
     head_inv = first_pay - pd.to_timedelta(rng.integers(40, 400, n_head), unit="D")
@@ -267,17 +334,6 @@ def _selection_frame(head_rate: float, n_head: int, n_body: int = 2000, body_rat
     return pd.DataFrame({"inv_dt": inv, "pay_dt": pay, "late": late.astype(float)})
 
 
-def test_a_payment_extract_has_its_selected_head_removed(entry):
-    """The defect that cost the 15 October finding: an old invoice is in a payment file only
-    because it was paid late. A head that is material and far later-paying must be removed."""
-    f = _selection_frame(head_rate=0.95, n_head=300)
-    out, note = entry.drop_payment_selected_head(f)
-    assert note["dropped"] is True
-    assert note["head_rows"] == 300
-    assert len(out) == len(f) - 300
-    assert (out.inv_dt >= pd.Timestamp(note["first_settlement"])).all()
-
-
 def test_a_selected_head_is_caught_on_a_ledger_that_already_pays_late(entry):
     """The blind spot Fulton County exposed on 19 October. Its base rate is 0.58, so a head that is
     entirely late can be at most 1.7 times the rest's rate, and a rate-ratio rule of 2 could never
@@ -286,16 +342,6 @@ def test_a_selected_head_is_caught_on_a_ledger_that_already_pays_late(entry):
     _, note = entry.drop_payment_selected_head(f)
     assert note["dropped"] is True, note
     assert note["head_odds_ratio"] >= 3
-
-
-def test_an_invoice_ledger_keeps_its_first_months(entry):
-    """An invoice-complete ledger also has invoices issued before its first settlement -- the
-    first month's, paid weeks later. At an ordinary late rate they are not a selection and must
-    stay, or the check would quietly delete the start of every honest export."""
-    f = _selection_frame(head_rate=0.2, n_head=300)
-    out, note = entry.drop_payment_selected_head(f)
-    assert note["dropped"] is False
-    assert len(out) == len(f)
 
 
 def test_a_trivially_small_head_is_left_alone(entry):

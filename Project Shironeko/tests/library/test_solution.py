@@ -8,8 +8,11 @@ import pytest
 from shironeko.features.ledger import build_ledger_features
 from shironeko.models.late_payment import LatePaymentModel
 from shironeko.models.worklist import (
+    CREDIT_ACTIONS,
     DEFAULT_ORDERING,
     ORDERINGS,
+    OUTPUT_COLUMNS,
+    PRODUCT_ORDERING,
     SEGMENT_ACTIONS,
     build_worklist,
 )
@@ -267,3 +270,162 @@ def test_a_base_rate_shift_breaks_the_frozen_calibrator_and_the_repairs_fix_it(f
     finally:
         model.calibrator, model.calibration_rate = snapshot
     assert abs(refit) < abs(frozen), "refitting on a fresh window must reduce the over-statement"
+
+
+# ---- the product's list (C-5): credit actions, the probability ordering, outstanding balances
+
+# The output contract as it stood before the design stage added credit_action.
+CONTRACT_BEFORE = [c for c in OUTPUT_COLUMNS if c != "credit_action"]
+
+
+def _open(X, as_of="2024-10-15"):
+    as_of = pd.Timestamp(as_of)
+    return X[(X.inv_dt <= as_of) & (X.pay_dt.isna() | (X.pay_dt > as_of))].copy(), as_of
+
+
+def _payer_with(openi, n=2):
+    counts = openi.customer_id.value_counts()
+    return counts[counts >= n].index[0]
+
+
+def test_without_credit_fields_the_list_is_unchanged(fitted):
+    _, X, _, _, model = fitted
+    openi, as_of = _open(X)
+    plain = build_worklist(openi, model, as_of)
+    assert (plain.credit_action == "").all()
+    assert [c for c in plain.columns if c != "credit_action"] == CONTRACT_BEFORE
+    neutral = build_worklist(
+        openi.assign(credit_limit=np.nan, credit_hold=False, order_block=False), model, as_of
+    )
+    pd.testing.assert_frame_equal(plain, neutral)
+
+
+def test_a_payer_over_its_limit_is_told_to_hold_the_next_order(fitted):
+    _, X, _, _, model = fitted
+    openi, as_of = _open(X)
+    payer = _payer_with(openi)
+    exposure = openi.loc[openi.customer_id == payer, "amount"].sum()
+    limits = np.where(openi.customer_id == payer, exposure - 1.0, 1e12)
+    wl = build_worklist(openi.assign(credit_limit=limits), model, as_of)
+    assert (wl[wl.customer_id == payer].credit_action == CREDIT_ACTIONS["over limit"]).all()
+    assert (wl[wl.customer_id != payer].credit_action == "").all()
+
+
+def test_a_payer_already_on_hold_is_marked_not_escalated(fitted):
+    _, X, _, _, model = fitted
+    openi, as_of = _open(X)
+    payer = _payer_with(openi)
+    on = openi.customer_id == payer
+    exposure = openi.loc[on, "amount"].sum()
+    wl = build_worklist(
+        openi.assign(credit_limit=np.where(on, exposure - 1.0, 1e12), credit_hold=on),
+        model,
+        as_of,
+    )
+    mine = wl[wl.customer_id == payer]
+    assert (mine.credit_action == CREDIT_ACTIONS["on hold"]).all()
+    assert not mine.credit_action.str.contains("over limit").any(), (
+        "a held account is not escalated"
+    )
+
+
+def test_the_product_ranks_on_probability_and_says_so(cycle_run):
+    """The list a cycle writes, not one built in a test, is ranked on the product's ordering."""
+    for rep in cycle_run.reports:
+        wl = pd.read_csv(cycle_run.store / "outputs" / rep.cycle_id / "worklist.csv")
+        assert set(wl.ranked_by) == {PRODUCT_ORDERING} == {"probability"}
+        assert (np.diff(wl.p_late.to_numpy()) <= 1e-9).all()
+
+
+def test_giants_do_not_displace_the_probability_ranking(fitted):
+    """FL-8: the giants-first rule pushed down the very invoices a collector-time list is for."""
+    _, X, _, _, model = fitted
+    openi, as_of = _open(X)
+    wl = build_worklist(openi, model, as_of, rank_by=PRODUCT_ORDERING)
+    assert (np.diff(wl.p_late.to_numpy()) <= 1e-12).all(), "rank follows probability throughout"
+    giants = wl[wl.giant]
+    assert len(giants) >= 1
+    low = giants.loc[giants.p_late.idxmin()]
+    above, below = wl[wl["rank"] < low["rank"]], wl[wl["rank"] > low["rank"]]
+    assert (above.p_late >= low.p_late).all() and (below.p_late <= low.p_late).all()
+    if (wl.p_late > low.p_late).any():
+        assert low["rank"] > 1, "a low-probability giant does not sit at the top"
+    # the research ordering is unchanged: giants first, by amount
+    research = build_worklist(openi, model, as_of, rank_by="expected_late_value")
+    assert research.head(int(research.giant.sum())).giant.all()
+
+
+def test_an_outstanding_balance_replaces_the_original_amount_where_present(fitted):
+    """FL-9: a part-paid invoice counts at what is still owed towards exposure and the limit."""
+    _, X, _, _, model = fitted
+    openi, as_of = _open(X)
+    payer = _payer_with(openi)
+    on = openi.customer_id == payer
+    exposure = openi.loc[on, "amount"].sum()
+    limits = np.where(on, exposure - 1.0, 1e12)
+    full = build_worklist(openi.assign(credit_limit=limits), model, as_of)
+    assert (full[full.customer_id == payer].credit_action == CREDIT_ACTIONS["over limit"]).all()
+    part_paid = openi.loc[on].index[0]
+    owed = openi.amount.copy()
+    owed.loc[part_paid] = 0.1 * owed.loc[part_paid]  # nine tenths already paid
+    part = build_worklist(openi.assign(credit_limit=limits, open_amount=owed), model, as_of)
+    assert (part[part.customer_id == payer].credit_action == "").all()
+
+
+# ---- the optimised paths give exactly what the row-by-row rules give (23 October 2026)
+
+
+def test_the_vectorised_segments_are_the_row_by_row_rule(fitted):
+    """segments() replaced segment_of applied row by row; the rules' edges are where they'd part."""
+    from shironeko.models.worklist import MIN_HISTORY, segment_of, segments
+
+    _, X, _, _, _ = fitted
+    f = X.head(2000).copy()
+    edges = f.index[:12]
+    f.loc[edges[0], "h_n"], f.loc[edges[1], "h_n"] = MIN_HISTORY, np.nan
+    f.loc[edges[2:4], "h_late_rate"] = [0.15, 0.5]
+    f.loc[edges[4], ["trend_late", "h_late_rate"]] = [0.15, 0.2]
+    f.loc[edges[5], ["trend_late", "h_late_rate"]] = [0.16, 0.15]
+    f.loc[edges[6], ["h_dbt_std", "h_late_rate"]] = [8.0, 0.7]
+    f.loc[edges[7], ["h_dbt_std", "h_late_rate"]] = [np.nan, 0.7]
+    f.loc[edges[8], "trend_late"] = np.nan
+    f.loc[edges[9:12], "h_n"] = [MIN_HISTORY - 1, MIN_HISTORY + 1, 0]
+    assert list(segments(f)) == list(f.apply(segment_of, axis=1))
+
+
+def test_the_vectorised_credit_actions_are_the_row_by_row_rule():
+    from shironeko.models.worklist import credit_action, credit_actions
+
+    rng = np.random.default_rng(3)
+    n = 500
+    f = pd.DataFrame(
+        {
+            "credit_limit": np.where(rng.random(n) < 0.3, np.nan, rng.uniform(0, 5000, n)),
+            "credit_hold": rng.random(n) < 0.1,
+            "order_block": rng.random(n) < 0.1,
+            "payer_exposure": rng.uniform(0, 6000, n),
+        }
+    )
+    assert list(credit_actions(f)) == list(f.apply(credit_action, axis=1))
+    only_limit = f[["credit_limit", "payer_exposure"]]
+    assert list(credit_actions(only_limit)) == list(only_limit.apply(credit_action, axis=1))
+
+
+def test_reasons_are_unchanged_by_sorting_all_rows_at_once(fitted):
+    """explain() sorts the whole contribution matrix in one call; the reasons must not move."""
+    from shironeko.models.late_payment import _phrase
+
+    _, _, _, te, model = fitted
+    rows = te.head(1500)
+    contrib = model.clf.booster_.predict(rows[model.features], pred_contrib=True)[:, :-1]
+    vals = rows[model.features].values
+    expected = []
+    for i in range(len(rows)):  # the row-by-row algorithm explain() used until 23 October
+        parts = []
+        for j in np.argsort(-np.abs(contrib[i]))[:3]:
+            if abs(contrib[i, j]) < 1e-6:
+                continue
+            direction = "raises" if contrib[i, j] > 0 else "lowers"
+            parts.append(f"{_phrase(model.features[j], vals[i, j])} ({direction} risk)")
+        expected.append("; ".join(parts) if parts else "no strong signal")
+    assert model.explain(rows) == expected

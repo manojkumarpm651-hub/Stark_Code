@@ -11,3 +11,4 @@
 
 -r requirements-boosting.txt
 -r requirements-dev.txt
+-r requirements-assistant.txt

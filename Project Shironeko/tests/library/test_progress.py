@@ -15,6 +15,7 @@ from shironeko.paths import REPORTS
 from shironeko.progress import (
     BLOCKED,
     DEFERRED,
+    OWN_STAGE_PHASES,
     PHASE_OF_STEP,
     STAGES,
     carried_forward,
@@ -126,10 +127,13 @@ def test_every_stage_reads_a_defined_state_and_a_closed_one_shows_its_clauses():
             assert (s["status"] == "closed") == all(s["clauses"].values()), s["stage"]
 
 
-def test_carried_forward_is_every_unfinished_step_outside_the_design_stage():
+def test_carried_forward_is_every_unfinished_step_outside_the_stages_under_way():
+    """Design and build steps are those stages' own work; only earlier stages hand work on."""
     steps = step_status()
     expected = sorted(
-        sid for sid, s in steps.items() if s["status"] != "done" and s["phase"] != "D1"
+        sid
+        for sid, s in steps.items()
+        if s["status"] != "done" and s["phase"] not in OWN_STAGE_PHASES
     )
     assert [c["step"] for c in carried_forward()] == expected
 

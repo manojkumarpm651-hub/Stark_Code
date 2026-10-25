@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-21",
+  "generated": "2026-10-22",
   "what": "Phase B2, step 6: the partner trial redesigned so that it could detect the effect it is meant to measure. A protocol, written before a partner exists.",
   "why": "the partner trial as designed cannot detect the effect it is meant to measure",
   "what_the_original_could_detect": {
@@ -11,7 +11,7 @@
   "assumptions": {
     "alpha": 0.05,
     "power": 0.8,
-    "control_rate": 0.494,
+    "control_rate": 0.489,
     "invoices_per_arm_per_cycle": 158,
     "value_coefficient_of_variation": 7.95,
     "source": "Audit 02, S-4, measured on the generated ledger at the scale the work list runs at",
@@ -20,36 +20,36 @@
   "rate_endpoint_power": [
     {
       "effect_pts": 0.03,
-      "control_rate": 0.494,
-      "treated_rate": 0.464,
-      "n_per_arm": 4349,
+      "control_rate": 0.489,
+      "treated_rate": 0.459,
+      "n_per_arm": 4345,
       "cycles_at_this_list_size": 28
     },
     {
       "effect_pts": 0.05,
-      "control_rate": 0.494,
-      "treated_rate": 0.444,
-      "n_per_arm": 1560,
+      "control_rate": 0.489,
+      "treated_rate": 0.439,
+      "n_per_arm": 1558,
       "cycles_at_this_list_size": 10
     },
     {
       "effect_pts": 0.075,
-      "control_rate": 0.494,
-      "treated_rate": 0.419,
-      "n_per_arm": 689,
+      "control_rate": 0.489,
+      "treated_rate": 0.414,
+      "n_per_arm": 688,
       "cycles_at_this_list_size": 5
     },
     {
       "effect_pts": 0.1,
-      "control_rate": 0.494,
-      "treated_rate": 0.394,
-      "n_per_arm": 384,
+      "control_rate": 0.489,
+      "treated_rate": 0.389,
+      "n_per_arm": 383,
       "cycles_at_this_list_size": 3
     },
     {
       "effect_pts": 0.15,
-      "control_rate": 0.494,
-      "treated_rate": 0.344,
+      "control_rate": 0.489,
+      "treated_rate": 0.339,
       "n_per_arm": 166,
       "cycles_at_this_list_size": 2
     }
@@ -58,17 +58,17 @@
     {
       "cycles": 1,
       "n_per_arm": 158,
-      "mde_pts": 0.1535
+      "mde_pts": 0.1533
     },
     {
       "cycles": 2,
       "n_per_arm": 316,
-      "mde_pts": 0.1099
+      "mde_pts": 0.1098
     },
     {
       "cycles": 3,
       "n_per_arm": 474,
-      "mde_pts": 0.0901
+      "mde_pts": 0.09
     },
     {
       "cycles": 4,
@@ -88,7 +88,7 @@
     {
       "cycles": 12,
       "n_per_arm": 1896,
-      "mde_pts": 0.0454
+      "mde_pts": 0.0453
     }
   ],
   "value_endpoint_power": [
@@ -142,24 +142,24 @@
       {
         "scenario": "pessimistic",
         "chase_success_prob": 0.1,
-        "implied_rate_effect_pts": 0.0494,
-        "n_per_arm": 1599,
+        "implied_rate_effect_pts": 0.0489,
+        "n_per_arm": 1630,
         "cycles_needed": 11,
         "within_a_three_cycle_trial": false
       },
       {
         "scenario": "central",
         "chase_success_prob": 0.25,
-        "implied_rate_effect_pts": 0.1235,
-        "n_per_arm": 249,
+        "implied_rate_effect_pts": 0.1222,
+        "n_per_arm": 254,
         "cycles_needed": 2,
         "within_a_three_cycle_trial": true
       },
       {
         "scenario": "optimistic",
         "chase_success_prob": 0.45,
-        "implied_rate_effect_pts": 0.2223,
-        "n_per_arm": 72,
+        "implied_rate_effect_pts": 0.22,
+        "n_per_arm": 73,
         "cycles_needed": 1,
         "within_a_three_cycle_trial": true
       },
@@ -183,7 +183,7 @@
       "test": "two-proportion, two-sided",
       "alpha": 0.05,
       "power": 0.8,
-      "control_rate_assumed": 0.494,
+      "control_rate_assumed": 0.489,
       "where_that_came_from": "the realised precision of the top of the work list, so it is what a collector would actually meet rather than the ledger's base rate"
     },
     "secondary_endpoint": {
@@ -198,7 +198,7 @@
       "minimum_cycles": 3,
       "basis": "at 158 invoices per arm per cycle, 3 cycles bring the minimum detectable rate effect to 0.090",
       "note": "a cycle is whatever the partner already runs, not something invented for the trial. Changing their cadence would change the thing being measured.",
-      "what_three_cycles_is_sized_for": "the effect phase A4 hoped for, not the one that would change the decision. Three cycles detect A4's central case (12.3% on the chased population) and cannot distinguish its pessimistic case (4.9%) from no effect, which would take 11.",
+      "what_three_cycles_is_sized_for": "the effect phase A4 hoped for, not the one that would change the decision. Three cycles detect A4's central case (12.2% on the chased population) and cannot distinguish its pessimistic case (4.9%) from no effect, which would take 11.",
       "cycles_to_rule_out_the_case_that_kills_the_business": 11,
       "the_decision_this_forces": "three cycles is enough to find an effect worth having and not enough to conclude there is none. Whoever commissions this has to choose: run three and accept that a null is ambiguous in the direction that matters, or run the longer trial and learn something either way. The roadmap's 'at least three cycles' is a floor and was being read as a target.",
       "spillover_adjusted": {

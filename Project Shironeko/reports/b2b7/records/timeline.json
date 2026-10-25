@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-21",
+  "generated": "2026-10-25",
   "first_day": "2026-09-17",
-  "last_day": "2026-10-21",
-  "span_days": 35,
-  "active_days": 15,
+  "last_day": "2026-10-25",
+  "span_days": 39,
+  "active_days": 18,
   "events": [
     {
       "date": "2026-09-17",
@@ -356,12 +356,108 @@
       "what": "Step 23, the last of the design stage. A complete traceability matrix can still hide a requirement served only by parts nobody will touch, a requirement called met with no test behind it, or a decision that constrains nothing the build will change. So the review asks those questions in code, the way Record 01 audits the materials: seven checks, from every requirement tracing to a component and a test, to every decision naming the components it constrains, to every planned test having a name of its own.",
       "outcome": "All seven pass and nothing is untraced, so the design stage is done; closing it and opening the build stage is the owner's call. The review also wrote down what the build must not forget: two written tests move with the guard into a file of their own, and R-5's citations move with them; and the work list's new credit_action column changes the output contract the design is checked against.",
       "evidence": "Design 02, the review; design.json review"
+    },
+    {
+      "date": "2026-10-21",
+      "kind": "decision",
+      "title": "The owner closed the design stage and asked for the build",
+      "what": "In the owner's words: 'Completely document the design, check for flaws and build a model and run simulations, after confirming everything is working as usual, build an AI based model with RAG pipeline.' Asked what the retrieval pipeline was for, the owner chose a knowledge assistant over the project's own documents and registers, answered by Claude through the API.",
+      "outcome": "The design stage closed with its exit clauses measured as holding, and the build opened as Track E: steps 24 and 25 finish the design (its flaws, then the whole of it in one document), 26 builds it, 27 simulates it, and 28 builds the assistant -- in that order, because the owner asked for everything to be confirmed working before the assistant.",
+      "evidence": "plan.json lifecycle; roadmap.json steps 24-28"
+    },
+    {
+      "date": "2026-10-21",
+      "kind": "finding",
+      "title": "The design checked for flaws before anything was built",
+      "what": "Step 24. A design can trace every requirement to a component and a test and still fail in use, so each component was read against the code it extends and the evidence it rests on. Thirteen flaws: two high -- a payer name or invoice id that runs as a formula when the list is opened, and a first cycle with no model to score with -- seven medium and four low.",
+      "outcome": "Each answered in the design before any code: eleven fixed by a rule and a planned test, one mitigated with what remains stated, one accepted with its reason. The formula flaw had no requirement covering it at all, which is how R-19 came to exist. The fixes join the specifications of the components that own them, and the review gained an eighth check: every flaw answered.",
+      "evidence": "design.json flaws; Design 03"
+    },
+    {
+      "date": "2026-10-21",
+      "kind": "build",
+      "title": "Design 03: the complete design in one document",
+      "what": "Step 25. Who uses the tool and how, the order a cycle runs in, where its files go, every setting with the source of its default, the qualities it must hold, the decisions, the flaws and their answers, the test strategy, the review and how it is installed -- all read from the design register, so the three design documents cannot disagree.",
+      "outcome": "The design stage's documents are complete; its clauses hold.",
+      "evidence": "Design 03; design.json"
+    },
+    {
+      "date": "2026-10-22",
+      "kind": "build",
+      "title": "The build: seven parts, and the forty-eight tests the design planned",
+      "what": "Step 26. Ingest gains the credit-control fields and an outstanding balance, with the due date taken invoice by invoice from the agreed date, then the terms, then a declared default; the three guards move into the package with a terms bound and a Kaplan-Meier maturity estimate; the work list ranks on probability with giants in their own section and a credit action; and four parts are new -- delivery and the cycle command, the cycle store, the trial's measurement, and the scheduler that applies Runbook 01 in code. Every planned test was written under the name and in the file the specification gave it.",
+      "outcome": "The seven requirements the design had to meet are met, each read as met only because the tests the build cites exist. Running the cycle found one thing the design had not: the score-stability check compared the open list's scores with matured invoices', two different populations, and alarmed on the difference; it now compares the open list with the open list.",
+      "evidence": "design.json build; src/shironeko"
+    },
+    {
+      "date": "2026-10-22",
+      "kind": "finding",
+      "title": "The cycle simulated, and three defects found by running it",
+      "what": "Step 27. The cycle run month by month: twenty-five cycles on a generated ledger with a base-rate drop planted half-way, forty-three on Oklahoma's five years replayed as each day's export would have shown them, and Trial 01's analysis on an effect planted at the size the cost case assumes -- through three trial cycles end to end and across hundreds of generated trials.",
+      "outcome": "Every decision the scheduler took is the one the runbook's rules give, and the list beat sorting by size in every cycle measured out of time. It also found three defects. FL-14: the trial could assign invoices already past their due date, whose outcome no contact can change. FL-15: disputed invoices crowd the top of the list and the trial's own rule excludes them, so the first end-to-end run lost more than half its sample. FL-16, the one that reaches back: payer history undercounted any day on which a payer settled several invoices, because the as-of merge sorted settlements unstably. No test had caught it -- nothing leaked, the past was merely undercounted -- and every published figure built on the features was regenerated with the fix.",
+      "evidence": "Simulation 01; simulation.json; design.json flaws FL-14 to FL-16"
+    },
+    {
+      "date": "2026-10-22",
+      "kind": "build",
+      "title": "A knowledge assistant over the project's own record",
+      "what": "Step 28. The published documents and registers indexed as passages -- register facts keeping the addresses the design register resolves -- and searched by BM25, offline; with a key set, Claude answers from the retrieved passages alone and the API's citations return the passage behind every cited sentence.",
+      "outcome": "Retrieval is measured on questions whose answer is a known register field or document, read live so the measurement moves with the record. Nothing but published material is indexed or sent: no data, no export, no run ledger.",
+      "evidence": "Assistant 01; assistant.json"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "decision",
+      "title": "The owner asked for the files checked and compressed, and all the code optimised",
+      "what": "In the owner's words: 'Once completed, check and compress files and optimize any and all codes including the AI based RAG model with training itself completely with careful guardrails.'",
+      "outcome": "Opened as phase E3, with its limits set before any work: raw data, evidence checksums and git history untouched; every optimisation held by a test to the output of the path it replaces; and the assistant's twenty-five hand-written questions sealed -- never trained on, read once, and the judge of whether anything it learns is adopted. Step 29 checks and compresses the files, 30 makes the code faster without changing what it computes, 31 has the assistant train its own retrieval behind guardrails.",
+      "evidence": "plan.json phase E3; roadmap.json steps 29-31"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "build",
+      "title": "Every file checked, compression measured, the code made faster with identical outputs",
+      "what": "Steps 29 and 30. Every file a commit would hold is opened as its kind -- documents, registers, figures, the fixture, tables, code and settings -- by a new pipeline stage. Parquet is written with zstd, 23 % smaller for the committed fixture and 40 % for the local caches, every table reading back identical; the model is saved compressed, 58 % smaller; documents are deflated at the highest level, which saves 1.8 %, little because their bulk is figures already compressed. The workbook streams instead of being built cell by cell, segments and credit actions are judged a column at a time, explanations sorted in one call, the store's records read once a run, the assistant's corpus cached and its retrieval batched.",
+      "outcome": "Each optimised path is held by a test to the output of the path it replaced. The check found what nobody had: the README gave the raw data as 505 MB against 2.70 GB held, Record 01 gave it as 990 MB, the model as 1.7 MB and its sequence as nine days of work against fourteen -- each now read from what it describes -- and the model on disk was still the uncompressed one, because nothing had re-saved it since compression was turned on. A spelling of a time interval that NumPy 2.5 deprecates, and will one day refuse, was replaced in twenty-two places.",
+      "evidence": "records/files.json; progress.py EQUIVALENCE_TESTS"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "finding",
+      "title": "The assistant trained its own retrieval, and the sealed test kept the defaults",
+      "what": "Step 31. The assistant writes questions from its own record, each answered by construction -- from a register field's address, from the words of a register value, from a sentence of a document -- drops every one the sealed questions could have contributed to, and tunes BM25's constants, how the corpus is cut, pseudo-relevance feedback and a learned reranker on three quarters of the files, confirming on the rest. Guardrails sit on both sides of Claude: a question carrying a key, a password, an address, a card number or pasted rows is never sent; every citation must quote its passage; every figure must appear in what was sent.",
+      "outcome": "What it chose beat the defaults on its own held-out questions and did worse on the hand-written ones, so the defaults stand; an abstention threshold was turned down the same way, for turning two real questions away. The questions it writes are drawn from their answers' own words, and a person's are not. A next round would write its questions in the documents' words about the register fields they quote, and needs a fresh sealed set, because this one has now informed its design.",
+      "evidence": "Assistant 01; assistant/round_one.json"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "decision",
+      "title": "The owner asked for the model and the pipe completed, correctness defined first",
+      "what": "In the owner's words: 'Complete the model and the Pipe while optimizing it to give correct results but before that get the definition of correctness accurate with precise RAG results.'",
+      "outcome": "Opened as phase E4: step 32 defines a correct result and measures the assistant by it, step 33 completes the assistant's own answer, trains it and gates it. Round one's twenty-five sealed questions, having informed the next design, became the development set, and a fresh sealed set of fifty-three was written before anything changed: register targets drawn by a fixed seed, every skip recorded with its reason.",
+      "evidence": "plan.json phase E4; roadmap.json steps 32-33; evaluation.py"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "finding",
+      "title": "A correct result defined precisely, and the old measure found loose",
+      "what": "Step 32. A result is correct only if it is correct four ways at once, each decided by a rule: the evidence retrieved -- the field, a hand-verified section printing the answer, or a phrase specific to it; the answer stated at the precision the record gives it; a cited passage carrying it; every figure in what it cites. A question the record does not answer has one correct result: declining.",
+      "outcome": "On the development set's twenty-five, step 28's measure said the answer was in the first eight passages for 88 % of them; the precise one says 76 %. The difference is coincidences: a number printed in another sentence, any passage of the right document. Every piece of gold is now checked against the record by the tests, and a field that records the same quantity elsewhere -- a design's evidence, a simulation's copied input -- counts, found by listing every field holding the gold value and reading each one.",
+      "evidence": "Assistant 01; assistant.json definition; test_assistant_evaluation.py"
+    },
+    {
+      "date": "2026-10-25",
+      "kind": "finding",
+      "title": "The assistant's own answer, trained, and the sealed set kept the default configuration",
+      "what": "Step 33. The assistant reads its own answer from the passages -- a figure, a yes or no, a finding -- or declines when the record holds too little of the question. Round two chose its retrieval and its answer step on the development set, fitted an answer model on questions it wrote from register addresses and from sentences that print a register's figure, sealed against every protected question, and read the sealed set once.",
+      "outcome": "The selected configuration -- stemmed terms, full document titles, the hand-written answer model and a floor of a half -- was better on the sealed set's mean reciprocal rank and its fully correct answers, no better on correct results, and found one question's evidence fewer in the first eight passages, so by the gate's rule, set before the read, the default configuration stands. On the sealed set it finds the evidence in the first eight for 82 % of the answerable questions, answers 26 % fully correctly offline, and declines 71 % of those the record does not answer. The fitted model did not beat the hand-written one on the development set.",
+      "evidence": "Assistant 01; assistant.json measured and training"
     }
   ],
   "counts_by_kind": {
-    "decision": 6,
-    "build": 13,
-    "finding": 9,
+    "decision": 9,
+    "build": 17,
+    "finding": 14,
     "data": 4,
     "correction": 12
   },
@@ -532,6 +628,10 @@
       {
         "commit": "474c1a4",
         "subject": "Record 01 re-measured after the design stage's commits: 10 of 10"
+      },
+      {
+        "commit": "611feab",
+        "subject": "Step 23: the design reviewed against its requirements, and nothing untraced"
       }
     ]
   },
@@ -583,5 +683,8 @@
       }
     ]
   },
-  "unanchored_event_dates": []
+  "unanchored_event_dates": [
+    "2026-10-22",
+    "2026-10-23"
+  ]
 }

@@ -51,7 +51,8 @@ FOLDERS = {
     "Dependencies": "the shared virtual environment's requirements, layered, with a lockfile",
     "Dependencies/tests": "environment guardrails -- the right Python, every layer importable, pruned packages still absent",
     "Project Shironeko": "the project's packaging; the README at the repository root is its front page",
-    "Project Shironeko/src/shironeko": "the library: paths, measured progress, validated loaders and schemas, known-at-time features, the calibrated model, the work list, monitoring, tuning, the cost model, the run ledger, the document style",
+    "Project Shironeko/src/shironeko": "the library: paths, measured progress, validated loaders and schemas, the guards, known-at-time features, the calibrated model, the work list, monitoring, the scheduler, the cycle store, the cycle command and what it delivers, the trial's measurement, tuning, the cost model, the run ledger, the document style",
+    "Project Shironeko/src/shironeko/assistant": "the knowledge assistant: the corpus of published documents and registers, BM25 retrieval and its settings, the training that tunes them on questions the assistant writes itself, the sealed test that gates it, the guardrails on what is sent and what comes back, and answers Claude writes and cites",
     # One set of folder names across scripts/, reports/ and docs/: the script that computed a
     # number, the JSON that holds it and the document that prints it are found the same way.
     "Project Shironeko/scripts": "the pipeline, which runs every stage below in dependency order",
@@ -60,8 +61,9 @@ FOLDERS = {
     "Project Shironeko/scripts/solution": "the model and the work list: build them, run them on somebody's ledger, monitor them",
     "Project Shironeko/scripts/audits": "the hardening behind Audit 01 and the two audits that re-test the project's claims",
     "Project Shironeko/scripts/plans": "the roadmap and plan registers, the trial protocol and the no-partner branch",
-    "Project Shironeko/scripts/records": "the chronology and this register, both checked against git",
+    "Project Shironeko/scripts/records": "the chronology and this register, both checked against git, and the check that every committable file opens as its kind",
     "Project Shironeko/scripts/design": "the design stage's registers: requirements, components and decisions, each resolved from the evidence",
+    "Project Shironeko/scripts/assistant": "the assistant's register: its corpus indexed, its retrieval trained and gated, its guardrails probed",
     "Project Shironeko/scripts/documents": "one generator per document, so a correction is a re-run rather than an edit",
     "Project Shironeko/docs/topic-choice": "how the problem was chosen",
     "Project Shironeko/docs/studies": "what the data shows",
@@ -71,13 +73,15 @@ FOLDERS = {
     "Project Shironeko/docs/records": "what happened when, and what exists",
     "Project Shironeko/docs/summaries": "the whole project in one place",
     "Project Shironeko/docs/design": "the solution the closed analysis stages hand over to",
+    "Project Shironeko/docs/assistant": "asking the record a question",
     "Project Shironeko/reports/b2b7/data": "the JSON from scripts/data: can the raw data be fetched again",
     "Project Shironeko/reports/b2b7/studies": "the JSON from scripts/studies, one per study",
     "Project Shironeko/reports/b2b7/solution": "the JSON from scripts/solution; the work lists beside it are regenerated and ignored",
     "Project Shironeko/reports/b2b7/audits": "the JSON from scripts/audits",
     "Project Shironeko/reports/b2b7/plans": "the registers and gates from scripts/plans",
-    "Project Shironeko/reports/b2b7/records": "the chronology, this register and the run ledger",
+    "Project Shironeko/reports/b2b7/records": "the chronology, this register, the file check and the run ledger",
     "Project Shironeko/reports/b2b7/design": "the JSON from scripts/design",
+    "Project Shironeko/reports/b2b7/assistant": "the JSON from scripts/assistant",
     "Project Shironeko/reports/figures/b2b7/studies": "figures from scripts/studies",
     "Project Shironeko/reports/figures/b2b7/solution": "figures from scripts/solution",
     "Project Shironeko/reports/figures/b2b7/audits": "figures from scripts/audits",
@@ -89,7 +93,7 @@ FOLDERS = {
     "Project Shironeko/evidence": "checksums, profiles and licensed extracts: what verifies the raw data without redistributing it",
     "Project Shironeko/evidence/profiles": "a column-level profile per dataset",
     "Project Shironeko/evidence/samples": "small licensed extracts, so a reader can see the shape without the file",
-    "Project Shironeko/data/raw/b2b7": "manifests only. The raw data is 990 MB and never enters git",
+    "Project Shironeko/data/raw/b2b7": "manifests only. The raw data never enters git",
     "Project Shironeko/data/raw/b2b7/us_ap_series": "the discovery record and manifest for the five-year Oklahoma series",
     "Project Shironeko/data/external": "empty by design",
     "Project Shironeko/data/interim": "empty by design: caches are rebuilt, never tracked",
@@ -396,6 +400,15 @@ def _json(p: Path) -> dict:
         return {}
 
 
+def _raw_bytes() -> int:
+    """The raw data's size as the evidence stage last verified it."""
+    return int(_json(PROJECT_ROOT / "evidence" / "verification.json").get("raw_bytes_total") or 0)
+
+
+def _model_bytes() -> int:
+    return sum(p.stat().st_size for p in (PROJECT_ROOT / "models").glob("*.joblib"))
+
+
 def _reads(p: Path) -> list[str]:
     # A report is named bare inside a path expression -- OUT / "<kind>" / "<name>.json" -- or
     # with its folder when it is handed to a loader, as in rd("<kind>/<name>.json"). Both read.
@@ -481,6 +494,7 @@ def main() -> None:
             "tracked_materials": len(materials),
             "folders": len(folders),
             "bytes_tracked": sum(m["bytes"] for m in materials),
+            "raw_bytes": _raw_bytes(),
             "days_the_repository_grew": len(seq),
             "first_day": seq[0]["date"] if seq else None,
             "last_day": seq[-1]["date"] if seq else None,
@@ -496,9 +510,12 @@ def main() -> None:
             "findings": sum(1 for c in checks if c["verdict"] == "FINDING"),
             "checks": len(checks),
         },
+        # Measured, not typed: both figures were once written here by hand, and were found on
+        # 23 October 2026 to have gone stale -- 990 MB of raw data that had become 2.70 GB, and a
+        # 1.7 MB model that was 2.3 MB on disk.
         "untracked_by_design": {
-            "data": "990 MB of raw data, never in git. Verified by checksum through evidence/, not redistributed",
-            "models": "1.7 MB trained model, reproducible from the pipeline",
+            "data": f"{_raw_bytes() / 1e9:.2f} GB of raw data, never in git. Verified by checksum through evidence/, not redistributed",
+            "models": f"{_model_bytes() / 1e6:.1f} MB of trained model, reproducible from the pipeline",
             "interim": "caches, rebuilt on demand",
         },
         "sequence": seq,

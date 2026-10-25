@@ -1,0 +1,11 @@
+# The knowledge assistant (step 28): Claude answers questions about the project from its own
+# published documents and registers, through the Anthropic API.
+#
+# The only package in the environment that opens a network connection, and only the assistant
+# imports it (src/shironeko/assistant/). The operating cycle never does: the design register's
+# network check fails if any of the cycle's code imports it. Without a key the assistant still
+# runs, as retrieval; the SDK reads ANTHROPIC_API_KEY from the environment and nothing in the
+# project reads or stores it.
+
+-r requirements-core.txt
+anthropic>=1.0

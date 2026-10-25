@@ -41,12 +41,21 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
+# The guards moved into the package at the design stage (D-8), so this tool and the operating
+# cycle run one implementation of each. Imported by name too, so a caller that reached them
+# here still does.
+from shironeko.data.guards import (  # noqa: E402, F401
+    drop_payment_selected_head,
+    guard,
+    mask_immature,
+    maturity_days,
+)
 from shironeko.data.ledger_adapter import (  # noqa: E402
     LedgerLoadError,
     load_ledger,
     write_mapping_template,
 )
-from shironeko.data.ledger_schema import WRITE_OFF_HORIZON_DAYS  # noqa: E402
+from shironeko.data.ledger_schema import WRITE_OFF_HORIZON_DAYS  # noqa: E402, F401
 from shironeko.features.ledger import FEATURES, build_ledger_features  # noqa: E402
 from shironeko.models.late_payment import LatePaymentModel  # noqa: E402
 from shironeko.models.worklist import MIN_HISTORY, build_worklist  # noqa: E402
@@ -168,125 +177,6 @@ def leakage_check(frame: pd.DataFrame) -> dict[str, Any]:
         if same
         else "LEAKAGE: features of earlier invoices moved when a later payment changed",
     }
-
-
-def maturity_days(frame: pd.DataFrame, cap: int = WRITE_OFF_HORIZON_DAYS) -> tuple[int, str]:
-    """How long after its due date an invoice's outcome is safely observable, from the data.
-
-    Derived rather than assumed: the 95th percentile of days_late among the invoices that did
-    settle late is how long one must wait for nearly every late payment to have appeared.
-    """
-    late = frame.loc[frame.late == 1, "days_late"].dropna()
-    if len(late) < 50:
-        return cap, f"too few late invoices to estimate; using the write-off horizon of {cap} days"
-    q = int(min(cap, max(30, round(float(late.quantile(0.95))))))
-    return q, f"the 95th percentile of days late on this book ({q} days), capped at {cap}"
-
-
-def drop_payment_selected_head(
-    frame: pd.DataFrame,
-    *,
-    min_share: float = 0.005,
-    min_head_rate: float = 0.5,
-    odds_ratio: float = 3.0,
-) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Remove the invoices a payment extract contains only because they were paid late.
-
-    The mirror of mask_immature, and the defect that cost the 15 October finding. An export of
-    *payments made* in a period, rather than of invoices issued in it, contains an old invoice
-    only if it was settled inside the window -- so the older it is, the later it must have been
-    paid. On Oklahoma's FY2019 file every invoice issued from 2017 Q3 to 2018 Q1 is late, a rate
-    of exactly 1.000, and a model fitted with that head learns that an early position in the file
-    means lateness. That alone took the published feature set from 0.746 to 0.485.
-
-    Removed rather than unlabelled, unlike the tail. An immature invoice is a real invoice whose
-    outcome is not yet known; a head invoice is present *because* of its outcome, so keeping it
-    as history would bias its payer's record toward the late payments that happened to survive
-    the window.
-
-    The rule is deliberately conservative, because an invoice-complete ledger also has invoices
-    issued before its first settlement -- the first month's, paid a few weeks later -- and those
-    are not selected. It fires only when the head is a material share of the file *and* far
-    later-paying than the rest. IBM's sample has 28 such invoices at an ordinary rate and is left
-    alone; the FY2019 file has 55,397 at 0.640 against 0.213 and is not.
-
-    "Far later-paying" is an odds ratio, not a rate ratio. The first version asked for the head's
-    late rate to be twice the rest's, which cannot happen on a ledger that already pays late on
-    average: Fulton County's base rate is 0.58, so even a head that was entirely late could reach
-    only 1.7 times it, and its real head -- 4,576 invoices at 0.912 -- went undetected on the first
-    new ledger the rule ever met (Feasibility 02, 19 October). Odds do not saturate: Fulton's head
-    has 7.5 times the odds of the rest and Oklahoma's 6.6, while IBM's first invoices have 1.6.
-    """
-    settled = frame.pay_dt.notna()
-    if not settled.any():
-        return frame, {"dropped": False, "verdict": "no settlements, so no selection to test"}
-    first = frame.loc[settled, "pay_dt"].min()
-    head = (frame.inv_dt < first) & frame.late.notna()
-    body = (~head) & frame.late.notna()
-    share = float(head.mean())
-    hr = float(frame.loc[head, "late"].mean()) if head.any() else 0.0
-    br = float(frame.loc[body, "late"].mean()) if body.any() else 0.0
-
-    def odds(p: float) -> float:
-        return p / max(1.0 - p, 1e-9)
-
-    fires = share >= min_share and hr >= min_head_rate and odds(hr) >= odds_ratio * odds(br)
-    note = {
-        "first_settlement": str(pd.Timestamp(first).date()),
-        "head_rows": int(head.sum()),
-        "head_share": r(share),
-        "head_late_rate": r(hr),
-        "body_late_rate": r(br),
-        "head_odds_ratio": r(odds(hr) / max(odds(br), 1e-9)),
-        "rule": f"head at least {min_share:.1%} of rows, late rate at least {min_head_rate:.0%} "
-        f"and odds of lateness at least {odds_ratio:g} times the rest's",
-        "dropped": bool(fires),
-        "verdict": (
-            "this looks like a payment extract, not an invoice ledger -- the invoices issued "
-            "before its first settlement are there because they were paid late, and are removed"
-            if fires
-            else "no payment-date selection detected at the head of the file"
-        ),
-    }
-    if not fires:
-        return frame, note
-    return frame[~(frame.inv_dt < first)].copy(), note
-
-
-def mask_immature(frame: pd.DataFrame, days: int) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Unlabel invoices whose outcome window has not closed by the end of the extract.
-
-    This is not tidying, it is the difference between a label and an artefact. A settled-only
-    export ends on the day it was taken, so an invoice issued near the end that *would* have
-    paid late is simply absent -- it had not been paid yet. Splitting by invoice date puts that
-    censored tail in the test set, where it looks like a collapse in the late rate and makes any
-    model appear to fail. On Oklahoma the final month of the extract carries 34,472 invoices and
-    a late rate of exactly zero, which is impossible and entirely an artefact of when the file
-    was cut.
-
-    Unlabelled rather than removed, which matters and cost a wrong answer to find. Those
-    invoices were issued and they are part of their payer's history and open exposure; it is
-    only their outcome that is unobservable. Deleting the rows truncates every history feature
-    for the payers who appear in the tail. Setting ``late`` to null keeps them in the feature
-    build and out of the label, which is the same treatment open invoices already get.
-    """
-    obs_end = pd.to_datetime(pd.Series([frame.pay_dt.max(), frame.inv_dt.max()])).max()
-    immature = (frame.due_dt + pd.to_timedelta(days, unit="D") > obs_end) & frame.late.notna()
-    out = frame.copy()
-    rate_immature = r(out.loc[immature, "late"].mean()) if immature.any() else None
-    out.loc[immature, "late"] = np.nan
-    note = {
-        "observation_end": str(pd.Timestamp(obs_end).date()),
-        "maturity_days": days,
-        "rows_unlabelled": int(immature.sum()),
-        "late_rate_unlabelled": rate_immature,
-        "late_rate_remaining": r(out.loc[out.late.notna(), "late"].mean()),
-        "kept_in_feature_build": True,
-        "why": "their outcome window had not closed when the extract was taken, so a late "
-        "payment would not yet appear in the file. They still count toward their payer's "
-        "history and open exposure",
-    }
-    return out, note
 
 
 def split_frame(X: pd.DataFrame, split: str | None) -> tuple[pd.DataFrame, pd.DataFrame, str]:
@@ -579,9 +469,21 @@ def main() -> None:
     for line in rep.summary_lines():
         print("  " + line)
 
-    # Before anything that derives a threshold from the data: the head being removed is mostly
-    # very late, and leaving it in shifts the maturity percentile that the tail mask relies on.
-    frame, selection = drop_payment_selected_head(frame)
+    # Every path to a model passes the guards, in their fixed order (C-2): terms no contract could
+    # carry; then a payment-selected head -- mostly very late, so left in it would stretch the
+    # maturity percentile the tail mask relies on; then maturity.
+    frame, guards = guard(frame, net_terms_default=net_terms, maturity=a.maturity)
+    terms = {k: v for k, v in guards.step("terms").items() if k != "step"}
+    selection = {k: v for k, v in guards.step("payment_selection").items() if k != "step"}
+    mature = {
+        k: v
+        for k, v in guards.step("maturity").items()
+        if k not in ("step", "verdict", "chosen_because")
+    }
+    mdays = guards.maturity_days
+    mwhy = "declared on the command line" if a.maturity else guards.maturity_why
+    if terms["rows_out_of_bounds"]:
+        print(f"\nterms: {terms['verdict']}")
     print(f"\npayment selection: {selection['verdict']}")
     if selection["dropped"]:
         print(
@@ -604,15 +506,11 @@ def main() -> None:
             "ledger": label,
             "load": rep.to_dict(),
             "leakage": leak,
+            "terms_bounds": terms,
             "payment_selection": selection,
             "evaluated": False,
         }
     else:
-        if a.maturity:
-            mdays, mwhy = a.maturity, "declared on the command line"
-        else:
-            mdays, mwhy = maturity_days(frame)
-        frame, mature = mask_immature(frame, mdays)
         print(f"\nmaturity: {mdays} days -- {mwhy}")
         if mature["rows_unlabelled"]:
             print(
@@ -630,6 +528,7 @@ def main() -> None:
                 "ledger": label,
                 "load": rep.to_dict(),
                 "leakage": leak,
+                "terms_bounds": terms,
                 "payment_selection": selection,
                 "evaluated": False,
             }
@@ -688,6 +587,7 @@ def main() -> None:
                 "ledger": label,
                 "load": rep.to_dict(),
                 "leakage": leak,
+                "terms_bounds": terms,
                 "payment_selection": selection,
                 "maturity": {**mature, "chosen_because": mwhy},
                 "evaluated": True,

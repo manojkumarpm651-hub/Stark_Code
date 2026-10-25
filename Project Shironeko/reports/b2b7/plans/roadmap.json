@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-21",
+  "generated": "2026-10-25",
   "history": [
     {
       "commit": "00d2fae",
@@ -298,6 +298,14 @@
       "files_changed": 4,
       "insertions": 81,
       "deletions": 64
+    },
+    {
+      "commit": "611feab",
+      "date": "2026-10-21",
+      "subject": "Step 23: the design reviewed against its requirements, and nothing untraced",
+      "files_changed": 35,
+      "insertions": 545,
+      "deletions": 126
     }
   ],
   "corrections": [
@@ -353,24 +361,40 @@
   ],
   "inventory": {
     "package_modules": [
+      "assistant/__main__.py",
+      "assistant/answer.py",
+      "assistant/corpus.py",
+      "assistant/evaluation.py",
+      "assistant/guardrails.py",
+      "assistant/index.py",
+      "assistant/rag.py",
+      "assistant/retrieval.py",
+      "assistant/train.py",
+      "cycle.py",
+      "cycles.py",
+      "data/guards.py",
       "data/ledger_adapter.py",
       "data/ledger_schema.py",
       "data/loaders.py",
       "data/schemas.py",
+      "delivery.py",
       "docstyle.py",
       "economics.py",
       "features/history.py",
       "features/ledger.py",
+      "measure.py",
       "models/late_payment.py",
       "models/worklist.py",
       "monitoring.py",
       "paths.py",
       "progress.py",
       "runs.py",
+      "schedule.py",
       "synth/ledger.py",
       "tuning.py"
     ],
     "scripts": [
+      "b2b7_assistant.py",
       "b2b7_au.py",
       "b2b7_audit2.py",
       "b2b7_audit3.py",
@@ -385,6 +409,7 @@
       "b2b7_evidence_readme.py",
       "b2b7_feasibility.py",
       "b2b7_feasibility2.py",
+      "b2b7_files.py",
       "b2b7_hardening.py",
       "b2b7_monitor.py",
       "b2b7_pipeline.py",
@@ -395,6 +420,7 @@
       "b2b7_reproducibility.py",
       "b2b7_retention.py",
       "b2b7_roadmap.py",
+      "b2b7_simulate.py",
       "b2b7_timeline.py",
       "b2b7_transfer.py",
       "b2b7_trial.py",
@@ -407,6 +433,7 @@
     ],
     "document_builders": [
       "build_analysis_01.py",
+      "build_assistant_01.py",
       "build_audit_01.py",
       "build_audit_02.py",
       "build_audit_03.py",
@@ -416,6 +443,7 @@
       "build_costcase_01.py",
       "build_design_01.py",
       "build_design_02.py",
+      "build_design_03.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
       "build_okseries_01.py",
@@ -424,6 +452,7 @@
       "build_roadmap_01.py",
       "build_roadmap_02.py",
       "build_runbook_01.py",
+      "build_simulation_01.py",
       "build_summary_01.py",
       "build_summary_02.py",
       "build_timeline_01.py",
@@ -431,6 +460,7 @@
     ],
     "documents": [
       "Analysis-01-Pain-Point-Prioritisation.docx",
+      "Assistant-01-Asking-the-Record.docx",
       "Audit-01-Data-Issues-and-Loopholes.docx",
       "Audit-02-Feasibility-and-Further-Steps.docx",
       "Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
@@ -440,6 +470,7 @@
       "Costcase-01-What-the-Work-List-Is-Worth.docx",
       "Design-01-Solution-Requirements-Architecture-and-Decisions.docx",
       "Design-02-The-Parts-the-Design-Adds-Specified.docx",
+      "Design-03-The-Complete-Design.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
       "OKSeries-01-Five-Years-of-Payment-Lateness.docx",
@@ -448,37 +479,49 @@
       "Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
       "Roadmap-02-Execution-Plan.docx",
       "Runbook-01-Monitoring-and-Retraining.docx",
+      "Simulation-01-The-Cycle-Run-Many-Times.docx",
       "Summary-01-Project-Record-in-Plain-Terms.docx",
       "Summary-02-Everything-in-One-Place.docx",
       "Timeline-01-What-Happened-When.docx",
       "Trial-01-Protocol-for-the-Partner-Engagement.docx"
     ],
     "tests_by_file": {
+      "test_assistant.py": 13,
+      "test_assistant_answer.py": 12,
+      "test_assistant_evaluation.py": 10,
+      "test_assistant_guardrails.py": 16,
+      "test_assistant_training.py": 25,
       "test_ci_fixture.py": 7,
+      "test_cycles.py": 7,
       "test_data_contracts.py": 5,
+      "test_delivery.py": 9,
       "test_economics.py": 13,
+      "test_guards.py": 6,
       "test_leakage.py": 5,
-      "test_ledger_features.py": 5,
-      "test_ledger_schema.py": 28,
+      "test_ledger_features.py": 8,
+      "test_ledger_schema.py": 29,
+      "test_measure.py": 10,
       "test_monitoring.py": 13,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
       "test_progress.py": 10,
       "test_runs.py": 10,
-      "test_solution.py": 14,
+      "test_schedule.py": 10,
+      "test_solution.py": 23,
       "test_tuning.py": 9,
       "test_audit2.py": 7,
       "test_closure.py": 15,
-      "test_design.py": 16,
+      "test_cycle.py": 1,
+      "test_design.py": 19,
       "test_docs_build.py": 1,
       "test_feasibility2.py": 10,
       "test_retention.py": 4,
       "test_trial.py": 12,
-      "test_environment.py": 11
+      "test_environment.py": 12
     },
-    "test_functions": 208,
-    "tests_collected": 253,
-    "figures": 16
+    "test_functions": 344,
+    "tests_collected": 460,
+    "figures": 20
   },
   "state": {
     "datasets": {
@@ -530,9 +573,9 @@
     "ok_auc_one_year_later": 0.698,
     "uk_persistence": 0.859,
     "au_persistence": 0.872,
-    "solution_auc": 0.791,
-    "solution_ece": 0.023,
-    "worklist_capture": 0.846,
+    "solution_auc": 0.792,
+    "solution_ece": 0.02,
+    "worklist_capture": 0.845,
     "worklist_capture_amount_first": 0.799,
     "audit_register": {
       "f1": {
@@ -624,20 +667,20 @@
       "calibration_rate_at_training": 0.295,
       "n": 7252,
       "as_trained": {
-        "ece": 0.043,
-        "top_decile_gap": 0.061
+        "ece": 0.045,
+        "top_decile_gap": 0.047
       },
       "prior_corrected": {
-        "ece": 0.017,
-        "top_decile_gap": 0.0
+        "ece": 0.013,
+        "top_decile_gap": -0.014
       },
       "recalibrated": {
         "n_fit": 1812,
         "n_scored": 5439,
         "ece": 0.028,
-        "top_decile_gap": 0.027
+        "top_decile_gap": 0.028
       },
-      "smallest_gap": "recalibrated"
+      "smallest_gap": "prior_corrected"
     },
     "calibration_refresh": {
       "horizon_days": 60,
@@ -1205,6 +1248,247 @@
       },
       "unmet": [],
       "phase": "D1",
+      "blocked_because": ""
+    },
+    {
+      "id": 24,
+      "title": "Check the design for flaws, and answer each one",
+      "why": "A design can trace every requirement to a component and a test and still fail in use: a formula in a payer's name, a first cycle with no model, a health check that fires on noise. The traceability review cannot see any of that, because each is a requirement nobody wrote down or a rule nobody specified.",
+      "closes": [],
+      "unblocks": [
+        25,
+        26
+      ],
+      "done_when": "A flaw register in which each flaw says what goes wrong, how badly and where, and is fixed by a rule and a planned test in the component that owns it, mitigated with its residual risk stated, or accepted with its reason -- and the design review checks that every one is answered.",
+      "needs_data": "have",
+      "effort": "hours",
+      "risk_if_skipped": "the build implements the design's flaws faithfully.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every flaw says what goes wrong, how badly and where": true,
+        "every flaw is fixed, mitigated with its residual stated, or accepted with its reason": true,
+        "the design review checks that every flaw is answered": true
+      },
+      "unmet": [],
+      "phase": "D1",
+      "blocked_because": ""
+    },
+    {
+      "id": 25,
+      "title": "Document the design completely",
+      "why": "Design 01 lays out the cycle and Design 02 specifies its new parts; neither says who uses the tool, in what order a cycle runs, where its files go, which settings a team can change and where each default came from, how it is tested or how it is installed.",
+      "closes": [],
+      "unblocks": [
+        26
+      ],
+      "done_when": "Design 03 covers the users and their journeys, the cycle's sequence, the store's layout, every setting with the source of its default, the non-functional requirements, the test strategy, deployment and a glossary -- generated from the design register beside the requirements, architecture, contracts, decisions, specifications, flaws and review.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "the people who would run the tool have a set of specifications and no account of what using it is like.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "Design 03 is built": true,
+        "it covers users, journeys, sequence, store, settings, qualities, tests, deployment and terms": true,
+        "every setting's default names a source that resolves": true
+      },
+      "unmet": [],
+      "phase": "D1",
+      "blocked_because": ""
+    },
+    {
+      "id": 26,
+      "title": "Build the operating cycle the design specifies",
+      "why": "The design stage specified seven parts and forty-eight tests. Until they exist the product is a model and a work-list function, and nothing runs a cycle on a team's book.",
+      "closes": [],
+      "unblocks": [
+        27
+      ],
+      "done_when": "Every component that is new, moves or extends exists where its specification says, and every planned test is written in the file its specification names.",
+      "needs_data": "have",
+      "effort": "three days",
+      "risk_if_skipped": "the design stays a document.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every changed component exists where its specification says": true,
+        "every planned test is written in the file its specification names": true
+      },
+      "unmet": [],
+      "phase": "E1",
+      "blocked_because": ""
+    },
+    {
+      "id": 27,
+      "title": "Run the cycle many times: simulate it",
+      "why": "A unit test proves a rule; it cannot show what the rules do together over a year of cycles -- whether the scheduler refits and retrains when it should, whether the list keeps its edge over sorting by size as the base rate moves, and whether the trial could find the effect it is looking for.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "The cycle runs over a generated series and a replayed real one, the scheduler's decisions follow the runbook's rules at every cycle, the list's edge over sorting by size is measured cycle by cycle, and the trial's analysis recovers an effect planted at Trial 01's assumed size; the results are generated into simulation.json and published.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "the first evidence of how the cycle behaves over time comes from a team's live book.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the cycle runs over a generated series and a replayed real one": true,
+        "the scheduler's decisions follow the runbook's rules at every cycle": true,
+        "the edge over sorting by size is measured cycle by cycle": true,
+        "the trial's analysis recovers an effect planted at Trial 01's assumed size": true,
+        "the results are published": true
+      },
+      "unmet": [],
+      "phase": "E1",
+      "blocked_because": ""
+    },
+    {
+      "id": 28,
+      "title": "A knowledge assistant that answers from the project's own record",
+      "why": "The project is twenty-three documents and two dozen registers deep. A question like 'why does the product rank on probability?' has an exact answer with a source, but finding it means knowing which register holds it. The owner asked for an AI model with a retrieval-augmented pipeline, over the project's own material and answered by Claude.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every document and register is indexed; retrieval is measured on questions whose answers are known register fields; answers cite the documents and register fields they rest on; and the assistant runs offline as retrieval, and with Claude when a key is set, sending nothing but the project's own published material.",
+      "needs_data": "have",
+      "effort": "two days",
+      "risk_if_skipped": "the record is complete and hard to ask anything of.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every document and register is indexed": true,
+        "retrieval is measured on questions with known answers": true,
+        "answers cite the documents and register fields they rest on": true,
+        "it runs offline as retrieval, and with Claude when a key is set": true,
+        "nothing but the project's own published material is sent": true
+      },
+      "unmet": [],
+      "phase": "E2",
+      "blocked_because": ""
+    },
+    {
+      "id": 29,
+      "title": "Check every file, and compress what pays",
+      "why": "A document truncated by a crash or a register cut off mid-write fails no test until somebody needs it; and the caches, fixture, model and documents were stored at whatever their writers defaulted to.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every file a commit would hold opens as its kind; each class of compressed file is measured against how it was stored before, and reads back unchanged; and the raw data stays verified against its manifest -- never compressed, moved or rewritten.",
+      "needs_data": "have",
+      "effort": "hours",
+      "risk_if_skipped": "a damaged file is found by the person who needed it.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every file a commit would hold opens as its kind": true,
+        "each class of compressed file is measured against how it was stored before, and reads back unchanged": true,
+        "the raw data stays verified against its manifest": true
+      },
+      "unmet": [],
+      "phase": "E3",
+      "blocked_because": ""
+    },
+    {
+      "id": 30,
+      "title": "Make the code faster without changing what it computes",
+      "why": "A cycle wrote its workbook cell by cell, judged each row's segment and credit action one at a time, sorted each explanation separately, re-read its store several times a run, and parsed every document again for each question to the assistant.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Each optimised path has a test that holds it to the output the path it replaced gave: the segments, the credit actions and the reasons; the streamed workbook against the CSV; the feature joins on a shared day and as of any date; the store's cached records against a fresh read; the cached corpus against a built one; and the batched retrieval against one question at a time.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a faster path that computes something slightly different, found in a work list.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the segments, the credit actions and the reasons are held to the row-by-row rules": true,
+        "the streamed workbook is held to the CSV": true,
+        "the feature joins are held on a shared day and as of any date": true,
+        "the store's cached records are held to a fresh read": true,
+        "the cached corpus is held to a built one": true,
+        "the batched retrieval is held to one question at a time": true
+      },
+      "unmet": [],
+      "phase": "E3",
+      "blocked_because": ""
+    },
+    {
+      "id": 31,
+      "title": "Let the assistant train its own retrieval, behind guardrails",
+      "why": "Step 28 measured its retrieval on hand-written questions and chose its settings by hand. A model that tunes itself on questions it writes can improve without anyone labelling anything -- or quietly get worse at the questions people ask, unless something it never trains on is the judge.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "The assistant writes its own questions from the record and chooses its retrieval settings on them, confirming on files it never trained on; it adopts nothing the sealed questions say is worse; a question carrying a secret or pasted data is never sent; and every answer's citations and figures are checked against the passages sent.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "the assistant stays as tuned by hand, and nothing stops a question carrying a key from being sent.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the assistant writes its own questions and chooses its retrieval settings on them": true,
+        "the settings are confirmed on files it never trained on": true,
+        "it adopts nothing the sealed questions say is worse": true,
+        "a question carrying a secret or pasted data is never sent": true,
+        "every answer's citations and figures are checked against the passages sent": true
+      },
+      "unmet": [],
+      "phase": "E3",
+      "blocked_because": ""
+    },
+    {
+      "id": 32,
+      "title": "Define a correct result precisely, and measure the assistant by it",
+      "why": "Step 28 counted an answer as found when its value appeared anywhere in what was retrieved -- a number printed in another sentence, or any passage of a fifty-passage document. Optimising against that would optimise the coincidences.",
+      "closes": [],
+      "unblocks": [
+        33
+      ],
+      "done_when": "A correct result is defined part by part, each part decided by a rule; every piece of gold is checked to resolve in the record as it stands; a sealed set, written before any change, is kept apart from the development set; step 28's measure and the precise one are reported side by side; and retrieval and answers are measured on both sets by the precise definition.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "every figure about the assistant measures something looser than what a reader is told it measures.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "a correct result is defined part by part, each part decided by a rule": true,
+        "every piece of gold is checked to resolve in the record as it stands": true,
+        "a sealed set, written before any change, is kept apart from the development set": true,
+        "step 28's measure and the precise one are reported side by side": true,
+        "retrieval and answers are measured on both sets by the precise definition": true
+      },
+      "unmet": [],
+      "phase": "E4",
+      "blocked_because": ""
+    },
+    {
+      "id": 33,
+      "title": "Complete the assistant's model and pipe: its own answer, trained, and gated",
+      "why": "Without a key the assistant returned passages, not answers, and nothing measured whether an answer was right; and round one trained only retrieval, on a measure the precise one replaces.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "The assistant reads its own answer from the passages, or declines; its answer model is fitted on questions it writes, sealed against every protected question, and confirmed on files it never saw; retrieval and the answer step are chosen on the development set alone; nothing is adopted that the sealed set says is worse; and the assistant's own answer leads without Claude and is recorded beside Claude's.",
+      "needs_data": "have",
+      "effort": "two days",
+      "risk_if_skipped": "an assistant that cannot say what it found, or that it found nothing.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the assistant reads its own answer from the passages, or declines": true,
+        "its answer model is fitted on questions it writes, sealed against every protected question, and confirmed on files it never saw": true,
+        "retrieval and the answer step are chosen on the development set alone": true,
+        "nothing is adopted that the sealed set says is worse": true,
+        "the assistant's own answer leads without Claude and is recorded beside Claude's": true
+      },
+      "unmet": [],
+      "phase": "E4",
       "blocked_because": ""
     }
   ],
