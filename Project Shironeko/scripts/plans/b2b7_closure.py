@@ -31,9 +31,27 @@ from shironeko.paths import REPORTS
 from shironeko.runs import record
 
 OUT = REPORTS / "b2b7"
-TODAY = date(2026, 10, 7)
+# Two dates, which until 26 October were one. The analysis was written on 7 October, and its
+# candidate horizons are dated from then. The register is generated whenever the stage runs:
+# pinned to the 7th, every regeneration was stamped with a date it was not generated on --
+# the defect Record 01's A-6 exists to catch -- and a horizon read as expiring on a date that
+# would only hold had it been set on the 7th.
+WRITTEN = date(2026, 10, 7)
+TODAY = date.today()
 
 _CACHE: dict[str, Any] = {}
+
+
+def _expiry(days: int) -> dict[str, Any]:
+    """When a horizon of this many calendar days ends: had it been set when the analysis was
+    written, and if it is set today -- a horizon runs from the day it is set."""
+    written = WRITTEN + timedelta(days=days)
+    return {
+        "days": days,
+        "expires": str(written),
+        "expires_if_set_today": str(TODAY + timedelta(days=days)),
+        "lapsed_unset": written < TODAY,
+    }
 
 
 def at(path: str) -> Any:
@@ -347,21 +365,21 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
             {
                 "horizon": "one Track A again",
                 "working_days": track_a_days,
-                "expires": str(TODAY + timedelta(days=round(track_a_days * 7 / 5))),
+                **_expiry(round(track_a_days * 7 / 5)),
                 "argument": "the time it took to build everything the gate is waiting to use. "
                 "Symmetrical, and short enough that the answer is still about this project.",
             },
             {
                 "horizon": "the project's own span so far",
                 "working_days": None,
-                "expires": str(TODAY + timedelta(days=span)),
+                **_expiry(span),
                 "argument": f"{span} calendar days from first acquisition to Track A complete. "
                 "Doubling the elapsed project to wait for one input is already generous.",
             },
             {
                 "horizon": "one quarter",
                 "working_days": None,
-                "expires": str(TODAY + timedelta(days=90)),
+                **_expiry(90),
                 "argument": "the conventional review cadence, and long enough for an "
                 "introduction to turn into an agreement. The cost is in the retention risk "
                 "below, which is the only thing that decays while waiting.",
@@ -608,6 +626,7 @@ def main() -> None:
             "with no partner available, this resolves it against the registers."
         ),
         "generated": str(TODAY),
+        "written": str(WRITTEN),
         "status_of_the_gate": (
             "open and unanswered, not closed. No partner is available yet; the branch is "
             "documented against the possibility, not executed."

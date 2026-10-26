@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
 OUT = PROJECT_ROOT / "docs" / "plans" / "Closure-01-If-the-Partner-Gate-Closes.docx"
@@ -34,7 +34,8 @@ def build() -> None:
     doc.p("If the partner gate closes", size=13, color=NAVY, after=14)
     doc.kv_table(
         [
-            ("Date", "7 October 2026"),
+            ("Date", when(C["written"])),
+            ("Figures as of", when(C["generated"])),
             ("Status of the gate", C["status_of_the_gate"]),
             (
                 "What this is",
@@ -97,10 +98,23 @@ def build() -> None:
         "already measured rather than chosen for roundness."
     )
     doc.table(
-        ["Horizon", "Expires", "The argument for it"],
-        [[h["horizon"], h["expires"], h["argument"]] for h in GATE["candidate_horizons"]],
-        widths_cm=(3.8, 2.6, 10.2),
+        ["Horizon", f"Had it been set on {when(C['written'])}", "Set today", "The argument for it"],
+        [
+            [
+                h["horizon"],
+                when(h["expires"]) + (" -- passed" if h["lapsed_unset"] else ""),
+                when(h["expires_if_set_today"]),
+                h["argument"],
+            ]
+            for h in GATE["candidate_horizons"]
+        ],
+        widths_cm=(3.4, 2.8, 2.4, 8.0),
         font_pt=9,
+    )
+    doc.p(
+        f"A horizon runs from the day it is set. As of {when(C['generated'])} none has been, so "
+        "each one's end moves with every day the gate stays open.",
+        size=9,
     )
     doc.p()
     doc.callout(GATE["recommendation"], label="What is and is not a judgement here")

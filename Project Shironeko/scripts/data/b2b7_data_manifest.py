@@ -83,23 +83,36 @@ def main() -> None:
     # owner's reason for not making one -- and b2b7_retention.py writes it here. A rebuild that
     # dropped it would silently reopen step 17 and erase the only record of the decision.
     old = RAW / "MANIFEST.json"
+    # A download date is carried forward too, for the same bytes. A file's modification time
+    # is when it was last written, not when it was fetched: copying or restoring the data --
+    # step 17's copy is exactly that -- would otherwise move every download to the day of the
+    # copy, and the chronology's acquisition dates with it.
+    fetched: dict[tuple[str, str], str] = {}
     if old.exists():
-        prior = json.loads(old.read_text(encoding="utf-8")).get("retention")
+        before = json.loads(old.read_text(encoding="utf-8"))
+        prior = before.get("retention")
         if prior:
             manifest["retention"] = prior
+        for key, ds in before.get("datasets", {}).items():
+            for f in ds.get("files", []):
+                if f.get("sha256") and f.get("downloaded"):
+                    fetched[(key, f["sha256"])] = f["downloaded"]
     for key, meta in SOURCES.items():
         d = RAW / key
         files = []
         for f in sorted(d.glob("*")) if d.exists() else []:
             if f.name.startswith(".") or f.suffix in {".md", ".json"}:
                 continue
+            digest = sha256(f)
             files.append(
                 {
                     "file": f.name,
                     "bytes": f.stat().st_size,
                     "rows": count_rows(f) if f.suffix == ".csv" else None,
-                    "sha256": sha256(f),
-                    "downloaded": str(date.fromtimestamp(f.stat().st_mtime)),
+                    "sha256": digest,
+                    "downloaded": fetched.get(
+                        (key, digest), str(date.fromtimestamp(f.stat().st_mtime))
+                    ),
                 }
             )
         manifest["datasets"][key] = {**meta, "files": files}

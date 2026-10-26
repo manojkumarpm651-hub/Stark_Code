@@ -483,6 +483,14 @@ EVENTS = [
         "outcome": "The selected configuration -- stemmed terms, full document titles, the hand-written answer model and a floor of a half -- was better on the sealed set's mean reciprocal rank and its fully correct answers, no better on correct results, and found one question's evidence fewer in the first eight passages, so by the gate's rule, set before the read, the default configuration stands. On the sealed set it finds the evidence in the first eight for 82 % of the answerable questions, answers 26 % fully correctly offline, and declines 71 % of those the record does not answer. The fitted model did not beat the hand-written one on the development set.",
         "evidence": "Assistant 01; assistant.json measured and training",
     },
+    {
+        "date": "2026-10-26",
+        "kind": "correction",
+        "title": "Two dates that were not the day they claimed",
+        "what": "A check of the dates the project records about itself. The closure stage had pinned the date it stamped its register with to 7 October, the day its analysis was written, so every regeneration since claimed that day -- and Closure 01's candidate horizons for gate G3 read as expiring on dates that hold only had a horizon been set on the 7th. The data manifest took each raw file's download date from its modification time, so a copy or a restore of the data -- step 17's copy is one -- would have moved every download to the day of the copy, and the chronology's acquisition dates with it.",
+        "outcome": "The closure register is dated the day it is generated and keeps 7 October as the day it was written, and each candidate horizon states when it would end had it been set then and if it is set today: the first, one Track A again, would have ended on 1 November, and set today ends on 20 November. The manifest carries each file's download date forward by its bytes. A test refuses any stage that stamps its register with anything but the day it runs.",
+        "evidence": "closure.json; data/raw/b2b7/MANIFEST.json; tests/scripts/test_dates.py",
+    },
 ]
 
 

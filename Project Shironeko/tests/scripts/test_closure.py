@@ -17,6 +17,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from datetime import date, timedelta
 
 import pytest
 from shironeko.paths import PROJECT_ROOT, REPORTS
@@ -118,9 +119,22 @@ def test_the_verdict_does_not_depend_on_parsing_prose(mod):
 def test_candidate_horizons_are_dated_and_argued(c):
     hs = c["the_gate_cannot_close_as_written"]["candidate_horizons"]
     assert len(hs) >= 3
+    written, generated = date.fromisoformat(c["written"]), date.fromisoformat(c["generated"])
     for h in hs:
         assert len(h["expires"]) == 10 and h["expires"].count("-") == 2
         assert len(h["argument"]) > 40, h["horizon"]
+        # dated from when the analysis was written, and from the day it is read: a horizon runs
+        # from the day it is set, and none has been
+        span = timedelta(days=h["days"])
+        assert date.fromisoformat(h["expires"]) == written + span
+        assert date.fromisoformat(h["expires_if_set_today"]) == generated + span
+        assert h["lapsed_unset"] is (date.fromisoformat(h["expires"]) < generated)
+
+
+def test_the_register_is_dated_the_day_it_was_generated(c):
+    """Pinned to 7 October until 26 October, every regeneration claimed a date it was not."""
+    assert c["written"] == "2026-10-07"
+    assert c["generated"] >= c["written"]
 
 
 def test_the_horizon_is_left_to_the_owner(c):

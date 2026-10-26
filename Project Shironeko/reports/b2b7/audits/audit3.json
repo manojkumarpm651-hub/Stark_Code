@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-25",
+  "generated": "2026-10-26",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-25",
-        "timeline_events": 56,
+        "timeline_last_day": "2026-10-26",
+        "timeline_events": 57,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -810,19 +810,19 @@
       "verdict": "CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 56,
-          "timeline span": 39,
+          "timeline events": 57,
+          "timeline span": 40,
           "releases": 36,
           "raw files verified": 35,
           "raw bytes": 2.7,
           "documents": 25
         },
         "counts_the_readme_does_not_state": {
-          "timeline events": 56,
-          "timeline span": 39
+          "timeline events": 57,
+          "timeline span": 40
         },
         "status_line": "25 October 2026",
-        "newest_report_generated": "2026-10-25"
+        "newest_report_generated": "2026-10-26"
       }
     }
   ],
@@ -831,11 +831,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "464 passed in 104.99s (0:01:44)",
+      "summary": "468 passed in 224.40s (0:03:44)",
       "counts": {
-        "464": "passed"
+        "468": "passed"
       },
-      "seconds": 107.0
+      "seconds": 226.8
     },
     {
       "id": "H-2",
@@ -845,7 +845,7 @@
         "All checks passed!"
       ],
       "format": [
-        "141 files already formatted"
+        "142 files already formatted"
       ]
     },
     {
@@ -913,7 +913,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-25",
+      "measured": "2026-10-26",
       "steps_done": [
         2,
         3,
@@ -1221,5 +1221,5 @@
     "track_a_work_days_remaining": 1
   },
   "done_when_clauses_measured": 93,
-  "runtime_s": 109.4
+  "runtime_s": 230.4
 }

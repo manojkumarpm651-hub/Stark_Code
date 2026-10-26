@@ -1,12 +1,12 @@
 {
   "what": "Step 29: every file the repository would commit, opened as its kind; and what compression saves, re-measured",
   "why": "A truncated document or a register cut off mid-write fails no test until somebody needs it, and a saving that was measured once and then remembered is a claim, not a measurement.",
-  "generated": "2026-10-25",
+  "generated": "2026-10-26",
   "integrity": {
-    "files_checked": 248,
+    "files_checked": 249,
     "all_open": true,
     "by_kind": {
-      "code": 136,
+      "code": 137,
       "document": 25,
       "figure": 20,
       "fixture": 1,
@@ -15,7 +15,7 @@
       "table": 4,
       "text": 20
     },
-    "bytes": 11223743,
+    "bytes": 11234988,
     "failures": [],
     "how": "documents: the zip's members tested and the document opened; registers: parsed; figures: verified and every pixel decoded; fixtures: read as tables; tables: every row the same width; code: compiled; settings: parsed; everything else: read as UTF-8 text"
   },
@@ -24,14 +24,14 @@
       "what": "documents (.docx)",
       "files": 25,
       "stored_as": "deflate level 9",
-      "bytes": 4013572,
+      "bytes": 4013685,
       "compared_with": "deflate level 6, as python-docx writes",
-      "bytes_compared": 4085560,
+      "bytes_compared": 4085698,
       "stored_is_smaller_by": 0.0176,
       "lossless": true,
       "in_git": true,
       "decision": "level 9: 1.8% smaller than python-docx's level 6 -- little, because a document's bulk is its figures, already compressed",
-      "bytes_at_level_9": 4013572,
+      "bytes_at_level_9": 4013685,
       "not_yet_at_level_9": []
     },
     {
@@ -235,7 +235,7 @@
     {
       "path": "Project Shironeko/docs/assistant/Assistant-01-Asking-the-Record.docx",
       "kind": "document",
-      "bytes": 48632,
+      "bytes": 48643,
       "ok": true,
       "read": "87 paragraphs, 17 tables"
     },
@@ -256,7 +256,7 @@
     {
       "path": "Project Shironeko/docs/audits/Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
       "kind": "document",
-      "bytes": 207036,
+      "bytes": 207025,
       "ok": true,
       "read": "390 paragraphs, 14 tables"
     },
@@ -284,9 +284,9 @@
     {
       "path": "Project Shironeko/docs/plans/Closure-01-If-the-Partner-Gate-Closes.docx",
       "kind": "document",
-      "bytes": 43350,
+      "bytes": 43471,
       "ok": true,
-      "read": "86 paragraphs, 10 tables"
+      "read": "87 paragraphs, 10 tables"
     },
     {
       "path": "Project Shironeko/docs/plans/Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
@@ -312,7 +312,7 @@
     {
       "path": "Project Shironeko/docs/records/Record-01-Every-Material-in-Date-Order.docx",
       "kind": "document",
-      "bytes": 43773,
+      "bytes": 43763,
       "ok": true,
       "read": "32 paragraphs, 7 tables"
     },
@@ -389,7 +389,7 @@
     {
       "path": "Project Shironeko/docs/summaries/Summary-02-Everything-in-One-Place.docx",
       "kind": "document",
-      "bytes": 48510,
+      "bytes": 48512,
       "ok": true,
       "read": "56 paragraphs, 11 tables"
     },
@@ -508,7 +508,7 @@
     {
       "path": "Project Shironeko/reports/b2b7/assistant/assistant.json",
       "kind": "register",
-      "bytes": 90848,
+      "bytes": 90778,
       "ok": true,
       "read": "JSON"
     },
@@ -557,7 +557,7 @@
     {
       "path": "Project Shironeko/reports/b2b7/plans/closure.json",
       "kind": "register",
-      "bytes": 25332,
+      "bytes": 25660,
       "ok": true,
       "read": "JSON"
     },
@@ -585,28 +585,28 @@
     {
       "path": "Project Shironeko/reports/b2b7/records/files.json",
       "kind": "register",
-      "bytes": 47125,
+      "bytes": 47297,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/record.json",
       "kind": "register",
-      "bytes": 113788,
+      "bytes": 113857,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/runs.jsonl",
       "kind": "register",
-      "bytes": 104370,
+      "bytes": 105388,
       "ok": true,
-      "read": "542 records"
+      "read": "546 records"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/timeline.json",
       "kind": "register",
-      "bytes": 68490,
+      "bytes": 70282,
       "ok": true,
       "read": "JSON"
     },
@@ -886,7 +886,7 @@
     {
       "path": "Project Shironeko/scripts/data/b2b7_data_manifest.py",
       "kind": "code",
-      "bytes": 8522,
+      "bytes": 9260,
       "ok": true,
       "read": "compiles"
     },
@@ -1005,7 +1005,7 @@
     {
       "path": "Project Shironeko/scripts/documents/build_closure_01.py",
       "kind": "code",
-      "bytes": 10711,
+      "bytes": 10944,
       "ok": true,
       "read": "compiles"
     },
@@ -1131,7 +1131,7 @@
     {
       "path": "Project Shironeko/scripts/plans/b2b7_closure.py",
       "kind": "code",
-      "bytes": 32071,
+      "bytes": 32902,
       "ok": true,
       "read": "compiles"
     },
@@ -1173,7 +1173,7 @@
     {
       "path": "Project Shironeko/scripts/records/b2b7_timeline.py",
       "kind": "code",
-      "bytes": 65928,
+      "bytes": 67819,
       "ok": true,
       "read": "compiles"
     },
@@ -1754,7 +1754,7 @@
     {
       "path": "Project Shironeko/tests/scripts/test_closure.py",
       "kind": "code",
-      "bytes": 8959,
+      "bytes": 9761,
       "ok": true,
       "read": "compiles"
     },
@@ -1762,6 +1762,13 @@
       "path": "Project Shironeko/tests/scripts/test_cycle.py",
       "kind": "code",
       "bytes": 2689,
+      "ok": true,
+      "read": "compiles"
+    },
+    {
+      "path": "Project Shironeko/tests/scripts/test_dates.py",
+      "kind": "code",
+      "bytes": 3328,
       "ok": true,
       "read": "compiles"
     },
@@ -1815,5 +1822,5 @@
       "read": "TOML"
     }
   ],
-  "runtime_s": 10.6
+  "runtime_s": 20.5
 }
