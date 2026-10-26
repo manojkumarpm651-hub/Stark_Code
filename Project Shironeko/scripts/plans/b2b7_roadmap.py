@@ -527,6 +527,21 @@ STEPS = [
         "risk_if_skipped": "an assistant that cannot say what it found, or that it found nothing.",
         "disposition": "active",
     },
+    # 26 October 2026: the owner asked for the requirements checked and a GUI started. Design D-1
+    # set aside "a dashboard over the local tool" as a second product to maintain; this is built so
+    # that it is not one.
+    {
+        "id": 34,
+        "title": "A window over the local tool",
+        "why": "The cycle and the assistant run from a command line, which a team lead who does not use one cannot do. Design D-1 set aside a dashboard as a second product to maintain before the first has a user; a window that calls the command line's own functions, and decides nothing they do not, is not one.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "The window runs a cycle, writes a mapping template, reads the store and asks the record through the functions the command line calls; what a list cannot answer leads its report in the window, as it does on disk; the window opens no network connection, and loads nothing that can until Claude is asked; its views are tested where there is a display, and its model where there is not; and the README says how to open it.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "the tool stays usable only by someone at home on a command line.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [

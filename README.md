@@ -10,7 +10,7 @@ Python 3.13, CPU-only, one shared environment in `Dependencies/`, one project in
 `Project Shironeko/`. Every number in every document is produced by a script from the data
 in this repository's manifest; nothing is typed in by hand.
 
-## Status — 25 October 2026
+## Status — 26 October 2026
 
 | | |
 |---|---|
@@ -20,8 +20,8 @@ in this repository's manifest; nothing is typed in by hand.
 | **Audit 01** | 26 data issues and 16 methodological loopholes catalogued; most closed with validation, leakage tests, bootstrap intervals, rolling cutoffs, calibration, survival analysis, cross-fitting and a difference-in-differences design. |
 | **Audit 02** | The feasibility verdict and the roadmap re-examined as 15 falsifiable claims. 11 confirmed, 4 did not. The verdict survives. One shipped defect found (the model over-predicts by 12.6 points in the top decile on real data, and v0.1's own calibration step makes it worse) with a tested fix, since applied; two roadmap items built, measured, and removed. |
 | **Solution v0.1** | Built: calibrated synthetic B2B ledger → leak-tested feature pipeline → calibrated model with per-invoice reasons, recalibrated on a matured cohort before scoring → ranked collections work list. On unseen months: AUC 0.79, calibration error 0.02; the top fifth of the list captures 85 % of eventually-late value among not-yet-due invoices vs 80 % for largest-first. Those figures are measured on the generated ledger — read them with Audit 02, F-3. |
-| **Roadmap 01** | The change record (36 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
-| **Timeline 01** | 53 dated events over 37 days — 8 decisions, 4 acquisitions, 17 builds, 12 findings and 12 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
+| **Roadmap 01** | The change record (42 releases, 7 corrections), 10 remaining steps with what finishes each, and a data audit: 6 candidate sources assessed, 2 verified, 2 rejected, and the 8 field groups a partner ledger would have to carry. |
+| **Timeline 01** | 59 dated events over 40 days — 10 decisions, 4 acquisitions, 18 builds, 14 findings and 13 corrections. Dates are checked against git and the dataset manifest, and the generator refuses to leave an unevidenced date unreported. |
 | **Repository** | Pruned 2 October 2026: the dependency stack cut to what the project imports (1.98 GiB and 181 packages → **0.58 GiB and 53**), plus a regenerated 573 KB work list, a config template nothing read, two docstring-only packages and four unused directories. |
 | **Phase A1** | Done. Behaviour 01's M10 is reclassified as selection-dominated (the builder never read `hardening.json`, which is why the correction sat unpublished for twelve days), and the work list now labels every row `prediction` or `prior` and routes payers without history to a credit-control rule. |
 | **Evidence** | `Project Shironeko/evidence/` — all 35 raw files re-hashed and verified against their manifests (2.70 GB), a column profile of each dataset and of the five-year series after loading, and a licensed extract from the four sources whose licence permits one. No extract of the IBM sample: our manifest classes it as not for redistribution. |
@@ -48,8 +48,9 @@ in this repository's manifest; nothing is typed in by hand.
 | **Assistant 01** | 22 October. Step 28: a **knowledge assistant over the project's own record** — `python -m shironeko.assistant "your question"`. The 25 documents and every register indexed as passages, register facts keeping the addresses the design resolves; BM25 retrieval, offline; and with `ANTHROPIC_API_KEY` set, **Claude answers from the retrieved passages alone, and the API's citations return the passage behind every cited sentence**. Retrieval is measured on questions whose answer is a known register field. Nothing but published material is indexed or sent. |
 | **Files and code** | 23 October. Steps 29 and 30, on your instruction to check and compress the files and optimise all the code. A new pipeline stage opens **every file a commit would hold as its kind** — documents, registers, figures, the fixture, tables, code, settings — and re-measures compression each run: parquet in zstd, **23 % smaller** for the committed fixture and **40 %** for the local caches; the model saved compressed, **58 %**; documents at the highest deflate level, 1.8 % — little, because their bulk is figures already compressed. Everything reads back unchanged, and the raw data is never touched. The code got faster without changing what it computes — the workbook streams (2.5× faster), segments and credit actions are judged a column at a time, explanations sorted in one call, the store's records read once a run, the assistant's corpus cached and its retrieval batched — and **each optimised path is held by a test to the output of the one it replaced**. The check also found figures that had gone stale: this README gave the raw data as 505 MB and Record 01 as 990 MB, against 2.70 GB; each is now read from what it describes. |
 | **The assistant trains itself** | 23 October. Step 31. The assistant **writes its own questions from the record** — from register addresses, register values and document sentences, each answered by construction — drops every one the 25 hand-written questions could have contributed to, and tunes its retrieval on three quarters of the files, confirming on the rest: BM25's constants, how the corpus is cut, query feedback and a learned reranker. The hand-written questions are **sealed**: never trained on, read once, and the judge. This round, what it chose beat the defaults on its own held-out questions and **did worse on the sealed ones, so the defaults stand** — its questions are drawn from their answers' own words, and a person's are not. **Guardrails on both sides of Claude**: a question carrying a key, a password, an address, a card number or pasted rows is answered on this machine and never sent; every citation must quote its passage, every figure must appear in what was sent, and a minute and two retries bound the wait. |
-| **Correct, precisely** | 23–25 October. Steps 32 and 33, on your instruction to complete the model and the pipe for correct results, with the definition of correctness made accurate first. **A result is correct only if it is correct four ways at once**: the evidence retrieved, the answer stated at the precision the record gives it, a cited passage carrying it, every figure in what it cites — and a question the record does not answer has one correct result, **declining**. Step 28's measure said the answer was in the first eight passages for 88 % of its questions; **the precise one says 76 %** — the rest were coincidences. Round one's 25 questions became the development set and **53 sealed questions were written before anything changed**. The assistant now **reads its own answer** — the figure, the yes or no, the finding, or 'The record does not say' — and round two chose its retrieval and answer step on the development set, then read the sealed set once: the choice was better on mean reciprocal rank and fully correct answers but found one question's evidence fewer in the first eight passages, so **the default configuration stands**. On the sealed set: evidence in the first eight for **82 %**, its own answer fully correct for **26 %**, and **71 %** of the unanswerable questions declined. |
-| **Next** | Yours: set `ANTHROPIC_API_KEY` to let Claude write the assistant's answers, and run `b2b7_assistant.py --live` to measure them by the same definition (it spends money); **step 17**, deferred on 19 October — copy the project to the external drive, then run `b2b7_retention.py --copy-to` on it; and gate **G3**'s horizon, still unset. Steps 1 and 7 need a partner, and the cycle is ready for one: a team can run it on its own export without sending anybody anything. A third round of the assistant's training would need a fresh sealed set, because this one has now been read. |
+| **Correct, precisely** | 23–25 October. Steps 32 and 33, on your instruction to complete the model and the pipe for correct results, with the definition of correctness made accurate first. **A result is correct only if it is correct four ways at once**: the evidence retrieved, the answer stated at the precision the record gives it, a cited passage carrying it, every figure in what it cites — and a question the record does not answer has one correct result, **declining**. Step 28's measure said the answer was in the first eight passages for 88 % of its questions; **the precise one says 76 %** — the rest were coincidences. Round one's 25 questions became the development set and **53 sealed questions were written before anything changed**. The assistant now **reads its own answer** — the figure, the yes or no, the finding, or 'The record does not say' — and round two chose its retrieval and answer step on the development set, then read the sealed set once: the choice was better on mean reciprocal rank and fully correct answers but found one question's evidence fewer in the first eight passages, so **the default configuration stands**. On the sealed set: evidence in the first eight for **82 %**, its own answer fully correct for **23 %**, and **71 %** of the unanswerable questions declined — 26 % on 25 October, until the window's entries joined the record and shifted the retriever's term weights enough to move one answer. |
+| **The window** | 26 October. Step 34, on your instruction to check the requirements and start a GUI. Checked against the design first: D-1 set a dashboard aside as a second product to maintain, and R-12 allows the cycle no network connection — so it is a **window on the standard library's Tk**, with no server and no new dependency, that **calls the functions the command line calls** and decides nothing they do not. Four tabs: **run a cycle** (export, mapping template, the run report led by what the list cannot answer, and the list), the **store** (every sealed cycle, in local time), **ask the record** (the assistant, its sources a double-click away) and the **project** (where it stands, measured from the repository, and every document). Everything it shows is worked out without a window and tested where CI has none. Looking at it on a screen scaled to 150 % found overlapping rows and text cut short, which no test could; every size now follows the font. |
+| **Next** | Yours: set `ANTHROPIC_API_KEY` to let Claude write the assistant's answers, and run `b2b7_assistant.py --live` to measure them by the same definition (it spends money); **step 17**, deferred on 19 October — copy the project to the external drive, then run `b2b7_retention.py --copy-to` on it; gate **G3**'s horizon, still unset; and whether the window goes into the design as a decision of its own, since it revisits the dashboard D-1 set aside. Steps 1 and 7 need a partner, and the cycle is ready for one: a team can run it on its own export without sending anybody anything. A third round of the assistant's training would need a fresh sealed set, because this one has now been read. |
 
 ## Results at a glance
 
@@ -90,7 +91,7 @@ same name in `scripts/documents/` — `build_audit_03.py` builds Audit 03 — fr
 |  | Roadmap 02 | The execution plan: Track A (no partner, 11 working days), Track B (partner-gated), three decision gates, and what to do if no partner appears |
 |  | Trial 01 | The protocol for the first partner engagement: what is measured, how long it must run, why the money is a secondary endpoint, and the threat the design creates for itself |
 |  | Closure 01 | What the project becomes if the partner gate closes: which claims outlive it, what is permanently lost, what is still worth building, and what expires if a partner arrives later |
-| `records/` — what happened when, and what exists | Timeline 01 | The project as a chronology: 53 dated events over 37 days, the corrections in order, and what the sequence shows |
+| `records/` — what happened when, and what exists | Timeline 01 | The project as a chronology: 59 dated events over 40 days, the corrections in order, and what the sequence shows |
 |  | Record 01 | Every tracked material in date order, what is in which folder, and the audit of whether they still form a connected whole |
 | `design/` — the solution the analysis hands over to | Design 01 | The first design document: the requirements traced to the measurements that set them, the operating cycle and the contracts between its parts, and every design decision with its evidence and what would reverse it |
 |  | Design 02 | The parts the design adds, specified: each new, moved or extended component's interface, data, rules and refusals, the tests that will prove it, and the requirement-to-test matrix step 23 reviews |
@@ -177,6 +178,21 @@ sent; anything that does not is named beside the answer. The pipeline retrains t
 whenever the record changes -- its retrieval and its answer step chosen on the development
 questions -- and adopts what it chose only if the sealed questions say it is no worse.
 
+## Using the window
+
+```bash
+Dependencies/.venv/Scripts/python.exe -m shironeko.gui
+```
+
+The same cycle, store and assistant in four tabs, for anyone who would rather not use a command
+line. **Run a cycle** takes the export, the mapping -- or writes a template from the export's
+headers -- and the store folder, runs the cycle the command runs, and shows the run report, led by
+what the list cannot answer, beside the list itself: select an invoice to read its action and its
+reasons in full, or open the workbook. **Store** lists every sealed cycle. **Ask the record** is
+the assistant, with its sources a double-click away. **Project** shows where the project stands,
+measured from the repository, and opens any document. It needs nothing beyond the standard
+library's Tk, and nothing leaves the machine unless you tick *Ask Claude* with a key set.
+
 ## Getting started
 
 ```powershell
@@ -233,6 +249,7 @@ Stark_Code/
 │   │                          checks) · the cycle: guards · schedule · cycles (the store) ·
 │   │                          delivery · measure (the trial) · cycle (the command) ·
 │   │                          assistant (the knowledge assistant) · docstyle (the house style)
+│   │                          · gui (the window over the cycle and the assistant)
 │   ├── scripts/               b2b7_pipeline runs the 28 stages below in dependency order;
 │   │   │                      opt-in: validate behind --search (hours), transfer behind
 │   │   │                      --retest, the simulation behind --simulate
@@ -267,7 +284,8 @@ Stark_Code/
 ## Methods and tooling
 
 scikit-learn, LightGBM, statsmodels (fixed-effects and difference-in-differences), lifelines
-(Kaplan–Meier, Cox), pandera (validation), matplotlib, python-docx; and the Anthropic SDK, used
+(Kaplan–Meier, Cox), pandera (validation), matplotlib, python-docx; Tk, from the standard
+library, for the window; and the Anthropic SDK, used
 only by the knowledge assistant, the one part of the project that reaches the network. Deliberately not adopted
 yet: feature stores, model servers, workflow engines — wrong size for one model on static data.
 Of the tools step 10 named, each had to earn its place against a measurement (Phase A5): Optuna
@@ -278,10 +296,11 @@ for now with the exposure recorded.
 
 Full detail in **Roadmap 01**: what finishes each step, what it would change, and what data it
 needs; the schedule is in **Roadmap 02** and what remains is in **Audit 03**, Section 5.
-Thirty-three steps, thirty measured done. The analysis and design stages are closed and
+Thirty-four steps, thirty-one measured done. The analysis and design stages are closed and
 the build -- the operating cycle, its simulation, the knowledge assistant, the checking,
-compression, optimisation and self-training that followed, and the precise definition of a
-correct answer the assistant is now measured by -- is done; what
+compression, optimisation and self-training that followed, the precise definition of a
+correct answer the assistant is now measured by, and a window over the cycle and the
+assistant -- is done; what
 remains is the owner's copy of the data (step 17) and two
 steps that need a partner -- a real partner ledger and the intervention test, whose protocol is
 already written and whose assignment and analysis are now built. What the project
@@ -291,7 +310,7 @@ marked open.
 
 The list below is the roadmap as Audit 02 re-ranked it on 4 October, kept for the reasoning behind
 each item. Its numbering predates the register's, and all of it has since been done except the two
-items that need a partner, 6 and 12; Roadmap 01 has the thirty-three steps as they stand.
+items that need a partner, 6 and 12; Roadmap 01 has the thirty-four steps as they stand.
 
 1. ~~**Synthetic B2B ledger**~~ done (v0.1): calibrated to UK/AU persistence and lateness
    quartiles, terms mix, dispute and size effects, weekly runs, credit notes, write-offs.

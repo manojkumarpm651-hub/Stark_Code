@@ -466,6 +466,18 @@ def cycle_on_frame(
     return report
 
 
+def export_columns(path: Path | str) -> list[str]:
+    """The column names an export carries, from its first rows: what a mapping template is
+    written from, by the command and by the window alike."""
+    p = Path(path)
+    if p.suffix.lower() in (".xlsx", ".xls"):
+        return list(pd.read_excel(p, nrows=5).columns)
+    if p.suffix.lower() in (".parquet", ".pq"):
+        return list(pd.read_parquet(p).columns)
+    sep = "\t" if p.suffix.lower() in (".tsv", ".tab") else ","
+    return list(pd.read_csv(p, nrows=5, sep=sep).columns)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="python -m shironeko.cycle", description="One collections cycle on your own ledger."
@@ -496,18 +508,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
 
     if a.command == "template":
-        p = Path(a.export)
-        if p.suffix.lower() in (".xlsx", ".xls"):
-            cols = list(pd.read_excel(p, nrows=5).columns)
-        elif p.suffix.lower() in (".parquet", ".pq"):
-            cols = list(pd.read_parquet(p).columns)
-        else:
-            cols = list(
-                pd.read_csv(
-                    p, nrows=5, sep="\t" if p.suffix.lower() in (".tsv", ".tab") else ","
-                ).columns
-            )
-        out = write_mapping_template(cols, a.out)
+        out = write_mapping_template(export_columns(a.export), a.out)
         print(f"wrote {out}. Correct it, then pass it to run as --mapping.")
         return 0
     try:

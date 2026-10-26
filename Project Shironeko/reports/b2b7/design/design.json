@@ -1,7 +1,7 @@
 {
   "what": "Design 01: the solution the analysis stages hand over to -- the requirements it must meet, the operating cycle that meets them, the contracts between its parts, and the decisions that shape it, each resolved from the register that measured it.",
   "why": "The owner closed problem statement, data planning and requirement analysis on 20 October 2026. A stage is closed when the next one can be built on it; this is what is built on them.",
-  "generated": "2026-10-23",
+  "generated": "2026-10-26",
   "baseline": [
     {
       "stage": "problem statement",
@@ -3914,7 +3914,7 @@
     "complete": true
   },
   "review": {
-    "ran": "2026-10-23",
+    "ran": "2026-10-26",
     "checks": [
       {
         "id": "RV-1",
@@ -4030,5 +4030,5 @@
     "every_decision_weighs_options": true,
     "the_cycle_opens_no_network_connection": true
   },
-  "runtime_s": 7.2
+  "runtime_s": 10.5
 }

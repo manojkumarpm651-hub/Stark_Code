@@ -491,6 +491,22 @@ EVENTS = [
         "outcome": "The closure register is dated the day it is generated and keeps 7 October as the day it was written, and each candidate horizon states when it would end had it been set then and if it is set today: the first, one Track A again, would have ended on 1 November, and set today ends on 20 November. The manifest carries each file's download date forward by its bytes. A test refuses any stage that stamps its register with anything but the day it runs.",
         "evidence": "closure.json; data/raw/b2b7/MANIFEST.json; tests/scripts/test_dates.py",
     },
+    {
+        "date": "2026-10-26",
+        "kind": "decision",
+        "title": "The owner asked for the requirements checked and a GUI started",
+        "what": "In the owner's words: 'commit and push the required ones, fix any date and time issues. Then check on requirements and start making a GUI for our project'.",
+        "outcome": "Opened as phase E5, step 34. Checked first against the design: decision D-1 had set aside a dashboard over the local tool as a second product to maintain before the first has a user, and requirement R-12 allows the cycle no network connection. So the window is built on the standard library's Tk, with no server and no new dependency, and calls the functions the command line calls -- deciding nothing they do not.",
+        "evidence": "plan.json phase E5; roadmap.json step 34; design.json D-1 and R-12",
+    },
+    {
+        "date": "2026-10-26",
+        "kind": "build",
+        "title": "A window over the local tool",
+        "what": "Step 34. Four tabs: run a cycle on an export, with a mapping template written from its headers and the list and its run report shown when it is done; the store's sealed cycles, in local time; a question to the record, answered by the assistant with its sources a double-click away; and where the project stands, measured from the repository, with every document. Slow work runs on a worker thread so the window never freezes, and every size follows the font, so a screen scaled to 150 % neither overlaps rows nor cuts text.",
+        "outcome": "Everything the window shows is worked out by a model with no window, tested where CI has no display: a cycle through the same run_cycle the command calls, a template identical to the command's, a store read without ever being made, and a question through the assistant and its guardrails. What a list cannot answer leads the window's report as it leads the one on disk. Looking at it on a scaled screen found what no test had -- rows overlapping, columns and labels cutting their text -- and building the line that shows a selected invoice in full found that the table reads an invoice number like 0042 back as 42, so the line reads the rows as written, with a test.",
+        "evidence": "src/shironeko/gui; test_gui_model.py; test_gui_app.py",
+    },
 ]
 
 

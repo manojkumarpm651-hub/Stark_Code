@@ -5,11 +5,11 @@
   "index": {
     "documents_indexed": 24,
     "registers_indexed": 26,
-    "passages": 4621,
-    "document_passages": 937,
-    "register_passages": 3684,
-    "register_facts": 16761,
-    "built_in_s": 6.4
+    "passages": 4648,
+    "document_passages": 939,
+    "register_passages": 3709,
+    "register_facts": 16883,
+    "built_in_s": 5.9
   },
   "corpus": {
     "sources": [
@@ -745,11 +745,11 @@
       "retrieval": {
         "n": 39,
         "k": 8,
-        "evidence_at_1": 0.4872,
+        "evidence_at_1": 0.4359,
         "evidence_at_3": 0.641,
         "evidence_at_k": 0.8205,
-        "evidence_mrr": 0.593,
-        "field_at_k": 0.6897,
+        "evidence_mrr": 0.5673,
+        "field_at_k": 0.6552,
         "missed": [
           "What is the median invoice in the largest tenth of Oklahoma invoices by amount?",
           "On the generated ledger's unseen months, what AUC does the model reach on payers it has history for?",
@@ -765,14 +765,14 @@
         "answerable": 39,
         "unanswerable": 14,
         "correct": 0.2564,
-        "supported": 0.4103,
+        "supported": 0.3846,
         "faithful": 0.7692,
-        "fully_correct": 0.2564,
+        "fully_correct": 0.2308,
         "declined_when_answerable": 0.2308,
         "declined_when_unanswerable": 0.7143,
-        "correct_results": 0.3774,
+        "correct_results": 0.3585,
         "by_kind": {
-          "register": 0.3103,
+          "register": 0.2759,
           "document": 0.1,
           "none": 0.7143
         }
@@ -807,8 +807,8 @@
         {
           "question": "What does the cycle's template command give a team?",
           "kind": "register",
-          "evidence_rank": 1,
-          "field_rank": 8
+          "evidence_rank": 2,
+          "field_rank": null
         },
         {
           "question": "How many fiscal years does the study the project becomes without a partner cover?",
@@ -987,7 +987,7 @@
         {
           "question": "What was built on 19 October 2026?",
           "kind": "document",
-          "evidence_rank": 1,
+          "evidence_rank": 2,
           "field_rank": null
         },
         {
@@ -1063,12 +1063,12 @@
         {
           "question": "What does the cycle's template command give a team?",
           "kind": "register",
-          "answer": "Lives in: src/shironeko/delivery.py and the command python -m shironeko.cycle (new) -- the local batch tool the owner chose (D-1) Interface | What it does python -m shironeko.cycle run --export FILE --mapping FILE --store DIR [--as-of DATE] [--trial-top-k N] | one cycle: ingest, guard, decide, score",
+          "answer": "The window runs a cycle, writes a mapping template, reads the store and asks the record through the functions the command line calls; what a list cannot answer leads its report in the window, as it does on disk; the window opens no network connection, and loads nothing that can until Claude is asked",
           "declined": false,
           "correct": true,
-          "supported": true,
+          "supported": false,
           "faithful": true,
-          "fully_correct": true,
+          "fully_correct": false,
           "figures_not_in_what_it_cites": []
         },
         {
@@ -1393,7 +1393,7 @@
         {
           "question": "What was built on 19 October 2026?",
           "kind": "document",
-          "answer": "Step | Phase | Status | Why 1 | B1 | not done | needs a partner ledger (gate G3), so the predicate is the absence of partner data 7 | B2 | not done | needs the partner to record contact events (gate G3) 17 | A7 | not done | deferred by the owner on 19 October 2026: the project is to be copied to an ",
+          "answer": "PROJECT SHIRONEKO Timeline 01 What happened when, and what each thing changed Date | 26 October 2026 Scope | Every decision, acquisition, finding and correction in the order it happened: 57 events across 40 days, on 19 days of work, from 17 September 2026 to 26 October 2026.",
           "declined": false,
           "correct": false,
           "supported": false,
@@ -1556,7 +1556,7 @@
       "sealed": {
         "declined, though its evidence was in the first eight": 8,
         "answered from the wrong unit, its evidence in the first eight": 14,
-        "answered right, but citing a passage that does not carry it": 0,
+        "answered right, but citing a passage that does not carry it": 1,
         "its evidence not in the first eight": 7,
         "answered, though the record does not say": 4
       }
@@ -1570,17 +1570,17 @@
     "retrieval": {
       "rule": "of the defaults and each other way of reading terms and titles, the one with the most development questions whose evidence is in the first eight passages, then the highest mean reciprocal rank; a tie keeps the earlier, and the defaults are first. The score on round one's written questions is reported, not used: round one found it does not track a person's questions",
       "written_questions": {
-        "written": 15803,
+        "written": 15923,
         "dropped": {
-          "answered by a passage a protected question is answered by": 339,
-          "asks what another field's question asks": 11717,
+          "answered by a passage a protected question is answered by": 340,
+          "asks what another field's question asks": 11807,
           "held in a passage a protected question is answered by": 64,
           "is a protected question's answer": 72,
-          "no passage holds its answer": 13,
+          "no passage holds its answer": 12,
           "too close to a protected question's words": 1,
           "written from a register section a protected question is answered from": 253
         },
-        "used": 1886
+        "used": 1889
       },
       "candidates": [
         {
@@ -1612,7 +1612,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8854
+          "written_questions": 0.8942
         },
         {
           "settings": {
@@ -1642,7 +1642,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8853
+          "written_questions": 0.8926
         },
         {
           "settings": {
@@ -1660,16 +1660,16 @@
           "label": "k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms",
           "development": {
             "evidence_at_1": 0.36,
-            "evidence_at_3": 0.64,
+            "evidence_at_3": 0.6,
             "evidence_at_k": 0.92,
-            "evidence_mrr": 0.53,
+            "evidence_mrr": 0.5267,
             "field_at_k": 0.45
           },
           "development_missed": [
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8647
+          "written_questions": 0.8723
         },
         {
           "settings": {
@@ -1696,7 +1696,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8641
+          "written_questions": 0.8702
         }
       ],
       "selected": {
@@ -1716,10 +1716,10 @@
     "answer": {
       "questions": {
         "written": {
-          "address: bool": 1405,
-          "address: number": 6692,
+          "address: bool": 1418,
+          "address: number": 6724,
           "address: share": 591,
-          "address: text": 5598,
+          "address: text": 5647,
           "prose: number": 459,
           "prose: share": 308
         },
@@ -1731,8 +1731,8 @@
           "written from a section a protected question is answered by": 209
         },
         "used": 3405,
-        "fitted_on": 2250,
-        "held_out": 712,
+        "fitted_on": 2261,
+        "held_out": 713,
         "held_out_files": [
           "docs/plans/Closure-01-If-the-Partner-Gate-Closes.docx",
           "docs/plans/Roadmap-02-Execution-Plan.docx",
@@ -1747,18 +1747,18 @@
           "reports/b2b7/studies/feasibility2.json",
           "reports/b2b7/studies/reproducibility.json"
         ],
-        "answer_among_the_passages": 0.8655,
+        "answer_among_the_passages": 0.869,
         "per_file_cap": 120
       },
       "examples": [
         {
           "origin": "address",
           "kind": "number",
-          "question": "How many track a work days does the audit3 recheck record?",
+          "question": "How many phases with a status does the recheck evidence record?",
           "answered_by": [
-            "audits/audit3.json: recheck.2.evidence.track_a_work_days"
+            "audits/audit3.json: recheck.2.evidence.phases_with_a_status"
           ],
-          "value": "18"
+          "value": "15"
         },
         {
           "origin": "address",
@@ -1793,53 +1793,53 @@
         {
           "l2": 0.001,
           "held_out": {
-            "address": 0.5813,
+            "address": 0.5694,
             "prose": 0.25
           },
-          "mean": 0.4157
+          "mean": 0.4097
         },
         {
           "l2": 0.01,
           "held_out": {
-            "address": 0.5656,
+            "address": 0.5663,
             "prose": 0.25
           },
-          "mean": 0.4078
+          "mean": 0.4082
         },
         {
           "l2": 0.1,
           "held_out": {
-            "address": 0.5609,
+            "address": 0.5585,
             "prose": 0.2778
           },
-          "mean": 0.4194
+          "mean": 0.4182
         }
       ],
       "fitted": {
         "l2": 0.1,
         "weights": {
-          "coverage": 0.986514,
-          "heading_coverage": 0.299984,
-          "reciprocal_rank": 1.055187,
-          "fact": 0.343285,
-          "typed": 1.185654,
-          "near": 0.997231,
-          "bigrams": 0.612739,
-          "key_coverage": 0.898416,
-          "length": -0.109947,
-          "passage_score": 0.92236,
-          "target": 1.412802,
-          "echo": -0.349288,
+          "coverage": 0.984989,
+          "heading_coverage": 0.310209,
+          "reciprocal_rank": 1.065852,
+          "fact": 0.332897,
+          "typed": 1.188361,
+          "near": 1.00388,
+          "bigrams": 0.598858,
+          "key_coverage": 0.893105,
+          "length": -0.10225,
+          "passage_score": 0.929382,
+          "target": 1.397191,
+          "echo": -0.341117,
           "intercept": 0.0
         }
       },
       "held_out": {
         "prior": {
-          "address": 0.5641,
+          "address": 0.5601,
           "prose": 0.2361
         },
         "fitted": {
-          "address": 0.5609,
+          "address": 0.5585,
           "prose": 0.2778
         }
       },
@@ -2241,7 +2241,7 @@
         }
       ]
     },
-    "seconds": 62.7,
+    "seconds": 63.5,
     "unit_features": [
       "coverage",
       "heading_coverage",
@@ -2259,39 +2259,39 @@
     "sealed": {
       "questions": 53,
       "selected": {
-        "evidence_at_1": 0.5897,
+        "evidence_at_1": 0.5385,
         "evidence_at_3": 0.7179,
         "evidence_at_k": 0.7949,
-        "evidence_mrr": 0.6639,
-        "field_at_k": 0.5517,
-        "correct_results": 0.3774,
-        "fully_correct": 0.3077,
+        "evidence_mrr": 0.6383,
+        "field_at_k": 0.5172,
+        "correct_results": 0.3585,
+        "fully_correct": 0.2821,
         "correct": 0.3333,
-        "supported": 0.5128,
+        "supported": 0.4872,
         "faithful": 0.8974,
         "declined_when_answerable": 0.1026,
         "declined_when_unanswerable": 0.5714,
         "by_kind": {
-          "register": 0.3448,
+          "register": 0.3103,
           "document": 0.2,
           "none": 0.5714
         }
       },
       "default": {
-        "evidence_at_1": 0.4872,
+        "evidence_at_1": 0.4359,
         "evidence_at_3": 0.641,
         "evidence_at_k": 0.8205,
-        "evidence_mrr": 0.593,
-        "field_at_k": 0.6897,
-        "correct_results": 0.3774,
-        "fully_correct": 0.2564,
+        "evidence_mrr": 0.5673,
+        "field_at_k": 0.6552,
+        "correct_results": 0.3585,
+        "fully_correct": 0.2308,
         "correct": 0.2564,
-        "supported": 0.4103,
+        "supported": 0.3846,
         "faithful": 0.7692,
         "declined_when_answerable": 0.2308,
         "declined_when_unanswerable": 0.7143,
         "by_kind": {
-          "register": 0.3103,
+          "register": 0.2759,
           "document": 0.1,
           "none": 0.7143
         }
@@ -2337,10 +2337,10 @@
       "is_default": true
     },
     "what_this_round_shows": {
-      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 92% of them, against 76% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words (0.8854) -- questions in their answers' own words still rank differently from a person's",
-      "answer_model": "the model fitted on 2,250 written questions read 56% of the held-out address questions and 28% of the prose ones right, against 56% and 24% for the prior; on the development set it gave 58% correct results against the prior's 65%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
-      "sealed": "Selected: evidence in the first eight 79%, correct results 38%; default: 82% and 38%. The selected configuration was better on the evidence's mean reciprocal rank (0.664 against 0.593), fully correct answers (31% against 26%); the gate asks for no worse on both of its measures, and it was set before the sealed set was read",
-      "next": "on the sealed set, the results that were not correct: 14 answered from the wrong unit, its evidence in the first eight; 8 declined, though its evidence was in the first eight; 7 its evidence not in the first eight; 4 answered, though the record does not say. A floor chosen on the development set turns sealed questions away whose words the record does not use, though their evidence is found; and what lexical reading cannot cross -- 'never seen' for 'unseen', 'chose' for 'chosen' -- Claude reading eight passages can. Measure Claude's answers on the sealed set with --live once a key is set, and write a fresh sealed set before any third round, since this one has now been read"
+      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 92% of them, against 76% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words (0.8942) -- questions in their answers' own words still rank differently from a person's",
+      "answer_model": "the model fitted on 2,261 written questions read 56% of the held-out address questions and 28% of the prose ones right, against 56% and 24% for the prior; on the development set it gave 58% correct results against the prior's 65%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
+      "sealed": "Selected: evidence in the first eight 79%, correct results 36%; default: 82% and 36%. The selected configuration was better on the evidence's mean reciprocal rank (0.638 against 0.567), fully correct answers (28% against 23%); the gate asks for no worse on both of its measures, and it was set before the sealed set was read",
+      "next": "on the sealed set, the results that were not correct: 14 answered from the wrong unit, its evidence in the first eight; 8 declined, though its evidence was in the first eight; 7 its evidence not in the first eight; 4 answered, though the record does not say; 1 answered right, but citing a passage that does not carry it. A floor chosen on the development set turns sealed questions away whose words the record does not use, though their evidence is found; and what lexical reading cannot cross -- 'never seen' for 'unseen', 'chose' for 'chosen' -- Claude reading eight passages can. Measure Claude's answers on the sealed set with --live once a key is set, and write a fresh sealed set before any third round, since this one has now been read"
     },
     "round_one": {
       "date": "2026-10-23",
@@ -2430,5 +2430,5 @@
       "how_to_enable": "set ANTHROPIC_API_KEY in the environment; the assistant never reads or stores the key itself"
     }
   },
-  "runtime_s": 89.1
+  "runtime_s": 89.5
 }

@@ -43,6 +43,8 @@ DAYS = {
     # Phase E4: the definition and its two sets a day; the answer step, its training and the
     # sealed gate two.
     32: 1, 33: 2,
+    # Phase E5: the window, a day -- it calls what exists and decides nothing of its own.
+    34: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -172,6 +174,15 @@ PHASES = [
         "entry": "Phase E3 complete, and the owner's instruction of 23 October to complete the model and the pipe while optimising it to give correct results -- but before that, to make the definition of correctness accurate, with precise results.",
         "exit": "A correct result is defined part by part and every piece of its gold checked against the record; retrieval and answers are measured by it on a development set and on a sealed set written before any change; the assistant reads its own answer or declines; and what round two chose on the development set is adopted only if the sealed set says it is no worse.",
         "why_first": "The definition first, because every optimisation is only as good as the measure it optimises: step 28's counted a number printed in another sentence as an answer found.",
+    },
+    {
+        "phase": "E5",
+        "track": "E",
+        "name": "A window over the local tool",
+        "steps": [34],
+        "entry": "Phase E4 complete, and the owner's instruction of 26 October to check the requirements and start making a GUI for the project.",
+        "exit": "A window runs a cycle, writes a mapping template, reads the store and asks the record through the functions the command line calls; what a list cannot answer leads its report there as it does on disk; it opens no network connection; and its views are tested where there is a display and its model where there is not.",
+        "why_first": "Last, because it is a face on everything above it and must decide nothing they do not. Design D-1 set aside a dashboard as a second product to maintain before the first has a user; a window that only calls the command line's own functions is not one.",
     },
 ]
 

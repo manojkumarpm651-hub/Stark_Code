@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-25",
+  "generated": "2026-10-26",
   "phases": [
     {
       "phase": "A1",
@@ -191,8 +191,8 @@
         "the retention exposure declared by step 13"
       ],
       "remaining_work_days": 1,
-      "start": "2026-10-26",
-      "end": "2026-10-26"
+      "start": "2026-10-27",
+      "end": "2026-10-27"
     },
     {
       "phase": "B1",
@@ -381,10 +381,32 @@
       "remaining_work_days": 0,
       "start": "complete",
       "end": "complete"
+    },
+    {
+      "phase": "E5",
+      "track": "E",
+      "name": "A window over the local tool",
+      "steps": [
+        34
+      ],
+      "entry": "Phase E4 complete, and the owner's instruction of 26 October to check the requirements and start making a GUI for the project.",
+      "exit": "A window runs a cycle, writes a mapping template, reads the store and asks the record through the functions the command line calls; what a list cannot answer leads its report there as it does on disk; it opens no network connection; and its views are tested where there is a display and its model where there is not.",
+      "why_first": "Last, because it is a face on everything above it and must decide nothing they do not. Design D-1 set aside a dashboard as a second product to maintain before the first has a user; a window that only calls the command line's own functions is not one.",
+      "step_titles": [
+        "A window over the local tool"
+      ],
+      "work_days": 1,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     }
   ],
   "progress": {
-    "measured": "2026-10-25",
+    "measured": "2026-10-26",
     "steps_done": [
       2,
       3,
@@ -415,7 +437,8 @@
       30,
       31,
       32,
-      33
+      33,
+      34
     ],
     "steps_part_done": [],
     "steps_not_done": [
@@ -434,7 +457,8 @@
       "E1",
       "E2",
       "E3",
-      "E4"
+      "E4",
+      "E5"
     ],
     "phases_open": [
       "A7",
@@ -533,18 +557,18 @@
   "track_a_work_days": 18,
   "track_a_work_days_remaining": 1,
   "track_b_work_days": 9,
-  "track_a_finishes": "2026-10-26",
+  "track_a_finishes": "2026-10-27",
   "track_d_work_days": 9,
   "track_d_work_days_remaining": 0,
   "track_d_finishes": "complete",
-  "track_e_work_days": 12,
+  "track_e_work_days": 13,
   "track_e_work_days_remaining": 0,
   "track_e_finishes": "complete",
-  "steps_total": 33,
+  "steps_total": 34,
   "steps_in_track_a": 14,
   "steps_in_track_b": 3,
   "steps_in_track_d": 8,
-  "steps_in_track_e": 8,
+  "steps_in_track_e": 9,
   "lifecycle": [
     {
       "stage": "problem statement",
@@ -651,7 +675,7 @@
     },
     {
       "stage": "build",
-      "answers": "the product the design specifies, built, simulated and tested -- and an assistant over the project's record",
+      "answers": "the product the design specifies, built, simulated and tested -- with an assistant over the project's record, and a window over both",
       "documents": [
         "Simulation-01",
         "Assistant-01"
@@ -660,7 +684,8 @@
         "E1",
         "E2",
         "E3",
-        "E4"
+        "E4",
+        "E5"
       ],
       "closed": "",
       "status": "done",

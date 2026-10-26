@@ -94,6 +94,9 @@ PHASE_OF_STEP = {
     # optimising for correct results -- but first make the definition of correctness accurate.
     32: "E4",
     33: "E4",
+    # E5 is the owner's instruction of 26 October: check the requirements, then start making a
+    # GUI for the project.
+    34: "E5",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -139,6 +142,47 @@ RECORDED_TESTS = [
         "test_the_assistants_own_answer_is_recorded_beside_claudes",
     ),
 ]
+
+# Step 34's done_when, as the tests that hold the window to the functions the command line calls.
+# Design D-1 set aside a dashboard as a second product to maintain; these are what keep the window
+# from becoming one.
+WINDOW_TESTS = {
+    "the window runs a cycle, writes a mapping template, reads the store and asks the record through the functions the command line calls": [
+        (
+            "tests/library/test_gui_model.py",
+            "test_a_cycle_runs_through_the_function_the_command_line_calls",
+        ),
+        ("tests/library/test_gui_model.py", "test_a_template_is_the_one_the_command_writes"),
+        ("tests/library/test_gui_model.py", "test_the_store_tab_reads_a_store_and_never_makes_one"),
+        (
+            "tests/library/test_gui_model.py",
+            "test_a_question_goes_through_the_assistant_and_names_its_sources",
+        ),
+    ],
+    "what a list cannot answer leads its report in the window, as it does on disk": [
+        (
+            "tests/library/test_gui_model.py",
+            "test_a_cycle_shows_its_report_with_what_it_cannot_answer_and_its_list",
+        ),
+        ("tests/library/test_gui_app.py", "test_a_finished_cycle_fills_the_report_and_the_list"),
+    ],
+    "the window opens no network connection, and loads nothing that can until Claude is asked": [
+        (
+            "tests/library/test_gui_model.py",
+            "test_the_model_needs_no_window_and_loads_no_network_library",
+        ),
+        ("tests/scripts/test_design.py", "test_the_cycle_opens_no_network_connection"),
+    ],
+    "its views are tested where there is a display, and its model where there is not": [
+        ("tests/library/test_gui_app.py", "test_the_window_has_its_four_tabs"),
+        ("tests/library/test_gui_app.py", "test_a_cycle_with_no_export_is_not_started"),
+        ("tests/library/test_gui_app.py", "test_a_selected_invoice_is_shown_in_full_as_written"),
+        (
+            "tests/library/test_gui_app.py",
+            "test_the_store_and_project_tabs_take_what_the_model_gives",
+        ),
+    ],
+}
 
 # Step 30's done_when, as the tests that hold each optimised path to what it replaced.
 EQUIVALENCE_TESTS = {
@@ -699,6 +743,13 @@ def clauses() -> dict[int, dict[str, bool]]:
             and bool(guards.get("system_prompt_leads_with_the_answer_or_declines"))
             and written(RECORDED_TESTS),
         },
+        34: {
+            **{
+                clause: (SRC / "gui" / "model.py").exists() and written(tests)
+                for clause, tests in WINDOW_TESTS.items()
+            },
+            "the README says how to open it": "-m shironeko.gui" in _read(REPO_ROOT / "README.md"),
+        },
     }
 
 
@@ -855,9 +906,9 @@ STAGES = [
     },
     {
         "stage": "build",
-        "answers": "the product the design specifies, built, simulated and tested -- and an assistant over the project's record",
+        "answers": "the product the design specifies, built, simulated and tested -- with an assistant over the project's record, and a window over both",
         "documents": ["Simulation-01", "Assistant-01"],
-        "phases": ["E1", "E2", "E3", "E4"],
+        "phases": ["E1", "E2", "E3", "E4", "E5"],
         "closed": "",
     },
     {
@@ -952,8 +1003,11 @@ def stage_clauses() -> dict[str, dict[str, bool]]:
 
 
 # The phases of the stages under way after analysis closed: their unfinished steps are their own
-# work, not something an earlier stage handed on.
-OWN_STAGE_PHASES = {"D1", "E1", "E2", "E3"}
+# work, not something an earlier stage handed on. Read from the stages rather than listed: listed,
+# it stopped at E3 when phase E4 was opened, and nothing noticed because E4's steps were done.
+OWN_STAGE_PHASES = {
+    p for s in STAGES if s["stage"] in ("design", "build") for p in s.get("phases", [])
+}
 
 
 def carried_forward() -> list[dict]:
