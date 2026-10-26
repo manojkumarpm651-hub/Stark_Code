@@ -5,10 +5,10 @@
   "index": {
     "documents_indexed": 24,
     "registers_indexed": 26,
-    "passages": 4612,
-    "document_passages": 935,
-    "register_passages": 3677,
-    "register_facts": 16726,
+    "passages": 4615,
+    "document_passages": 937,
+    "register_passages": 3678,
+    "register_facts": 16733,
     "built_in_s": 3.1
   },
   "corpus": {
@@ -1570,10 +1570,10 @@
     "retrieval": {
       "rule": "of the defaults and each other way of reading terms and titles, the one with the most development questions whose evidence is in the first eight passages, then the highest mean reciprocal rank; a tie keeps the earlier, and the defaults are first. The score on round one's written questions is reported, not used: round one found it does not track a person's questions",
       "written_questions": {
-        "written": 15777,
+        "written": 15784,
         "dropped": {
           "answered by a passage a protected question is answered by": 340,
-          "asks what another field's question asks": 11695,
+          "asks what another field's question asks": 11702,
           "held in a passage a protected question is answered by": 64,
           "is a protected question's answer": 72,
           "no passage holds its answer": 11,
@@ -1642,7 +1642,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8906
+          "written_questions": 0.8902
         },
         {
           "settings": {
@@ -1669,7 +1669,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8686
+          "written_questions": 0.8692
         },
         {
           "settings": {
@@ -1717,21 +1717,21 @@
       "questions": {
         "written": {
           "address: bool": 1401,
-          "address: number": 6685,
+          "address: number": 6687,
           "address: share": 591,
-          "address: text": 5583,
-          "prose: number": 460,
+          "address: text": 5586,
+          "prose: number": 465,
           "prose: share": 308
         },
         "dropped": {
           "held in a passage a protected question is answered by": 120,
           "is a protected question's answer": 278,
-          "too close to a protected question's words": 77,
+          "too close to a protected question's words": 76,
           "written from a register section a protected question is answered from": 1104,
           "written from a section a protected question is answered by": 209
         },
-        "used": 3406,
-        "fitted_on": 2262,
+        "used": 3411,
+        "fitted_on": 2263,
         "held_out": 712,
         "held_out_files": [
           "docs/plans/Closure-01-If-the-Partner-Gate-Closes.docx",
@@ -1747,7 +1747,7 @@
           "reports/b2b7/studies/feasibility2.json",
           "reports/b2b7/studies/reproducibility.json"
         ],
-        "answer_among_the_passages": 0.8693,
+        "answer_among_the_passages": 0.8686,
         "per_file_cap": 120
       },
       "examples": [
@@ -1793,54 +1793,54 @@
         {
           "l2": 0.001,
           "held_out": {
-            "address": 0.5734,
+            "address": 0.5656,
             "prose": 0.2361
           },
-          "mean": 0.4047
+          "mean": 0.4008
         },
         {
           "l2": 0.01,
           "held_out": {
-            "address": 0.5609,
+            "address": 0.5516,
             "prose": 0.2361
           },
-          "mean": 0.3985
+          "mean": 0.3938
         },
         {
           "l2": 0.1,
           "held_out": {
-            "address": 0.5563,
-            "prose": 0.2639
+            "address": 0.5437,
+            "prose": 0.25
           },
-          "mean": 0.4101
+          "mean": 0.3968
         }
       ],
       "fitted": {
-        "l2": 0.1,
+        "l2": 0.001,
         "weights": {
-          "coverage": 0.984197,
-          "heading_coverage": 0.306562,
-          "reciprocal_rank": 1.084161,
-          "fact": 0.339966,
-          "typed": 1.174636,
-          "near": 0.997205,
-          "bigrams": 0.605114,
-          "key_coverage": 0.895451,
-          "length": -0.113256,
-          "passage_score": 0.917836,
-          "target": 1.422499,
-          "echo": -0.342524,
+          "coverage": 3.563444,
+          "heading_coverage": 0.464686,
+          "reciprocal_rank": 0.158207,
+          "fact": -0.491898,
+          "typed": 3.605723,
+          "near": 3.630006,
+          "bigrams": 2.055648,
+          "key_coverage": 3.605709,
+          "length": -1.736154,
+          "passage_score": 4.700026,
+          "target": 3.612775,
+          "echo": -4.409553,
           "intercept": 0.0
         }
       },
       "held_out": {
         "prior": {
-          "address": 0.5609,
+          "address": 0.5516,
           "prose": 0.2222
         },
         "fitted": {
-          "address": 0.5563,
-          "prose": 0.2639
+          "address": 0.5656,
+          "prose": 0.2361
         }
       },
       "development": {
@@ -1955,95 +1955,95 @@
           ]
         },
         "fitted": {
-          "decline_coverage": 0.5,
+          "decline_coverage": 0.7,
           "development": {
-            "decline_coverage": 0.5,
+            "decline_coverage": 0.7,
             "correct_results": 0.5814,
-            "fully_correct": 0.4,
+            "fully_correct": 0.36,
             "correct": 0.4,
-            "supported": 0.56,
-            "faithful": 1.0,
-            "declined_when_answerable": 0.0,
-            "declined_when_unanswerable": 0.8333,
+            "supported": 0.48,
+            "faithful": 0.88,
+            "declined_when_answerable": 0.12,
+            "declined_when_unanswerable": 0.8889,
             "by_kind": {
               "register": 0.45,
-              "document": 0.2,
-              "none": 0.8333
+              "document": 0.0,
+              "none": 0.8889
             }
           },
           "floors": [
             {
               "decline_coverage": 0.0,
-              "correct_results": 0.3023,
-              "fully_correct": 0.4,
+              "correct_results": 0.2791,
+              "fully_correct": 0.36,
               "correct": 0.4,
-              "supported": 0.56,
+              "supported": 0.52,
               "faithful": 1.0,
               "declined_when_answerable": 0.0,
               "declined_when_unanswerable": 0.1667,
               "by_kind": {
                 "register": 0.45,
-                "document": 0.2,
+                "document": 0.0,
                 "none": 0.1667
               }
             },
             {
               "decline_coverage": 0.3,
-              "correct_results": 0.4419,
-              "fully_correct": 0.4,
+              "correct_results": 0.4186,
+              "fully_correct": 0.36,
               "correct": 0.4,
-              "supported": 0.56,
+              "supported": 0.52,
               "faithful": 1.0,
               "declined_when_answerable": 0.0,
               "declined_when_unanswerable": 0.5,
               "by_kind": {
                 "register": 0.45,
-                "document": 0.2,
+                "document": 0.0,
                 "none": 0.5
               }
             },
             {
               "decline_coverage": 0.4,
-              "correct_results": 0.5116,
-              "fully_correct": 0.4,
+              "correct_results": 0.4884,
+              "fully_correct": 0.36,
               "correct": 0.4,
-              "supported": 0.56,
+              "supported": 0.52,
               "faithful": 1.0,
               "declined_when_answerable": 0.0,
               "declined_when_unanswerable": 0.6667,
               "by_kind": {
                 "register": 0.45,
-                "document": 0.2,
+                "document": 0.0,
                 "none": 0.6667
               }
             },
             {
               "decline_coverage": 0.5,
-              "correct_results": 0.5814,
-              "fully_correct": 0.4,
+              "correct_results": 0.5581,
+              "fully_correct": 0.36,
               "correct": 0.4,
-              "supported": 0.56,
+              "supported": 0.52,
               "faithful": 1.0,
               "declined_when_answerable": 0.0,
               "declined_when_unanswerable": 0.8333,
               "by_kind": {
                 "register": 0.45,
-                "document": 0.2,
+                "document": 0.0,
                 "none": 0.8333
               }
             },
             {
               "decline_coverage": 0.6,
-              "correct_results": 0.5814,
-              "fully_correct": 0.4,
+              "correct_results": 0.5581,
+              "fully_correct": 0.36,
               "correct": 0.4,
-              "supported": 0.56,
+              "supported": 0.52,
               "faithful": 0.96,
               "declined_when_answerable": 0.04,
               "declined_when_unanswerable": 0.8333,
               "by_kind": {
                 "register": 0.45,
-                "document": 0.2,
+                "document": 0.0,
                 "none": 0.8333
               }
             },
@@ -2051,14 +2051,14 @@
               "decline_coverage": 0.7,
               "correct_results": 0.5814,
               "fully_correct": 0.36,
-              "correct": 0.36,
+              "correct": 0.4,
               "supported": 0.48,
               "faithful": 0.88,
               "declined_when_answerable": 0.12,
               "declined_when_unanswerable": 0.8889,
               "by_kind": {
-                "register": 0.4,
-                "document": 0.2,
+                "register": 0.45,
+                "document": 0.0,
                 "none": 0.8889
               }
             }
@@ -2241,7 +2241,7 @@
         }
       ]
     },
-    "seconds": 29.9,
+    "seconds": 29.0,
     "unit_features": [
       "coverage",
       "heading_coverage",
@@ -2337,8 +2337,8 @@
       "is_default": true
     },
     "what_this_round_shows": {
-      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 92% of them, against 76% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words, full titles (0.8906) -- questions in their answers' own words still rank differently from a person's",
-      "answer_model": "the model fitted on 2,262 written questions read 56% of the held-out address questions and 26% of the prose ones right, against 56% and 22% for the prior; on the development set it gave 58% correct results against the prior's 65%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
+      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 92% of them, against 76% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words, full titles (0.8902) -- questions in their answers' own words still rank differently from a person's",
+      "answer_model": "the model fitted on 2,263 written questions read 57% of the held-out address questions and 24% of the prose ones right, against 55% and 22% for the prior; on the development set it gave 58% correct results against the prior's 65%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
       "sealed": "Selected: evidence in the first eight 79%, correct results 38%; default: 82% and 38%. The selected configuration was better on the evidence's mean reciprocal rank (0.664 against 0.593), fully correct answers (31% against 26%); the gate asks for no worse on both of its measures, and it was set before the sealed set was read",
       "next": "on the sealed set, the results that were not correct: 14 answered from the wrong unit, its evidence in the first eight; 8 declined, though its evidence was in the first eight; 7 its evidence not in the first eight; 4 answered, though the record does not say. A floor chosen on the development set turns sealed questions away whose words the record does not use, though their evidence is found; and what lexical reading cannot cross -- 'never seen' for 'unseen', 'chose' for 'chosen' -- Claude reading eight passages can. Measure Claude's answers on the sealed set with --live once a key is set, and write a fresh sealed set before any third round, since this one has now been read"
     },
@@ -2430,5 +2430,5 @@
       "how_to_enable": "set ANTHROPIC_API_KEY in the environment; the assistant never reads or stores the key itself"
     }
   },
-  "runtime_s": 43.7
+  "runtime_s": 42.7
 }

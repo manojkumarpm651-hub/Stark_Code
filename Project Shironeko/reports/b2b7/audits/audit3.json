@@ -831,11 +831,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "460 passed, 1 warning in 98.30s (0:01:38)",
+      "summary": "464 passed in 104.99s (0:01:44)",
       "counts": {
-        "460": "passed"
+        "464": "passed"
       },
-      "seconds": 100.4
+      "seconds": 107.0
     },
     {
       "id": "H-2",
@@ -845,7 +845,7 @@
         "All checks passed!"
       ],
       "format": [
-        "140 files already formatted"
+        "141 files already formatted"
       ]
     },
     {
@@ -886,7 +886,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 247,
+      "tracked_files": 248,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -1221,5 +1221,5 @@
     "track_a_work_days_remaining": 1
   },
   "done_when_clauses_measured": 93,
-  "runtime_s": 103.0
+  "runtime_s": 109.4
 }
