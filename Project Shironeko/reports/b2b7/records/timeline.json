@@ -508,12 +508,36 @@
       "what": "Step 40, Audit 04. Of sixteen dimensions, 3 hold, 7 hold with conditions, 4 do not -- no commercial book, two files that cannot be fetched again, the cash case, and no partner or horizon -- and 2 are unmeasured. 19 disadvantages recorded, 4 of them high.",
       "outcome": "Of the four real invoice ledgers held, one clears the capacity case's break-even of about 293,542 invoices a year -- and across the ranges the cost register gives its assumed inputs that break-even runs from about 14,765 to 5,801,773, so the threshold is an assumption. The simulation's lists as a team receives them beat sorting by size by 5.5 points of late invoices found, against 22.7 out of time: most of the edge is in invoices not yet due. The largest growth lever the registers can size is the cost of owning the model, not its accuracy.",
       "evidence": "audits/audit4.json; Audit 04"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "decision",
+      "title": "The owner asked for mitigations, and whether the project could become a chatbot",
+      "what": "In the owner's words: 'check for methods to mitigate the disadvantages and check for feasibility to convert the entire project into training an AI based chatbot with open database input which activates the RAG pipeline and work similar to chatbots'.",
+      "outcome": "Opened as phase A9: step 41 sets out the methods for each of Audit 04's disadvantages, step 42 answers the chatbot question by pointing the project's own RAG pipeline at a real open database.",
+      "evidence": "plan.json phase A9; roadmap.json steps 41-42"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "finding",
+      "title": "The cash case holds where the money is, and every disadvantage has a method",
+      "what": "Step 41, Mitigation 01. 33 methods for 19 disadvantages; 16 can start today, two of them the owner's in minutes -- gate G3's horizon and the second copy of the data.",
+      "outcome": "On the committed Oklahoma sample, 9.1% of invoices are large enough for one chase to pay through earlier cash, and they hold 91% of the invoiced value: the cash case fails at the median and holds where the money is -- where sorting by size already works, so the model's case is the rest, in collector time. A partner with 3.4 times today's invoices per cycle could rule out the pessimistic chase effect in three cycles, not eleven.",
+      "evidence": "plans/mitigation.json; Mitigation 01"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "finding",
+      "title": "Retrieval answers a database's lookups and almost none of its computations",
+      "what": "Step 42, Feasibility 03. The project's RAG pipeline, unchanged, over 67,820 real open invoices: 100% of lookups answered right; 5% of agency computations and 0% of ledger-wide ones -- and 28 of those 30 answered anyway, each from one invoice's figure.",
+      "outcome": "A chatbot over a database needs a query tool, not more retrieval: about 104 invoices fit under the cap on what is sent and the median agency question needs 290. Training a model of its own is neither possible on this machine nor needed, and a team's own ledger cannot go to Claude. Feasible as an extension -- a chat over the record and the ledger with a query tool and the work list as tools -- not as a conversion that sets the work list aside.",
+      "evidence": "studies/chatbot.json; Feasibility 03"
     }
   ],
   "counts_by_kind": {
-    "decision": 12,
+    "decision": 13,
     "build": 18,
-    "finding": 16,
+    "finding": 18,
     "data": 4,
     "correction": 13
   },
@@ -725,6 +749,16 @@
         "commit": "524ac45",
         "subject": "Record 01 re-measured after the window's commit: 10 of 10"
       }
+    ],
+    "2026-10-27": [
+      {
+        "commit": "f5c5217",
+        "subject": "Phase D2 and Audit 04: the window and its assistants designed, and feasibility rechecked"
+      },
+      {
+        "commit": "5617539",
+        "subject": "Record 01 re-measured after the D2 and Audit 04 commit: 10 of 10"
+      }
     ]
   },
   "acquisitions_by_date": {
@@ -790,12 +824,11 @@
     "2026-10-23": 182,
     "2026-10-25": 21,
     "2026-10-26": 149,
-    "2026-10-27": 9
+    "2026-10-27": 82
   },
   "event_dates_anchored_by_runs_alone": [
     "2026-10-22",
-    "2026-10-23",
-    "2026-10-27"
+    "2026-10-23"
   ],
   "unanchored_event_dates": []
 }

@@ -92,6 +92,10 @@ STAGES = [
     # Step 40: feasibility, growth and disadvantages rechecked against every register above,
     # the assistant's measures included -- so it runs after them, and before the file check.
     HERE / "audits" / "b2b7_audit4.py",
+    # Steps 41 and 42: methods for Audit 04's disadvantages, and the chatbot question answered
+    # by pointing the RAG pipeline at the committed open ledger. After the audit they read.
+    HERE / "plans" / "b2b7_mitigation.py",
+    HERE / "studies" / "b2b7_chatbot.py",
     # Step 29: every file a commit would hold opened as its kind, and compression re-measured.
     # Last, so it opens what every stage above wrote; it reads the evidence stage's checksums
     # rather than hash the raw data twice.
@@ -134,9 +138,11 @@ DOC_STAGES = [
     BUILDERS / "build_reproducibility_01.py",
     BUILDERS / "build_trial_01.py",
     BUILDERS / "build_closure_01.py",
+    BUILDERS / "build_mitigation_01.py",
     BUILDERS / "build_record_01.py",
     BUILDERS / "build_okseries_01.py",
     BUILDERS / "build_feasibility_02.py",
+    BUILDERS / "build_feasibility_03.py",
     BUILDERS / "build_design_01.py",
     BUILDERS / "build_design_02.py",
     BUILDERS / "build_design_03.py",

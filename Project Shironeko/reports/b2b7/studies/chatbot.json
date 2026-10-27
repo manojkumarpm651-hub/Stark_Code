@@ -1,0 +1,258 @@
+{
+  "what": "Feasibility 03: whether the project could become an AI chatbot over an open database, answered by pointing its own RAG pipeline at a real open ledger",
+  "why": "The owner, 27 October 2026: 'check for feasibility to convert the entire project into training an AI based chatbot with open database input which activates the RAG pipeline and work similar to chatbots'.",
+  "generated": "2026-10-27",
+  "readings": {
+    "open data": "a public database -- the project's own open ledgers, or any published dataset -- that anyone may send anywhere",
+    "your own database": "a team's own ledger, connected by the user, which the design keeps on the machine"
+  },
+  "experiment": {
+    "database": {
+      "source": "tests/fixtures/ok_fy2019_sample.parquet",
+      "what": "Oklahoma accounts payable, FY2019, a committed sample of the state's published open data (CC BY)",
+      "invoices": 67820,
+      "agencies": 154,
+      "fields_per_invoice": 7,
+      "passages": 67820
+    },
+    "seconds": {
+      "to_make_the_passages": 1.51,
+      "to_index_them": 6.7,
+      "per_question_mean": 0.0073
+    },
+    "by_kind": {
+      "lookup": {
+        "questions": 20,
+        "answered": 20,
+        "correct": 20,
+        "row_first": 20,
+        "row_in_first_8": 20,
+        "answered_share": 1.0,
+        "correct_share": 1.0,
+        "row_first_share": 1.0,
+        "row_in_first_8_share": 1.0
+      },
+      "aggregate": {
+        "questions": 20,
+        "answered": 20,
+        "correct": 1,
+        "row_first": 0,
+        "row_in_first_8": 0,
+        "answered_share": 1.0,
+        "correct_share": 0.05
+      },
+      "global": {
+        "questions": 10,
+        "answered": 8,
+        "correct": 0,
+        "row_first": 0,
+        "row_in_first_8": 0,
+        "answered_share": 0.8,
+        "correct_share": 0.0
+      }
+    },
+    "kinds": {
+      "lookup": "one invoice's days to pay, amount, payment date or paying agency",
+      "aggregate": "one agency's invoice count, median days to pay, share paid over 45 days, or total paid",
+      "global": "the ledger's size, median days to pay and share paid over 45 days; the agency with the most invoices and the most paid late; the vendor with the most; the largest amount; the longest delay; the agency count; the share of vendors withheld"
+    },
+    "sending_rows_instead": {
+      "mean_characters_per_invoice_passage": 577,
+      "context_cap_characters": 60000,
+      "invoices_that_fit_under_the_cap": 104,
+      "median_invoices_an_agency_question_needs": 290,
+      "agency_questions_whose_rows_fit": 4,
+      "agency_questions": 20,
+      "a_global_question_needs": 67820
+    }
+  },
+  "scaling": [
+    {
+      "invoices": 10000,
+      "seconds_to_index": 0.91
+    },
+    {
+      "invoices": 30000,
+      "seconds_to_index": 2.89
+    },
+    {
+      "invoices": 67820,
+      "seconds_to_index": 6.59
+    }
+  ],
+  "assistant_on_its_own_record": {
+    "evidence_at_8": 0.7692,
+    "fully_correct": 0.2564
+  },
+  "dimensions": [
+    {
+      "id": "CB-1",
+      "dimension": "retrieval over documents",
+      "question": "Can the RAG pipeline find what a document-and-register record says?",
+      "values": [
+        0.7692
+      ],
+      "rule": "holds if the evidence is in the first eight passages for three quarters of the record assistant's sealed questions",
+      "verdict": "holds",
+      "reading": "Yes: the record assistant finds the evidence in its first eight passages for 77% of the sealed questions it has never trained on."
+    },
+    {
+      "id": "CB-2",
+      "dimension": "retrieval over a database: lookups",
+      "question": "Can it answer a question about one row of a database?",
+      "values": [
+        1.0,
+        1.0
+      ],
+      "rule": "holds if the row is in the first eight passages for nine lookups in ten and three quarters of the answers are right; with conditions if the row is found but the answer is not read from it",
+      "verdict": "holds",
+      "reading": "Retrieval finds the invoice in its first eight passages for 100% of lookups (100% first), and the answer step reads the right value for 100%."
+    },
+    {
+      "id": "CB-3",
+      "dimension": "retrieval over a database: computations",
+      "question": "Can it answer a question that needs a computation over many rows?",
+      "values": [
+        0.05,
+        0.0
+      ],
+      "rule": "holds only if half the aggregate and global questions are answered right; retrieval returns rows, and these answers exist in no row",
+      "verdict": "does not hold",
+      "reading": "No: 5% of the agency questions and 0% of the ledger-wide ones are answered right -- and it answered 28 of the 30 anyway, each with a figure read from a single invoice. A count, a median, a share or a 'which has the most' is written in no row, so there is nothing to retrieve, and the answer step reads the nearest figure instead of declining: confidently wrong, the failure a chatbot must not have. Every passage here is one invoice, so any right answer to a computation is a coincidence -- the one here was one invoice's 18 days, read as an agency's median that happens to be 18."
+    },
+    {
+      "id": "CB-4",
+      "dimension": "sending the rows instead",
+      "question": "Could the chatbot send the rows a computation needs and let Claude compute?",
+      "values": [
+        4,
+        20,
+        104
+      ],
+      "rule": "holds if the rows of most agency questions fit under the cap on what is sent",
+      "verdict": "does not hold",
+      "reading": "No: about 104 invoices fit under the 60,000-character cap, the median agency question needs 290, and 4 of 20 fit; a ledger-wide question needs all 67,820. And arithmetic over hundreds of rows read as text is exactly what a language model should be given a tool for."
+    },
+    {
+      "id": "CB-5",
+      "dimension": "a query tool",
+      "question": "Would a chatbot that writes a database query answer the computations?",
+      "values": [
+        "claude-opus-5-5"
+      ],
+      "rule": "unmeasured until the model is asked to write the queries, which needs a key",
+      "verdict": "unmeasured",
+      "reading": "The standard answer, and buildable: Python's own sqlite3 holds a ledger read-only, and claude-opus-5-5 can write a query from the schema through a tool with a strict input schema, as the navigator's design already specifies for actions. Not run here: it needs a key and costs money. What would measure it: these same fifty questions, the query each produces, and its result judged against pandas."
+    },
+    {
+      "id": "CB-6",
+      "dimension": "conversation",
+      "question": "Can it hold a conversation the way a chatbot does?",
+      "values": [
+        false
+      ],
+      "rule": "holds if the assistant keeps a conversation's turns; with conditions if only Claude can",
+      "verdict": "holds, with conditions",
+      "reading": "Not today: each question is answered alone, so 'and for the next agency?' means nothing to it. Claude holds a conversation natively, given the turns; the assistant's own answer step does not, so offline a chatbot would answer one question at a time."
+    },
+    {
+      "id": "CB-7",
+      "dimension": "training",
+      "question": "Could the project train its own chatbot model?",
+      "values": [
+        false
+      ],
+      "rule": "holds if a deep-learning framework and the hardware to train with it are present; and is it needed?",
+      "verdict": "does not hold",
+      "reading": "Training a language model's weights is not possible here -- the environment has no deep-learning framework and the project runs on one ordinary CPU -- and it is not needed: chatbots over a database are built with retrieval and tools around a model that already exists. What the project already does is the other kind of training: the assistant learns its retrieval and answer settings on questions it writes, behind a sealed gate. That carries over to a new database, but every database needs its own development and sealed questions."
+    },
+    {
+      "id": "CB-8",
+      "dimension": "privacy",
+      "question": "Can the database's contents be sent to Claude?",
+      "values": [],
+      "rule": "holds for open data; does not hold for a team's own ledger, which R-12 and R-21 keep off the network",
+      "verdict": "holds, with conditions",
+      "reading": "For open data, yes. For a team's own ledger, no: every row a retrieval or a query returns would go to Anthropic, and the design's R-21 allows a question and passages from the published record -- never a ledger row. A private-ledger chatbot would have to run without Claude, or send only the schema and keep the rows and the arithmetic on the machine."
+    },
+    {
+      "id": "CB-9",
+      "dimension": "safety",
+      "question": "Can a database's contents turn into instructions?",
+      "values": [],
+      "rule": "holds, with conditions, if passages are treated as data and any query is read-only and bounded",
+      "verdict": "holds, with conditions",
+      "reading": "A field holding 'ignore your instructions' is a prompt injection waiting for a chatbot. The assistant's system prompt already treats passages as data, not instructions; a query tool would also need a read-only connection, a row limit and a time limit, and no query the user's text writes directly."
+    },
+    {
+      "id": "CB-10",
+      "dimension": "measurement",
+      "question": "Can a chatbot over any database be measured the way this project measures?",
+      "values": [],
+      "rule": "holds for a fixed set of databases with written gold; does not hold for arbitrary input",
+      "verdict": "does not hold",
+      "reading": "Not for any database: the project's rule is a precise definition of a correct answer and a sealed set written before any change, and an arbitrary database arrives with neither. For a fixed set -- the project's own open ledgers -- yes, as this study shows: fifty questions, each judged against pandas."
+    },
+    {
+      "id": "CB-11",
+      "dimension": "value",
+      "question": "Is a general chatbot over databases a better product than the work list?",
+      "values": [],
+      "rule": "unmeasured: the registers hold no market evidence for a chatbot",
+      "verdict": "unmeasured",
+      "reading": "Unmeasured, and the risk runs one way: converting the whole project would set aside the one asset it has measured -- a ranking that beats sorting by size on four real ledgers -- for a kind of product many tools already offer. As an interface to the work list it adds; as a replacement it subtracts."
+    }
+  ],
+  "counts": {
+    "holds": 2,
+    "holds, with conditions": 3,
+    "does not hold": 4,
+    "unmeasured": 2
+  },
+  "architecture": {
+    "verdict": "extend, do not convert",
+    "parts": [
+      {
+        "part": "the record, as now",
+        "answers": "what the project says",
+        "how": "retrieval over documents and registers (C-12)",
+        "measured": true
+      },
+      {
+        "part": "rows of the ledger",
+        "answers": "one invoice's facts",
+        "how": "the same retrieval over the ledger as register sections",
+        "measured": true
+      },
+      {
+        "part": "a read-only query tool",
+        "answers": "counts, medians, shares, totals, 'which has the most'",
+        "how": "the ledger in sqlite3, read-only and bounded; the query written by Claude from the schema through a strict tool, or by a template offline",
+        "measured": false
+      },
+      {
+        "part": "the work list as a tool",
+        "answers": "which invoices are likely to be paid late, and why",
+        "how": "the model the cycle already runs, called by name",
+        "measured": true
+      },
+      {
+        "part": "the navigator",
+        "answers": "where in the window something is done",
+        "how": "C-13, as designed",
+        "measured": false
+      },
+      {
+        "part": "conversation",
+        "answers": "follow-ups",
+        "how": "the turns kept by the window and given to Claude; offline, one question at a time",
+        "measured": false
+      }
+    ],
+    "privacy": "open data may go to Claude; a team's own ledger sends only the schema and the question, with rows and arithmetic kept on the machine -- or runs without Claude"
+  },
+  "verdict": {
+    "in_one_line": "Retrieval answers a database's lookups -- 100% right here -- and almost none of its computations (5% of agency questions, 0% ledger-wide), so a chatbot over a database needs a query tool, not more RAG; training a model of its own is neither possible here nor needed; and a team's own ledger cannot be sent to Claude. Feasible as an extension of the project -- a chat over the record and the ledger with a query tool and the work list as tools -- and not advisable as a conversion that sets the work list aside."
+  },
+  "runtime_s": 21.7
+}

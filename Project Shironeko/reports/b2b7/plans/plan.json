@@ -217,6 +217,30 @@
       "end": "complete"
     },
     {
+      "phase": "A9",
+      "track": "A",
+      "name": "Methods for the disadvantages, and the chatbot question",
+      "steps": [
+        41,
+        42
+      ],
+      "entry": "Audit 04 published, and the owner's instruction of 27 October to check methods to mitigate the disadvantages, and the feasibility of converting the project into an AI chatbot over an open database that activates the RAG pipeline.",
+      "exit": "Every disadvantage has its methods, what each needs and whether it can start today, sized where the registers allow, with an order of work; and the RAG pipeline is measured on a real open database, lookups and computations apart, each dimension of the conversion decided by a rule over that measurement. Mitigation 01 and Feasibility 03 published.",
+      "why_first": "Because Audit 04 named what could sink the project without sizing the ways out, and a conversion into a chatbot would replace the one product the project has measured -- so it needs a measurement before anyone builds it.",
+      "step_titles": [
+        "Find the methods that would reduce each disadvantage",
+        "Measure whether the project could become a chatbot over an open database"
+      ],
+      "work_days": 2,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
       "phase": "B1",
       "track": "B",
       "name": "A real partner ledger",
@@ -517,7 +541,9 @@
       36,
       37,
       38,
-      40
+      40,
+      41,
+      42
     ],
     "steps_part_done": [],
     "steps_not_done": [
@@ -534,6 +560,7 @@
       "A5",
       "A6",
       "A8",
+      "A9",
       "D1",
       "D2",
       "E1",
@@ -637,7 +664,7 @@
       "mitigation": "This plan reads its steps from roadmap.json rather than restating them, and refuses to build if any step is unscheduled or any dependency is violated. Building it this way found a wrong dependency in Roadmap 01 on the first run."
     }
   ],
-  "track_a_work_days": 19,
+  "track_a_work_days": 21,
   "track_a_work_days_remaining": 1,
   "track_b_work_days": 9,
   "track_a_finishes": "complete",
@@ -647,8 +674,8 @@
   "track_e_work_days": 18,
   "track_e_work_days_remaining": 5,
   "track_e_finishes": "2026-11-03",
-  "steps_total": 40,
-  "steps_in_track_a": 15,
+  "steps_total": 42,
+  "steps_in_track_a": 17,
   "steps_in_track_b": 3,
   "steps_in_track_d": 12,
   "steps_in_track_e": 10,

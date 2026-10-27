@@ -107,7 +107,7 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "timeline_last_day": "2026-10-27",
-        "timeline_events": 63,
+        "timeline_events": 66,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -636,12 +636,40 @@
               "Audit 04 is published": true
             },
             "agrees": true
+          },
+          {
+            "id": 41,
+            "title": "Find the methods that would reduce each disadvantage",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "every disadvantage Audit 04 records has a method, with what it needs and whether it can start today": true,
+              "the effects are sized from their sources where the registers allow": true,
+              "the order of work puts what can start today first, most severe first": true,
+              "Mitigation 01 is published": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 42,
+            "title": "Measure whether the project could become a chatbot over an open database",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the RAG pipeline is measured on a real open database, lookups and computations apart": true,
+              "each dimension of the conversion is decided by a rule over the measurement": true,
+              "the register quotes none of the questions it asked": true,
+              "Feasibility 03 is published": true
+            },
+            "agrees": true
           }
         ],
         "disagreeing_step_ids": [],
         "steps_still_carrying_a_typed_status": 0,
         "status_source": "shironeko.progress, measured from the repository",
-        "n_steps": 40
+        "n_steps": 42
       }
     },
     {
@@ -667,7 +695,7 @@
           "why_first",
           "work_days"
         ],
-        "phases_with_a_status": 18,
+        "phases_with_a_status": 19,
         "phases_measured_done": [
           "A1",
           "A2",
@@ -676,6 +704,7 @@
           "A5",
           "A6",
           "A8",
+          "A9",
           "D1",
           "E1",
           "E2",
@@ -685,7 +714,7 @@
           "D2"
         ],
         "completed_phases_still_scheduled": [],
-        "track_a_work_days": 19,
+        "track_a_work_days": 21,
         "track_a_work_days_remaining": 1,
         "track_a_finishes": "complete",
         "readme_states_done_for": [
@@ -753,7 +782,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 32,
+        "stages": 34,
         "reports": [
           "assistant.json",
           "au.json",
@@ -761,6 +790,7 @@
           "audit3.json",
           "audit4.json",
           "behaviour.json",
+          "chatbot.json",
           "closure.json",
           "cost.json",
           "design.json",
@@ -769,6 +799,7 @@
           "files.json",
           "hardening.json",
           "ledger_demo.json",
+          "mitigation.json",
           "monitor.json",
           "plan.json",
           "provenance.json",
@@ -911,12 +942,12 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 63,
+          "timeline events": 66,
           "timeline span": 41,
-          "releases": 44,
+          "releases": 46,
           "raw files verified": 35,
           "raw bytes": 2.7,
-          "documents": 27
+          "documents": 29
         },
         "counts_the_readme_does_not_state": {},
         "status_line": "27 October 2026",
@@ -929,12 +960,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "504 passed, 1 skipped, 1 warning in 155.68s (0:02:35)",
+      "summary": "515 passed, 1 warning in 159.40s (0:02:39)",
       "counts": {
-        "504": "passed",
-        "1": "skipped"
+        "515": "passed"
       },
-      "seconds": 157.9
+      "seconds": 161.8
     },
     {
       "id": "H-2",
@@ -944,7 +974,7 @@
         "All checks passed!"
       ],
       "format": [
-        "154 files already formatted"
+        "160 files already formatted"
       ]
     },
     {
@@ -985,7 +1015,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 255,
+      "tracked_files": 266,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -994,8 +1024,8 @@
       "states": "the registers and the repository give one answer, not two",
       "verdict": "PASS",
       "disagreements": [],
-      "steps_measured": 40,
-      "phases_measured": 18
+      "steps_measured": 42,
+      "phases_measured": 19
     }
   ],
   "counts": {
@@ -1047,7 +1077,9 @@
         36,
         37,
         38,
-        40
+        40,
+        41,
+        42
       ],
       "steps_part_done": [],
       "steps_not_done": [
@@ -1064,6 +1096,7 @@
         "A5",
         "A6",
         "A8",
+        "A9",
         "D1",
         "D2",
         "E1",
@@ -1148,6 +1181,14 @@
         "status": "done",
         "steps": [
           40
+        ],
+        "blocked": false
+      },
+      "A9": {
+        "status": "done",
+        "steps": [
+          41,
+          42
         ],
         "blocked": false
       },
@@ -1273,7 +1314,9 @@
       36,
       37,
       38,
-      40
+      40,
+      41,
+      42
     ],
     "remaining": [
       {
@@ -1380,6 +1423,6 @@
     "track_a_finishes": "complete",
     "track_a_work_days_remaining": 1
   },
-  "done_when_clauses_measured": 118,
-  "runtime_s": 160.6
+  "done_when_clauses_measured": 126,
+  "runtime_s": 164.5
 }

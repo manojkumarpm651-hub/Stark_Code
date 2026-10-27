@@ -110,6 +110,10 @@ PHASE_OF_STEP = {
     # growth with the design in hand, and find the disadvantages. Track A, because it needs
     # nothing the project does not hold.
     40: "A8",
+    # A9 is the owner's instruction later on 27 October: methods to mitigate the disadvantages,
+    # and whether the project could become a chatbot over an open database.
+    41: "A9",
+    42: "A9",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -226,6 +230,24 @@ AUDIT4_TESTS = [
         "tests/scripts/test_audit4.py",
         "test_every_disadvantage_says_how_bad_why_and_what_would_mitigate_it",
     ),
+]
+# Steps 41 and 42: the tests that hold Mitigation 01 and Feasibility 03 to their sources.
+MITIGATION_TESTS = [
+    ("tests/scripts/test_mitigation.py", "test_every_disadvantage_audit_04_records_has_a_method"),
+    (
+        "tests/scripts/test_mitigation.py",
+        "test_every_method_says_what_it_needs_and_what_it_would_do",
+    ),
+    ("tests/scripts/test_mitigation.py", "test_the_three_sizes_follow_from_their_sources"),
+    (
+        "tests/scripts/test_mitigation.py",
+        "test_the_order_of_work_is_what_can_start_today_most_severe_first",
+    ),
+]
+CHATBOT_TESTS = [
+    ("tests/scripts/test_chatbot.py", "test_the_experiment_is_the_seeded_fifty"),
+    ("tests/scripts/test_chatbot.py", "test_every_verdict_follows_from_the_experiment"),
+    ("tests/scripts/test_chatbot.py", "test_the_register_quotes_none_of_the_questions_it_asked"),
 ]
 # Step 39's: the two fixes a trial run from the window cannot do without.
 TRIAL_WINDOW_TESTS = [
@@ -368,6 +390,8 @@ def clauses() -> dict[int, dict[str, bool]]:
     navigator = design.get("navigator", {})
     revision = design.get("revision", {})
     audit4 = _json(B / "audits" / "audit4.json")
+    mitigation = _json(B / "plans" / "mitigation.json")
+    chatbot = _json(B / "studies" / "chatbot.json")
 
     def written(tests: list[tuple[str, str]]) -> bool:
         return all(re.search(rf"^def {name}\(", _read(PROJECT_ROOT / f), re.M) for f, name in tests)
@@ -895,6 +919,36 @@ def clauses() -> dict[int, dict[str, bool]]:
             )
             and written(AUDIT4_TESTS[2:]),
             "Audit 04 is published": _built("Audit-04"),
+        },
+        41: {
+            "every disadvantage Audit 04 records has a method, with what it needs and whether it can start today": bool(
+                mitigation.get("counts", {}).get("every_disadvantage_has_a_method")
+            )
+            and written(MITIGATION_TESTS[:2]),
+            "the effects are sized from their sources where the registers allow": bool(
+                mitigation.get("sizes")
+            )
+            and written(MITIGATION_TESTS[2:3]),
+            "the order of work puts what can start today first, most severe first": bool(
+                mitigation.get("order_of_work", {}).get("startable_today")
+            )
+            and written(MITIGATION_TESTS[3:]),
+            "Mitigation 01 is published": _built("Mitigation-01"),
+        },
+        42: {
+            "the RAG pipeline is measured on a real open database, lookups and computations apart": {
+                "lookup",
+                "aggregate",
+                "global",
+            }
+            <= set(chatbot.get("experiment", {}).get("by_kind", {}))
+            and written(CHATBOT_TESTS[:1]),
+            "each dimension of the conversion is decided by a rule over the measurement": bool(
+                chatbot.get("dimensions")
+            )
+            and written(CHATBOT_TESTS[1:2]),
+            "the register quotes none of the questions it asked": written(CHATBOT_TESTS[2:]),
+            "Feasibility 03 is published": _built("Feasibility-03"),
         },
     }
 

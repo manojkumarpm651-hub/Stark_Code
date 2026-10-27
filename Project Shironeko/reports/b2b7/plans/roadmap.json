@@ -370,6 +370,22 @@
       "files_changed": 3,
       "insertions": 142,
       "deletions": 79
+    },
+    {
+      "commit": "f5c5217",
+      "date": "2026-10-27",
+      "subject": "Phase D2 and Audit 04: the window and its assistants designed, and feasibility rechecked",
+      "files_changed": 48,
+      "insertions": 9815,
+      "deletions": 1652
+    },
+    {
+      "commit": "5617539",
+      "date": "2026-10-27",
+      "subject": "Record 01 re-measured after the D2 and Audit 04 commit: 10 of 10",
+      "files_changed": 3,
+      "insertions": 253,
+      "deletions": 133
     }
   ],
   "corrections": [
@@ -468,6 +484,7 @@
       "b2b7_audit3.py",
       "b2b7_audit4.py",
       "b2b7_behaviour.py",
+      "b2b7_chatbot.py",
       "b2b7_closure.py",
       "b2b7_cost.py",
       "b2b7_data_manifest.py",
@@ -480,6 +497,7 @@
       "b2b7_feasibility2.py",
       "b2b7_files.py",
       "b2b7_hardening.py",
+      "b2b7_mitigation.py",
       "b2b7_monitor.py",
       "b2b7_pipeline.py",
       "b2b7_plan.py",
@@ -517,6 +535,8 @@
       "build_design_04.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
+      "build_feasibility_03.py",
+      "build_mitigation_01.py",
       "build_okseries_01.py",
       "build_record_01.py",
       "build_reproducibility_01.py",
@@ -546,6 +566,8 @@
       "Design-04-The-Window-and-Its-Assistants.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
+      "Feasibility-03-A-Chatbot-over-Open-Databases.docx",
+      "Mitigation-01-Reducing-the-Disadvantages.docx",
       "OKSeries-01-Five-Years-of-Payment-Lateness.docx",
       "Record-01-Every-Material-in-Date-Order.docx",
       "Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx",
@@ -588,18 +610,20 @@
       "test_tuning.py": 9,
       "test_audit2.py": 7,
       "test_audit4.py": 7,
+      "test_chatbot.py": 4,
       "test_closure.py": 16,
       "test_cycle.py": 1,
       "test_dates.py": 3,
       "test_design.py": 21,
       "test_docs_build.py": 1,
       "test_feasibility2.py": 10,
+      "test_mitigation.py": 4,
       "test_retention.py": 4,
       "test_trial.py": 12,
       "test_environment.py": 12
     },
-    "test_functions": 387,
-    "tests_collected": 505,
+    "test_functions": 395,
+    "tests_collected": 515,
     "figures": 22
   },
   "state": {
@@ -1739,6 +1763,52 @@
       },
       "unmet": [],
       "phase": "A8",
+      "blocked_because": ""
+    },
+    {
+      "id": 41,
+      "title": "Find the methods that would reduce each disadvantage",
+      "why": "Audit 04 recorded nineteen disadvantages with a line each on what would mitigate them. Which of those can start today, what each needs, and how much each would change decide the order of everything after.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every disadvantage Audit 04 records has a method, with what it needs and whether it can start today; the effects are sized from their sources where the registers allow; the order of work puts what can start today first, most severe first; and Mitigation 01 is published.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "the disadvantages stay named and nothing is done about the ones that could be.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every disadvantage Audit 04 records has a method, with what it needs and whether it can start today": true,
+        "the effects are sized from their sources where the registers allow": true,
+        "the order of work puts what can start today first, most severe first": true,
+        "Mitigation 01 is published": true
+      },
+      "unmet": [],
+      "phase": "A9",
+      "blocked_because": ""
+    },
+    {
+      "id": 42,
+      "title": "Measure whether the project could become a chatbot over an open database",
+      "why": "Converting the whole project into a chatbot would set aside the work list for a new product; whether retrieval can answer what people ask of a database is measurable today, on a database the project already holds.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "The RAG pipeline is measured on a real open database, lookups and computations apart; each dimension of the conversion is decided by a rule over the measurement; the register quotes none of the questions it asked; and Feasibility 03 is published.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a conversion decided on how chatbots look rather than on what retrieval does with a database.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the RAG pipeline is measured on a real open database, lookups and computations apart": true,
+        "each dimension of the conversion is decided by a rule over the measurement": true,
+        "the register quotes none of the questions it asked": true,
+        "Feasibility 03 is published": true
+      },
+      "unmet": [],
+      "phase": "A9",
       "blocked_because": ""
     }
   ],

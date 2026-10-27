@@ -50,6 +50,8 @@ DAYS = {
     35: 1, 36: 2, 37: 1, 38: 1, 39: 5,
     # Phase A8: the recheck reads registers already written, so a day.
     40: 1,
+    # Phase A9: the methods a day; the chatbot study a day -- one experiment on a committed sample.
+    41: 1, 42: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -125,6 +127,15 @@ PHASES = [
         "entry": "The design built and revised, and the owner's instruction of 27 October to recheck feasibility and the potential for growth including the current design, and to find the disadvantages.",
         "exit": "Feasibility rechecked dimension by dimension, each verdict a rule over the registers; growth sized where the registers allow and marked unmeasured where they do not; every disadvantage with its evidence, a severity and what would mitigate it; Audit 04 published.",
         "why_first": "Feasibility was last judged before the cost model priced the list and before the design existed; a verdict that predates both cannot say whether the design helps or hurts.",
+    },
+    {
+        "phase": "A9",
+        "track": "A",
+        "name": "Methods for the disadvantages, and the chatbot question",
+        "steps": [41, 42],
+        "entry": "Audit 04 published, and the owner's instruction of 27 October to check methods to mitigate the disadvantages, and the feasibility of converting the project into an AI chatbot over an open database that activates the RAG pipeline.",
+        "exit": "Every disadvantage has its methods, what each needs and whether it can start today, sized where the registers allow, with an order of work; and the RAG pipeline is measured on a real open database, lookups and computations apart, each dimension of the conversion decided by a rule over that measurement. Mitigation 01 and Feasibility 03 published.",
+        "why_first": "Because Audit 04 named what could sink the project without sizing the ways out, and a conversion into a chatbot would replace the one product the project has measured -- so it needs a measurement before anyone builds it.",
     },
     {
         "phase": "B1",

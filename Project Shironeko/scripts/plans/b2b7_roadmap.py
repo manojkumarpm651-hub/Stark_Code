@@ -619,6 +619,32 @@ STEPS = [
         "risk_if_skipped": "an owner deciding what to build next on a feasibility verdict written before the project knew what the list is worth.",
         "disposition": "active",
     },
+    # 27 October 2026, later: the owner asked for methods to mitigate the disadvantages, and
+    # whether the project could become an AI chatbot over an open database.
+    {
+        "id": 41,
+        "title": "Find the methods that would reduce each disadvantage",
+        "why": "Audit 04 recorded nineteen disadvantages with a line each on what would mitigate them. Which of those can start today, what each needs, and how much each would change decide the order of everything after.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "Every disadvantage Audit 04 records has a method, with what it needs and whether it can start today; the effects are sized from their sources where the registers allow; the order of work puts what can start today first, most severe first; and Mitigation 01 is published.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "the disadvantages stay named and nothing is done about the ones that could be.",
+        "disposition": "active",
+    },
+    {
+        "id": 42,
+        "title": "Measure whether the project could become a chatbot over an open database",
+        "why": "Converting the whole project into a chatbot would set aside the work list for a new product; whether retrieval can answer what people ask of a database is measurable today, on a database the project already holds.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "The RAG pipeline is measured on a real open database, lookups and computations apart; each dimension of the conversion is decided by a rule over the measurement; the register quotes none of the questions it asked; and Feasibility 03 is published.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "a conversion decided on how chatbots look rather than on what retrieval does with a database.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [
