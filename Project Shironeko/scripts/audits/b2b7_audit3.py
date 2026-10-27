@@ -603,6 +603,8 @@ def _words(n: int) -> str:
         23: "twenty-three",
         24: "twenty-four",
         25: "twenty-five",
+        26: "twenty-six",
+        27: "twenty-seven",
     }
     # Falling back to the numeral makes this check look for a phrase the README's prose style
     # never writes, so it fires on correct text. It did exactly that at sixteen documents.

@@ -50,10 +50,11 @@ def build() -> None:
             ("Date", when(D["generated"])),
             (
                 "What this is",
-                "Step 22 of the design stage. Design 01 laid out a ten-part operating cycle; this "
-                f"specifies the {len(SPECIFIED)} parts that are new, move into the package or extend "
-                "existing code, before any of them is built: where each will live, its interface, the "
-                "data it passes, the rules it follows, what it refuses, and the tests that will prove it.",
+                "Step 22 of the design stage, and phase D2's revision of it. Design 01 laid out a "
+                "ten-part operating cycle and, since phase D2, the window and the two assistants around "
+                f"it; this specifies the {len(SPECIFIED)} parts that are new, move into the package, "
+                "extend existing code or were revised by D2: where each lives, its interface, the data "
+                "it passes, the rules it follows, what it refuses, and the tests that prove it.",
             ),
             (
                 "The tests",
@@ -88,6 +89,19 @@ def build() -> None:
                 "raised long before it -- the future, leaking into the past."
                 if added
                 else "Nothing outside the components themselves.",
+            ),
+            *(
+                [
+                    (
+                        "Phase D2",
+                        f"Re-opened by the owner on 26 October 2026: {', '.join(rev['components'])} "
+                        f"specified or revised, {len(rev['flaws'])} flaws answered, and "
+                        f"{rev['planned_tests']} tests planned for the build (step {rev['build_step']}), "
+                        "each marked below. Design 04 has the revision in full.",
+                    )
+                ]
+                if (rev := D.get("revision"))
+                else []
             ),
             (
                 "Reproduce",
@@ -152,11 +166,16 @@ def build() -> None:
         if c.get("refuses"):
             doc.h3("What it refuses")
             doc.bullets(c["refuses"])
-        doc.h3("The tests that will prove it")
+        doc.h3("The tests that prove it")
         doc.table(
             ["Test", "Asserts", "Proves"],
             [
-                [f"{t['name']}\n{t['file']}", t["asserts"], ", ".join(t["proves"])]
+                [
+                    f"{t['name']}\n{t['file']}"
+                    + ("\n(planned in phase D2)" if t.get("revision") else ""),
+                    t["asserts"],
+                    ", ".join(t["proves"]),
+                ]
                 for t in c.get("tests", [])
             ],
             [6.0, 9.0, 2.0],

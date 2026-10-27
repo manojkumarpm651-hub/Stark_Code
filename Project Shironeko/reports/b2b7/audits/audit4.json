@@ -1,0 +1,985 @@
+{
+  "what": "Audit 04: the project's feasibility, its room to grow and its disadvantages, rechecked against the registers with the design built",
+  "why": "The owner, 27 October 2026: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
+  "generated": "2026-10-27",
+  "then": {
+    "feasibility_01": "feasible with conditions",
+    "audit_02": {
+      "claims": 15,
+      "confirmed": 11
+    },
+    "closure_01": "11 of 14 headline claims outlive the gate closing. The ones that do not are the synthetic headline and the commercial case -- which is to say the project keeps what it measured and loses what it hoped."
+  },
+  "feasibility": [
+    {
+      "id": "F-1",
+      "dimension": "technical",
+      "question": "Can invoices be ranked by their chance of being paid late, on real ledgers?",
+      "then": "Feasibility 01: yes within a year, on one real invoice ledger (Oklahoma).",
+      "rule": "holds if every real invoice ledger ranks at an AUC of 0.75 or better",
+      "evidence": [
+        {
+          "address": "studies/results.json: ok.model_lightgbm.auc",
+          "value": 0.811
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.auc_min",
+          "value": 0.8061
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.auc_max",
+          "value": 0.899
+        }
+      ],
+      "verdict": "holds",
+      "reading": "AUC 0.811 on Oklahoma and 0.806 to 0.899 on three municipal ledgers: four real ledgers, every one above the bar."
+    },
+    {
+      "id": "F-2",
+      "dimension": "technical",
+      "question": "Does the ranking still pay a year after the model was trained?",
+      "then": "Unknown in Feasibility 01; Audit 02 found the shipped calibration made a year-old model worse.",
+      "rule": "holds if the year-old edge over sorting by size is positive with every interval above zero; with conditions if that needs the calibrator refitted, because the stale edge is not",
+      "evidence": [
+        {
+          "address": "studies/drift.json: decay_by_model_age_years.auc.0.mean_auc",
+          "value": 0.833
+        },
+        {
+          "address": "studies/drift.json: decay_by_model_age_years.auc.1.mean_auc",
+          "value": 0.698
+        },
+        {
+          "address": "studies/cost.json: gate_g2.edge_cross_year_recalibrated",
+          "value": 0.0144
+        },
+        {
+          "address": "studies/cost.json: gate_g2.edge_cross_year_recalibrated_every_interval_excludes_zero",
+          "value": true
+        },
+        {
+          "address": "studies/cost.json: gate_g2.edge_cross_year_stale",
+          "value": -0.0119
+        }
+      ],
+      "verdict": "holds, with conditions",
+      "reading": "AUC falls from 0.833 in the training year to 0.698 a year on. The edge over sorting by size survives at +0.0144, every interval above zero -- but only with the calibrator refitted; left stale it is -0.0119. The condition is Runbook 01's recalibration, which the scheduler (C-10) now applies."
+    },
+    {
+      "id": "F-3",
+      "dimension": "technical",
+      "question": "Does the list as a team actually receives it beat sorting by size?",
+      "then": "Not asked before the cycle was simulated (step 27).",
+      "rule": "holds if the model beats size in every out-of-time cycle and on the lists as given; with conditions if the lists as given keep under a third of the out-of-time edge",
+      "evidence": [
+        {
+          "address": "solution/simulation.json: replay.edge.cycles_where_the_model_beat_size",
+          "value": 42
+        },
+        {
+          "address": "solution/simulation.json: replay.edge.cycles_measured_out_of_time",
+          "value": 42
+        },
+        {
+          "address": "solution/simulation.json: replay.edge.edge_late_found_mean",
+          "value": 0.2274
+        },
+        {
+          "address": "solution/simulation.json: replay.realised.edge_on_the_lists_as_given_mean",
+          "value": 0.0547
+        }
+      ],
+      "verdict": "holds, with conditions",
+      "reading": "Out of time the model found more late invoices than sorting by size in 42 of 42 replayed Oklahoma cycles, by 22.7 points of late invoices found on average; on the lists as a team meets them -- invoices already overdue beside ones not yet due -- by 5.5. Sorting by size finds overdue invoices too, so most of the edge is in the invoices not yet due."
+    },
+    {
+      "id": "F-4",
+      "dimension": "data",
+      "question": "Has the model been tested on a commercial book?",
+      "then": "Feasibility 01 and Audit 02 (F-6): no; every real ledger is a government payer's.",
+      "rule": "holds if any real ledger the model was tested on is a commercial book, as the register's F-6 entry records",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.f6_commercial_b2b",
+          "value": "still open. Every new ledger is a government payer -- a city, a county and a city-parish -- so these widen the evidence across kinds of public payer and say nothing about commercial trade credit."
+        }
+      ],
+      "verdict": "does not hold",
+      "reading": "Four real invoice ledgers -- a state, a city, a county and a city-parish -- and every one a government payer. Nothing measures commercial trade credit, where disputes, credit limits and relationships work differently."
+    },
+    {
+      "id": "F-5",
+      "dimension": "data",
+      "question": "Can the evidence the findings rest on be obtained again?",
+      "then": "Assumed in Feasibility 01; measured in phase A5.",
+      "rule": "holds if every file can be fetched again or has a verified second copy",
+      "evidence": [
+        {
+          "address": "data/provenance.json: files_checked",
+          "value": 12
+        },
+        {
+          "address": "data/provenance.json: states",
+          "value": {
+            "retrievable": 6,
+            "live export": 1,
+            "landing page only": 4,
+            "superseded": 1
+          }
+        },
+        {
+          "address": "data/provenance.json: retention.second_copy",
+          "value": []
+        }
+      ],
+      "verdict": "does not hold",
+      "reading": "Of 12 files checked, 6 are served again from a direct link and 4 from a landing page; 2 cannot be fetched again -- the UK register's live export and the Australian file its publisher replaced -- and no second copy exists (none made). Step 17 is the copy."
+    },
+    {
+      "id": "F-6",
+      "dimension": "data",
+      "question": "Is 'late' measured against what was agreed?",
+      "then": "Feasibility 01 used a 30-day convention throughout.",
+      "rule": "holds if, where agreed due dates exist, the convention's lateness is within one and a half times theirs; with conditions otherwise, since the adapter prefers an agreed date when the ledger has one (D-9)",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.terms_overstatement",
+          "value": 4.66
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.labels_disagree",
+          "value": 0.2911
+        }
+      ],
+      "verdict": "holds, with conditions",
+      "reading": "Where Los Angeles publishes agreed due dates, the 30-day convention overstates lateness 4.7 times, and the two labels disagree on 29% of invoices. A ledger that carries due dates is labelled by them; one that does not is labelled by a convention, and the run report says so."
+    },
+    {
+      "id": "F-7",
+      "dimension": "economic",
+      "question": "Does chasing the list pay through earlier cash?",
+      "then": "The original pitch: cash released sooner. Gate G2 (phase A4) tested it.",
+      "rule": "holds if one chase pays for itself at the median invoice of any real book",
+      "evidence": [
+        {
+          "address": "studies/cost.json: gate_g2.breakeven_invoice_for_one_chase_gbp",
+          "value": 6387.499999999999
+        },
+        {
+          "address": "studies/results.json: ok.amount_median",
+          "value": 290.0
+        },
+        {
+          "address": "studies/feasibility2.json: sources.los_angeles.median_amount",
+          "value": 1089.0
+        }
+      ],
+      "verdict": "does not hold",
+      "reading": "One chase pays for itself through earlier payment only on an invoice above about GBP 6,387; the median invoice is about GBP 228 on Oklahoma and GBP 857 on Los Angeles. The cash framing fails by one to two orders of magnitude, as G2 found."
+    },
+    {
+      "id": "F-8",
+      "dimension": "economic",
+      "question": "Does the list pay through collector time saved?",
+      "then": "Gate G2: yes above roughly 290,000 invoices a year.",
+      "rule": "holds, with conditions, if a real book clears the break-even at central assumptions; the conditions are the assumed inputs it rests on and that the freed time is used",
+      "evidence": [
+        {
+          "address": "studies/cost.json: gate_g2.breakeven_invoice_count_cross_year",
+          "value": 293542.0743639922
+        },
+        {
+          "address": "studies/cost.json: cases.oklahoma.capacity_framing_cross_year.annual_net",
+          "value": 27829.89424
+        },
+        {
+          "address": "studies/cost.json: assumption_register.cost_per_chase.standing",
+          "value": "assumed"
+        },
+        {
+          "address": "studies/cost.json: assumption_register.model_annual_cost.standing",
+          "value": "assumed"
+        }
+      ],
+      "verdict": "holds, with conditions",
+      "reading": "Above about 293,542 invoices a year, at central assumptions; Oklahoma clears it, netting about GBP 27,830 a year. The cost of a chase and the cost of owning the model are both assumed in the cost register, not measured, and the saving is real only if the freed collector time is used."
+    },
+    {
+      "id": "F-9",
+      "dimension": "economic",
+      "question": "Does chasing an invoice change when it is paid?",
+      "then": "Audit 02 (S-7): nothing tests it, and no public source can.",
+      "rule": "unmeasured until a trial measures it",
+      "evidence": [
+        {
+          "address": "studies/cost.json: assumption_register.chase_success_prob.standing",
+          "value": "unmeasured"
+        },
+        {
+          "address": "studies/cost.json: cases.oklahoma.breakeven_chase_effectiveness_days_cross_year",
+          "value": 21.41614369869044
+        },
+        {
+          "address": "studies/results.json: ok.days_median",
+          "value": 14.0
+        }
+      ],
+      "verdict": "unmeasured",
+      "reading": "Measured nowhere. For the cash framing to pay, a chase would have to bring payment about 21 days earlier -- longer than Oklahoma's median of 14 days from invoice to payment -- so a trial is more likely to settle the collector-time case than to rescue the cash one."
+    },
+    {
+      "id": "F-10",
+      "dimension": "operational",
+      "question": "Can a team run it every cycle without a data scientist?",
+      "then": "A research pipeline in Feasibility 01; the design stage made it a product.",
+      "rule": "holds if the scheduler's decision followed the runbook in every simulated cycle and the cycle opens no network connection",
+      "evidence": [
+        {
+          "address": "solution/simulation.json: synthetic.rules.cycles",
+          "value": 25
+        },
+        {
+          "address": "solution/simulation.json: replay.rules.cycles",
+          "value": 43
+        },
+        {
+          "address": "solution/simulation.json: synthetic.rules.follow_the_rules",
+          "value": true
+        },
+        {
+          "address": "solution/simulation.json: replay.rules.follow_the_rules",
+          "value": true
+        },
+        {
+          "address": "design/design.json: checks.the_cycle_opens_no_network_connection",
+          "value": true
+        }
+      ],
+      "verdict": "holds",
+      "reading": "Over 68 simulated cycles -- 25 on a generated book with a planted shift, 43 of Oklahoma replayed -- the cycle decided for itself when to score, recalibrate and retrain, and every decision was the runbook's. One command, or the window; no network."
+    },
+    {
+      "id": "F-11",
+      "dimension": "operational",
+      "question": "Can a new team use it from its first cycle?",
+      "then": "Not asked until the flaw check (FL-2).",
+      "rule": "holds, with conditions, if a book below the training minimum is told what it lacks rather than given a list",
+      "evidence": [
+        {
+          "address": "module: shironeko.schedule.MIN_TRAIN_INVOICES",
+          "value": 1000
+        },
+        {
+          "address": "module: shironeko.schedule.MIN_TRAIN_LATE",
+          "value": 100
+        }
+      ],
+      "verdict": "holds, with conditions",
+      "reading": "Only once the book holds 1,000 matured invoices, 100 of them late; a younger book gets a report of the shortfall and no list, and a payer with no history gets a credit-control rule, not a prediction."
+    },
+    {
+      "id": "F-12",
+      "dimension": "measurement",
+      "question": "Can a partner trial tell whether the list is worth working?",
+      "then": "Audit 02 (S-4): as first written, only effects above 15.7 points.",
+      "rule": "holds if the minimum design can tell the pessimistic effect from none; with conditions if that needs more cycles than the minimum",
+      "evidence": [
+        {
+          "address": "plans/trial.json: protocol.duration.minimum_cycles",
+          "value": 3
+        },
+        {
+          "address": "solution/simulation.json: trial.power.mde_at_these_cycles",
+          "value": 0.09
+        },
+        {
+          "address": "solution/simulation.json: trial.assumptions.assumed_effect",
+          "value": 0.1222
+        },
+        {
+          "address": "solution/simulation.json: trial.assumptions.pessimistic_effect",
+          "value": 0.0489
+        },
+        {
+          "address": "solution/simulation.json: trial.assumptions.pessimistic_cycles",
+          "value": 11
+        }
+      ],
+      "verdict": "holds, with conditions",
+      "reading": "Three cycles -- the minimum -- detect effects above 9.0 points, enough for the 12.2 the cost case hopes for; ruling out the pessimistic 4.9 takes 11 cycles. A short trial can find a good result and cannot exclude the one that ends the case."
+    },
+    {
+      "id": "F-13",
+      "dimension": "partner",
+      "question": "Is there a partner, or a date by which the project stops waiting for one?",
+      "then": "Gate G3, open since the plan was written.",
+      "rule": "holds if a partner is engaged, or the gate holds a horizon that forces the decision",
+      "evidence": [
+        {
+          "address": "plans/closure.json: status_of_the_gate",
+          "value": "open and unanswered, not closed. No partner is available yet; the branch is documented against the possibility, not executed."
+        },
+        {
+          "address": "plans/closure.json: the_gate_cannot_close_as_written.checked.gate_has_a_field_holding_a_horizon",
+          "value": false
+        }
+      ],
+      "verdict": "does not hold",
+      "reading": "No partner, and gate G3 still holds no horizon: the steps that need one (1 and 7) can wait for ever, which is the drift the gate was written to prevent."
+    },
+    {
+      "id": "F-14",
+      "dimension": "privacy",
+      "question": "Can a team use it without sending its ledger anywhere?",
+      "then": "Closure 01 made this the design's premise.",
+      "rule": "holds if the cycle opens no network connection and the assistants index only published material",
+      "evidence": [
+        {
+          "address": "design/design.json: checks.the_cycle_opens_no_network_connection",
+          "value": true
+        },
+        {
+          "address": "assistant/assistant.json: corpus.only_published_material",
+          "value": true
+        }
+      ],
+      "verdict": "holds",
+      "reading": "The cycle reaches no network; the window and the assistants send nothing unless asked with a key, and then only a question and passages from the project's own published record."
+    },
+    {
+      "id": "F-15",
+      "dimension": "the assistants",
+      "question": "Can the record assistant be relied on?",
+      "then": "Built after Feasibility 01 (steps 28 to 33).",
+      "rule": "holds as a guide if it puts the evidence in the first eight passages for three quarters of sealed questions; as an authority only if three quarters of its answers are fully correct",
+      "evidence": [
+        {
+          "address": "assistant/assistant.json: measured.sealed.retrieval.evidence_at_k",
+          "value": 0.7692
+        },
+        {
+          "address": "assistant/assistant.json: measured.sealed.answers.fully_correct",
+          "value": 0.2564
+        },
+        {
+          "address": "assistant/assistant.json: measured.sealed.answers.declined_when_unanswerable",
+          "value": 0.7143
+        }
+      ],
+      "verdict": "holds, with conditions",
+      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 77% of sealed questions. As an authority, no: 26% of its own answers are fully correct, and it declines 71% of the questions the record does not answer."
+    },
+    {
+      "id": "F-16",
+      "dimension": "the assistants",
+      "question": "Will the navigator work?",
+      "then": "Designed in phase D2; not built.",
+      "rule": "unmeasured until it is built and read against its sealed requests",
+      "evidence": [
+        {
+          "address": "design/design.json: revision.planned_tests",
+          "value": 22
+        },
+        {
+          "address": "design/design.json: revision.planned_tests_written",
+          "value": 0
+        },
+        {
+          "address": "design/design.json: navigator.sets.sealed",
+          "value": 36
+        }
+      ],
+      "verdict": "unmeasured",
+      "reading": "Unmeasured. Its definition and 36 sealed requests exist; 0 of the 22 tests phase D2 planned are written."
+    }
+  ],
+  "feasibility_counts": {
+    "holds": 3,
+    "holds, with conditions": 7,
+    "does not hold": 4,
+    "unmeasured": 2
+  },
+  "by_dimension": {
+    "technical": [
+      "holds",
+      "holds, with conditions",
+      "holds, with conditions"
+    ],
+    "data": [
+      "does not hold",
+      "does not hold",
+      "holds, with conditions"
+    ],
+    "economic": [
+      "does not hold",
+      "holds, with conditions",
+      "unmeasured"
+    ],
+    "operational": [
+      "holds",
+      "holds, with conditions"
+    ],
+    "measurement": [
+      "holds, with conditions"
+    ],
+    "partner": [
+      "does not hold"
+    ],
+    "privacy": [
+      "holds"
+    ],
+    "the assistants": [
+      "holds, with conditions",
+      "unmeasured"
+    ]
+  },
+  "growth": {
+    "the_market_is_volume": {
+      "finding": "1 of 4 real invoice ledgers clears the capacity case's break-even at central assumptions (Oklahoma, state accounts payable). The product is for the large end of accounts receivable.",
+      "books": [
+        {
+          "book": "Oklahoma, state accounts payable",
+          "invoices_per_year": 838158,
+          "basis": "mean of fiscal years 2017 to 2021",
+          "evidence": "studies/cost.json: books.oklahoma.per_fiscal_year",
+          "times_the_breakeven": 2.86,
+          "clears_at_central": true,
+          "clears_if_owning_the_model_cost_its_low_end": true
+        },
+        {
+          "book": "Los Angeles",
+          "invoices_per_year": 252926,
+          "basis": "506,199 invoices over 2.0 years",
+          "evidence": "studies/feasibility2.json: sources.los_angeles.invoices_after_cleaning",
+          "times_the_breakeven": 0.86,
+          "clears_at_central": false,
+          "clears_if_owning_the_model_cost_its_low_end": true
+        },
+        {
+          "book": "Fulton County",
+          "invoices_per_year": 42166,
+          "basis": "188,865 invoices over 4.5 years",
+          "evidence": "studies/feasibility2.json: sources.fulton_county.invoices_after_cleaning",
+          "times_the_breakeven": 0.14,
+          "clears_at_central": false,
+          "clears_if_owning_the_model_cost_its_low_end": false
+        },
+        {
+          "book": "Baton Rouge",
+          "invoices_per_year": 72168,
+          "basis": "468,869 invoices over 6.5 years",
+          "evidence": "studies/feasibility2.json: sources.baton_rouge.invoices_after_cleaning",
+          "times_the_breakeven": 0.25,
+          "clears_at_central": false,
+          "clears_if_owning_the_model_cost_its_low_end": true
+        }
+      ]
+    },
+    "the_threshold_is_an_assumption": {
+      "finding": "Across the ranges the cost register gives its inputs, the break-even runs from about 14,765 to about 5,801,773 invoices a year -- the central 293,542 sits on two inputs that are assumed, not measured.",
+      "breakeven": {
+        "central": 293542,
+        "lowest": 14765,
+        "highest": 5801773,
+        "if_owning_the_model_cost_its_low_end": 58708,
+        "if_half_the_freed_time_were_used": 587084,
+        "inputs": {
+          "model_annual_cost": {
+            "central": 15000.0,
+            "range": [
+              3000.0,
+              60000.0
+            ],
+            "standing": "assumed"
+          },
+          "cost_per_chase": {
+            "central": 3.5,
+            "range": [
+              1.0,
+              12.0
+            ],
+            "standing": "assumed"
+          },
+          "edge_cross_year_recalibrated": {
+            "central": 0.0144,
+            "range": [
+              0.0102,
+              0.0167
+            ],
+            "standing": "measured"
+          },
+          "redeploy_share": {
+            "central": 1.0,
+            "standing": "assumed: the saving is real only if the freed time is used"
+          }
+        },
+        "rule": "break-even = model cost / (edge x cost per chase x share of freed time used), scaled from the register's central value",
+        "evidence": [
+          "studies/cost.json: gate_g2.breakeven_invoice_count_cross_year",
+          "studies/cost.json: assumption_register.model_annual_cost.range",
+          "studies/cost.json: assumption_register.cost_per_chase.range",
+          "studies/cost.json: gate_g2.edge_cross_year_recalibrated_range"
+        ]
+      }
+    },
+    "levers": [
+      {
+        "id": "L-1",
+        "lever": "make the model cheaper to own",
+        "changes": "the break-even scales with what owning the model costs: at the low end of its range it falls to about 58,708 invoices a year, and 3 of the 4 real books clear it",
+        "needs": "the ownership the design automates -- the scheduler deciding when to recalibrate and retrain, the monitor, one command or the window -- measured on a live book, where it is still an assumption",
+        "sized": true,
+        "evidence": [
+          "studies/cost.json: assumption_register.model_annual_cost.range",
+          "studies/cost.json: gate_g2.what_it_redirects"
+        ]
+      },
+      {
+        "id": "L-2",
+        "lever": "measure whether chasing works (step 7)",
+        "changes": "turns the case's one unmeasured input into a measurement; more likely to confirm the collector-time framing than to rescue the cash one",
+        "needs": "a partner's collections team for at least three cycles, eleven to rule out the pessimistic effect",
+        "sized": false,
+        "evidence": [
+          "studies/cost.json: assumption_register.chase_success_prob.standing",
+          "solution/simulation.json: trial.assumptions.pessimistic_cycles"
+        ]
+      },
+      {
+        "id": "L-3",
+        "lever": "show that freed collector time is used",
+        "changes": "the capacity saving is real only if it is; if half is used, the break-even doubles to about 587,084 invoices a year",
+        "needs": "a collections manager's account of what the team does with the time -- an organisational fact, not a model one",
+        "sized": true,
+        "evidence": [
+          "studies/cost.json: cases.oklahoma.capacity_framing_cross_year.depends_on"
+        ]
+      },
+      {
+        "id": "L-4",
+        "lever": "more books through the evaluator",
+        "changes": "a team can judge the model on its own ledger without sending it anywhere -- the route to a first commercial book, and to a partner",
+        "needs": "suppliers willing to run it; none yet",
+        "sized": false,
+        "evidence": [
+          "studies/feasibility2.json: what_changes.headline.beats_sorting_by_size_on"
+        ]
+      },
+      {
+        "id": "L-5",
+        "lever": "actions, not only scores",
+        "changes": "credit-control actions where the ledger carries limits and holds, and contacts logged in the window, turn a ranking into something a team does and records",
+        "needs": "ledgers that carry the credit fields -- none public -- and step 39's build",
+        "sized": false,
+        "evidence": [
+          "design/design.json: requirement_counts"
+        ]
+      },
+      {
+        "id": "L-6",
+        "lever": "reach people who do not use a command line",
+        "changes": "the window, and the navigator once built, widen who can run a cycle from an analyst to a team lead",
+        "needs": "step 39, and someone outside the project using it",
+        "sized": false,
+        "evidence": [
+          "design/design.json: revision.planned_tests"
+        ]
+      },
+      {
+        "id": "L-7",
+        "lever": "the large-company market the registers can see",
+        "changes": "the UK register alone lists 10,249 large companies obliged to report how they pay; payment behaviour persists by payer in both countries measured",
+        "needs": "how many of them issue invoices at the break-even's volume -- the registers count their payments, not their sales invoices",
+        "sized": false,
+        "evidence": [
+          "studies/results.json: uk.companies_all",
+          "studies/results.json: uk.persistence_corr_late",
+          "studies/au.json: persistence_corr_pct30"
+        ]
+      }
+    ],
+    "unmeasured": [
+      {
+        "what": "how many suppliers issue invoices at the break-even's volume",
+        "would_be_measured_by": "a supplier survey, or a partner's own count; no register held here counts sales invoices"
+      },
+      {
+        "what": "what competing collections tools already do",
+        "would_be_measured_by": "a comparison on one book against an accounts-receivable product's own prediction; the project has made none"
+      },
+      {
+        "what": "whether freed collector time is used",
+        "would_be_measured_by": "a collections manager, during the partner trial (step 7)"
+      }
+    ]
+  },
+  "figure": "reports/figures/b2b7/audits/audit4_breakeven.png",
+  "disadvantages": [
+    {
+      "id": "W-1",
+      "category": "value",
+      "severity": "high",
+      "title": "Nobody has shown that working the list changes when invoices are paid",
+      "evidence": [
+        {
+          "address": "studies/cost.json: assumption_register.chase_success_prob.standing",
+          "value": "unmeasured"
+        },
+        {
+          "address": "studies/feasibility2.json: what_changes.s7_whether_chasing_works",
+          "value": "still open. No public ledger records contact with the payer."
+        }
+      ],
+      "consequence": "the commercial case rests on an assumed chase effect; a list that finds late invoices may still change nothing",
+      "mitigation": "step 7, the partner trial -- eleven cycles to rule out the pessimistic effect",
+      "status": "open: waits on a partner"
+    },
+    {
+      "id": "W-2",
+      "category": "market",
+      "severity": "high",
+      "title": "It pays only on large books",
+      "evidence": [
+        {
+          "address": "studies/cost.json: gate_g2.breakeven_invoice_count_cross_year",
+          "value": 293542.0743639922
+        }
+      ],
+      "consequence": "of the four real ledgers held, one clears the break-even at central assumptions; the market is the large end of accounts receivable, where established products already sell",
+      "mitigation": "L-1: lower the cost of owning the model, which the design's automation addresses",
+      "status": "open"
+    },
+    {
+      "id": "W-3",
+      "category": "market",
+      "severity": "high",
+      "title": "It cannot be sold as faster cash",
+      "evidence": [
+        {
+          "address": "studies/cost.json: gate_g2.breakeven_invoice_for_one_chase_gbp",
+          "value": 6387.499999999999
+        }
+      ],
+      "consequence": "the framing a finance director asks about first fails by one to two orders of magnitude; the honest pitch -- collector time saved -- is a harder sell",
+      "mitigation": "none by modelling: G2 found more accuracy does not change the arithmetic",
+      "status": "accepted: the product is positioned on collector time (decision D-2)"
+    },
+    {
+      "id": "W-4",
+      "category": "value",
+      "severity": "medium",
+      "title": "The saving is real only if freed time is used",
+      "evidence": [
+        {
+          "address": "studies/cost.json: cases.oklahoma.capacity_framing_cross_year.depends_on",
+          "value": "the freed time being redeployed or the headcount falling; otherwise the saving is notional"
+        }
+      ],
+      "consequence": "a team that keeps its headcount and its habits gets a better-ordered list and no saving",
+      "mitigation": "L-3: ask it of the partner's collections manager during the trial",
+      "status": "open: unmeasurable by the tool"
+    },
+    {
+      "id": "W-5",
+      "category": "model",
+      "severity": "medium",
+      "title": "Most of the edge is in invoices not yet due",
+      "evidence": [
+        {
+          "address": "solution/simulation.json: replay.edge.edge_late_found_mean",
+          "value": 0.2274
+        },
+        {
+          "address": "solution/simulation.json: replay.realised.edge_on_the_lists_as_given_mean",
+          "value": 0.0547
+        }
+      ],
+      "consequence": "on the lists as a team meets them the edge over sorting by size is a fraction of the out-of-time edge, because sorting by size finds the overdue invoices too",
+      "mitigation": "report the not-yet-due edge separately in the run report, so a team sees where the list earns its place",
+      "status": "open: proposed"
+    },
+    {
+      "id": "W-6",
+      "category": "model",
+      "severity": "medium",
+      "title": "Ranking on probability gives up late value",
+      "evidence": [
+        {
+          "address": "solution/simulation.json: replay.edge.late_value_model_mean",
+          "value": 0.5267
+        },
+        {
+          "address": "solution/simulation.json: replay.edge.late_value_size_mean",
+          "value": 0.9444
+        },
+        {
+          "address": "studies/ranking.json: the_trade_in_one_line",
+          "value": "ranking by probability instead of expected late value costs 40.6% of the late value reached and gains 15.0% of the late invoices found, at a fifth of the list, a year after training"
+        }
+      ],
+      "consequence": "a buyer who counts cash reached sees the list do worse than sorting by size",
+      "mitigation": "the objective is a setting; the run report says which was used (decision D-2)",
+      "status": "accepted: a trade made deliberately"
+    },
+    {
+      "id": "W-7",
+      "category": "model",
+      "severity": "medium",
+      "title": "It decays, and its repair always looks backwards",
+      "evidence": [
+        {
+          "address": "studies/drift.json: decay_by_model_age_years.auc.1.mean_auc",
+          "value": 0.698
+        },
+        {
+          "address": "studies/cost.json: gate_g2.edge_cross_year_stale",
+          "value": -0.0119
+        }
+      ],
+      "consequence": "AUC falls about fourteen points in a year and a stale calibrator turns the edge negative; the refit needs matured outcomes, so the model is always catching up",
+      "mitigation": "the scheduler (C-10) recalibrates quarterly and on alarm and retrains at a year",
+      "status": "mitigated"
+    },
+    {
+      "id": "W-8",
+      "category": "operation",
+      "severity": "medium",
+      "title": "A young or small book cannot use it",
+      "evidence": [
+        {
+          "address": "module: shironeko.schedule.MIN_TRAIN_INVOICES",
+          "value": 1000
+        },
+        {
+          "address": "module: shironeko.schedule.MIN_TRAIN_LATE",
+          "value": 100
+        }
+      ],
+      "consequence": "no list until the book holds enough matured history; payers without history get a rule, not a prediction",
+      "mitigation": "none without pooled learning, which the privacy design forbids (W-11)",
+      "status": "accepted"
+    },
+    {
+      "id": "W-9",
+      "category": "data",
+      "severity": "high",
+      "title": "No commercial book has been seen",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.f6_commercial_b2b",
+          "value": "still open. Every new ledger is a government payer -- a city, a county and a city-parish -- so these widen the evidence across kinds of public payer and say nothing about commercial trade credit."
+        }
+      ],
+      "consequence": "every real performance figure is a government payer's; commercial trade credit -- disputes, credit limits, relationships -- is untested",
+      "mitigation": "step 1, a partner's ledger; meanwhile the evaluator lets any supplier check its own book",
+      "status": "open: waits on a partner"
+    },
+    {
+      "id": "W-10",
+      "category": "data",
+      "severity": "medium",
+      "title": "Two findings rest on files that cannot be fetched again",
+      "evidence": [
+        {
+          "address": "data/provenance.json: states",
+          "value": {
+            "retrievable": 6,
+            "live export": 1,
+            "landing page only": 4,
+            "superseded": 1
+          }
+        },
+        {
+          "address": "data/provenance.json: retention.second_copy",
+          "value": []
+        }
+      ],
+      "consequence": "lose this disk and the payer-persistence correlations and the reform effect go with it",
+      "mitigation": "step 17, the second copy",
+      "status": "open: deferred by the owner"
+    },
+    {
+      "id": "W-11",
+      "category": "design",
+      "severity": "medium",
+      "title": "Every team's model learns from its own book alone",
+      "evidence": [
+        {
+          "address": "design/design.json: checks.the_cycle_opens_no_network_connection",
+          "value": true
+        }
+      ],
+      "consequence": "the product cannot get better from many customers, and cannot serve a book too small to train -- the price of needing no data-sharing agreement",
+      "mitigation": "accepted for now; D-1's reversal condition names when to revisit it",
+      "status": "accepted: decision D-1"
+    },
+    {
+      "id": "W-12",
+      "category": "design",
+      "severity": "medium",
+      "title": "A batch tool beside the accounts-receivable system, not inside it",
+      "evidence": [
+        {
+          "address": "design/design.json: delivery.owner_choice.chosen",
+          "value": "the local batch tool"
+        }
+      ],
+      "consequence": "a team exports, runs and opens the list each cycle; no live view where collectors already work, and one store for one team",
+      "mitigation": "the window lowers the effort; integration waits on D-1's reversal condition -- a partner who wants the list inside their system",
+      "status": "accepted: decision D-1"
+    },
+    {
+      "id": "W-13",
+      "category": "design",
+      "severity": "low",
+      "title": "The window and the navigator are more to maintain",
+      "evidence": [
+        {
+          "address": "design/design.json: revision.planned_tests",
+          "value": 22
+        },
+        {
+          "address": "design/design.json: revision.planned_tests_written",
+          "value": 0
+        }
+      ],
+      "consequence": "a desktop window on two operating systems, and an AI component with its own evaluation sets, before the first team uses either",
+      "mitigation": "the window decides nothing the command line does not (D-14), and the navigator is judged by sets written before it",
+      "status": "accepted: decision D-14"
+    },
+    {
+      "id": "W-14",
+      "category": "the assistants",
+      "severity": "medium",
+      "title": "The record assistant is right less often than it sounds",
+      "evidence": [
+        {
+          "address": "assistant/assistant.json: measured.sealed.answers.fully_correct",
+          "value": 0.2564
+        },
+        {
+          "address": "assistant/assistant.json: measured.sealed.answers.declined_when_unanswerable",
+          "value": 0.7143
+        }
+      ],
+      "consequence": "most of its own answers are not fully correct, and it answers some questions the record does not answer; read as an authority it would mislead",
+      "mitigation": "it names its passages, and FL-27's rule stops its gate deciding again as the record grows",
+      "status": "open: step 39"
+    },
+    {
+      "id": "W-15",
+      "category": "measurement",
+      "severity": "medium",
+      "title": "The trial that would settle the value question is long and fragile",
+      "evidence": [
+        {
+          "address": "solution/simulation.json: trial.assumptions.pessimistic_cycles",
+          "value": 11
+        },
+        {
+          "address": "plans/trial.json: protocol.unit_of_assignment",
+          "value": "the invoice, stratified by payer"
+        }
+      ],
+      "consequence": "eleven cycles to rule out the pessimistic case, a payer seeing both arms as its principal threat, and every contact logged by the team",
+      "mitigation": "the protocol, the assignment code and the contact log are built; the window will log contacts (step 39)",
+      "status": "open: waits on a partner"
+    },
+    {
+      "id": "W-16",
+      "category": "data",
+      "severity": "medium",
+      "title": "Without agreed due dates, 'late' is a convention",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.terms_overstatement",
+          "value": 4.66
+        }
+      ],
+      "consequence": "on a ledger with neither due dates nor terms the label is declared, not measured, and where both exist they disagree on more than a quarter of invoices",
+      "mitigation": "the adapter prefers an agreed due date and the run report names the basis (D-9)",
+      "status": "mitigated"
+    },
+    {
+      "id": "W-17",
+      "category": "process",
+      "severity": "low",
+      "title": "The project's own record is heavy to keep",
+      "evidence": [
+        {
+          "address": "design/design.json: flaw_counts.by_answer",
+          "value": {
+            "fixed": 24,
+            "mitigated": 1,
+            "accepted": 2
+          }
+        }
+      ],
+      "consequence": "dozens of registers and documents regenerated in order on every change; phase D2 alone turned up a stale step, two stale answer keys and a gate that decided again -- found because the record is checked, and costing time because it is large",
+      "mitigation": "it is also what found them; the product a team runs is the package and the window, not the record",
+      "status": "accepted"
+    },
+    {
+      "id": "W-18",
+      "category": "governance",
+      "severity": "medium",
+      "title": "Nothing forces a decision about a partner",
+      "evidence": [
+        {
+          "address": "plans/closure.json: the_gate_cannot_close_as_written.checked.gate_has_a_field_holding_a_horizon",
+          "value": false
+        }
+      ],
+      "consequence": "gate G3 has no horizon, so waiting for a partner has no end",
+      "mitigation": "the owner sets the horizon; a quarter is the recommendation",
+      "status": "open: the owner's decision"
+    },
+    {
+      "id": "W-19",
+      "category": "market",
+      "severity": "medium",
+      "title": "No comparison with what teams already use",
+      "evidence": [
+        {
+          "address": "studies/feasibility2.json: what_changes.headline.beats_sorting_by_size_on",
+          "value": [
+            "los_angeles",
+            "fulton_county",
+            "baton_rouge"
+          ]
+        }
+      ],
+      "consequence": "the list is measured against sorting by size, the obvious heuristic -- not against the payment predictions accounts-receivable products already sell",
+      "mitigation": "measure it against one, on a partner's book",
+      "status": "unmeasured"
+    }
+  ],
+  "disadvantage_counts": {
+    "by_severity": {
+      "high": 4,
+      "medium": 13,
+      "low": 2
+    },
+    "by_status": {
+      "accepted": 7,
+      "mitigated": 2,
+      "open": 9,
+      "unmeasured": 1
+    }
+  },
+  "verdict": {
+    "feasible": "yes, with conditions -- as a collector-time product for large books",
+    "in_one_line": "Technically it holds on four real ledgers and survives a year with its calibrator refitted; economically it pays only through collector time and only on large books -- 1 of 4 real ledgers clears the break-even -- and the one input that decides whether the list is worth working, whether chasing moves a payment, is still measured nowhere.",
+    "growth": "bounded by volume, and the largest lever the registers can size is the cost of owning the model, not its accuracy; the rest waits on a partner",
+    "what_would_change_it": [
+      "a partner trial measuring the chase effect (step 7): the only thing that could move the case either way",
+      "a commercial book (step 1): every real figure today is a government payer's",
+      "the cost of owning the model measured on a live book: the threshold is assumed"
+    ],
+    "steps": {
+      "done": 36,
+      "of": 40
+    }
+  },
+  "runtime_s": 1.0
+}

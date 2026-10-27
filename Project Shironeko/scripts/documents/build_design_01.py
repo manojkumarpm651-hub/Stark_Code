@@ -16,7 +16,7 @@ import json
 from docx.shared import Cm
 from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
-from shironeko.progress import carried_forward, step_status
+from shironeko.progress import STAGES, carried_forward, step_status
 
 OUT = (
     PROJECT_ROOT
@@ -28,6 +28,7 @@ D = json.loads((REPORTS / "b2b7" / "design" / "design.json").read_text(encoding=
 ROAD = json.loads((REPORTS / "b2b7" / "plans" / "roadmap.json").read_text(encoding="utf-8"))
 TITLES = {s["id"]: s["title"] for s in ROAD["steps"]}
 COMP = {c["id"]: c for c in D["components"]}
+DESIGN_PHASES = next(s["phases"] for s in STAGES if s["stage"] == "design")
 
 
 def _value(v) -> str:
@@ -51,7 +52,8 @@ def build() -> None:
     doc = Doc(footer_label="Design 01")
     # the design stage's record: requirements as the stage closed them, before the build met them
     rc, cc = D.get("requirement_counts_at_design", D["requirement_counts"]), D["component_counts"]
-    owner = next(x for x in D["decisions"] if x["owner"])
+    choices = D.get("owner_choices", {"D-1": D["delivery"]["owner_choice"]})
+    owners = [x for x in D["decisions"] if x["owner"]]
 
     doc.p("PROJECT SHIRONEKO", bold=True, size=11, color=GREY, after=2)
     doc.p("Design 01", bold=True, size=24, color=NAVY, after=2)
@@ -90,8 +92,11 @@ def build() -> None:
                 f"extended, {cc['moves']} moves from a script into the package, and {cc['new']} are new.",
             ),
             (
-                "The decision that was the owner's",
-                f"{owner['id']}, {owner['question'][0].lower() + owner['question'][1:]} {owner['decided']}",
+                "The owner's decisions",
+                " ".join(
+                    f"{x['id']}, {x['question'][0].lower() + x['question'][1:]} {x['decided']}"
+                    for x in owners
+                ),
             ),
             (
                 "Reproduce",
@@ -208,6 +213,20 @@ def build() -> None:
         ],
         [4.0, 4.0, 9.0],
     )
+    if D.get("figure_window"):
+        doc.h3("Around the cycle: the window and the two assistants")
+        doc.p(
+            "Phase D2 brought into the design the window the owner chose (D-14) and the record "
+            "assistant, both built outside it, and designed the navigator before it is built. None "
+            "is a step of the cycle -- a team's cycle runs the same without them -- but they are "
+            "how most people will reach it, and the only parts that can reach the network. "
+            "Design 04 has them in full."
+        )
+        doc.figure(
+            PROJECT_ROOT / D["figure_window"],
+            "Figure 2. The window and the two assistants around the cycle.",
+            16.5,
+        )
 
     # ---------------------------------------------------------------- 4
     doc.h1("4. The contracts")
@@ -283,7 +302,7 @@ def build() -> None:
                     "Whose decision",
                     f"The owner's, step {x['step']}: {choice['chosen']}, chosen on {when(choice['on'])} -- "
                     f"'{choice['in_their_words']}'."
-                    if (choice := D["delivery"]["owner_choice"])
+                    if (choice := choices.get(x["id"]))
                     else f"The owner's: step {x['step']}. Recorded when it is taken.",
                 )
             )
@@ -314,16 +333,20 @@ def build() -> None:
                 ),
                 "; ".join(st[s]["unmet"]) or "--",
             ]
-            for s in sorted(k for k, v in st.items() if v["phase"] == "D1")
+            for s in sorted(k for k, v in st.items() if v["phase"] in DESIGN_PHASES)
         ],
         [1.2, 5.0, 3.3, 7.5],
         font_pt=8.5,
     )
     tr = D["traceability"]
     doc.p(
-        f"{len(tr['rows']) - len(tr['without_a_test'])} of {len(tr['rows'])} requirements already "
-        f"trace to a component and a written test. The rest -- {', '.join(tr['without_a_test'])} -- "
-        "get theirs in step 22, and step 23 checks that none is left untraced."
+        f"{len(tr['rows']) - len(tr['without_a_test'])} of {len(tr['rows'])} requirements trace to "
+        "a component and a test, written or planned"
+        + (
+            ": none is left untraced, which step 23's review checks each time the design is generated."
+            if not tr["without_a_test"]
+            else f". Still untraced: {', '.join(tr['without_a_test'])}."
+        )
     )
     checks = [k for k, v in D["checks"].items() if isinstance(v, bool)]
     doc.p(

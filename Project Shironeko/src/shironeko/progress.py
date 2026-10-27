@@ -97,6 +97,19 @@ PHASE_OF_STEP = {
     # E5 is the owner's instruction of 26 October: check the requirements, then start making a
     # GUI for the project.
     34: "E5",
+    # D2 is the owner's instruction later that day: the window goes into the design register, the
+    # design is tweaked for the window and the record assistant, and an AI assistant is designed
+    # for finding the way around the window. It re-opens the design stage the owner closed on
+    # 21 October; E6 builds what it specifies.
+    35: "D2",
+    36: "D2",
+    37: "D2",
+    38: "D2",
+    39: "E6",
+    # A8 is the owner's instruction of 27 October: recheck feasibility and the potential for
+    # growth with the design in hand, and find the disadvantages. Track A, because it needs
+    # nothing the project does not hold.
+    40: "A8",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -183,6 +196,45 @@ WINDOW_TESTS = {
         ),
     ],
 }
+
+# Step 36's done_when: the tests that hold the navigator's definition, written before the navigator.
+NAVIGATION_TESTS = [
+    (
+        "tests/library/test_navigation.py",
+        "test_a_route_is_correct_only_when_its_action_slots_and_values_all_hold",
+    ),
+    (
+        "tests/library/test_navigation.py",
+        "test_a_request_no_action_fits_has_one_correct_route_a_decline",
+    ),
+    ("tests/library/test_navigation.py", "test_a_route_that_runs_a_write_is_never_correct"),
+    (
+        "tests/library/test_navigation.py",
+        "test_the_sealed_requests_are_the_ones_the_design_recorded",
+    ),
+]
+# Step 35's: what the window and the record assistant already meet, brought into the design.
+BROUGHT_IN = ("R-20", "R-21", "R-22", "R-23")
+# Step 40's: the tests that hold Audit 04 to the registers it reads.
+AUDIT4_TESTS = [
+    (
+        "tests/scripts/test_audit4.py",
+        "test_every_verdict_is_the_one_its_rule_gives_on_the_registers_as_they_stand",
+    ),
+    ("tests/scripts/test_audit4.py", "test_every_figure_still_resolves_to_what_the_audit_says"),
+    (
+        "tests/scripts/test_audit4.py",
+        "test_every_disadvantage_says_how_bad_why_and_what_would_mitigate_it",
+    ),
+]
+# Step 39's: the two fixes a trial run from the window cannot do without.
+TRIAL_WINDOW_TESTS = [
+    ("tests/library/test_gui_model.py", "test_a_trials_held_invoices_are_shown_as_held"),
+    (
+        "tests/library/test_gui_model.py",
+        "test_a_contact_logged_in_the_window_is_one_the_trial_reads",
+    ),
+]
 
 # Step 30's done_when, as the tests that hold each optimised path to what it replaced.
 EQUIVALENCE_TESTS = {
@@ -300,6 +352,8 @@ def clauses() -> dict[int, dict[str, bool]]:
         design.get(k, []) for k in ("requirements", "components", "decisions")
     )
     changed = [c for c in comps if c.get("state") != "exists"]
+    # the operating cycle's own parts, C-1 to C-10; phase D2's are the window and the assistants
+    cycle_parts = [c for c in changed if int(c["id"].split("-")[1]) <= 10]
     flaws = design.get("flaws", [])
     simulation = _json(B / "solution" / "simulation.json")
     assistant = _json(B / "assistant" / "assistant.json")
@@ -311,6 +365,9 @@ def clauses() -> dict[int, dict[str, bool]]:
     measured = assistant.get("measured", {})
     definition = assistant.get("definition", {})
     answer_training = training.get("answer", {})
+    navigator = design.get("navigator", {})
+    revision = design.get("revision", {})
+    audit4 = _json(B / "audits" / "audit4.json")
 
     def written(tests: list[tuple[str, str]]) -> bool:
         return all(re.search(rf"^def {name}\(", _read(PROJECT_ROOT / f), re.M) for f, name in tests)
@@ -602,18 +659,23 @@ def clauses() -> dict[int, dict[str, bool]]:
             "every setting's default names a source that resolves": bool(design.get("config"))
             and all(c.get("source_value") is not None for c in design.get("config", [])),
         },
+        # Step 26 built the cycle's parts as the design stage specified them. Phase D2 later added
+        # parts around the cycle (C-11 to C-13) and planned tests for its own build (step 39);
+        # read against those, step 26 went from done to not done on 26 October without anything
+        # it built changing -- so it measures the cycle's parts and the tests planned for it.
         26: {
-            "every changed component exists where its specification says": bool(changed)
+            "every changed component exists where its specification says": bool(cycle_parts)
             and all(
                 (PROJECT_ROOT / m).exists()
-                for c in changed
+                for c in cycle_parts
                 for m in re.findall(r"src/[\w/]+\.py", c.get("module", ""))
             ),
-            "every planned test is written in the file its specification names": bool(changed)
+            "every planned test is written in the file its specification names": bool(cycle_parts)
             and all(
                 re.search(rf"^def {t['name']}\(", _read(PROJECT_ROOT / t["file"]), re.M)
-                for c in changed
+                for c in cycle_parts
                 for t in c.get("tests", [])
+                if not t.get("revision")
             ),
         },
         27: {
@@ -749,6 +811,90 @@ def clauses() -> dict[int, dict[str, bool]]:
                 for clause, tests in WINDOW_TESTS.items()
             },
             "the README says how to open it": "-m shironeko.gui" in _read(REPO_ROOT / "README.md"),
+        },
+        35: {
+            "the window and the record assistant are components of the design, built, each serving requirements a written test proves": all(
+                any(c.get("id") == cid and c.get("built") for c in comps)
+                for cid in ("C-11", "C-12")
+            )
+            and sorted(
+                r["id"]
+                for r in reqs
+                if r.get("id") in BROUGHT_IN and r.get("status") == "met" and r.get("proven_by")
+            )
+            == sorted(BROUGHT_IN),
+            "the owner's choice of the window is a decision of its own, recorded in their words": any(
+                d.get("id") == "D-14" and d.get("owner") for d in decisions
+            )
+            and bool(design.get("owner_choices", {}).get("D-14", {}).get("in_their_words")),
+            "how the record assistant answers without Claude is a decision with its evidence": any(
+                d.get("id") == "D-15" and d.get("evidence") for d in decisions
+            ),
+        },
+        36: {
+            "the navigator is specified: its interface, what it refuses and the tests that will prove it": any(
+                c.get("id") == "C-13" and c.get("interface") and c.get("refuses") and c.get("tests")
+                for c in comps
+            ),
+            "its catalogue holds the window's actions and says which write": any(
+                a.get("writes") for a in navigator.get("catalogue", [])
+            ),
+            "a correct route is defined part by part, and the definition is tested": (
+                SRC / "assistant" / "navigation.py"
+            ).exists()
+            and written(NAVIGATION_TESTS),
+            "a development and a sealed set were written before it, the sealed set's digest recorded": all(
+                navigator.get("sets", {}).get(k) for k in ("development", "sealed", "sealed_sha256")
+            ),
+            "it chooses only from the catalogue, and runs nothing that writes": {"D-16", "D-17"}
+            <= {d.get("id") for d in decisions},
+        },
+        37: {
+            "the new parts were checked for flaws": any(f.get("revision") == "D2" for f in flaws),
+            "every flaw found is fixed by a rule and a planned test where it lives, or accepted with its reason": bool(
+                design_checks.get("every_flaw_is_answered")
+            )
+            and any(
+                c.get("id") == "RV-8" and c.get("verdict") == "PASS"
+                for c in design.get("review", {}).get("checks", [])
+            ),
+        },
+        38: {
+            "the review finds nothing untraced, and every check the design runs passes": design.get(
+                "review", {}
+            ).get("findings")
+            == 0
+            and design.get("review", {}).get("untraced") == []
+            and bool(design_checks)
+            and all(v for v in design_checks.values() if isinstance(v, bool)),
+            "Design 04 is built": _built("Design-04"),
+            "the README says what phase D2 designed": "Design 04" in _read(REPO_ROOT / "README.md"),
+        },
+        39: {
+            "every test phase D2 planned is written": revision.get("planned_tests", 0) > 0
+            and revision.get("planned_tests_written") == revision.get("planned_tests"),
+            "the navigator is measured on its sealed requests by the definition written before it": bool(
+                navigator.get("measured")
+            ),
+            "the window shows a trial's held invoices and logs contacts the trial reads": written(
+                TRIAL_WINDOW_TESTS
+            ),
+        },
+        40: {
+            "feasibility is rechecked dimension by dimension, each verdict decided by a rule over the registers": bool(
+                audit4.get("feasibility")
+            )
+            and all(f.get("verdict") and f.get("evidence") for f in audit4["feasibility"])
+            and written(AUDIT4_TESTS[:2]),
+            "growth is sized where the registers allow, and marked unmeasured where they do not": bool(
+                audit4.get("growth", {}).get("levers")
+            )
+            and bool(audit4["growth"].get("unmeasured")),
+            "every disadvantage carries its evidence, a severity and what would mitigate it": bool(
+                audit4.get("disadvantages")
+            )
+            and written(AUDIT4_TESTS[2:]),
+            "Audit 04 is published": _built("Audit-04"),
         },
     }
 
@@ -898,17 +1044,23 @@ STAGES = [
     {
         "stage": "design",
         "answers": "the solution the first three hand over to: its requirements, architecture, contracts and decisions",
-        "documents": ["Design-01", "Design-02", "Design-03"],
-        "phases": ["D1"],
+        "documents": ["Design-01", "Design-02", "Design-03", "Design-04"],
+        "phases": ["D1", "D2"],
         # The owner's instruction of 21 October -- document the design completely, check it for
-        # flaws, then build a model and run simulations -- closes it once those two are done.
-        "closed": "2026-10-21, by the owner",
+        # flaws, then build a model and run simulations -- closed it once those two were done. On
+        # 26 October the owner re-opened it for phase D2: the window into the register, the design
+        # tweaked for the window and the record assistant, and a navigator designed. It reads
+        # open, then done, until the owner closes it again -- closing is a decision, not a
+        # measurement.
+        "closed": "",
+        "first_closed": "2026-10-21, by the owner",
+        "reopened": "2026-10-26, by the owner, for phase D2",
     },
     {
         "stage": "build",
         "answers": "the product the design specifies, built, simulated and tested -- with an assistant over the project's record, and a window over both",
         "documents": ["Simulation-01", "Assistant-01"],
-        "phases": ["E1", "E2", "E3", "E4", "E5"],
+        "phases": ["E1", "E2", "E3", "E4", "E5", "E6"],
         "closed": "",
     },
     {
@@ -989,7 +1141,9 @@ def stage_clauses() -> dict[str, dict[str, bool]]:
         },
         "design": {
             "every step of the design stage is measured done": all(
-                s["status"] == "done" for s in step_status().values() if s["phase"] == "D1"
+                s["status"] == "done"
+                for s in step_status().values()
+                if s["phase"] in next(st["phases"] for st in STAGES if st["stage"] == "design")
             ),
             "the review finds nothing untraced and every flaw answered": (
                 design.get("review", {}).get("untraced") == []

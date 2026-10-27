@@ -773,6 +773,14 @@ def write_askings(material: Material) -> list[Asking]:
                         continue  # too many fields print it to know which the sentence means
                     after = words[at + 1].strip(",.;:()").lower() if at + 1 < len(words) else ""
                     noun = after if after.isalpha() and after not in _NOT_A_NOUN else ""
+                    kept = words[max(0, at - 14) : at] + words[at + 1 : at + 15]
+                    # a sentence that prints its figure twice keeps the answer in the question
+                    # however one of them is blanked -- Audit 03's "'505 MB' ... 505 was MiB",
+                    # which the record reached on 27 October and a test caught
+                    if any(
+                        _canon(s) == _canon(shown) for _x, s, _i, _p in _figures(" ".join(kept))
+                    ):
+                        continue
                     text = " ".join(
                         words[max(0, at - 14) : at] + ["what"] + words[at + 1 : at + 15]
                     )

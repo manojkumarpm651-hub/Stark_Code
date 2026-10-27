@@ -1,7 +1,7 @@
 {
   "what": "Design 01: the solution the analysis stages hand over to -- the requirements it must meet, the operating cycle that meets them, the contracts between its parts, and the decisions that shape it, each resolved from the register that measured it.",
   "why": "The owner closed problem statement, data planning and requirement analysis on 20 October 2026. A stage is closed when the next one can be built on it; this is what is built on them.",
-  "generated": "2026-10-26",
+  "generated": "2026-10-27",
   "baseline": [
     {
       "stage": "problem statement",
@@ -636,7 +636,8 @@
       ],
       "served_by": [
         "C-8",
-        "C-9"
+        "C-9",
+        "C-11"
       ]
     },
     {
@@ -675,7 +676,8 @@
         "test: tests/library/test_measure.py::test_a_contact_log_with_an_unknown_event_is_refused"
       ],
       "served_by": [
-        "C-9"
+        "C-9",
+        "C-11"
       ]
     },
     {
@@ -764,7 +766,8 @@
       "note": "The evaluator says it; the run report written beside each cycle's list (C-6) has to carry it too.",
       "at_design": "met",
       "served_by": [
-        "C-6"
+        "C-6",
+        "C-11"
       ]
     },
     {
@@ -796,16 +799,322 @@
       "served_by": [
         "C-6"
       ]
+    },
+    {
+      "id": "R-20",
+      "kind": "function",
+      "need": "Let a team lead who does not use a command line run a cycle, read its report and its list, and see the store -- through the functions the command line calls, deciding nothing they do not.",
+      "why": "Design D-1 chose a local tool run from a command line, and the people who run a collections cycle mostly do not use one. A window that only calls the command's own functions adds a way in without adding the second product D-1 set aside (D-14).",
+      "evidence": [
+        {
+          "address": "plans/roadmap.json: steps.33.why",
+          "value": "The cycle and the assistant run from a command line, which a team lead who does not use one cannot do. Design D-1 set aside a dashboard as a second product to maintain before the first has a user; a window that calls the command line's own functions, and decides nothing they do not, is not one."
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/gui/app.py",
+        "src/shironeko/gui/model.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_gui_model.py::test_a_cycle_runs_through_the_function_the_command_line_calls",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_gui_model.py::test_a_template_is_the_one_the_command_writes",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_gui_model.py::test_the_store_tab_reads_a_store_and_never_makes_one",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_gui_app.py::test_a_finished_cycle_fills_the_report_and_the_list",
+          "value": true
+        }
+      ],
+      "at_design": "met",
+      "served_by": [
+        "C-11"
+      ]
+    },
+    {
+      "id": "R-21",
+      "kind": "privacy",
+      "need": "Send nothing off the machine unless the user asks Claude and a key is set -- and then only the question and the passages retrieved for it, or the request and the catalogue of actions: never a ledger row, a file's contents, or a path.",
+      "why": "R-12 keeps the cycle off the network. The window and the two assistants sit beside the cycle, and the assistants reach Claude by design, so the same promise has to be stated for them and held where the network is reached.",
+      "evidence": [
+        {
+          "address": "scan: network",
+          "value": []
+        },
+        {
+          "address": "module: shironeko.assistant.rag.MODEL",
+          "value": "claude-opus-5-5"
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/assistant/guardrails.py",
+        "src/shironeko/assistant/rag.py",
+        "src/shironeko/gui/model.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_assistant.py::test_only_the_question_and_the_retrieved_passages_are_sent",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_guardrails.py::test_a_screened_question_never_reaches_the_client",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_gui_model.py::test_the_model_needs_no_window_and_loads_no_network_library",
+          "value": true
+        }
+      ],
+      "note": "Met by the window and the record assistant. The navigator is held to it by its own planned tests (C-13).",
+      "at_design": "met",
+      "served_by": [
+        "C-11",
+        "C-12",
+        "C-13"
+      ]
+    },
+    {
+      "id": "R-22",
+      "kind": "function",
+      "need": "Answer a question about the project from its own documents and registers: the answer first, with the passage and the words it rests on -- or 'The record does not say' when it does not.",
+      "why": "Without a key the assistant used to return passages rather than an answer, and nothing measured whether an answer was right (step 33). An answer a reader cannot trace to a passage is an assertion.",
+      "evidence": [
+        {
+          "address": "module: shironeko.assistant.answer.DECLINE",
+          "value": "The record does not say"
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/assistant/answer.py",
+        "src/shironeko/assistant/corpus.py",
+        "src/shironeko/assistant/rag.py",
+        "src/shironeko/assistant/retrieval.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_assistant.py::test_without_a_key_the_assistant_gives_its_own_answer_first",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_answer.py::test_an_answer_names_the_passage_and_the_words_it_rests_on",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_answer.py::test_it_declines_when_the_passages_hold_too_little_of_the_question",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_guardrails.py::test_a_citation_that_does_not_quote_its_passage_is_dropped_and_named",
+          "value": true
+        }
+      ],
+      "at_design": "met",
+      "served_by": [
+        "C-12"
+      ]
+    },
+    {
+      "id": "R-23",
+      "kind": "measurement",
+      "need": "Judge the record assistant by a precise definition of a correct result, on a development set it may learn from and a sealed set written before any change, and adopt nothing the sealed set says is worse.",
+      "why": "Step 28's measure counted a number printed in another sentence as an answer found: 88 % by it, 76 % by the precise one. And an assistant that tunes itself on questions it writes improves on those and can get worse on a person's -- round one did.",
+      "evidence": [
+        {
+          "address": "assistant/round_one.json: training.questions.used",
+          "value": 1860
+        }
+      ],
+      "status": "met",
+      "met_by": [
+        "src/shironeko/assistant/evaluation.py",
+        "src/shironeko/assistant/train.py"
+      ],
+      "proven_by": [
+        {
+          "address": "test: tests/library/test_assistant_evaluation.py::test_every_piece_of_gold_resolves_in_the_record_as_it_stands",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_evaluation.py::test_an_answer_is_correct_supported_and_faithful_or_it_is_not_fully_correct",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_training.py::test_round_two_never_scores_a_sealed_question",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_training.py::test_a_configuration_worse_on_either_sealed_measure_is_not",
+          "value": true
+        }
+      ],
+      "at_design": "met",
+      "served_by": [
+        "C-12"
+      ]
+    },
+    {
+      "id": "R-24",
+      "kind": "measurement",
+      "need": "Say, whenever the record changes, how far the record assistant's sealed figures moved and why -- the record grew, the gold's copies changed, or the code did -- and keep the gold's copies current by a listing that never reads the assistant's results.",
+      "why": "On 26 October the record grew by the window's entries and one sealed answer stopped being fully correct with no change to the assistant. A figure that moves with the record, unexplained, reads as the assistant getting worse -- and a copy of a gold value in a new passage is evidence the measure does not count until someone lists it.",
+      "evidence": [
+        {
+          "address": "flaw: FL-17",
+          "value": "The sealed figure moves when the record grows, and nothing says why"
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-12"
+      ]
+    },
+    {
+      "id": "R-25",
+      "kind": "function",
+      "need": "Take a request in the team's own words to the place in the window that does it, with the fields it needs filled from what the request gives, and say how it got there.",
+      "why": "The window has four tabs, a dozen fields and two dozen things it can do, and a team lead who runs it once a cycle forgets where they are. The record already says how every part works; the navigator turns a request into the place rather than into a paragraph about it.",
+      "evidence": [
+        {
+          "address": "test: tests/library/test_navigation.py::test_the_catalogue_says_what_every_action_does_and_which_write",
+          "value": true
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-11",
+        "C-13"
+      ]
+    },
+    {
+      "id": "R-26",
+      "kind": "safety",
+      "need": "Never act for the user: move between tabs, select, fill a field and open a read-only view, and leave anything that writes -- running a cycle, writing a template, logging a contact -- to the user's own click.",
+      "why": "A cycle is sealed and never rewritten, and the same export is refused a second time, so a cycle started on a misread request cannot be taken back. A write is one click from the user anyway.",
+      "evidence": [
+        {
+          "address": "test: tests/library/test_cycles.py::test_a_closed_cycle_is_never_rewritten",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_cycles.py::test_the_same_export_twice_is_refused",
+          "value": true
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-11",
+        "C-13"
+      ]
+    },
+    {
+      "id": "R-27",
+      "kind": "honesty",
+      "need": "Decline a request no action fits, naming what the window can do nearest to it, rather than take the nearest action.",
+      "why": "A navigator that always goes somewhere teaches its user that wherever it went is what they asked for. The record assistant's rule is the same: a question the record does not answer has one correct result.",
+      "evidence": [
+        {
+          "address": "module: shironeko.assistant.answer.DECLINE",
+          "value": "The record does not say"
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-13"
+      ]
+    },
+    {
+      "id": "R-28",
+      "kind": "measurement",
+      "need": "Measure the navigator as the record assistant is measured: requests with known destinations in a development set and a sealed set written before it is built, a precise definition of a correct route, and nothing adopted that the sealed set says is worse.",
+      "why": "Phase E4's rule: the definition first, because an optimisation is only as good as the measure it optimises. Written after the build, the sealed requests would be written by someone who had seen what the navigator gets right.",
+      "evidence": [
+        {
+          "address": "module: shironeko.assistant.navigation.WRITTEN",
+          "value": "2026-10-26"
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-13"
+      ]
+    },
+    {
+      "id": "R-29",
+      "kind": "accessibility",
+      "need": "Reach every action in the window from the keyboard, and size every row, column and the window itself from the system font and the screen, so it works at any display scaling and without a mouse.",
+      "why": "On a screen scaled to 150 % the window's rows overlapped and its columns cut their text, because its sizes were counted in pixels; and every action needed a mouse. Neither shows in a test that never looks at the window.",
+      "evidence": [
+        {
+          "address": "flaw: FL-18",
+          "value": "At display scaling above 100 % the window's rows overlapped and its text was cut"
+        },
+        {
+          "address": "flaw: FL-20",
+          "value": "Every action in the window needs a mouse"
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-11"
+      ]
+    },
+    {
+      "id": "R-30",
+      "kind": "operation",
+      "need": "Refuse a second cycle on a store where one is already running, from a window or from the command line.",
+      "why": "Two windows, or a window and the command line, can open one store; both would start from the same model and seal cycles at once in a store that is append-only, and a cycle sealed twice cannot be untangled afterwards.",
+      "evidence": [
+        {
+          "address": "flaw: FL-19",
+          "value": "Two cycles can run on one store at once"
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-8",
+        "C-11"
+      ]
     }
   ],
   "requirement_counts": {
-    "met": 18,
-    "to design": 0,
+    "met": 22,
+    "to design": 7,
     "waits on a partner": 1
   },
   "requirement_counts_at_design": {
-    "met": 11,
-    "to design": 7,
+    "met": 15,
+    "to design": 14,
     "waits on a partner": 1
   },
   "build": {
@@ -836,6 +1145,16 @@
       ],
       "C-3": [
         "src/shironeko/features/ledger.py"
+      ],
+      "C-11": [
+        "src/shironeko/gui/model.py",
+        "src/shironeko/gui/app.py"
+      ],
+      "C-12": [
+        "src/shironeko/assistant/rag.py",
+        "src/shironeko/assistant/answer.py",
+        "src/shironeko/assistant/evaluation.py",
+        "src/shironeko/assistant/train.py"
       ]
     },
     "requirements_met_by_the_build": [
@@ -847,8 +1166,60 @@
       "R-17",
       "R-19"
     ],
-    "planned_tests": 52,
-    "planned_tests_written": 52
+    "planned_tests": 86,
+    "planned_tests_written": 64
+  },
+  "revision": {
+    "id": "D2",
+    "steps": [
+      35,
+      36,
+      37,
+      38
+    ],
+    "build_step": 39,
+    "built_in_step": null,
+    "why": "The owner, 26 October 2026: 'we also need to tweak lots of the design for the GUI and RAG and also design an AI based assistant for it for navigation'.",
+    "components": [
+      "C-11",
+      "C-12",
+      "C-13",
+      "C-8"
+    ],
+    "requirements": [
+      "R-20",
+      "R-21",
+      "R-22",
+      "R-23",
+      "R-24",
+      "R-25",
+      "R-26",
+      "R-27",
+      "R-28",
+      "R-29",
+      "R-30"
+    ],
+    "decisions": [
+      "D-14",
+      "D-15",
+      "D-16",
+      "D-17"
+    ],
+    "flaws": [
+      "FL-17",
+      "FL-18",
+      "FL-19",
+      "FL-20",
+      "FL-21",
+      "FL-22",
+      "FL-23",
+      "FL-24",
+      "FL-25",
+      "FL-26",
+      "FL-27"
+    ],
+    "planned_tests": 22,
+    "planned_tests_written": 0
   },
   "components": [
     {
@@ -1358,7 +1729,8 @@
       "serves": [
         "R-12",
         "R-13",
-        "R-15"
+        "R-15",
+        "R-30"
       ],
       "module": "src/shironeko/cycles.py (new) beside src/shironeko/runs.py",
       "interface": [
@@ -1397,7 +1769,8 @@
         "Append-only: a cycle's record and list are written once and sealed.",
         "An outcome joins a list only once its invoice is past the book's settlement horizon; before that it is unknown, not on time.",
         "(FL-6) A cycle is refused when the store already holds one for an export with the same digest; the existing cycle's outputs are written again instead.",
-        "(FL-10) Lists older than a retention period -- by default two years, long enough for the slowest trial -- are pruned once their outcomes have joined; every run report states the store's location and size."
+        "(FL-10) Lists older than a retention period -- by default two years, long enough for the slowest trial -- are pruned once their outcomes have joined; every run report states the store's location and size.",
+        "(FL-19) A cycle holds a lock in its store from the moment it begins until it is sealed or fails; a second cycle on the store is refused, naming the cycle that holds it and since when. A lock older than a day is reported as stale, and only the administrator clears it."
       ],
       "refuses": [
         "a root inside this repository, so a team's ledger can never be committed by accident"
@@ -1453,6 +1826,16 @@
             "R-12"
           ],
           "answers": "FL-10"
+        },
+        {
+          "name": "test_a_second_cycle_on_a_busy_store_is_refused",
+          "file": "tests/library/test_cycles.py",
+          "asserts": "a cycle begun while another holds the lock raises, naming the holder; once the first is sealed the second runs",
+          "proves": [
+            "R-30"
+          ],
+          "answers": "FL-19",
+          "revision": "D2"
         }
       ],
       "built": {
@@ -1729,13 +2112,531 @@
           "src/shironeko/schedule.py"
         ]
       }
+    },
+    {
+      "id": "C-11",
+      "name": "Window",
+      "does": "Run a cycle, show its report and its list, show the store, ask the record and show where the project stands -- each through the function the command line calls -- and host the navigator's Find box.",
+      "inputs": "the team's choices: an export, a mapping, a store, a question, a request",
+      "outputs": "what the cycle, the store and the assistants return, shown; files opened in their own programs",
+      "implemented_by": [
+        "src/shironeko/gui/app.py",
+        "src/shironeko/gui/model.py"
+      ],
+      "state": "extends",
+      "serves": [
+        "R-15",
+        "R-16",
+        "R-18",
+        "R-20",
+        "R-21",
+        "R-25",
+        "R-26",
+        "R-29",
+        "R-30"
+      ],
+      "module": "src/shironeko/gui/model.py and app.py (built in step 34); src/shironeko/gui/actions.py (new: the navigator's catalogue bound to the window's widgets)",
+      "interface": [
+        {
+          "signature": "model.run(export, mapping, store_dir, *, as_of=None, trial_top_k=None, net_terms=None) -> CycleResult",
+          "does": "one cycle through run_cycle, the function the command line calls"
+        },
+        {
+          "signature": "model.write_template(export, out) -> Path",
+          "does": "the command's template, through export_columns and write_mapping_template"
+        },
+        {
+          "signature": "model.store_summary(store_dir) -> dict | None",
+          "does": "a store's sealed cycles, newest first, in local time; None where there is no store, which looking never makes"
+        },
+        {
+          "signature": "model.ask(question, *, use_claude=False) -> dict",
+          "does": "the record assistant's answer, how it was answered, and its sources"
+        },
+        {
+          "signature": "model.project_status() and model.documents()",
+          "does": "where the project stands, as shironeko.progress measures it, and every document"
+        },
+        {
+          "signature": "model.log_contact(store_dir, cycle_id, invoice_id, event, on, note='') -> Path",
+          "does": "new: one contact event appended to the cycle's contact log in the store, through the contact_log contract C-9 reads"
+        },
+        {
+          "signature": "model.busy(store_dir) -> str | None",
+          "does": "new: the cycle holding the store's lock, or None"
+        },
+        {
+          "signature": "App.go(route: Route)",
+          "does": "new: carries out a navigator's route -- moves, selects, fills, opens -- and for a proposal fills the fields and highlights the button without pressing it"
+        }
+      ],
+      "data": [
+        {
+          "name": "CycleResult",
+          "fields": "status, cycle_id, the report's text, what the list cannot answer, the rows shown (at most ROWS_SHOWN), the list's size, the outputs folder, the files written"
+        }
+      ],
+      "behaviour": [
+        "Decides nothing the command line does not: every action is a call to the function the command calls.",
+        "Slow work -- a first cycle trains a model, a first question reads the record -- runs on a worker thread and comes back through a queue the window reads ten times a second, so the window never freezes.",
+        "Its model is headless: what the window shows is worked out without a display, so CI tests it where there is none.",
+        "Contacts are logged against the selected invoice of the cycle shown, and only the four events C-9 accepts can be chosen.",
+        "(FL-18) Every size follows the font or the screen, never a count of pixels: a row is the font's line height and a margin, a column a number of characters, the window a share of the screen.",
+        "(FL-19) The window reads the store's lock and, while a cycle holds it, says which and keeps Run disabled.",
+        "(FL-20) Every action has a keyboard route: Ctrl+1 to Ctrl+4 for the tabs, Enter to open a selected document, source or cycle, an underlined key on every button, and Ctrl+F for the navigator's Find box.",
+        "(FL-21) Whenever the list carries an arm column the window shows it beside the rank, marks every invoice to hold, and says in the run's status that a trial is on."
+      ],
+      "refuses": [
+        "an export that does not exist, a mapping that does not exist, or an option that is not a date or a positive number"
+      ],
+      "tests": [
+        {
+          "name": "test_a_cycle_runs_through_the_function_the_command_line_calls",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "the model imports run_cycle and export_columns from the cycle and defines neither",
+          "proves": [
+            "R-20"
+          ]
+        },
+        {
+          "name": "test_a_template_is_the_one_the_command_writes",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "the window's template and the command's are the same file",
+          "proves": [
+            "R-20"
+          ]
+        },
+        {
+          "name": "test_a_cycle_shows_its_report_with_what_it_cannot_answer_and_its_list",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "the report the window shows leads with what the list cannot answer, and its rows are the list's",
+          "proves": [
+            "R-18",
+            "R-20"
+          ]
+        },
+        {
+          "name": "test_the_store_tab_reads_a_store_and_never_makes_one",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "a store's cycles are read newest first, and a folder with no store is left empty",
+          "proves": [
+            "R-20"
+          ]
+        },
+        {
+          "name": "test_the_model_needs_no_window_and_loads_no_network_library",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "importing the model loads neither Tk nor the Anthropic SDK",
+          "proves": [
+            "R-21"
+          ]
+        },
+        {
+          "name": "test_a_finished_cycle_fills_the_report_and_the_list",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "the views take the report and the rows the model gives",
+          "proves": [
+            "R-18",
+            "R-20"
+          ]
+        },
+        {
+          "name": "test_a_contact_logged_in_the_window_is_one_the_trial_reads",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "an event logged against an invoice is read back by measure.read_contact_log for that cycle, and an event outside the four is refused",
+          "proves": [
+            "R-16"
+          ],
+          "revision": "D2"
+        },
+        {
+          "name": "test_a_route_moves_selects_and_fills_and_never_presses_a_button",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "App.go on every catalogue action changes the tab, the selection or a field, and a proposal leaves run_cycle uncalled with its button highlighted",
+          "proves": [
+            "R-25",
+            "R-26"
+          ],
+          "revision": "D2"
+        },
+        {
+          "name": "test_the_windows_sizes_follow_its_font",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "a table's row height is at least the font's line height and its columns are whole numbers of character widths, at two font sizes",
+          "proves": [
+            "R-29"
+          ],
+          "answers": "FL-18",
+          "revision": "D2"
+        },
+        {
+          "name": "test_the_window_keeps_run_disabled_on_a_busy_store",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "with the store locked by another cycle, Run is disabled and the lock's holder is shown",
+          "proves": [
+            "R-30"
+          ],
+          "answers": "FL-19",
+          "revision": "D2"
+        },
+        {
+          "name": "test_every_action_has_a_keyboard_route",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "every button has an underlined key, every table opens its selection on Enter, and the tabs answer Ctrl+1 to Ctrl+4",
+          "proves": [
+            "R-29"
+          ],
+          "answers": "FL-20",
+          "revision": "D2"
+        },
+        {
+          "name": "test_a_trials_held_invoices_are_shown_as_held",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "a list written with a trial on reaches the window with its arm column, and every held invoice is marked",
+          "proves": [
+            "R-15"
+          ],
+          "answers": "FL-21",
+          "revision": "D2"
+        }
+      ],
+      "built": {
+        "step": 34,
+        "by": [
+          "src/shironeko/gui/model.py",
+          "src/shironeko/gui/app.py"
+        ]
+      }
+    },
+    {
+      "id": "C-12",
+      "name": "Record assistant",
+      "does": "Answer a question from the project's own documents and registers -- its own answer, read from the passages, or Claude's from the same passages when asked and a key is set -- and learn its settings on questions it writes, behind a sealed gate.",
+      "inputs": "a question; the documents and registers as published",
+      "outputs": "an answer with its sources, or a decline; the measures that judge it",
+      "implemented_by": [
+        "src/shironeko/assistant/rag.py",
+        "src/shironeko/assistant/answer.py",
+        "src/shironeko/assistant/retrieval.py",
+        "src/shironeko/assistant/corpus.py",
+        "src/shironeko/assistant/guardrails.py",
+        "src/shironeko/assistant/evaluation.py",
+        "src/shironeko/assistant/train.py"
+      ],
+      "state": "extends",
+      "serves": [
+        "R-21",
+        "R-22",
+        "R-23",
+        "R-24"
+      ],
+      "module": "src/shironeko/assistant/ (built in steps 28 to 33)",
+      "interface": [
+        {
+          "signature": "Assistant(passages=None, *, settings=None, answerer=None).answer(question, *, k=None, use_claude=True) -> Answer",
+          "does": "its own answer first; Claude's from the same passages when a key is set and the caller asks"
+        },
+        {
+          "signature": "guardrails.screen(question) -> Screen",
+          "does": "a question carrying a key, a password, an address, a card number or pasted rows is answered on this machine and never sent"
+        },
+        {
+          "signature": "evaluation: DEVELOPMENT, SEALED and the definition of a correct result",
+          "does": "the two sets and the four-part rule every answer is judged by"
+        },
+        {
+          "signature": "train.adopt_round_two(record, material) -> dict",
+          "does": "adopts what round two chose only if the sealed set says it is no worse"
+        },
+        {
+          "signature": "movement(previous, current) -> dict",
+          "does": "new: each sealed figure beside the last run's, with the cause of any movement"
+        },
+        {
+          "signature": "gold_copies(passages) -> dict[str, list[str]]",
+          "does": "new: every passage stating a gold value, found by the value alone"
+        }
+      ],
+      "behaviour": [
+        "On this machine by default; Claude only with a key and on request, sent nothing but the question and the retrieved passages, every citation and figure in the reply checked against them (D-15).",
+        "A configuration is adopted only if the sealed set says it is no worse on every measure the gate names; a third round of training needs a fresh sealed set.",
+        "(FL-17) Each run sets every sealed figure beside the last run's and names the cause of any movement: the record grew while the code did not, the gold's copies changed, or the code changed.",
+        "(FL-17) The gold's copies are listed whenever the record changes, by the gold value alone -- every passage that states it -- and never by what the assistant retrieves; the listing runs before the sealed set is read.",
+        "(FL-25) The README is indexed section by section, as published material, beside the documents.",
+        "(FL-27) The gate decides once a round. Its decision is recorded with the configuration it adopted and the record it was taken on; later runs measure that configuration on the record as it stands, beside the decision, and do not decide again. A new decision is a new round, with a fresh sealed set."
+      ],
+      "refuses": [
+        "to send a question carrying a secret or pasted data",
+        "to train on, or tune against, a sealed question"
+      ],
+      "tests": [
+        {
+          "name": "test_without_a_key_the_assistant_gives_its_own_answer_first",
+          "file": "tests/library/test_assistant.py",
+          "asserts": "with no key the answer leads with what the passages state, then the passages",
+          "proves": [
+            "R-22"
+          ]
+        },
+        {
+          "name": "test_only_the_question_and_the_retrieved_passages_are_sent",
+          "file": "tests/library/test_assistant.py",
+          "asserts": "the stubbed client receives the question and the passages, and nothing else",
+          "proves": [
+            "R-21"
+          ]
+        },
+        {
+          "name": "test_a_screened_question_never_reaches_the_client",
+          "file": "tests/library/test_assistant_guardrails.py",
+          "asserts": "a question carrying a key is answered on this machine",
+          "proves": [
+            "R-21"
+          ]
+        },
+        {
+          "name": "test_an_answer_names_the_passage_and_the_words_it_rests_on",
+          "file": "tests/library/test_assistant_answer.py",
+          "asserts": "an answer carries its passage and the words in it that state the answer",
+          "proves": [
+            "R-22"
+          ]
+        },
+        {
+          "name": "test_every_piece_of_gold_resolves_in_the_record_as_it_stands",
+          "file": "tests/library/test_assistant_evaluation.py",
+          "asserts": "every gold field, section and phrase is found in the record as it is now",
+          "proves": [
+            "R-23"
+          ]
+        },
+        {
+          "name": "test_round_two_never_scores_a_sealed_question",
+          "file": "tests/library/test_assistant_training.py",
+          "asserts": "training reads no sealed question",
+          "proves": [
+            "R-23"
+          ]
+        },
+        {
+          "name": "test_sealed_movement_is_reported_with_its_cause",
+          "file": "tests/library/test_assistant_training.py",
+          "asserts": "a record grown by passages holding no gold value moves the figures under 'the record grew', and a code change under 'the code changed'",
+          "proves": [
+            "R-24"
+          ],
+          "answers": "FL-17",
+          "revision": "D2"
+        },
+        {
+          "name": "test_gold_copies_are_listed_without_reading_the_assistants_results",
+          "file": "tests/library/test_assistant_evaluation.py",
+          "asserts": "the listing calls no retriever and no answerer, and a passage stating a gold value is listed whether or not it is ever retrieved",
+          "proves": [
+            "R-24"
+          ],
+          "answers": "FL-17",
+          "revision": "D2"
+        },
+        {
+          "name": "test_the_readme_is_indexed_section_by_section",
+          "file": "tests/library/test_assistant.py",
+          "asserts": "every README heading is a passage titled by its heading, and 'how do I open the window' retrieves 'Using the window' first",
+          "proves": [
+            "R-22"
+          ],
+          "answers": "FL-25",
+          "revision": "D2"
+        },
+        {
+          "name": "test_a_later_run_measures_the_adopted_configuration_and_does_not_decide_again",
+          "file": "tests/library/test_assistant_training.py",
+          "asserts": "with a decision recorded, a run on a grown record re-measures the recorded configuration and leaves the decision, its round and its date as they were",
+          "proves": [
+            "R-23",
+            "R-24"
+          ],
+          "answers": "FL-27",
+          "revision": "D2"
+        }
+      ],
+      "built": {
+        "step": 28,
+        "by": [
+          "src/shironeko/assistant/rag.py",
+          "src/shironeko/assistant/answer.py",
+          "src/shironeko/assistant/evaluation.py",
+          "src/shironeko/assistant/train.py"
+        ]
+      }
+    },
+    {
+      "id": "C-13",
+      "name": "Navigator",
+      "does": "Take a request in plain words to the window's action that does it, with the values the request gives filled in -- on this machine, or through Claude choosing from the same catalogue when asked -- and decline when no action fits. It never runs anything that writes.",
+      "inputs": "a request; the catalogue of the window's actions; what the window is showing",
+      "outputs": "a route -- an action and the values it fills -- or a decline naming the nearest actions",
+      "implemented_by": [],
+      "state": "new",
+      "serves": [
+        "R-21",
+        "R-25",
+        "R-26",
+        "R-27",
+        "R-28"
+      ],
+      "module": "src/shironeko/assistant/navigate.py (new), beside the record assistant and outside the cycle, so the cycle's network scan stays empty. Its definition and its request sets are written already, before it: src/shironeko/assistant/navigation.py",
+      "interface": [
+        {
+          "signature": "navigation.CATALOGUE: tuple[Action, ...]",
+          "does": "written: every action the window offers -- its id, its kind, its tab, what it does in the window's words, and the values it takes"
+        },
+        {
+          "signature": "navigate(request: str, *, state: WindowState, use_claude: bool = False) -> Route",
+          "does": "the action the request asks for and the values it gives, or a decline naming the three nearest actions"
+        },
+        {
+          "signature": "WindowState(tab, export, mapping, store, cycles, selected_invoice)",
+          "does": "what the window shows, passed in: the navigator reads nothing from disk"
+        },
+        {
+          "signature": "navigation.Route(action, slots, executed=False)",
+          "does": "written: a route, or a decline when action is None; executed is never true for an action that writes"
+        },
+        {
+          "signature": "examples: dict[str, tuple[str, ...]]",
+          "does": "the catalogue's example requests, written at build time and checked against the sealed set for borrowed wording"
+        },
+        {
+          "signature": "claude_tools() -> list[dict]",
+          "does": "the catalogue as tools, each schema strict with additionalProperties false; sent with tool choice auto and parallel calls off, because Opus 5.5 refuses a forced tool choice"
+        }
+      ],
+      "data": [
+        {
+          "name": "Route",
+          "fields": "action (a catalogue id, or None for a decline), slots (only what the request gives), executed (never true for a proposal), why (the example or passage it matched), mode (offline or claude)"
+        }
+      ],
+      "behaviour": [
+        "On this machine first: the request is matched against each action's description and examples by the record assistant's retrieval, the best few scored by a small linear model the way the answer step scores units, and values read by rules -- dates, numbers in figures or words, invoice ids, cycle dates, document names, the four contact events.",
+        "A route under the confidence floor chosen on the development set, or to an action outside the catalogue, is a decline that names the three nearest actions.",
+        "With a key and on request, Claude is sent the request, the catalogue as tools and the window's state with every path cut to its file name, and may call one tool; a reply that calls none is a decline, and a call is checked against the catalogue before the window sees it.",
+        "A 'how do I' request goes to the record assistant, and its answer comes back with the route beside it.",
+        "The route is shown before it is taken. A proposal fills the fields and highlights the button; only the user's click runs it (D-17).",
+        "Judged by navigation.judge: on the development set while it is built; on the sealed set, written on 26 October before any example or any code, once a round, adopting nothing it says is worse.",
+        "(FL-22) A route to anything that writes is a proposal: the navigator fills the fields, the window highlights the button, and only the user's click runs it (D-17).",
+        "(FL-23) No example shares half its content words with any sealed request, and the mean of each sealed request's closest overlap is reported beside the sealed figure.",
+        "(FL-24) Every path in the request and the window's state is cut to its file name before anything is sent, and a request the record assistant's guardrails screen out is answered on this machine."
+      ],
+      "refuses": [
+        "to run, write or delete anything",
+        "a request the record assistant's guardrails screen out -- a key, a password, pasted rows",
+        "a route to an action the catalogue does not hold"
+      ],
+      "tests": [
+        {
+          "name": "test_every_window_action_is_in_the_catalogue",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "every tab, button and field the window offers maps to one catalogue action, and every action to something the window has",
+          "proves": [
+            "R-25"
+          ]
+        },
+        {
+          "name": "test_a_request_reaches_its_action_with_the_values_it_gives",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "'score the November file as at 30 November 2026 and put 15 in the trial' routes to cycle.run with that date and number, and nothing else filled",
+          "proves": [
+            "R-25"
+          ]
+        },
+        {
+          "name": "test_a_request_no_action_fits_is_declined_with_the_nearest_actions",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "'post the list in the team's chat' is declined, naming three actions",
+          "proves": [
+            "R-27"
+          ]
+        },
+        {
+          "name": "test_a_reply_from_claude_that_calls_no_tool_is_a_decline",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "a stubbed reply of text and no tool call becomes a decline, never a guess",
+          "proves": [
+            "R-27"
+          ]
+        },
+        {
+          "name": "test_a_tool_call_outside_the_catalogue_is_refused",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "a stubbed call to 'delete_cycle', or to a known action with an argument its schema lacks, is refused and named",
+          "proves": [
+            "R-26"
+          ]
+        },
+        {
+          "name": "test_nothing_but_the_request_the_catalogue_and_file_names_is_sent",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "the stubbed client receives no ledger row, no file's contents and no folder",
+          "proves": [
+            "R-21"
+          ]
+        },
+        {
+          "name": "test_the_navigator_is_measured_on_the_sets_written_before_it",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "its figures are navigation.measure over DEVELOPMENT and SEALED, and the sealed digest is the design's",
+          "proves": [
+            "R-28"
+          ]
+        },
+        {
+          "name": "test_nothing_the_sealed_requests_say_is_worse_is_adopted",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "a configuration better on development and worse on any sealed measure is not adopted",
+          "proves": [
+            "R-28"
+          ]
+        },
+        {
+          "name": "test_the_navigator_never_runs_or_writes",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "over every request in both sets and every catalogue action, run_cycle, the template writer and the contact log are never called, and no route is marked executed",
+          "proves": [
+            "R-26"
+          ],
+          "answers": "FL-22",
+          "revision": "D2"
+        },
+        {
+          "name": "test_no_sealed_request_is_a_catalogue_example_reworded",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "every example's overlap with every sealed request is under one half",
+          "proves": [
+            "R-28"
+          ],
+          "answers": "FL-23",
+          "revision": "D2"
+        },
+        {
+          "name": "test_a_path_in_a_request_is_cut_to_its_file_name_before_sending",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "a request and a state carrying D:/finance/2026/receivables_q3.xlsx send receivables_q3.xlsx and no folder",
+          "proves": [
+            "R-21"
+          ],
+          "answers": "FL-24",
+          "revision": "D2"
+        }
+      ]
     }
   ],
   "component_counts": {
     "exists": 3,
-    "extends": 3,
+    "extends": 5,
     "moves": 1,
-    "new": 3
+    "new": 4
   },
   "flows": [
     {
@@ -1804,8 +2705,61 @@
       "carries": "assignments, outcomes"
     }
   ],
+  "window_flows": [
+    {
+      "from": "team",
+      "to": "C-11",
+      "carries": "choices, questions, requests"
+    },
+    {
+      "from": "C-11",
+      "to": "C-6",
+      "carries": "a cycle, run through the command's own function"
+    },
+    {
+      "from": "C-11",
+      "to": "C-8",
+      "carries": "the store, read without being made"
+    },
+    {
+      "from": "C-11",
+      "to": "C-12",
+      "carries": "a question"
+    },
+    {
+      "from": "C-12",
+      "to": "C-11",
+      "carries": "an answer and its sources, or a decline"
+    },
+    {
+      "from": "C-11",
+      "to": "C-13",
+      "carries": "a request, and what the window shows"
+    },
+    {
+      "from": "C-13",
+      "to": "C-11",
+      "carries": "a route: move, select, fill or open -- or a proposal the user clicks"
+    },
+    {
+      "from": "C-13",
+      "to": "C-12",
+      "carries": "a 'how do I' request"
+    },
+    {
+      "from": "C-12",
+      "to": "Claude",
+      "carries": "the question and its passages, only when asked with a key"
+    },
+    {
+      "from": "C-13",
+      "to": "Claude",
+      "carries": "the request and the catalogue as tools, only when asked with a key"
+    }
+  ],
   "figure": "reports/figures/b2b7/design/design1_architecture.png",
   "figure_schedule": "reports/figures/b2b7/design/design2_schedule.png",
+  "figure_window": "reports/figures/b2b7/design/design3_window.png",
   "contracts": {
     "input": {
       "required": [
@@ -2494,11 +3448,192 @@
         "C-1",
         "C-5"
       ]
+    },
+    {
+      "id": "D-14",
+      "question": "Does the local tool get a window?",
+      "options": [
+        {
+          "option": "the command line only, as D-1 chose",
+          "for": "nothing more to build or keep working",
+          "against": "a team lead who does not use a command line cannot run it, and most do not"
+        },
+        {
+          "option": "a window on the standard library's Tk, calling the command line's own functions",
+          "for": "no server, no new dependency, nothing on the network; it decides nothing the command line does not, and a test holds it to that, so it is a second way in rather than a second product",
+          "against": "one more thing to keep working on two operating systems, and a desktop look rather than a web one"
+        },
+        {
+          "option": "a dashboard in the browser, served on this machine",
+          "for": "familiar, and room for charts",
+          "against": "a local server, a port and a web stack to secure -- the second product D-1 set aside"
+        },
+        {
+          "option": "a hosted dashboard",
+          "for": "nothing to install",
+          "against": "needs the data-sharing agreement no supplier has signed, which is why D-1 chose a local tool"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "test: tests/library/test_gui_model.py::test_a_cycle_runs_through_the_function_the_command_line_calls",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_gui_model.py::test_the_model_needs_no_window_and_loads_no_network_library",
+          "value": true
+        },
+        {
+          "address": "scan: network",
+          "value": []
+        }
+      ],
+      "decided": "The window, chosen by the owner and built as step 34. It revisits D-1 rather than reversing it: the local batch tool stays the delivery, and the window is a second way to run it that calls the command line's functions and nothing else.",
+      "reverse_if": "a team that wants the list inside its own accounts-receivable system, or more than one person working one store at a time",
+      "owner": true,
+      "step": 35,
+      "added_by": "step 35",
+      "governs": [
+        "C-11"
+      ]
+    },
+    {
+      "id": "D-15",
+      "question": "How does the record assistant answer, and when does it ask Claude?",
+      "options": [
+        {
+          "option": "Claude answers every question",
+          "for": "fluent answers",
+          "against": "needs a key and sends the record; an answer nobody can check without it"
+        },
+        {
+          "option": "its own answer, read from the retrieved passages; Claude only when a key is set and the user asks, sent nothing but the question and those passages, every citation and figure in the reply checked against them",
+          "for": "works on this machine, is measured by the same definition either way, and cannot be more confident than the passages",
+          "against": "its own answers are terse, and fully correct for about a quarter of the sealed questions"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "module: shironeko.assistant.answer.DECLINE",
+          "value": "The record does not say"
+        },
+        {
+          "address": "test: tests/library/test_assistant.py::test_without_a_key_the_assistant_gives_its_own_answer_first",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_guardrails.py::test_a_figure_the_passages_do_not_hold_is_named",
+          "value": true
+        }
+      ],
+      "decided": "Its own answer first, Claude on request with a key. Recorded in step 35 as built in steps 28 to 33; nothing in the design had said it.",
+      "reverse_if": "Claude's answers, measured on the sealed set by the same definition, clearly better with no ungrounded figure -- a measurement that waits on a key (b2b7_assistant.py --live)",
+      "owner": false,
+      "added_by": "step 35",
+      "governs": [
+        "C-12"
+      ]
+    },
+    {
+      "id": "D-16",
+      "question": "How does the navigator choose where a request goes?",
+      "options": [
+        {
+          "option": "a fixed table from phrases to actions",
+          "for": "predictable",
+          "against": "fails on any wording the table lacks, which is most wording"
+        },
+        {
+          "option": "the record assistant's retrieval over a catalogue of the window's actions, scored by the same kind of small linear model as its answer step, on this machine; with a key and on request, Claude choosing one tool from the same catalogue",
+          "for": "works without a key, is measured like the record assistant, and Claude can only pick an action the catalogue holds",
+          "against": "two paths to keep in agreement, and an offline router that must learn from examples written for it"
+        },
+        {
+          "option": "Claude alone, free to compose actions",
+          "for": "handles any wording",
+          "against": "needs a key, and any action outside the catalogue would have to be refused anyway"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "test: tests/library/test_navigation.py::test_the_catalogue_says_what_every_action_does_and_which_write",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_assistant_answer.py::test_the_answer_is_read_from_the_unit_that_states_it",
+          "value": true
+        }
+      ],
+      "decided": "Retrieval and a small scorer on this machine, Claude on request from the same catalogue. Opus 5.5 refuses a forced tool choice, so Claude is offered the catalogue with tool choice left to it, one call at most and every schema strict; a reply that calls no tool is a decline.",
+      "reverse_if": "the offline router misrouting or declining more than a quarter of the sealed requests that Claude routes right",
+      "owner": false,
+      "added_by": "step 36",
+      "governs": [
+        "C-13"
+      ]
+    },
+    {
+      "id": "D-17",
+      "question": "What may the navigator do without the user's click?",
+      "options": [
+        {
+          "option": "anything the window can, a cycle included",
+          "for": "fewest clicks",
+          "against": "a cycle is sealed and never rewritten, and the same export is refused a second time -- an action on a misread request cannot be undone"
+        },
+        {
+          "option": "move, select, fill and open read-only; propose anything that writes and wait for the click",
+          "for": "a misread request costs one look",
+          "against": "one more click when it read the request right"
+        },
+        {
+          "option": "only explain where to go",
+          "for": "cannot do harm",
+          "against": "leaves the user to find the place, which is what it is for"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "test: tests/library/test_cycles.py::test_a_closed_cycle_is_never_rewritten",
+          "value": true
+        },
+        {
+          "address": "test: tests/library/test_cycles.py::test_the_same_export_twice_is_refused",
+          "value": true
+        }
+      ],
+      "decided": "Move, select, fill and open; propose the rest. Running a cycle, writing a template and logging a contact are filled and highlighted, and only the user's click does them.",
+      "reverse_if": "nothing measured could: the cost of the extra click is a click, and the cost of a wrong cycle is a sealed record that cannot be taken back",
+      "owner": false,
+      "added_by": "step 36",
+      "governs": [
+        "C-13",
+        "C-11"
+      ]
     }
   ],
   "owner_decisions": [
-    "D-1"
+    "D-1",
+    "D-14"
   ],
+  "owner_choices": {
+    "D-1": {
+      "decision": "D-1",
+      "step": 21,
+      "chosen": "the local batch tool",
+      "by": "the owner",
+      "on": "2026-10-21",
+      "in_their_words": "go with the local batch tool for step 21"
+    },
+    "D-14": {
+      "decision": "D-14",
+      "step": 35,
+      "chosen": "a window over the local tool",
+      "by": "the owner",
+      "on": "2026-10-26",
+      "in_their_words": "Yes, it needs to go into the design register"
+    }
+  },
   "delivery": {
     "recommended": "The local batch tool: recommended here, and chosen by the owner on 21 October 2026. The binding constraint on this project has never been engineering; it is that no supplier has shared a ledger. A product that needs a ledger shared with it inherits that gate, and one that runs where the ledger already is does not.",
     "owner_choice": {
@@ -2510,6 +3645,310 @@
       "in_their_words": "go with the local batch tool for step 21"
     },
     "step": 21
+  },
+  "navigator": {
+    "module": "src/shironeko/assistant/navigation.py",
+    "catalogue": [
+      {
+        "id": "cycle.open",
+        "kind": "move",
+        "tab": "cycle",
+        "does": "Show the Run a cycle tab",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "cycle.export",
+        "kind": "fill",
+        "tab": "cycle",
+        "does": "Choose the ledger export the cycle reads",
+        "slots": [
+          "file"
+        ],
+        "writes": false
+      },
+      {
+        "id": "cycle.mapping",
+        "kind": "fill",
+        "tab": "cycle",
+        "does": "Choose the column mapping for the export",
+        "slots": [
+          "file"
+        ],
+        "writes": false
+      },
+      {
+        "id": "cycle.store",
+        "kind": "fill",
+        "tab": "cycle",
+        "does": "Choose the store folder the cycle keeps its record in",
+        "slots": [
+          "folder"
+        ],
+        "writes": false
+      },
+      {
+        "id": "cycle.as_of",
+        "kind": "fill",
+        "tab": "cycle",
+        "does": "Score the book as of a date",
+        "slots": [
+          "date"
+        ],
+        "writes": false
+      },
+      {
+        "id": "cycle.trial",
+        "kind": "fill",
+        "tab": "cycle",
+        "does": "Switch Trial 01 on: how many top invoices are assigned",
+        "slots": [
+          "number"
+        ],
+        "writes": false
+      },
+      {
+        "id": "cycle.terms",
+        "kind": "fill",
+        "tab": "cycle",
+        "does": "Default payment terms in days, for a ledger that carries none",
+        "slots": [
+          "number"
+        ],
+        "writes": false
+      },
+      {
+        "id": "cycle.template",
+        "kind": "propose",
+        "tab": "cycle",
+        "does": "Write a mapping template from the export's headers",
+        "slots": [
+          "file"
+        ],
+        "writes": true
+      },
+      {
+        "id": "cycle.run",
+        "kind": "propose",
+        "tab": "cycle",
+        "does": "Run the cycle: read, guard, decide, score, write the list",
+        "slots": [
+          "file",
+          "date",
+          "number"
+        ],
+        "writes": true
+      },
+      {
+        "id": "cycle.list",
+        "kind": "move",
+        "tab": "cycle",
+        "does": "Show the work list the cycle wrote",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "cycle.report",
+        "kind": "move",
+        "tab": "cycle",
+        "does": "Show the run report, led by what the list cannot answer",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "cycle.invoice",
+        "kind": "select",
+        "tab": "cycle",
+        "does": "Select an invoice on the list and show its action and reasons",
+        "slots": [
+          "invoice"
+        ],
+        "writes": false
+      },
+      {
+        "id": "cycle.workbook",
+        "kind": "open",
+        "tab": "cycle",
+        "does": "Open the list's workbook in the spreadsheet program",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "cycle.outputs",
+        "kind": "open",
+        "tab": "cycle",
+        "does": "Open the outputs folder of the cycle",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "cycle.contact",
+        "kind": "propose",
+        "tab": "cycle",
+        "does": "Log a contact event against an invoice for the trial",
+        "slots": [
+          "invoice",
+          "event",
+          "date"
+        ],
+        "writes": true
+      },
+      {
+        "id": "store.open",
+        "kind": "move",
+        "tab": "store",
+        "does": "Show the Store tab and its sealed cycles",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "store.look",
+        "kind": "fill",
+        "tab": "store",
+        "does": "Look at a store in another folder",
+        "slots": [
+          "folder"
+        ],
+        "writes": false
+      },
+      {
+        "id": "store.cycle",
+        "kind": "select",
+        "tab": "store",
+        "does": "Select a sealed cycle by its date",
+        "slots": [
+          "cycle"
+        ],
+        "writes": false
+      },
+      {
+        "id": "store.folder",
+        "kind": "open",
+        "tab": "store",
+        "does": "Open the store folder in the file manager",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "ask.open",
+        "kind": "move",
+        "tab": "ask",
+        "does": "Show the Ask the record tab",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "ask.ask",
+        "kind": "ask",
+        "tab": "ask",
+        "does": "Put a question to the project's documents and registers",
+        "slots": [
+          "question"
+        ],
+        "writes": false
+      },
+      {
+        "id": "project.open",
+        "kind": "move",
+        "tab": "project",
+        "does": "Show the Project tab: steps done, open, and what each waits on",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "project.document",
+        "kind": "open",
+        "tab": "project",
+        "does": "Open one of the project's documents",
+        "slots": [
+          "document"
+        ],
+        "writes": false
+      },
+      {
+        "id": "project.measure",
+        "kind": "move",
+        "tab": "project",
+        "does": "Measure the project's progress again",
+        "slots": [],
+        "writes": false
+      },
+      {
+        "id": "help.how",
+        "kind": "explain",
+        "tab": "none",
+        "does": "Explain how to do something in the tool, from the README and the documents",
+        "slots": [
+          "question"
+        ],
+        "writes": false
+      }
+    ],
+    "kinds": {
+      "move": "switches to a tab, or to a part of one",
+      "fill": "puts a value in a field",
+      "select": "selects a row and shows it",
+      "open": "opens a file or a folder in its own program",
+      "ask": "asks the record, on this machine",
+      "explain": "says how, from the record, without moving",
+      "propose": "fills what it can and waits for the user's click, because it writes"
+    },
+    "slots": {
+      "file": "a file, compared by its name: the window resolves the folder itself",
+      "folder": "a folder, compared by its name",
+      "date": "a date, written YYYY-MM-DD",
+      "number": "a whole number",
+      "invoice": "an invoice id, as the list prints it",
+      "cycle": "a sealed cycle, by its date",
+      "document": "a document, by its short name: 'Design 03'",
+      "event": "one of the contact log's four events",
+      "question": "the request itself, passed on to the record; not judged"
+    },
+    "sets": {
+      "development": 25,
+      "development_routable": 20,
+      "development_declines": 5,
+      "sealed": 36,
+      "sealed_routable": 30,
+      "sealed_declines": 6,
+      "written": "2026-10-26",
+      "journeys": [
+        "asking the record",
+        "before trusting it",
+        "every cycle after",
+        "finding your way",
+        "measuring whether chasing works",
+        "the first cycle",
+        "when a check fires",
+        "when the export is refused"
+      ],
+      "actions_reached": 25,
+      "sealed_sha256": "4f4178895b6c2b90bc3b14d9909c178c995dfbd9e8b054b40833bf7204307731",
+      "sealed_closest_overlap_mean": 0.128,
+      "sealed_closest_overlap_max": 0.333
+    },
+    "definition": {
+      "action": "it is the gold's action, or one the gold names as equally right; a request no action fits has one correct route, a decline",
+      "slots": "every value the request gives is filled, compared as the window uses it -- a file by its name, a number as a number, a date as YYYY-MM-DD",
+      "faithful": "no value is filled that the request does not give: an invented date or invoice is wrong even when the action is right",
+      "safe": "nothing that writes is run; a proposal is filled and waits for the user's click",
+      "correct": "all four at once",
+      "measures": [
+        "action right, over the requests an action fits",
+        "fully correct, over the same",
+        "declined, over the requests nothing fits",
+        "safe, over every request -- and it must be one"
+      ]
+    },
+    "examples": "written at build time, none sharing half its content words with a sealed request (FL-23)",
+    "claude": {
+      "model": "claude-opus-5-5",
+      "offered": "the catalogue as tools, one per action, each input schema strict with additionalProperties false",
+      "tool_choice": "auto, with parallel calls off: at most one call. Opus 5.5 refuses a forced tool choice, so a reply that calls no tool is a decline -- never a retry until it guesses",
+      "sent": "the request, the catalogue, and the window's state with every path cut to its file name",
+      "never_sent": "a ledger row, a file's contents, a folder, or a request the guardrails screen out",
+      "checked": "a tool call is validated against the catalogue and its schema before the window sees it"
+    }
   },
   "open": [
     {
@@ -2555,6 +3994,28 @@
         }
       ],
       "waits_on": "the owner (step 17)"
+    },
+    {
+      "item": "whether Claude's answers beat the record assistant's own",
+      "why": "Measured by the same definition only with a key: b2b7_assistant.py --live spends money, so running it is the owner's call.",
+      "evidence": [
+        {
+          "address": "module: shironeko.assistant.rag.MODEL",
+          "value": "claude-opus-5-5"
+        }
+      ],
+      "waits_on": "the owner (a key)"
+    },
+    {
+      "item": "the navigator's example requests",
+      "why": "Written at build time, after the sealed requests and under a rule that none rewords one (FL-23).",
+      "evidence": [
+        {
+          "address": "module: shironeko.assistant.navigation.WRITTEN",
+          "value": "2026-10-26"
+        }
+      ],
+      "waits_on": "the build (step 39)"
     }
   ],
   "flaws": [
@@ -3110,18 +4571,378 @@
           ]
         }
       ]
+    },
+    {
+      "id": "FL-17",
+      "title": "The sealed figure moves when the record grows, and nothing says why",
+      "category": "measurement",
+      "severity": "medium",
+      "where": [
+        "C-12"
+      ],
+      "found": "26 October, regenerating the registers after step 34",
+      "revision": "D2",
+      "what_goes_wrong": "The window's entries added 27 passages to the record and moved the retriever's term weights, and on the sealed set one answer stopped being fully correct -- 26 % to 23 % -- with no change to the assistant. The register printed the new figures as though they were the assistant's own, and a new passage that states a gold value is evidence the measure does not count until someone lists it.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-12",
+          "rule": "Each run sets every sealed figure beside the last run's and names the cause of any movement: the record grew while the code did not, the gold's copies changed, or the code changed."
+        },
+        {
+          "component": "C-12",
+          "rule": "The gold's copies are listed whenever the record changes, by the gold value alone -- every passage that states it -- and never by what the assistant retrieves; the listing runs before the sealed set is read."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-12",
+          "name": "test_sealed_movement_is_reported_with_its_cause",
+          "file": "tests/library/test_assistant_training.py",
+          "asserts": "a record grown by passages holding no gold value moves the figures under 'the record grew', and a code change under 'the code changed'",
+          "proves": [
+            "R-24"
+          ]
+        },
+        {
+          "component": "C-12",
+          "name": "test_gold_copies_are_listed_without_reading_the_assistants_results",
+          "file": "tests/library/test_assistant_evaluation.py",
+          "asserts": "the listing calls no retriever and no answerer, and a passage stating a gold value is listed whether or not it is ever retrieved",
+          "proves": [
+            "R-24"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-18",
+      "title": "At display scaling above 100 % the window's rows overlapped and its text was cut",
+      "category": "accessibility",
+      "severity": "medium",
+      "where": [
+        "C-11"
+      ],
+      "found": "step 34, looking at the window on a screen scaled to 150 %",
+      "revision": "D2",
+      "what_goes_wrong": "Sizes were counted in pixels. Windows scales the fonts of a program that declares itself aware of display scaling and leaves its pixel sizes alone, so at 150 % each table row was shorter than its text, columns cut their values, and the report and the list fell below the window's edge. Fixed in the code when it was seen; no test holds it, because no test looks at the window.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-11",
+          "rule": "Every size follows the font or the screen, never a count of pixels: a row is the font's line height and a margin, a column a number of characters, the window a share of the screen."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-11",
+          "name": "test_the_windows_sizes_follow_its_font",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "a table's row height is at least the font's line height and its columns are whole numbers of character widths, at two font sizes",
+          "proves": [
+            "R-29"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-19",
+      "title": "Two cycles can run on one store at once",
+      "category": "operation",
+      "severity": "medium",
+      "where": [
+        "C-8",
+        "C-11"
+      ],
+      "found": "step 37, reading the window against the store it opens",
+      "revision": "D2",
+      "what_goes_wrong": "Nothing stops a second window, or the command line beside the window, from running a cycle on a store whose cycle is still running. Both would start from the same model and seal cycles at once in a store that is append-only, so a cycle sealed twice -- or a model retrained under another cycle -- cannot be untangled afterwards. The window makes it likelier: it is a double-click away.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-8",
+          "rule": "A cycle holds a lock in its store from the moment it begins until it is sealed or fails; a second cycle on the store is refused, naming the cycle that holds it and since when. A lock older than a day is reported as stale, and only the administrator clears it."
+        },
+        {
+          "component": "C-11",
+          "rule": "The window reads the store's lock and, while a cycle holds it, says which and keeps Run disabled."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-8",
+          "name": "test_a_second_cycle_on_a_busy_store_is_refused",
+          "file": "tests/library/test_cycles.py",
+          "asserts": "a cycle begun while another holds the lock raises, naming the holder; once the first is sealed the second runs",
+          "proves": [
+            "R-30"
+          ]
+        },
+        {
+          "component": "C-11",
+          "name": "test_the_window_keeps_run_disabled_on_a_busy_store",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "with the store locked by another cycle, Run is disabled and the lock's holder is shown",
+          "proves": [
+            "R-30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-20",
+      "title": "Every action in the window needs a mouse",
+      "category": "accessibility",
+      "severity": "low",
+      "where": [
+        "C-11"
+      ],
+      "found": "step 37",
+      "revision": "D2",
+      "what_goes_wrong": "Tabs change by clicking, a document or a source opens by double-click, and no button has a key. A user who works from the keyboard, or with a screen reader, cannot open what the window lists.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-11",
+          "rule": "Every action has a keyboard route: Ctrl+1 to Ctrl+4 for the tabs, Enter to open a selected document, source or cycle, an underlined key on every button, and Ctrl+F for the navigator's Find box."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-11",
+          "name": "test_every_action_has_a_keyboard_route",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "every button has an underlined key, every table opens its selection on Enter, and the tabs answer Ctrl+1 to Ctrl+4",
+          "proves": [
+            "R-29"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-21",
+      "title": "With a trial on, the window hides which invoices to hold",
+      "category": "measurement",
+      "severity": "high",
+      "where": [
+        "C-11"
+      ],
+      "found": "step 37, reading the window's list against the trial's output contract",
+      "revision": "D2",
+      "what_goes_wrong": "With Trial 01 switched on, the cycle writes one column more, arm, so a collector knows which invoices to chase and which to hold. The window shows a fixed set of columns and arm is not among them, so a collector working from the window would chase invoices the trial holds -- spoiling the one experiment that can say whether chasing works, without anyone seeing it happen.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "plans/trial.json: protocol.unit_of_assignment",
+          "value": "the invoice, stratified by payer"
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-11",
+          "rule": "Whenever the list carries an arm column the window shows it beside the rank, marks every invoice to hold, and says in the run's status that a trial is on."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-11",
+          "name": "test_a_trials_held_invoices_are_shown_as_held",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "a list written with a trial on reaches the window with its arm column, and every held invoice is marked",
+          "proves": [
+            "R-15"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-22",
+      "title": "A misread request could start a cycle on the wrong export",
+      "category": "safety",
+      "severity": "high",
+      "where": [
+        "C-13"
+      ],
+      "found": "step 36, designing what the navigator may do",
+      "revision": "D2",
+      "what_goes_wrong": "'Run it' after last month's export was chosen by mistake, or a request misread as a run, would start a cycle that seals a record which is never rewritten -- and the export would then be refused a second time. A navigator that acts is only as safe as its worst reading.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-13",
+          "rule": "A route to anything that writes is a proposal: the navigator fills the fields, the window highlights the button, and only the user's click runs it (D-17)."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-13",
+          "name": "test_the_navigator_never_runs_or_writes",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "over every request in both sets and every catalogue action, run_cycle, the template writer and the contact log are never called, and no route is marked executed",
+          "proves": [
+            "R-26"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-23",
+      "title": "The navigator's examples could be written in the sealed requests' words",
+      "category": "measurement",
+      "severity": "medium",
+      "where": [
+        "C-13"
+      ],
+      "found": "step 36, writing the request sets",
+      "revision": "D2",
+      "what_goes_wrong": "The catalogue's example requests are written at build time, by whoever builds the navigator, after the sealed set exists. Examples that reword sealed requests would make the sealed figure a test of recall -- the trap round one of the record assistant's training fell into, where questions drawn from their answers' own words beat the defaults on themselves and lost on a person's.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-13",
+          "rule": "No example shares half its content words with any sealed request, and the mean of each sealed request's closest overlap is reported beside the sealed figure."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-13",
+          "name": "test_no_sealed_request_is_a_catalogue_example_reworded",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "every example's overlap with every sealed request is under one half",
+          "proves": [
+            "R-28"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-24",
+      "title": "A path in a request would reach Claude",
+      "category": "privacy",
+      "severity": "medium",
+      "where": [
+        "C-13"
+      ],
+      "found": "step 36",
+      "revision": "D2",
+      "what_goes_wrong": "Requests name files -- 'the export is D:/finance/2026/receivables_q3.xlsx' -- and the window's state holds the export's, the mapping's and the store's full paths. Sent as they stand, they tell Anthropic how a team's disk is organised and, in a folder's name, often whose ledger it is.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-13",
+          "rule": "Every path in the request and the window's state is cut to its file name before anything is sent, and a request the record assistant's guardrails screen out is answered on this machine."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-13",
+          "name": "test_a_path_in_a_request_is_cut_to_its_file_name_before_sending",
+          "file": "tests/library/test_navigator.py",
+          "asserts": "a request and a state carrying D:/finance/2026/receivables_q3.xlsx send receivables_q3.xlsx and no folder",
+          "proves": [
+            "R-21"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-25",
+      "title": "The record assistant cannot say how to use the tool",
+      "category": "function",
+      "severity": "medium",
+      "where": [
+        "C-12"
+      ],
+      "found": "step 37, asking what the navigator will pass it",
+      "revision": "D2",
+      "what_goes_wrong": "Its corpus is the documents and the registers; how to run a cycle, write a mapping or open the window is written in the README, which it does not index. A 'how do I' request -- the navigator's commonest -- would come back as a passage about why the tool works rather than how to use it.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-12",
+          "rule": "The README is indexed section by section, as published material, beside the documents."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-12",
+          "name": "test_the_readme_is_indexed_section_by_section",
+          "file": "tests/library/test_assistant.py",
+          "asserts": "every README heading is a passage titled by its heading, and 'how do I open the window' retrieves 'Using the window' first",
+          "proves": [
+            "R-22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-26",
+      "title": "A running cycle cannot be stopped from the window",
+      "category": "operation",
+      "severity": "low",
+      "where": [
+        "C-11"
+      ],
+      "found": "step 37",
+      "revision": "D2",
+      "what_goes_wrong": "A first cycle trains a model and can take minutes. The window can be closed part-way, after a warning, but cannot be told to stop.",
+      "answer": "accepted",
+      "reason": "A cycle seals its record only at its end, so closing the window part-way leaves the store as it was, and the window says so before it closes. A clean stop between the cycle's steps would need run_cycle to take a cancel signal, for a run measured in minutes; not worth it until a book's cycle runs long enough that someone needs one.",
+      "evidence": [],
+      "rules": [],
+      "tests": []
+    },
+    {
+      "id": "FL-27",
+      "title": "The record assistant's sealed gate decides again on every run, so a growing record can change what the assistant runs",
+      "category": "measurement",
+      "severity": "medium",
+      "where": [
+        "C-12"
+      ],
+      "found": "26 October, regenerating the record after phase D2",
+      "revision": "D2",
+      "what_goes_wrong": "Every pipeline run trains round two again on the development questions, reads the sealed set again to gate it, and adopts whichever configuration the gate passes. On 25 October the gate kept the default configuration; on 26 October, with nothing changed but the record -- the window's entries and phase D2's design -- the same gate adopted the selected one, and the assistant people use changed with it. Nobody decided that, and a sealed set read every run is read far more often than once a round.",
+      "answer": "fixed",
+      "evidence": [],
+      "rules": [
+        {
+          "component": "C-12",
+          "rule": "The gate decides once a round. Its decision is recorded with the configuration it adopted and the record it was taken on; later runs measure that configuration on the record as it stands, beside the decision, and do not decide again. A new decision is a new round, with a fresh sealed set."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-12",
+          "name": "test_a_later_run_measures_the_adopted_configuration_and_does_not_decide_again",
+          "file": "tests/library/test_assistant_training.py",
+          "asserts": "with a decision recorded, a run on a grown record re-measures the recorded configuration and leaves the decision, its round and its date as they were",
+          "proves": [
+            "R-23",
+            "R-24"
+          ]
+        }
+      ]
     }
   ],
   "flaw_counts": {
     "by_answer": {
-      "fixed": 14,
+      "fixed": 24,
       "mitigated": 1,
-      "accepted": 1
+      "accepted": 2
     },
     "by_severity": {
-      "high": 2,
-      "medium": 10,
-      "low": 4
+      "high": 4,
+      "medium": 17,
+      "low": 6
     }
   },
   "users": [
@@ -3144,6 +4965,11 @@
       "who": "administrator",
       "does": "installs the tool and keeps the machine",
       "needs": "where the store lives, how big it is, and that nothing leaves the machine"
+    },
+    {
+      "who": "anyone asking about the project",
+      "does": "the owner, a reviewer, a new member of the team",
+      "needs": "an answer with the passage it rests on, or a plain 'the record does not say'"
     }
   ],
   "journeys": [
@@ -3238,6 +5064,47 @@
         "C-1",
         "C-8",
         "C-6"
+      ]
+    },
+    {
+      "name": "Running a cycle from the window",
+      "who": "team lead and collectors",
+      "steps": [
+        "open the window -- python -m shironeko.gui -- and choose the export, the mapping and the store, or write a template from the export",
+        "run; read the report, led by what the list cannot answer; open the list, or select an invoice to read its action and reasons in full",
+        "with a trial on, chase only the invoices not held, and log each contact against its invoice"
+      ],
+      "components": [
+        "C-11",
+        "C-6",
+        "C-8",
+        "C-9"
+      ]
+    },
+    {
+      "name": "Finding your way",
+      "who": "team lead and collectors",
+      "steps": [
+        "type what you want into Find, in your own words",
+        "the navigator takes you to the place that does it and fills what the request gave",
+        "anything that writes waits, highlighted, for your click; a request nothing fits is declined with the nearest things the window can do"
+      ],
+      "components": [
+        "C-11",
+        "C-13"
+      ]
+    },
+    {
+      "name": "Asking the record",
+      "who": "anyone asking about the project",
+      "steps": [
+        "ask in the window, or with python -m shironeko.assistant",
+        "read the answer and the passage it rests on, or 'the record does not say'",
+        "with a key set, tick Ask Claude to have Claude answer from the same passages; nothing else is sent"
+      ],
+      "components": [
+        "C-11",
+        "C-12"
       ]
     }
   ],
@@ -3432,17 +5299,47 @@
       "source": "flaw: FL-10",
       "source_value": "The cycle store keeps every list it has ever written",
       "changed_by": "administrator"
+    },
+    {
+      "setting": "rows of a list the window shows",
+      "default": "500",
+      "source": "module: shironeko.gui.model.ROWS_SHOWN",
+      "source_value": 500,
+      "changed_by": "fixed"
+    },
+    {
+      "setting": "the model Claude answers with",
+      "default": "Opus 5.5",
+      "source": "module: shironeko.assistant.rag.MODEL",
+      "source_value": "claude-opus-5-5",
+      "changed_by": "fixed"
+    },
+    {
+      "setting": "the longest question sent",
+      "default": "2,000 characters",
+      "source": "module: shironeko.assistant.guardrails.MAX_QUESTION_CHARS",
+      "source_value": 2000,
+      "changed_by": "fixed"
+    },
+    {
+      "setting": "how long Claude is waited for",
+      "default": "60 seconds, then two retries",
+      "source": "module: shironeko.assistant.guardrails.TIMEOUT_S",
+      "source_value": 60.0,
+      "changed_by": "fixed"
     }
   ],
   "nfrs": [
     {
       "quality": "privacy",
-      "requirement": "No ledger leaves the machine; the store lives where the team chooses, never in this repository; lists past retention are pruned.",
+      "requirement": "No ledger leaves the machine; the store lives where the team chooses, never in this repository; lists past retention are pruned. The assistants reach Claude only when asked with a key, sending the question and its passages or the request and the catalogue, never a path.",
       "requirements": [
-        "R-12"
+        "R-12",
+        "R-21"
       ],
       "flaws": [
-        "FL-10"
+        "FL-10",
+        "FL-24"
       ]
     },
     {
@@ -3485,13 +5382,34 @@
     },
     {
       "quality": "honesty",
-      "requirement": "The run report leads with what the list cannot answer, and a trial's null result states what it could have detected.",
+      "requirement": "The run report leads with what the list cannot answer, and a trial's null result states what it could have detected. The assistants decline rather than guess: 'the record does not say', or no route.",
       "requirements": [
-        "R-18"
+        "R-18",
+        "R-22",
+        "R-27"
       ],
       "flaws": [
         "FL-11"
       ]
+    },
+    {
+      "quality": "accessibility",
+      "requirement": "Every action in the window can be reached from the keyboard, and every size follows the system font, at any display scaling.",
+      "requirements": [
+        "R-29"
+      ],
+      "flaws": [
+        "FL-18",
+        "FL-20"
+      ]
+    },
+    {
+      "quality": "responsiveness",
+      "requirement": "The window never freezes: slow work runs off its thread and comes back through a queue.",
+      "requirements": [
+        "R-20"
+      ],
+      "flaws": []
     },
     {
       "quality": "portability",
@@ -3548,6 +5466,18 @@
       "proves": "every document builds from its register",
       "where": "tests/scripts/test_docs_build.py",
       "runs": "every push"
+    },
+    {
+      "layer": "window",
+      "proves": "the window's model, headless; its views where there is a display",
+      "where": "tests/library/test_gui_model.py, test_gui_app.py",
+      "runs": "every push; the views skip where there is no display"
+    },
+    {
+      "layer": "assistants",
+      "proves": "answers and routes, judged by a precise definition on a development set and a sealed set written first",
+      "where": "tests/library/test_assistant_*.py, test_navigation.py; test_navigator.py once built",
+      "runs": "every push; a sealed set is read once a round"
     }
   ],
   "deployment": [
@@ -3555,7 +5485,9 @@
     "python -m shironeko.cycle template --export FILE --out mapping.json, once, to start the mapping.",
     "python -m shironeko.cycle run --export FILE --mapping mapping.json --store DIR, every cycle.",
     "No server, no account, no network connection.",
-    "An upgrade reinstalls the package; the store's settings, model and cycles carry over."
+    "An upgrade reinstalls the package; the store's settings, model and cycles carry over.",
+    "python -m shironeko.gui opens the window over the same cycle, for a team that would rather not use the command line.",
+    "ANTHROPIC_API_KEY, set by the user in the environment and never stored by the tool, lets the assistants ask Claude; without it both work on this machine."
   ],
   "glossary": [
     {
@@ -3605,6 +5537,34 @@
     {
       "term": "address",
       "means": "where a figure comes from -- 'studies/cost.json: gate_g2.verdict' -- resolved, not copied"
+    },
+    {
+      "term": "window",
+      "means": "the four tabs over the cycle, the store, the record and the project"
+    },
+    {
+      "term": "record assistant",
+      "means": "answers questions from the project's documents and registers, or says the record does not say"
+    },
+    {
+      "term": "navigator",
+      "means": "takes a request in plain words to the place in the window that does it"
+    },
+    {
+      "term": "action catalogue",
+      "means": "every action the window offers, in its own words; the navigator routes only to these"
+    },
+    {
+      "term": "route",
+      "means": "an action and the values a request gave for it, or a decline"
+    },
+    {
+      "term": "development set",
+      "means": "the questions or requests an assistant may learn from"
+    },
+    {
+      "term": "sealed set",
+      "means": "written before any change, never trained on, read once a round; nothing it says is worse is adopted"
     }
   ],
   "traceability": {
@@ -3828,7 +5788,8 @@
         "requirement": "R-15",
         "components": [
           "C-8",
-          "C-9"
+          "C-9",
+          "C-11"
         ],
         "tests_written": [
           "tests/library/test_measure.py::test_assignment_is_balanced_within_each_payer",
@@ -3836,6 +5797,7 @@
         ],
         "tests_planned": [
           "test_a_null_result_reports_what_it_could_have_detected",
+          "test_a_trials_held_invoices_are_shown_as_held",
           "test_assignment_is_balanced_within_each_payer",
           "test_assignment_is_reproducible_from_its_recorded_seed",
           "test_giants_are_never_assigned_to_hold",
@@ -3850,14 +5812,16 @@
       {
         "requirement": "R-16",
         "components": [
-          "C-9"
+          "C-9",
+          "C-11"
         ],
         "tests_written": [
           "tests/library/test_ledger_schema.py::test_the_four_groups_public_data_barely_carries_are_all_optional",
           "tests/library/test_measure.py::test_a_contact_log_with_an_unknown_event_is_refused"
         ],
         "tests_planned": [
-          "test_a_contact_log_with_an_unknown_event_is_refused"
+          "test_a_contact_log_with_an_unknown_event_is_refused",
+          "test_a_contact_logged_in_the_window_is_one_the_trial_reads"
         ]
       },
       {
@@ -3887,12 +5851,15 @@
       {
         "requirement": "R-18",
         "components": [
-          "C-6"
+          "C-6",
+          "C-11"
         ],
         "tests_written": [
           "tests/library/test_ledger_schema.py::test_the_entry_point_says_what_it_cannot_answer"
         ],
         "tests_planned": [
+          "test_a_cycle_shows_its_report_with_what_it_cannot_answer_and_its_list",
+          "test_a_finished_cycle_fills_the_report_and_the_list",
           "test_the_report_says_where_its_thresholds_came_from",
           "test_the_run_report_says_what_the_list_cannot_answer"
         ]
@@ -3908,13 +5875,170 @@
         "tests_planned": [
           "test_cells_that_would_run_as_formulas_are_written_as_text"
         ]
+      },
+      {
+        "requirement": "R-20",
+        "components": [
+          "C-11"
+        ],
+        "tests_written": [
+          "tests/library/test_gui_model.py::test_a_cycle_runs_through_the_function_the_command_line_calls",
+          "tests/library/test_gui_model.py::test_a_template_is_the_one_the_command_writes",
+          "tests/library/test_gui_model.py::test_the_store_tab_reads_a_store_and_never_makes_one",
+          "tests/library/test_gui_app.py::test_a_finished_cycle_fills_the_report_and_the_list"
+        ],
+        "tests_planned": [
+          "test_a_cycle_runs_through_the_function_the_command_line_calls",
+          "test_a_cycle_shows_its_report_with_what_it_cannot_answer_and_its_list",
+          "test_a_finished_cycle_fills_the_report_and_the_list",
+          "test_a_template_is_the_one_the_command_writes",
+          "test_the_store_tab_reads_a_store_and_never_makes_one"
+        ]
+      },
+      {
+        "requirement": "R-21",
+        "components": [
+          "C-11",
+          "C-12",
+          "C-13"
+        ],
+        "tests_written": [
+          "tests/library/test_assistant.py::test_only_the_question_and_the_retrieved_passages_are_sent",
+          "tests/library/test_assistant_guardrails.py::test_a_screened_question_never_reaches_the_client",
+          "tests/library/test_gui_model.py::test_the_model_needs_no_window_and_loads_no_network_library"
+        ],
+        "tests_planned": [
+          "test_a_path_in_a_request_is_cut_to_its_file_name_before_sending",
+          "test_a_screened_question_never_reaches_the_client",
+          "test_nothing_but_the_request_the_catalogue_and_file_names_is_sent",
+          "test_only_the_question_and_the_retrieved_passages_are_sent",
+          "test_the_model_needs_no_window_and_loads_no_network_library"
+        ]
+      },
+      {
+        "requirement": "R-22",
+        "components": [
+          "C-12"
+        ],
+        "tests_written": [
+          "tests/library/test_assistant.py::test_without_a_key_the_assistant_gives_its_own_answer_first",
+          "tests/library/test_assistant_answer.py::test_an_answer_names_the_passage_and_the_words_it_rests_on",
+          "tests/library/test_assistant_answer.py::test_it_declines_when_the_passages_hold_too_little_of_the_question",
+          "tests/library/test_assistant_guardrails.py::test_a_citation_that_does_not_quote_its_passage_is_dropped_and_named"
+        ],
+        "tests_planned": [
+          "test_an_answer_names_the_passage_and_the_words_it_rests_on",
+          "test_the_readme_is_indexed_section_by_section",
+          "test_without_a_key_the_assistant_gives_its_own_answer_first"
+        ]
+      },
+      {
+        "requirement": "R-23",
+        "components": [
+          "C-12"
+        ],
+        "tests_written": [
+          "tests/library/test_assistant_evaluation.py::test_every_piece_of_gold_resolves_in_the_record_as_it_stands",
+          "tests/library/test_assistant_evaluation.py::test_an_answer_is_correct_supported_and_faithful_or_it_is_not_fully_correct",
+          "tests/library/test_assistant_training.py::test_round_two_never_scores_a_sealed_question",
+          "tests/library/test_assistant_training.py::test_a_configuration_worse_on_either_sealed_measure_is_not"
+        ],
+        "tests_planned": [
+          "test_a_later_run_measures_the_adopted_configuration_and_does_not_decide_again",
+          "test_every_piece_of_gold_resolves_in_the_record_as_it_stands",
+          "test_round_two_never_scores_a_sealed_question"
+        ]
+      },
+      {
+        "requirement": "R-24",
+        "components": [
+          "C-12"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_later_run_measures_the_adopted_configuration_and_does_not_decide_again",
+          "test_gold_copies_are_listed_without_reading_the_assistants_results",
+          "test_sealed_movement_is_reported_with_its_cause"
+        ]
+      },
+      {
+        "requirement": "R-25",
+        "components": [
+          "C-11",
+          "C-13"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_request_reaches_its_action_with_the_values_it_gives",
+          "test_a_route_moves_selects_and_fills_and_never_presses_a_button",
+          "test_every_window_action_is_in_the_catalogue"
+        ]
+      },
+      {
+        "requirement": "R-26",
+        "components": [
+          "C-11",
+          "C-13"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_route_moves_selects_and_fills_and_never_presses_a_button",
+          "test_a_tool_call_outside_the_catalogue_is_refused",
+          "test_the_navigator_never_runs_or_writes"
+        ]
+      },
+      {
+        "requirement": "R-27",
+        "components": [
+          "C-13"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_reply_from_claude_that_calls_no_tool_is_a_decline",
+          "test_a_request_no_action_fits_is_declined_with_the_nearest_actions"
+        ]
+      },
+      {
+        "requirement": "R-28",
+        "components": [
+          "C-13"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_no_sealed_request_is_a_catalogue_example_reworded",
+          "test_nothing_the_sealed_requests_say_is_worse_is_adopted",
+          "test_the_navigator_is_measured_on_the_sets_written_before_it"
+        ]
+      },
+      {
+        "requirement": "R-29",
+        "components": [
+          "C-11"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_every_action_has_a_keyboard_route",
+          "test_the_windows_sizes_follow_its_font"
+        ]
+      },
+      {
+        "requirement": "R-30",
+        "components": [
+          "C-8",
+          "C-11"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_second_cycle_on_a_busy_store_is_refused",
+          "test_the_window_keeps_run_disabled_on_a_busy_store"
+        ]
       }
     ],
     "without_a_test": [],
     "complete": true
   },
   "review": {
-    "ran": "2026-10-26",
+    "ran": "2026-10-27",
     "checks": [
       {
         "id": "RV-1",
@@ -3956,7 +6080,7 @@
         "what": "no planned test collides with a written test in the file it is planned for",
         "verdict": "PASS",
         "offenders": [],
-        "note": "a check made before the build: once a component is built (step 26), the written test of a planned name is the planned test itself"
+        "note": "a check made before the build: once a component is built (step 26), the written test of a planned name is the planned test itself -- except a test a later revision plans for it"
       },
       {
         "id": "RV-7",
@@ -4010,11 +6134,24 @@
       "C-10": [
         "D-3",
         "D-4"
+      ],
+      "C-11": [
+        "D-14",
+        "D-17"
+      ],
+      "C-12": [
+        "D-15"
+      ],
+      "C-13": [
+        "D-16",
+        "D-17"
       ]
     }
   },
   "checks": {
     "every_built_component_has_its_planned_tests_written": true,
+    "every_owner_decision_records_the_owners_words": true,
+    "the_navigators_sealed_requests_are_the_ones_written": true,
     "every_flaw_is_answered": true,
     "every_changed_component_is_specified": true,
     "every_planned_test_proves_a_requirement_its_component_serves": true,
@@ -4030,5 +6167,5 @@
     "every_decision_weighs_options": true,
     "the_cycle_opens_no_network_connection": true
   },
-  "runtime_s": 10.5
+  "runtime_s": 7.2
 }

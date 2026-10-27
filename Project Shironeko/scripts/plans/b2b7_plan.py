@@ -45,6 +45,11 @@ DAYS = {
     32: 1, 33: 2,
     # Phase E5: the window, a day -- it calls what exists and decides nothing of its own.
     34: 1,
+    # Phase D2: the register a day, the navigator two -- its definition and request sets are
+    # written, not sketched -- the flaw check and the review a day each. E6 builds it: a week.
+    35: 1, 36: 2, 37: 1, 38: 1, 39: 5,
+    # Phase A8: the recheck reads registers already written, so a day.
+    40: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -111,6 +116,15 @@ PHASES = [
         "entry": "Nothing. All three use data the project already holds, and none needs a partner.",
         "exit": "The transfer defect has a spread rather than a single number and is confirmed or withdrawn; the five-year Oklahoma series is published as its own result; and the retention exposure is either closed by a second copy or formally accepted with its reason recorded.",
         "why_first": "The same reason A6 existed: finishing a piece of work produced findings, and a finding does not become a step by itself. Making the work list runnable on somebody else's ledger found the published feature set scoring 0.485 against 0.749 on real data -- a defect in this project's own model, on one draw, already in print. Phase A6 took back three conclusions that each rested on a single draw, so re-testing this one is the discipline A6 established rather than a new idea. The other two are the no-partner branch's own publishing actions, which had been sitting in Closure 01 as prose.",
+    },
+    {
+        "phase": "A8",
+        "track": "A",
+        "name": "Recheck feasibility, growth and disadvantages with the design in hand",
+        "steps": [40],
+        "entry": "The design built and revised, and the owner's instruction of 27 October to recheck feasibility and the potential for growth including the current design, and to find the disadvantages.",
+        "exit": "Feasibility rechecked dimension by dimension, each verdict a rule over the registers; growth sized where the registers allow and marked unmeasured where they do not; every disadvantage with its evidence, a severity and what would mitigate it; Audit 04 published.",
+        "why_first": "Feasibility was last judged before the cost model priced the list and before the design existed; a verdict that predates both cannot say whether the design helps or hurts.",
     },
     {
         "phase": "B1",
@@ -183,6 +197,24 @@ PHASES = [
         "entry": "Phase E4 complete, and the owner's instruction of 26 October to check the requirements and start making a GUI for the project.",
         "exit": "A window runs a cycle, writes a mapping template, reads the store and asks the record through the functions the command line calls; what a list cannot answer leads its report there as it does on disk; it opens no network connection; and its views are tested where there is a display and its model where there is not.",
         "why_first": "Last, because it is a face on everything above it and must decide nothing they do not. Design D-1 set aside a dashboard as a second product to maintain before the first has a user; a window that only calls the command line's own functions is not one.",
+    },
+    {
+        "phase": "D2",
+        "track": "D",
+        "name": "Re-open the design for the window, the record assistant and a navigator",
+        "steps": [35, 36, 37, 38],
+        "entry": "The window built (step 34), and the owner's instruction of 26 October: the window into the design register, the design tweaked for the window and the record assistant, and an AI assistant designed for navigating the window.",
+        "exit": "The window and the record assistant are components whose requirements are traced to tests; the owner's choice is decision D-14 in their words; the navigator is specified, with its catalogue, its definition of a correct route and its two request sets written before it and the sealed set's digest recorded; every flaw in the new parts is answered; the review is clean; and Design 04 is published.",
+        "why_first": "Before the navigator is built, because an AI component's measure has to exist before its first result does -- phase E4's lesson. And the window and the record assistant were built outside the design, so nothing traced what they must meet.",
+    },
+    {
+        "phase": "E6",
+        "track": "E",
+        "name": "Build what phase D2 specified",
+        "steps": [39],
+        "entry": "Phase D2 done, and Design 04 read by the owner.",
+        "exit": "Every test D2 planned is written and passing; the navigator is measured on its sealed requests by the definition written before it, adopting nothing they say is worse; and the window shows a trial's held invoices and logs contacts the trial reads.",
+        "why_first": "Last, because it builds what D2 designed -- and the trial's two fixes first within it: a collector working from the window today would chase invoices a trial holds.",
     },
 ]
 

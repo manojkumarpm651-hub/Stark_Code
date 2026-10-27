@@ -1,7 +1,7 @@
 {
   "what": "the no-partner branch made specific: what the project becomes if gate G3 closes",
   "why": "The branch was written before the answer was known, which is the right time to write it and the wrong time to leave it as four bullets. Asked on 7 October 2026 with no partner available, this resolves it against the registers.",
-  "generated": "2026-10-26",
+  "generated": "2026-10-27",
   "written": "2026-10-07",
   "status_of_the_gate": "open and unanswered, not closed. No partner is available yet; the branch is documented against the possibility, not executed.",
   "the_gate_cannot_close_as_written": {
@@ -21,33 +21,33 @@
     "candidate_horizons": [
       {
         "horizon": "one Track A again",
-        "working_days": 18,
-        "days": 25,
-        "expires": "2026-11-01",
-        "expires_if_set_today": "2026-11-20",
+        "working_days": 19,
+        "days": 27,
+        "expires": "2026-11-03",
+        "expires_if_set_today": "2026-11-23",
         "lapsed_unset": false,
         "argument": "the time it took to build everything the gate is waiting to use. Symmetrical, and short enough that the answer is still about this project."
       },
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "days": 40,
-        "expires": "2026-11-16",
-        "expires_if_set_today": "2026-12-05",
+        "days": 41,
+        "expires": "2026-11-17",
+        "expires_if_set_today": "2026-12-07",
         "lapsed_unset": false,
-        "argument": "40 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "argument": "41 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
         "working_days": null,
         "days": 90,
         "expires": "2027-01-05",
-        "expires_if_set_today": "2027-01-24",
+        "expires_if_set_today": "2027-01-25",
         "lapsed_unset": false,
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "The anchors disagree: Track A's 18 working days is about 25 calendar days against the project's 40.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 19 working days is about 27 calendar days against the project's 41.",
     "recommendation": "Set a date and write it into the gate. Which date is a judgement about how much a partner is worth waiting for, which is the owner's to make and not a thing to derive from a register. What is not a judgement is that the field should hold a value: an open-ended gate is indistinguishable from an abandoned one, and the difference matters only if it is written down.",
     "whose_decision": "the owner's. This file states the defect and the options, and does not pick one.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."

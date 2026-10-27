@@ -507,6 +507,38 @@ EVENTS = [
         "outcome": "Everything the window shows is worked out by a model with no window, tested where CI has no display: a cycle through the same run_cycle the command calls, a template identical to the command's, a store read without ever being made, and a question through the assistant and its guardrails. What a list cannot answer leads the window's report as it leads the one on disk. Looking at it on a scaled screen found what no test had -- rows overlapping, columns and labels cutting their text -- and building the line that shows a selected invoice in full found that the table reads an invoice number like 0042 back as 42, so the line reads the rows as written, with a test.",
         "evidence": "src/shironeko/gui; test_gui_model.py; test_gui_app.py",
     },
+    {
+        "date": "2026-10-26",
+        "kind": "decision",
+        "title": "The owner put the window into the design and asked for a navigator designed",
+        "what": "In the owner's words: 'Yes, it needs to go into the design register' and 'we also need to tweak lots of the design for the GUI and RAG and also design an AI based assistant for it for navigation'.",
+        "outcome": "Opened as phase D2, re-opening the design stage the owner closed on 21 October: step 35 brings the window and the record assistant into the register, step 36 designs the navigator, step 37 checks the new parts for flaws, step 38 reviews and publishes. Step 39, the build, follows. The owner also asked what gate G3's horizon leaves pending: one value, a date, never set.",
+        "evidence": "plan.json phases D2 and E6; roadmap.json steps 35-39",
+    },
+    {
+        "date": "2026-10-26",
+        "kind": "finding",
+        "title": "The design re-opened: the window traced, and a navigator designed before it exists",
+        "what": "Steps 35 to 38. Eleven requirements, three components and four decisions -- the owner's D-14 among them, revisiting D-1 without reversing it. The navigator's definition of a correct route is written and tested, and its 25 development and 36 sealed requests were written before any of its code, the sealed set's digest typed into the register.",
+        "outcome": "The flaw check on the new parts found ten, two of them high. With a trial on, the window hides the arm column, so a collector working from it would chase invoices the trial holds; and a navigator acting on a misread request could start a cycle that cannot be taken back, so it runs nothing that writes. Opus 5.5 refuses a forced tool choice, so Claude is offered the catalogue with the choice left to it, and a reply that calls no tool is a decline. Regenerating the record afterwards found an eleventh: the record assistant's sealed gate decides again on every run, and the grown record had it adopt the configuration it turned down on 25 October -- answered in the design, so the gate is to decide once a round.",
+        "evidence": "design.json revision, navigator and flaws; navigation.py; Design 04",
+    },
+    {
+        "date": "2026-10-27",
+        "kind": "decision",
+        "title": "The owner asked for feasibility, growth and the disadvantages rechecked",
+        "what": "In the owner's words: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
+        "outcome": "Opened as phase A8, step 40: an audit that reads the registers as they stand, decides each verdict by a rule fixed before reading them, and marks what no register measures as unmeasured rather than estimating it.",
+        "evidence": "plan.json phase A8; roadmap.json step 40",
+    },
+    {
+        "date": "2026-10-27",
+        "kind": "finding",
+        "title": "Feasible as a collector-time product for large books, and narrower than it looked",
+        "what": "Step 40, Audit 04. Of sixteen dimensions, 3 hold, 7 hold with conditions, 4 do not -- no commercial book, two files that cannot be fetched again, the cash case, and no partner or horizon -- and 2 are unmeasured. 19 disadvantages recorded, 4 of them high.",
+        "outcome": "Of the four real invoice ledgers held, one clears the capacity case's break-even of about 293,542 invoices a year -- and across the ranges the cost register gives its assumed inputs that break-even runs from about 14,765 to 5,801,773, so the threshold is an assumption. The simulation's lists as a team receives them beat sorting by size by 5.5 points of late invoices found, against 22.7 out of time: most of the edge is in invoices not yet due. The largest growth lever the registers can size is the cost of owning the model, not its accuracy.",
+        "evidence": "audits/audit4.json; Audit 04",
+    },
 ]
 
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-26",
+  "generated": "2026-10-27",
   "phases": [
     {
       "phase": "A1",
@@ -191,8 +191,30 @@
         "the retention exposure declared by step 13"
       ],
       "remaining_work_days": 1,
-      "start": "2026-10-27",
-      "end": "2026-10-27"
+      "start": "2026-10-28",
+      "end": "2026-10-28"
+    },
+    {
+      "phase": "A8",
+      "track": "A",
+      "name": "Recheck feasibility, growth and disadvantages with the design in hand",
+      "steps": [
+        40
+      ],
+      "entry": "The design built and revised, and the owner's instruction of 27 October to recheck feasibility and the potential for growth including the current design, and to find the disadvantages.",
+      "exit": "Feasibility rechecked dimension by dimension, each verdict a rule over the registers; growth sized where the registers allow and marked unmeasured where they do not; every disadvantage with its evidence, a severity and what would mitigate it; Audit 04 published.",
+      "why_first": "Feasibility was last judged before the cost model priced the list and before the design existed; a verdict that predates both cannot say whether the design helps or hurts.",
+      "step_titles": [
+        "Recheck feasibility, growth and disadvantages with the design in hand"
+      ],
+      "work_days": 1,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     },
     {
       "phase": "B1",
@@ -403,10 +425,62 @@
       "remaining_work_days": 0,
       "start": "complete",
       "end": "complete"
+    },
+    {
+      "phase": "D2",
+      "track": "D",
+      "name": "Re-open the design for the window, the record assistant and a navigator",
+      "steps": [
+        35,
+        36,
+        37,
+        38
+      ],
+      "entry": "The window built (step 34), and the owner's instruction of 26 October: the window into the design register, the design tweaked for the window and the record assistant, and an AI assistant designed for navigating the window.",
+      "exit": "The window and the record assistant are components whose requirements are traced to tests; the owner's choice is decision D-14 in their words; the navigator is specified, with its catalogue, its definition of a correct route and its two request sets written before it and the sealed set's digest recorded; every flaw in the new parts is answered; the review is clean; and Design 04 is published.",
+      "why_first": "Before the navigator is built, because an AI component's measure has to exist before its first result does -- phase E4's lesson. And the window and the record assistant were built outside the design, so nothing traced what they must meet.",
+      "step_titles": [
+        "Bring the window and the record assistant into the design",
+        "Design the navigator: an assistant for finding the way around the window",
+        "Check the new parts for flaws",
+        "Review the revised design and publish it"
+      ],
+      "work_days": 5,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
+      "phase": "E6",
+      "track": "E",
+      "name": "Build what phase D2 specified",
+      "steps": [
+        39
+      ],
+      "entry": "Phase D2 done, and Design 04 read by the owner.",
+      "exit": "Every test D2 planned is written and passing; the navigator is measured on its sealed requests by the definition written before it, adopting nothing they say is worse; and the window shows a trial's held invoices and logs contacts the trial reads.",
+      "why_first": "Last, because it builds what D2 designed -- and the trial's two fixes first within it: a collector working from the window today would chase invoices a trial holds.",
+      "step_titles": [
+        "Build what phase D2 specified"
+      ],
+      "work_days": 5,
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [
+        39
+      ],
+      "closes": [],
+      "remaining_work_days": 5,
+      "start": "2026-10-28",
+      "end": "2026-11-03"
     }
   ],
   "progress": {
-    "measured": "2026-10-26",
+    "measured": "2026-10-27",
     "steps_done": [
       2,
       3,
@@ -438,13 +512,19 @@
       31,
       32,
       33,
-      34
+      34,
+      35,
+      36,
+      37,
+      38,
+      40
     ],
     "steps_part_done": [],
     "steps_not_done": [
       1,
       7,
-      17
+      17,
+      39
     ],
     "phases_done": [
       "A1",
@@ -453,7 +533,9 @@
       "A4",
       "A5",
       "A6",
+      "A8",
       "D1",
+      "D2",
       "E1",
       "E2",
       "E3",
@@ -463,7 +545,8 @@
     "phases_open": [
       "A7",
       "B1",
-      "B2"
+      "B2",
+      "E6"
     ],
     "phases_blocked": [
       "B1",
@@ -472,7 +555,7 @@
     "phases_deferred": [
       "A7"
     ],
-    "next_phase": "A7"
+    "next_phase": "E6"
   },
   "gates": [
     {
@@ -554,21 +637,21 @@
       "mitigation": "This plan reads its steps from roadmap.json rather than restating them, and refuses to build if any step is unscheduled or any dependency is violated. Building it this way found a wrong dependency in Roadmap 01 on the first run."
     }
   ],
-  "track_a_work_days": 18,
+  "track_a_work_days": 19,
   "track_a_work_days_remaining": 1,
   "track_b_work_days": 9,
-  "track_a_finishes": "2026-10-27",
-  "track_d_work_days": 9,
+  "track_a_finishes": "complete",
+  "track_d_work_days": 14,
   "track_d_work_days_remaining": 0,
   "track_d_finishes": "complete",
-  "track_e_work_days": 13,
-  "track_e_work_days_remaining": 0,
-  "track_e_finishes": "complete",
-  "steps_total": 34,
-  "steps_in_track_a": 14,
+  "track_e_work_days": 18,
+  "track_e_work_days_remaining": 5,
+  "track_e_finishes": "2026-11-03",
+  "steps_total": 40,
+  "steps_in_track_a": 15,
   "steps_in_track_b": 3,
-  "steps_in_track_d": 8,
-  "steps_in_track_e": 9,
+  "steps_in_track_d": 12,
+  "steps_in_track_e": 10,
   "lifecycle": [
     {
       "stage": "problem statement",
@@ -655,13 +738,17 @@
       "documents": [
         "Design-01",
         "Design-02",
-        "Design-03"
+        "Design-03",
+        "Design-04"
       ],
       "phases": [
-        "D1"
+        "D1",
+        "D2"
       ],
-      "closed": "2026-10-21, by the owner",
-      "status": "closed",
+      "closed": "",
+      "first_closed": "2026-10-21, by the owner",
+      "reopened": "2026-10-26, by the owner, for phase D2",
+      "status": "done",
       "clauses": {
         "every step of the design stage is measured done": true,
         "the review finds nothing untraced and every flaw answered": true
@@ -670,7 +757,8 @@
       "documents_built": [
         "Design-01",
         "Design-02",
-        "Design-03"
+        "Design-03",
+        "Design-04"
       ]
     },
     {
@@ -685,10 +773,11 @@
         "E2",
         "E3",
         "E4",
-        "E5"
+        "E5",
+        "E6"
       ],
       "closed": "",
-      "status": "done",
+      "status": "open",
       "clauses": {},
       "unmet": [],
       "documents_built": [

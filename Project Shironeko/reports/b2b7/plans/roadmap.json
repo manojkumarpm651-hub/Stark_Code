@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-26",
+  "generated": "2026-10-27",
   "history": [
     {
       "commit": "00d2fae",
@@ -354,6 +354,22 @@
       "files_changed": 21,
       "insertions": 385,
       "deletions": 207
+    },
+    {
+      "commit": "e5f7031",
+      "date": "2026-10-26",
+      "subject": "Step 34: a window over the local tool, calling what the command line calls",
+      "files_changed": 30,
+      "insertions": 1813,
+      "deletions": 276
+    },
+    {
+      "commit": "524ac45",
+      "date": "2026-10-26",
+      "subject": "Record 01 re-measured after the window's commit: 10 of 10",
+      "files_changed": 3,
+      "insertions": 142,
+      "deletions": 79
     }
   ],
   "corrections": [
@@ -415,6 +431,7 @@
       "assistant/evaluation.py",
       "assistant/guardrails.py",
       "assistant/index.py",
+      "assistant/navigation.py",
       "assistant/rag.py",
       "assistant/retrieval.py",
       "assistant/train.py",
@@ -449,6 +466,7 @@
       "b2b7_au.py",
       "b2b7_audit2.py",
       "b2b7_audit3.py",
+      "b2b7_audit4.py",
       "b2b7_behaviour.py",
       "b2b7_closure.py",
       "b2b7_cost.py",
@@ -488,6 +506,7 @@
       "build_audit_01.py",
       "build_audit_02.py",
       "build_audit_03.py",
+      "build_audit_04.py",
       "build_behaviour_01.py",
       "build_brainstorm_01.py",
       "build_closure_01.py",
@@ -495,6 +514,7 @@
       "build_design_01.py",
       "build_design_02.py",
       "build_design_03.py",
+      "build_design_04.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
       "build_okseries_01.py",
@@ -515,6 +535,7 @@
       "Audit-01-Data-Issues-and-Loopholes.docx",
       "Audit-02-Feasibility-and-Further-Steps.docx",
       "Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
+      "Audit-04-Feasibility-Growth-and-Disadvantages.docx",
       "Behaviour-01-Payer-Psychology-Matrix.docx",
       "Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
       "Closure-01-If-the-Partner-Gate-Closes.docx",
@@ -522,6 +543,7 @@
       "Design-01-Solution-Requirements-Architecture-and-Decisions.docx",
       "Design-02-The-Parts-the-Design-Adds-Specified.docx",
       "Design-03-The-Complete-Design.docx",
+      "Design-04-The-Window-and-Its-Assistants.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
       "OKSeries-01-Five-Years-of-Payment-Lateness.docx",
@@ -556,6 +578,7 @@
       "test_ledger_schema.py": 29,
       "test_measure.py": 10,
       "test_monitoring.py": 13,
+      "test_navigation.py": 10,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
       "test_progress.py": 10,
@@ -564,19 +587,20 @@
       "test_solution.py": 23,
       "test_tuning.py": 9,
       "test_audit2.py": 7,
+      "test_audit4.py": 7,
       "test_closure.py": 16,
       "test_cycle.py": 1,
       "test_dates.py": 3,
-      "test_design.py": 19,
+      "test_design.py": 21,
       "test_docs_build.py": 1,
       "test_feasibility2.py": 10,
       "test_retention.py": 4,
       "test_trial.py": 12,
       "test_environment.py": 12
     },
-    "test_functions": 368,
-    "tests_collected": 484,
-    "figures": 20
+    "test_functions": 387,
+    "tests_collected": 505,
+    "figures": 22
   },
   "state": {
     "datasets": {
@@ -1568,6 +1592,153 @@
       },
       "unmet": [],
       "phase": "E5",
+      "blocked_because": ""
+    },
+    {
+      "id": 35,
+      "title": "Bring the window and the record assistant into the design",
+      "why": "Both were built outside the design -- the assistant in steps 28 to 33, marked 'not the cycle', the window in step 34 -- so nothing in the design register traced what they must meet, and the owner's choice of the window was recorded nowhere a test could read.",
+      "closes": [],
+      "unblocks": [
+        36
+      ],
+      "done_when": "The window and the record assistant are components of the design, built, each serving requirements a written test proves; the owner's choice of the window is a decision of its own, recorded in their words; and how the record assistant answers without Claude is a decision with its evidence.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a design that describes a tool without the window most people will use, and two parts that can reach the network with nothing in the design saying how.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the window and the record assistant are components of the design, built, each serving requirements a written test proves": true,
+        "the owner's choice of the window is a decision of its own, recorded in their words": true,
+        "how the record assistant answers without Claude is a decision with its evidence": true
+      },
+      "unmet": [],
+      "phase": "D2",
+      "blocked_because": ""
+    },
+    {
+      "id": 36,
+      "title": "Design the navigator: an assistant for finding the way around the window",
+      "why": "The owner asked for an AI assistant for navigation. By phase E4's rule an AI component's definition of a correct result, and a sealed set to judge it by, come before it is built -- written after, they would be written by someone who had seen what it gets right.",
+      "closes": [],
+      "unblocks": [
+        37,
+        39
+      ],
+      "done_when": "The navigator is specified: its interface, what it refuses and the tests that will prove it; its catalogue holds the window's actions and says which write; a correct route is defined part by part, and the definition is tested; a development and a sealed set were written before it, the sealed set's digest recorded; and it chooses only from the catalogue, and runs nothing that writes.",
+      "needs_data": "have",
+      "effort": "two days",
+      "risk_if_skipped": "a navigator built first and measured afterwards, by requests written knowing its answers.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the navigator is specified: its interface, what it refuses and the tests that will prove it": true,
+        "its catalogue holds the window's actions and says which write": true,
+        "a correct route is defined part by part, and the definition is tested": true,
+        "a development and a sealed set were written before it, the sealed set's digest recorded": true,
+        "it chooses only from the catalogue, and runs nothing that writes": true
+      },
+      "unmet": [],
+      "phase": "D2",
+      "blocked_because": ""
+    },
+    {
+      "id": 37,
+      "title": "Check the new parts for flaws",
+      "why": "Step 24's lesson: a design can trace every requirement and still be wrong in use. The window, the record assistant and the navigator touch the trial, the store, the screen and the network.",
+      "closes": [],
+      "unblocks": [
+        38
+      ],
+      "done_when": "The new parts were checked for flaws, and every flaw found is fixed by a rule and a planned test where it lives, or accepted with its reason.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "among others, a window that hides which invoices a trial holds -- found by reading, which no test could.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the new parts were checked for flaws": true,
+        "every flaw found is fixed by a rule and a planned test where it lives, or accepted with its reason": true
+      },
+      "unmet": [],
+      "phase": "D2",
+      "blocked_because": ""
+    },
+    {
+      "id": 38,
+      "title": "Review the revised design and publish it",
+      "why": "The review is what says the revision left nothing untraced; Design 04 is what the owner reads before the build.",
+      "closes": [],
+      "unblocks": [
+        39
+      ],
+      "done_when": "The review finds nothing untraced, and every check the design runs passes; Design 04 is built; and the README says what phase D2 designed.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a revision nobody can read without the register open.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the review finds nothing untraced, and every check the design runs passes": true,
+        "Design 04 is built": true,
+        "the README says what phase D2 designed": true
+      },
+      "unmet": [],
+      "phase": "D2",
+      "blocked_because": ""
+    },
+    {
+      "id": 39,
+      "title": "Build what phase D2 specified",
+      "why": "D2 designs; this builds it: the navigator, the window's trial fixes and keyboard routes, the store's lock, and the record assistant's account of why its sealed figures move.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every test phase D2 planned is written; the navigator is measured on its sealed requests by the definition written before it; and the window shows a trial's held invoices and logs contacts the trial reads.",
+      "needs_data": "have",
+      "effort": "a week",
+      "risk_if_skipped": "a design that says what to build, and a window that still hides a trial's held invoices.",
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every test phase D2 planned is written": false,
+        "the navigator is measured on its sealed requests by the definition written before it": false,
+        "the window shows a trial's held invoices and logs contacts the trial reads": false
+      },
+      "unmet": [
+        "every test phase D2 planned is written",
+        "the navigator is measured on its sealed requests by the definition written before it",
+        "the window shows a trial's held invoices and logs contacts the trial reads"
+      ],
+      "phase": "E6",
+      "blocked_because": ""
+    },
+    {
+      "id": 40,
+      "title": "Recheck feasibility, growth and disadvantages with the design in hand",
+      "why": "Feasibility 01 judged the topic on 7 October and Audit 02 re-tested it; since then the cost model priced the list, five fiscal years and three municipal ledgers were measured, and the cycle, a window and two assistants were designed and built. A verdict that predates the design cannot say whether it helps or hurts.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Feasibility is rechecked dimension by dimension, each verdict decided by a rule over the registers; growth is sized where the registers allow, and marked unmeasured where they do not; every disadvantage carries its evidence, a severity and what would mitigate it; and Audit 04 is published.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "an owner deciding what to build next on a feasibility verdict written before the project knew what the list is worth.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "feasibility is rechecked dimension by dimension, each verdict decided by a rule over the registers": true,
+        "growth is sized where the registers allow, and marked unmeasured where they do not": true,
+        "every disadvantage carries its evidence, a severity and what would mitigate it": true,
+        "Audit 04 is published": true
+      },
+      "unmet": [],
+      "phase": "A8",
       "blocked_because": ""
     }
   ],

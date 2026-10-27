@@ -45,8 +45,8 @@ def build() -> None:
     changed = [c for c in D["components"] if c["state"] != "exists"]
     planned = sum(len(c.get("tests", [])) for c in D["components"])
     design_stage = next(s for s in stage_status() if s["stage"] == "design")
-    owner = next(x for x in D["decisions"] if x["owner"])
-    choice = D["delivery"]["owner_choice"]
+    choices = D.get("owner_choices", {"D-1": D["delivery"]["owner_choice"]})
+    owners = [x for x in D["decisions"] if x["owner"]]
 
     doc.p("PROJECT SHIRONEKO", bold=True, size=11, color=GREY, after=2)
     doc.p("Design 03", bold=True, size=24, color=NAVY, after=2)
@@ -72,7 +72,9 @@ def build() -> None:
                 "A collections work list a finance team runs on its own ledger every collections "
                 "cycle -- a local batch tool, by the owner's choice -- ranked to save collector "
                 "time, that decides for itself when to recalibrate and retrain, keeps a sealed "
-                "record of what it said, and can measure whether acting on it works.",
+                "record of what it said, and can measure whether acting on it works; reached through "
+                "a window or the command line, with an assistant over the project's record and a "
+                "navigator around the window.",
             ),
             (
                 "In numbers",
@@ -95,13 +97,24 @@ def build() -> None:
             ),
             (
                 "The design stage",
-                f"{design_stage['status']}{' -- ' + design_stage['closed'] if design_stage['closed'] else ''}.",
+                design_stage["status"]
+                + (f" -- {design_stage['closed']}" if design_stage["closed"] else "")
+                + (
+                    f" -- first closed {design_stage['first_closed']}; re-opened {design_stage['reopened']}"
+                    if design_stage.get("reopened")
+                    else ""
+                )
+                + ".",
             ),
             (
-                "The owner's decision",
-                f"{owner['id']}: {choice['chosen']}, {when(choice['on'])}."
-                if choice
-                else f"{owner['id']}: waiting.",
+                "The owner's decisions",
+                "; ".join(
+                    f"{x['id']}: {c['chosen']}, {when(c['on'])}"
+                    if (c := choices.get(x["id"]))
+                    else f"{x['id']}: waiting"
+                    for x in owners
+                )
+                + ".",
             ),
         ]
     )
@@ -186,6 +199,14 @@ def build() -> None:
     doc.h1(f"{next(n)}. The architecture")
     doc.d.add_picture(str(PROJECT_ROOT / D["figure"]), width=Cm(17.0))
     doc.p("Figure 1. The operating cycle.", italic=True, size=9, color=GREY)
+    if D.get("figure_window"):
+        doc.d.add_picture(str(PROJECT_ROOT / D["figure_window"]), width=Cm(16.5))
+        doc.p(
+            "Figure 2. Around the cycle: the window and the two assistants (phase D2).",
+            italic=True,
+            size=9,
+            color=GREY,
+        )
     doc.table(
         ["ID", "Component", "What it does", "State", "Serves"],
         [
@@ -206,7 +227,7 @@ def build() -> None:
     )
     doc.d.add_picture(str(PROJECT_ROOT / D["figure_schedule"]), width=Cm(16.5))
     doc.p(
-        "Figure 2. The scheduler's decision, taken before every cycle scores.",
+        f"Figure {3 if D.get('figure_window') else 2}. The scheduler's decision, taken before every cycle scores.",
         italic=True,
         size=9,
         color=GREY,
@@ -232,7 +253,7 @@ def build() -> None:
         if c.get("refuses"):
             doc.p("Refuses: " + "; ".join(c["refuses"]) + ".", size=9)
         doc.p(
-            f"Proved by {len(c.get('tests', []))} planned tests: "
+            f"Proved by {len(c.get('tests', []))} tests, written or planned: "
             + ", ".join(t["name"] for t in c.get("tests", []))
             + ".",
             size=8,
@@ -320,14 +341,21 @@ def build() -> None:
     # ---------------------------------------------------------------- flaws
     doc.h1(f"{next(n)}. Flaws found, and how the design answers them")
     checked = [f for f in D["flaws"] if not f.get("found")]
-    later = [f for f in D["flaws"] if f.get("found")]
+    later = [f for f in D["flaws"] if f.get("found") and not f.get("revision")]
+    revised = [f for f in D["flaws"] if f.get("revision")]
     doc.p(
         "A design can trace every requirement to a component and a test and still fail in use. "
         f"Reading each component against the code it extends and the evidence it rests on found "
         f"{len(checked)}"
         + (
-            f", and building it found {len(later)} more ({', '.join(f['id'] for f in later)})"
+            f", building it found {len(later)} more ({', '.join(f['id'] for f in later)})"
             if later
+            else ""
+        )
+        + (
+            f", and phase D2's check of the window and the two assistants found {len(revised)} "
+            f"({revised[0]['id']} to {revised[-1]['id']})"
+            if revised
             else ""
         )
         + f": {fc['by_severity']['high']} high, {fc['by_severity']['medium']} medium "
@@ -345,7 +373,9 @@ def build() -> None:
     )
     for f in D["flaws"]:
         doc.h3(f"{f['id']}. {f['title']}")
-        if f.get("found"):
+        if f.get("revision"):
+            doc.p(f"Found in phase {f['revision']}: {f['found']}.", size=9, color=GREY)
+        elif f.get("found"):
             doc.p(f"Found after the design stage closed: {f['found']}.", size=9, color=GREY)
         doc.p(f["what_goes_wrong"])
         rows = [("Answer", f["answer"])]

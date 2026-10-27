@@ -392,7 +392,7 @@ DEVELOPMENT: list[Gold] = [
     _r(
         "How many requirements does the design list as met?",
         "design/design.json: requirement_counts.met",
-        anywhere=["18 requirements are now met"],
+        anywhere=["{value} requirements are now met"],
     ),
     _d(
         "What payer typologies did the behaviour matrix find?",
@@ -478,7 +478,7 @@ SEALED: list[Gold] = [
     _r(
         "How many of the flaws the design check found were fixed, rather than mitigated or accepted?",
         "design/design.json: flaw_counts.by_answer.fixed",
-        anywhere=["14 fixed"],
+        anywhere=["{value} fixed"],
     ),
     _r(
         "Before allowing for the calendar year, by how much does a UK company's late share fall with each report it files?",
@@ -838,6 +838,18 @@ def _in_section(p, src: str, prefix: str) -> bool:
     )
 
 
+def phrases(g: Gold) -> list[str]:
+    """A gold's specific phrases. One that prints the gold's own register value writes it as
+    {value}, filled from the register when it is checked: on 26 October phase D2 added four met
+    requirements and nine fixed flaws, and two phrases typed as '18 requirements are now met' and
+    '14 fixed' stopped resolving although nothing about their questions had changed."""
+    if not any("{value}" in a for a in g.anywhere):
+        return list(g.anywhere)
+    v = value(g)
+    shown = f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
+    return [a.replace("{value}", shown) for a in g.anywhere]
+
+
 def carries(p, g: Gold) -> bool:
     """Whether a retrieved passage states the answer to this question."""
     if g.kind == "none":
@@ -847,7 +859,7 @@ def carries(p, g: Gold) -> bool:
     if any(fnmatchcase(a, pat) for pat in g.also for a in p.addresses):
         return True
     text = _norm(p.text)
-    if any(_has(text, a) for a in g.anywhere):
+    if any(_has(text, a) for a in phrases(g)):
         return True
     # a passage that cites the field and prints its value -- Design 01's traceability table,
     # 'studies/cost.json: gate_g2.verdict = Split...', or the design register's evidence pairs --

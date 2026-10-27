@@ -89,6 +89,9 @@ STAGES = [
     # step 33 it chooses its retrieval and its answer step on the development questions and is
     # gated once on the sealed ones, every result judged by the precise definition (a minute).
     HERE / "assistant" / "b2b7_assistant.py",
+    # Step 40: feasibility, growth and disadvantages rechecked against every register above,
+    # the assistant's measures included -- so it runs after them, and before the file check.
+    HERE / "audits" / "b2b7_audit4.py",
     # Step 29: every file a commit would hold opened as its kind, and compression re-measured.
     # Last, so it opens what every stage above wrote; it reads the evidence stage's checksums
     # rather than hash the raw data twice.
@@ -126,6 +129,7 @@ DOC_STAGES = [
     BUILDERS / "build_roadmap_02.py",
     BUILDERS / "build_runbook_01.py",
     BUILDERS / "build_audit_03.py",
+    BUILDERS / "build_audit_04.py",
     BUILDERS / "build_costcase_01.py",
     BUILDERS / "build_reproducibility_01.py",
     BUILDERS / "build_trial_01.py",
@@ -136,6 +140,7 @@ DOC_STAGES = [
     BUILDERS / "build_design_01.py",
     BUILDERS / "build_design_02.py",
     BUILDERS / "build_design_03.py",
+    BUILDERS / "build_design_04.py",
     BUILDERS / "build_simulation_01.py",
     BUILDERS / "build_assistant_01.py",
     BUILDERS / "build_summary_02.py",

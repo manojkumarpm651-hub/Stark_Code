@@ -69,7 +69,7 @@ def test_every_piece_of_gold_resolves_in_the_record_as_it_stands(corpus, which):
                 hit = sorted(h for h in heads[doc] if h.startswith(prefix))
                 assert len(hit) <= 1, f"{prefix!r} names {len(hit)} sections of {doc}: {hit[:3]}"
             assert hit, f"no section {prefix!r} in {doc}"
-        for phrase in g.anywhere:
+        for phrase in ev.phrases(g):
             assert any(ev._has(t, phrase) for t in texts), (g.question, phrase)
         assert any(ev.carries(p, g) for p in corpus), (
             f"nothing in the corpus answers {g.question!r}"

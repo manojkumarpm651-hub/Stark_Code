@@ -94,15 +94,43 @@ def test_every_decision_weighs_options_and_names_its_reversal(d):
         assert dec["reverse_if"], f"{dec['id']} says nothing would reverse it"
 
 
-def test_the_one_owner_decision_is_a_step_that_waits_on_the_owner(d):
+def test_every_owner_decision_is_a_step_that_waits_on_the_owner(d):
+    """D-1 (step 21) and, since phase D2, D-14 (step 35): each step reads done exactly when the
+    owner's choice is recorded, in their own words."""
     owner = [x for x in d["decisions"] if x["owner"]]
     assert [x["id"] for x in owner] == d["owner_decisions"]
+    assert d["owner_choices"]["D-1"] == d["delivery"]["owner_choice"]
     for x in owner:
         s = step_status()[x["step"]]
-        chosen = bool(d["delivery"]["owner_choice"])
-        assert (s["status"] == "done") == chosen, "the register and the decision disagree"
-        if not chosen:
+        choice = d["owner_choices"].get(x["id"])
+        chosen = bool(choice)
+        assert (s["status"] == "done") == chosen, (
+            f"{x['id']}: the register and the decision disagree"
+        )
+        if chosen:
+            assert choice["in_their_words"] and choice["step"] == x["step"], x["id"]
+        else:
             assert s["blocked"], "an owner decision not yet taken must read as waiting on the owner"
+
+
+def test_the_navigators_sealed_requests_are_the_ones_the_design_recorded(mod, d):
+    """Phase D2 wrote the navigator's sealed requests before the navigator. The register types
+    their digest, so changing the set means changing the design, and the design check fails."""
+    from shironeko.assistant.navigation import sealed_digest
+
+    assert (
+        sealed_digest() == mod.NAVIGATION_SEALED_SHA256 == d["navigator"]["sets"]["sealed_sha256"]
+    )
+
+
+def test_a_test_the_revision_plans_for_a_built_part_is_not_counted_as_written(mod, d):
+    """A built component's planned tests must be written -- except the ones phase D2 plans for its
+    build (step 39). Those are counted apart, so neither check can pass on the other's tests."""
+    rev = d["revision"]
+    pending = [t["name"] for c in d["components"] for t in c.get("tests", []) if mod.pending(t)]
+    assert rev["planned_tests"] >= len(pending) > 0 or rev["built_in_step"]
+    assert rev["planned_tests_written"] <= rev["planned_tests"]
+    assert set(rev["flaws"]) == {f["id"] for f in d["flaws"] if f.get("revision") == rev["id"]}
 
 
 def test_the_cycle_opens_no_network_connection(mod):
