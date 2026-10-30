@@ -402,6 +402,14 @@
       "files_changed": 3,
       "insertions": 197,
       "deletions": 89
+    },
+    {
+      "commit": "0839f85",
+      "date": "2026-10-30",
+      "subject": "Phases D3, D4 and A10, the build begun: the design stage closed and G3 given its horizon",
+      "files_changed": 89,
+      "insertions": 16543,
+      "deletions": 1573
     }
   ],
   "corrections": [
