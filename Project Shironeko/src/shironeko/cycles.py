@@ -29,7 +29,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,6 +46,9 @@ from shironeko.paths import PARQUET_COMPRESSION, PROJECT_ROOT
 from shironeko.schedule import default_settings, settings_in_force
 
 STORE_FILE = "store.json"
+LOCK_FILE = "LOCK"
+# A lock older than this is reported as stale, never cleared by the tool itself.
+STALE_LOCK_HOURS = 24
 LIST_FILE = "list.parquet"
 CYCLE_FILE = "cycle.json"
 JOINED_FILE = "joined.json"
@@ -55,6 +60,24 @@ class StoreError(RuntimeError):
 
 class SealedCycleError(StoreError):
     """Something tried to write to a cycle that is already sealed."""
+
+
+class StoreBusyError(StoreError):
+    """A cycle is already running on this store (FL-19): a second is refused, naming the first."""
+
+    def __init__(self, holder: dict[str, Any], stale: bool) -> None:
+        self.holder = holder
+        self.stale = stale
+        since = holder.get("since", "an unknown time")
+        what = holder.get("cycle") or "a cycle"
+        super().__init__(
+            f"{what} has held this store since {since}"
+            + (
+                " -- over a day, so it is stale: a run that stopped part-way left it. Only the store's administrator should remove LOCK from the store's folder, once sure no cycle is running."
+                if stale
+                else ". Wait for it to finish; two cycles at once would seal records neither could untangle."
+            )
+        )
 
 
 class DuplicateExportError(StoreError):
@@ -196,6 +219,40 @@ class CycleStore:
 
     def value(self, name: str) -> Any:
         return self.settings[name]["value"]
+
+    # ---------------------------------------------------------------- the lock (FL-19)
+    def lock_holder(self) -> dict[str, Any] | None:
+        """Who holds the store's lock, and since when -- or None when no cycle is running."""
+        f = self.root / LOCK_FILE
+        if not f.exists():
+            return None
+        try:
+            holder = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            holder = {"cycle": "an unreadable lock", "since": ""}
+        try:
+            age = datetime.now(UTC) - datetime.fromisoformat(str(holder.get("since")))
+            holder["stale"] = age.total_seconds() > STALE_LOCK_HOURS * 3600
+        except (TypeError, ValueError):
+            holder["stale"] = False
+        return holder
+
+    @contextmanager
+    def lock(self, what: str):
+        """Hold the store for one cycle, from its start until it is sealed or fails. A second
+        cycle meanwhile is refused, naming the first; the lock is released however the cycle ends."""
+        f = self.root / LOCK_FILE
+        try:
+            fd = os.open(f, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            holder = self.lock_holder() or {}
+            raise StoreBusyError(holder, bool(holder.get("stale"))) from None
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump({"cycle": what, "since": _now(), "pid": os.getpid()}, fh)
+        try:
+            yield
+        finally:
+            f.unlink(missing_ok=True)
 
     # ---------------------------------------------------------------- cycles
     def begin(
@@ -384,6 +441,8 @@ __all__ = [
     "CycleStore",
     "Cycle",
     "DuplicateExportError",
+    "LOCK_FILE",
+    "StoreBusyError",
     "SealedCycleError",
     "StoreError",
     "repository_root",

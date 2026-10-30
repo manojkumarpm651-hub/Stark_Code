@@ -29,8 +29,21 @@ ROAD = json.loads((REPORTS / "b2b7" / "plans" / "roadmap.json").read_text(encodi
 TITLES = {s["id"]: s["title"] for s in ROAD["steps"]}
 REV = D["revision"]
 NAV = D["navigator"]
+# what later revisions added is theirs, and their own documents say it: Design 04 shows each part
+# as phase D2 specified it
+LATER = [r for r in D.get("revisions", []) if r["steps"][0] > REV["steps"][0]]
+LATER_IDS = {r["id"] for r in LATER}
+LATER_NEW = {c for r in LATER for c in r["new"]}
+LATER_REQS = {q for r in LATER for q in r["requirements"]}
+LATER_FLAWS = {f for r in LATER for f in r["flaws"]}
 REQ = {r["id"]: r for r in D["requirements"]}
 COMP = {c["id"]: c for c in D["components"]}
+LATER_TESTS = {
+    t["name"]
+    for c in D["components"]
+    for t in c.get("tests", [])
+    if t.get("revision") in LATER_IDS or c["id"] in LATER_NEW
+}
 STATE = {
     "exists": "exists, tested",
     "extends": "built, and revised by phase D2",
@@ -56,9 +69,39 @@ def _to_build(c: dict, t: dict) -> bool:
     return t.get("revision") == REV["id"] or (c["state"] == "new" and c["id"] in REV["components"])
 
 
+def _as_of_d2(c: dict) -> dict:
+    """A component as phase D2 left it: without the rules, tests and requirements a later
+    revision added to it."""
+    return {
+        **c,
+        "serves": [r for r in c["serves"] if r not in LATER_REQS],
+        "behaviour": [
+            b
+            for b in c.get("behaviour", [])
+            if not any(b.startswith(f"({f})") for f in LATER_FLAWS)
+        ],
+        "tests": [t for t in c.get("tests", []) if t.get("revision") not in LATER_IDS],
+    }
+
+
+def _later(c: dict) -> list[str]:
+    """The later revisions that touch a component."""
+    return [r["id"] for r in LATER if c["id"] in r["components"]]
+
+
 def _spec(doc: Doc, c: dict) -> None:
     """One component as the register specifies it: interface, rules, refusals and tests."""
+    later = _later(c)
+    c = _as_of_d2(c)
     doc.p(c["does"])
+    if later:
+        doc.p(
+            f"Revised again by phase {', '.join(later)}: "
+            + "; ".join(f"{r['document']} has what it adds" for r in LATER if r["id"] in later)
+            + ".",
+            size=9,
+            color=GREY,
+        )
     doc.kv_table(
         [
             ("State", STATE[c["state"]]),
@@ -221,7 +264,7 @@ def build() -> None:
         ["ID", "Component", "What it does", "State", "Serves"],
         [
             [c["id"], c["name"], c["does"], STATE[c["state"]], ", ".join(c["serves"])]
-            for c in (COMP[i] for i in REV["components"])
+            for c in (_as_of_d2(COMP[i]) for i in REV["components"])
         ],
         [1.1, 2.0, 8.4, 3.0, 2.5],
         font_pt=8,
@@ -236,6 +279,7 @@ def build() -> None:
                 f["carries"],
             ]
             for f in D["window_flows"]
+            if not {f["from"], f["to"]} & LATER_NEW
         ],
         [3.6, 3.6, 9.8],
         font_pt=8.5,
@@ -252,8 +296,9 @@ def build() -> None:
                 r["need"],
                 r["kind"],
                 r["status"],
-                ", ".join(r["served_by"]),
-                f"{len(rows[r['id']]['tests_written'])} written, {len(rows[r['id']]['tests_planned'])} planned",
+                ", ".join(c for c in r["served_by"] if c not in LATER_NEW),
+                f"{len(rows[r['id']]['tests_written'])} written, "
+                f"{len(set(rows[r['id']]['tests_planned']) - LATER_TESTS)} planned",
             ]
             for r in reqs
         ],
@@ -499,7 +544,9 @@ def build() -> None:
     doc.h1("10. The review")
     rv = D["review"]
     doc.p(
-        f"The whole design, reviewed again on {when(rv['ran'])} with phase D2 in it: "
+        f"The whole design, reviewed again on {when(rv['ran'])} with phase D2 in it"
+        + (f", and phase {', '.join(sorted(LATER_IDS))} since" if LATER_IDS else "")
+        + ": "
         + (
             "nothing is untraced and no check found anything."
             if not rv["untraced"] and not rv["findings"]

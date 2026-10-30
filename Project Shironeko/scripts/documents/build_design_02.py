@@ -91,17 +91,14 @@ def build() -> None:
                 else "Nothing outside the components themselves.",
             ),
             *(
-                [
-                    (
-                        "Phase D2",
-                        f"Re-opened by the owner on 26 October 2026: {', '.join(rev['components'])} "
-                        f"specified or revised, {len(rev['flaws'])} flaws answered, and "
-                        f"{rev['planned_tests']} tests planned for the build (step {rev['build_step']}), "
-                        "each marked below. Design 04 has the revision in full.",
-                    )
-                ]
-                if (rev := D.get("revision"))
-                else []
+                (
+                    f"Phase {rev['id']}",
+                    f"Re-opened by the owner on {when(rev['opened'])}: {', '.join(rev['components'])} "
+                    f"specified or revised, {len(rev['flaws'])} flaws answered, and "
+                    f"{rev['planned_tests']} tests planned for the build (step {rev['build_step']}), "
+                    f"each marked below. {rev['document']} has the revision in full.",
+                )
+                for rev in D.get("revisions", [])
             ),
             (
                 "Reproduce",
@@ -172,7 +169,7 @@ def build() -> None:
             [
                 [
                     f"{t['name']}\n{t['file']}"
-                    + ("\n(planned in phase D2)" if t.get("revision") else ""),
+                    + (f"\n(planned in phase {t['revision']})" if t.get("revision") else ""),
                     t["asserts"],
                     ", ".join(t["proves"]),
                 ]

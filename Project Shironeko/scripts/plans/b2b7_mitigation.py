@@ -120,10 +120,10 @@ def methods(cash: dict, trial: dict, compute: dict, a4: dict) -> dict[str, list[
             },
             {
                 "method": "set gate G3's horizon, so recruiting a partner has a date",
-                "needs": "the owner",
+                "needs": "have",
                 "startable_now": True,
                 "effort": "minutes",
-                "effect": "turns 'a partner some day' into a decision with an end",
+                "effect": "already in place: the owner set it on 30 October 2026 -- 31 March 2027 -- so 'a partner some day' is a decision with an end",
             },
             {
                 "method": "build contact logging into the window (step 39)",
@@ -364,10 +364,10 @@ def methods(cash: dict, trial: dict, compute: dict, a4: dict) -> dict[str, list[
         "W-18": [
             {
                 "method": "set gate G3's horizon",
-                "needs": "the owner",
+                "needs": "have",
                 "startable_now": True,
                 "effort": "minutes",
-                "effect": "the recommendation is a quarter, with the second copy made so waiting costs nothing",
+                "effect": "already in place: 31 March 2027, set by the owner on 30 October 2026; the second copy is to be made of everything at once, when the work is done",
             },
         ],
         "W-19": [

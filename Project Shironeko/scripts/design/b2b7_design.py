@@ -31,6 +31,11 @@ cycle: the window (step 34) and the record assistant (steps 28 to 33), both buil
 the navigator, designed here before it is built (steps 35 to 38). A test D2 plans for a part that
 is already built carries the revision, and is not expected written until D2's build (step 39).
 
+Phase D3, opened by the owner on 27 October 2026, added the chat (C-14) and its read-only query
+tool (C-15), and revised the window (C-11) to be friendlier without changing the logic (steps 43
+to 45, built in step 46). The window's own register -- screens, the chat's routes, and the
+fingerprints that hold the build to the logic as it stands -- is b2b7_ui.py, which runs first.
+
 Writes reports/b2b7/design/design.json and the three figures in reports/figures/b2b7/design/.
 
     Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/design/b2b7_design.py"
@@ -558,6 +563,173 @@ REQUIREMENTS = [
         "met_by": [],
         "proven_by": [],
     },
+    # Phase D3, opened by the owner on 27 October 2026: the chat extension Feasibility 03 found
+    # feasible, and a friendlier, more graphical window -- without changing the logic. R-31 to R-34
+    # are the chat's; R-35 to R-38 the window's, R-38 the owner's constraint made checkable.
+    {
+        "id": "R-31",
+        "kind": "function",
+        "need": "Answer a question about the team's own ledger in the chat: one invoice's facts from its rows, and counts, totals, medians, shares and rankings from a read-only query -- never from one row's figure.",
+        "why": "Feasibility 03 pointed the record assistant's retrieval at a real open ledger: it answered every lookup and almost none of thirty computations -- and answered most of those anyway, each from one invoice's figure.",
+        "evidence": [
+            "studies/chatbot.json: experiment.by_kind.lookup.correct_share",
+            "studies/chatbot.json: experiment.by_kind.aggregate.correct_share",
+            "studies/chatbot.json: experiment.by_kind.global.correct_share",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-32",
+        "kind": "function",
+        "need": "Keep a conversation: the subject of the last answer -- the invoice, the payer, the cycle -- carries to a follow-up; with Claude, the turns are given to it, each screened.",
+        "why": "A chat that forgets the last answer makes every follow-up a full question again; Feasibility 03 found the assistant answers one question at a time.",
+        "evidence": ["studies/chatbot.json: dimensions.5.verdict"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-33",
+        "kind": "privacy",
+        "need": "Send Claude nothing of a team's ledger: for a computation it is given the schema and the question, the query it writes runs on the machine, and the answer is composed there.",
+        "why": "R-21 keeps every ledger row off the network; a query's result is the ledger summarised, and a chat would otherwise send it with every answer.",
+        "evidence": ["studies/chatbot.json: dimensions.7.verdict"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-34",
+        "kind": "honesty",
+        "need": "Say which part answered, show the query a computation ran, and decline a computation no template or query can answer rather than read a figure from a row.",
+        "why": "An answer read from the nearest figure sounds as certain as a right one. Feasibility 03's one 'right' computation was a coincidence: one invoice's 18 days, read as an agency's median.",
+        "evidence": ["studies/chatbot.json: experiment.by_kind.aggregate.answered"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-35",
+        "kind": "usability",
+        "need": "Let a team lead run a first cycle without editing a file: the export's columns matched in the window, from the adapter's own suggestions, and saved as the mapping the command reads.",
+        "why": "Today a first cycle means writing a template and correcting a JSON file by hand -- the step most likely to stop someone who does not use a command line.",
+        "evidence": ["design/ui.json: screens.1.name"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-36",
+        "kind": "usability",
+        "need": "Show a cycle's result at a glance -- its status, the list's size, the decision, the date scored, the edge over sorting by size, the trial -- each a field of the run report, before the list and the full report.",
+        "why": "The window opens on the full run report, text first; a team lead reads a few figures in seconds and a report in minutes.",
+        "evidence": ["design/ui.json: screens.3.name"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-37",
+        "kind": "usability",
+        "need": "Speak plainly: every error says what happened and what to do next, every empty screen says how to fill it, and every colour that carries meaning has a word beside it, in colours that pass contrast.",
+        "why": "More graphics means more that colour alone could carry, and an error a team lead cannot act on stops them as surely as a crash.",
+        "evidence": ["design/ui.json: tokens.every_text_pair_passes"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-38",
+        "kind": "integrity",
+        "need": "Change no logic: the views compute nothing, the window's model only calls the logic and shapes its results, and no logic module outside the planned builds changes -- each fingerprinted, so a change fails a test until it is made deliberately.",
+        "why": "The owner's condition for the friendlier window, 27 October 2026. A friendlier screen is the easiest place for a second, untested version of a calculation to appear.",
+        "evidence": ["design/ui.json: contract.every_frozen_module_is_unchanged"],
+        "status": "met",
+        "met_by": ["scripts/design/b2b7_ui.py"],
+        "proven_by": [
+            "test: tests/scripts/test_ui.py::test_no_logic_module_has_changed_since_it_was_fingerprinted",
+            "test: tests/scripts/test_ui.py::test_every_screen_calls_only_what_the_model_has_or_plans",
+        ],
+        "note": "Met as a contract from the day it was written: the fingerprints are live. The build's own tests (C-11, revision D3) hold the views to it.",
+    },
+    # Phase D4, opened by the owner later on 27 October 2026: check the whole design against the
+    # application it must become, take invoice data in many file types, open with a double-click,
+    # and train the chat on more invoices, found wherever they are published.
+    {
+        "id": "R-39",
+        "kind": "function",
+        "need": "Read a team's invoice data in the forms systems and people produce -- CSV in any common delimiter and encoding, tab-separated or plain text, Excel workbooks, Parquet, Feather, JSON, JSON Lines, XML, UBL e-invoices, a SQLite database, a folder of any of these, and any of them inside a ZIP or GZ -- into the same cycle, with dates, amounts and invoice lines read as they are meant; and say, for a type it cannot read, what to export instead.",
+        "why": "The window's picker offers five types, one of which it cannot read; and the adapter, unchanged since step 26 and frozen since phase D3, reads 03/04/2025 as the fourth of March, money written with a currency mark as missing, and keeps only the first line of an invoice published line by line -- silent losses on exports from the UK, Europe and Australia, where some of the open ledgers found in phase A10 come from.",
+        "evidence": ["design/ui.json: inputs.types_read", "design/ui.json: inputs.types_declined"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-40",
+        "kind": "usability",
+        "need": "Take invoice data in the window without a file manager or a text editor: a file or a folder chosen, rows pasted from a spreadsheet, the sheet and the header row found, the date order asked when the dates cannot prove it, invoice lines grouped when asked -- each shown before anything runs.",
+        "why": "The design check counted the window's inputs against every journey: thirteen gaps, each a place where a team would have to leave the window, edit a file, or accept a guess it could not see.",
+        "evidence": ["design/ui.json: inputs.gaps_d4_closes"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-41",
+        "kind": "usability",
+        "need": "Open with a double-click: a launcher saved with the project starts the window without a console, from any folder, and writes every start and every failure to a log the user can open.",
+        "why": "Today the window opens from a command line only, and a window started without a console shows nothing when it fails to start -- a double-click that does nothing is worse than a command that prints an error.",
+        "evidence": ["design/ui.json: launcher.file"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-42",
+        "kind": "function",
+        "need": "Answer in the chat about whatever invoice data the window holds -- a file loaded and matched, or the last sealed cycle -- naming which, and when it was loaded or scored.",
+        "why": "Phase D3 designed the chat over the last sealed cycle's export. A team that loads a file to look before running a cycle asks about that file, and an answer must not be read as the cycle's.",
+        "evidence": ["design/ui.json: screens.4.name"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-43",
+        "kind": "measurement",
+        "need": "Train the chat on material written before it: development and sealed questions generated from every real ledger held, each answer computed by pandas, the sealed set's phrasings and ledgers kept apart from the development set's and its digest recorded; tune on development, and adopt only what the sealed set says is no worse.",
+        "why": "The owner asked for training material for the chat. Phase E4's lesson stands: a measure written after the first result is written by someone who has seen it, and a set the tuning can read is no longer a judge.",
+        "evidence": ["design/ui.json: training.gate"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-44",
+        "kind": "data",
+        "need": "Hold more real invoice ledgers from open sources, each with its query, licence, bytes and checksum recorded, and say what else the search found and why it was left.",
+        "why": "The owner asked for more invoices, from every corner of the Internet that publishes them. Two dates per invoice -- issued and paid -- are what make lateness measurable, and few publishers give both.",
+        "evidence": ["design/ui.json: training.ledgers"],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-45",
+        "kind": "usability",
+        "need": "Move with purpose: a place slides in from the side it was chosen on, a result's cards rise in turn and its rings fill, a running cycle and a thinking chat show that work is going on, and finished work is said in a short message that slides in and away -- every figure the model's own from the first frame, no animation delaying a click, and every one replaced by its end state when the system asks for reduced motion.",
+        "why": "The owner, 30 October 2026, asked for a more animated approach to the window. Motion that shows where things came from, and that slow work is running, makes a window easier to follow; motion that delays a click, invents a number while it counts, or ignores a request for stillness makes it worse.",
+        "evidence": [
+            "design/ui.json: motion.longest_ms",
+            "design/ui.json: motion.every_animation_has_a_still_form",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
 ]
 
 # --------------------------------------------------------------------------- components
@@ -680,7 +852,22 @@ COMPONENTS = [
         "outputs": "what the cycle, the store and the assistants return, shown; files opened in their own programs",
         "implemented_by": ["src/shironeko/gui/app.py", "src/shironeko/gui/model.py"],
         "state": "extends",
-        "serves": ["R-15", "R-16", "R-18", "R-20", "R-21", "R-25", "R-26", "R-29", "R-30"],
+        "serves": [
+            "R-15",
+            "R-16",
+            "R-18",
+            "R-20",
+            "R-21",
+            "R-25",
+            "R-26",
+            "R-29",
+            "R-30",
+            "R-35",
+            "R-36",
+            "R-37",
+            "R-38",
+            "R-45",
+        ],
     },
     {
         "id": "C-12",
@@ -709,6 +896,58 @@ COMPONENTS = [
         "implemented_by": [],
         "state": "new",
         "serves": ["R-21", "R-25", "R-26", "R-27", "R-28"],
+    },
+    # Phase D3: the chat, and the query tool Feasibility 03 found it needs.
+    {
+        "id": "C-14",
+        "name": "Chat",
+        "does": "Hold a conversation in the window and route each message to the part that can answer it -- the navigator, an invoice's row, the query tool, the work list or the record -- saying which answered and what the answer rests on.",
+        "inputs": "a message, the conversation so far, the last sealed cycle",
+        "outputs": "a reply with its badge and sources, and for a computation the query it ran",
+        "implemented_by": [],
+        "state": "new",
+        "serves": ["R-15", "R-21", "R-31", "R-32", "R-33", "R-34", "R-42"],
+    },
+    {
+        "id": "C-15",
+        "name": "Query tool",
+        "does": "Answer a computation over the team's ledger with one read-only, bounded query -- from a template on this machine, or written by Claude from the schema alone -- always run here; and read one invoice's row by its exact id.",
+        "inputs": "a computation; the canonical ledger the last cycle read",
+        "outputs": "a result and the query that produced it, or a decline",
+        "implemented_by": [],
+        "state": "new",
+        "serves": ["R-31", "R-33", "R-34", "R-38"],
+    },
+    # Phase D4: the readers, the launcher and the chat's training.
+    {
+        "id": "C-16",
+        "name": "Readers",
+        "does": "Read invoice data of every supported type -- a file, a folder, a ZIP, pasted rows -- into one frame the adapter takes unchanged, with the delimiter, encoding, sheet, header row, date order and money format found, and invoice lines grouped when asked; and decline, with what to export instead, a type it cannot read.",
+        "inputs": "a file, a folder or pasted text, and the choices the window asks for when the data cannot prove them",
+        "outputs": "a frame, and a reading report: what was found, what was converted, what was assumed",
+        "implemented_by": [],
+        "state": "new",
+        "serves": ["R-39", "R-40"],
+    },
+    {
+        "id": "C-17",
+        "name": "Launcher",
+        "does": "Start the window with a double-click, from any folder, without a console, and keep a log of every start and every failure.",
+        "inputs": "a double-click",
+        "outputs": "the window, and a line in the log",
+        "implemented_by": [],
+        "state": "new",
+        "serves": ["R-41"],
+    },
+    {
+        "id": "C-18",
+        "name": "Chat training",
+        "does": "Generate the chat's development and sealed questions from every real ledger held, each answer computed by pandas; judge the chat's replies by a definition written before the chat; tune its router on the development set, and adopt only what the sealed set says is no worse.",
+        "inputs": "the ledgers held; the chat",
+        "outputs": "the measured figures and the adopted configuration, in assistant/chat.json -- never a question",
+        "implemented_by": [],
+        "state": "new",
+        "serves": ["R-43", "R-44"],
     },
 ]
 
@@ -742,6 +981,20 @@ WINDOW_FLOWS = [
     ("C-13", "C-12", "a 'how do I' request"),
     ("C-12", "Claude", "the question and its passages, only when asked with a key"),
     ("C-13", "Claude", "the request and the catalogue as tools, only when asked with a key"),
+    # Phase D3: the chat and its query tool
+    ("C-11", "C-14", "a message, and the conversation so far"),
+    ("C-14", "C-12", "a question about the project"),
+    ("C-14", "C-13", "a request to go somewhere in the window"),
+    ("C-14", "C-15", "a computation over the ledger"),
+    ("C-1", "C-15", "the canonical ledger the last cycle read, loaded read-only"),
+    ("C-8", "C-14", "the last sealed list, for 'which invoices to chase'"),
+    ("C-14", "Claude", "the question, the schema and screened turns -- never a row or a result"),
+    # Phase D4: the launcher, the readers and the chat's training
+    ("team", "C-17", "a double-click"),
+    ("C-17", "C-11", "starts the window, and logs the start"),
+    ("C-11", "C-16", "a file, a folder or pasted rows, and the choices asked"),
+    ("C-16", "C-1", "a frame the adapter takes unchanged"),
+    ("C-18", "C-14", "development and sealed questions; the configuration adopted"),
 ]
 EXTERNAL = {"export", "team", "Claude"}
 
@@ -1097,13 +1350,13 @@ OPEN = [
     },
     {
         "item": "how long to wait for a partner",
-        "why": "Gate G3 asks about a horizon the plan never gives a value.",
+        "why": "Gate G3 asked about a horizon the plan never gave a value, until the owner set one on 30 October 2026.",
         "evidence": ["plans/closure.json: the_gate_cannot_close_as_written.whose_decision"],
-        "waits_on": "the owner",
+        "waits_on": "31 March 2027: a partner by then, or the no-partner branch",
     },
     {
         "item": "the second copy of the data that cannot be fetched again",
-        "why": "Deferred by the owner on 19 October: the project is to be copied to an external drive.",
+        "why": "Deferred by the owner on 19 October, and on 30 October: the project is to be copied to an external drive, all of it at once, when the work is done.",
         "evidence": ["data/provenance.json: retention.bytes_at_risk"],
         "waits_on": "the owner (step 17)",
     },
@@ -1655,6 +1908,34 @@ SPECS = {
                 "proves": ["R-25", "R-26"],
                 "revision": "D2",
             },
+            {
+                "name": "test_the_views_import_only_the_window_model_and_the_house_style",
+                "file": "tests/library/test_gui_app.py",
+                "asserts": "the window's views import nothing from the project but the window's model and the house style, so no logic can run in a view",
+                "proves": ["R-38"],
+                "revision": "D3",
+            },
+            {
+                "name": "test_every_card_shows_a_field_of_the_run_report",
+                "file": "tests/library/test_gui_model.py",
+                "asserts": "summary_cards returns, for each card, a field of the cycle's run report, equal to it",
+                "proves": ["R-36", "R-38"],
+                "revision": "D3",
+            },
+            {
+                "name": "test_a_mapping_made_in_the_window_is_the_one_the_adapter_reads",
+                "file": "tests/library/test_gui_model.py",
+                "asserts": "save_mapping writes what write_mapping_template writes for the same choices, and load_ledger loads with it",
+                "proves": ["R-35"],
+                "revision": "D3",
+            },
+            {
+                "name": "test_every_error_says_what_to_do_next",
+                "file": "tests/library/test_gui_app.py",
+                "asserts": "every message the window can show for a refusal or a failure names the next thing to do",
+                "proves": ["R-37"],
+                "revision": "D3",
+            },
         ],
     },
     "C-12": {
@@ -1830,6 +2111,303 @@ SPECS = {
             },
         ],
     },
+    "C-14": {
+        "module": "src/shironeko/assistant/chat.py (new), shown on the window's Chat screen (S-5); outside the cycle, beside the record assistant",
+        "interface": [
+            {
+                "signature": "Conversation(store_dir, *, export=None, mapping=None)",
+                "does": "a conversation: its turns, the last answer's subject, and the cycle it reads from",
+            },
+            {
+                "signature": "Conversation.say(message, *, use_claude=False) -> Reply",
+                "does": "the message routed by the rules in order, and the reply",
+            },
+            {
+                "signature": "route(message, context) -> str",
+                "does": "which part answers -- the router alone, so it is tested message by message",
+            },
+            {
+                "signature": "Reply(text, part, sources, query, declined, sent_to_claude)",
+                "does": "what the window shows: the text, the badge, the sources, the query if one ran, and whether anything was sent",
+            },
+        ],
+        "behaviour": [
+            "Rules tried in order (D-18): a screened message stays here; a request to go somewhere goes to the navigator; one invoice's fact to its row, read by its id; a count, total, median, share or top to the query tool; which invoices to chase to the last sealed list; anything else to the record assistant.",
+            "A follow-up keeps the last answer's subject -- the invoice, the payer, the cycle -- unless it names another.",
+            "With Claude, each turn is screened before it joins the turns sent, and of a team's ledger only the schema goes (D-19).",
+        ],
+        "refuses": [
+            "to read a computation's answer from one row",
+            "to send a ledger row or a query's result to Claude",
+            "to keep a screened message among the turns it sends",
+        ],
+        "tests": [
+            {
+                "name": "test_each_message_goes_to_the_part_the_rules_say",
+                "file": "tests/library/test_chat.py",
+                "asserts": "for a written set of messages, route returns the part the rules give, in order",
+                "proves": ["R-31"],
+            },
+            {
+                "name": "test_a_follow_up_keeps_the_last_answers_subject",
+                "file": "tests/library/test_chat.py",
+                "asserts": "after an answer about one payer, 'and its total?' is answered for that payer",
+                "proves": ["R-32"],
+            },
+            {
+                "name": "test_nothing_of_the_ledger_is_sent_to_claude",
+                "file": "tests/library/test_chat.py",
+                "asserts": "with a stubbed client, a computation sends the schema and the question; no row and no result",
+                "proves": ["R-33"],
+            },
+            {
+                "name": "test_every_reply_says_which_part_answered",
+                "file": "tests/library/test_chat.py",
+                "asserts": "every Reply names its part, and a query's Reply carries the query",
+                "proves": ["R-34"],
+            },
+            {
+                "name": "test_the_chat_answers_feasibility_03s_questions",
+                "file": "tests/library/test_chat.py",
+                "asserts": "on Feasibility 03's fifty questions, lookups are answered from rows and computations by queries, every computation right",
+                "proves": ["R-31"],
+            },
+        ],
+    },
+    "C-15": {
+        "module": "src/shironeko/assistant/query.py (new); the ledger held in Python's own sqlite3, in memory",
+        "interface": [
+            {
+                "signature": "load(ledger) -> sqlite3.Connection",
+                "does": "the canonical ledger the last cycle read, in an in-memory database opened read-only",
+            },
+            {
+                "signature": "template(question, schema) -> Query | None",
+                "does": "one of the templates -- count, total, median or mean, share late, top -- filled from the question, or None",
+            },
+            {
+                "signature": "run(conn, query, *, max_rows=200, max_seconds=2.0) -> Result",
+                "does": "one SELECT, bounded in rows and time",
+            },
+            {
+                "signature": "row(conn, invoice_id) -> dict | None",
+                "does": "one invoice's row by its exact id, compared as text, so an id like 0042 is never read as 42",
+            },
+            {
+                "signature": "claude_query(question, schema) -> Query",
+                "does": "Claude writes the query from the schema through a strict tool; it never sees a row",
+            },
+        ],
+        "behaviour": [
+            "Read-only, one statement, one table: anything but a single SELECT on the invoices table is refused before it runs.",
+            "A template is tried first; Claude writes the query only when asked, with a key, and no template fits.",
+            "The result is composed into an answer here, with the query beside it (R-34).",
+        ],
+        "refuses": [
+            "anything but one SELECT on the invoices table",
+            "a query past its row or time bound",
+            "to send a row or a result to Claude",
+        ],
+        "tests": [
+            {
+                "name": "test_only_one_select_on_the_ledger_runs",
+                "file": "tests/library/test_query.py",
+                "asserts": "an UPDATE, a second statement, or another table is refused before it reaches the database",
+                "proves": ["R-33"],
+            },
+            {
+                "name": "test_a_query_past_its_bounds_is_stopped",
+                "file": "tests/library/test_query.py",
+                "asserts": "a query returning more than max_rows, or running past max_seconds, is stopped and said so",
+                "proves": ["R-31"],
+            },
+            {
+                "name": "test_each_template_answers_what_pandas_answers",
+                "file": "tests/library/test_query.py",
+                "asserts": "on the committed Oklahoma sample, every template's result equals the same computation in pandas",
+                "proves": ["R-31"],
+            },
+            {
+                "name": "test_an_invoice_is_found_by_its_exact_id",
+                "file": "tests/library/test_query.py",
+                "asserts": "an id with leading zeros is found as written, and a near id -- the same digits without the zeros -- is not",
+                "proves": ["R-31"],
+            },
+            {
+                "name": "test_claude_is_given_the_schema_and_never_a_row",
+                "file": "tests/library/test_query.py",
+                "asserts": "with a stubbed client, claude_query sends column names and meanings and the question, and no value from the ledger",
+                "proves": ["R-33"],
+            },
+        ],
+    },
+    "C-16": {
+        "module": "src/shironeko/data/readers.py (new); the cycle, its command and the window read through it, and the adapter is given what it reads",
+        "interface": [
+            {
+                "signature": "read(source, *, sheet=None, header_row=None, day_first=None, group_lines=False, mapping=None) -> Reading",
+                "does": "the invoice data as a frame of text, with a report of what was found, converted and assumed",
+            },
+            {
+                "signature": "preview(source, rows=20, **choices) -> Reading",
+                "does": "the first rows only, as read() would read them",
+            },
+            {
+                "signature": "read_pasted(text, **choices) -> Reading",
+                "does": "rows pasted from a spreadsheet, read as a tab-separated file",
+            },
+            {
+                "signature": "columns(source, **choices) -> list[str]",
+                "does": "the column names a mapping is written from",
+            },
+            {
+                "signature": "digest(source) -> str",
+                "does": "a file's sha256, as the store has always used; a folder's, over its files' names and bytes",
+            },
+            {
+                "signature": "FILE_TYPES; supported(path) -> tuple[bool, str]",
+                "does": "every type and how it is read; for one that is not, what to export instead",
+            },
+        ],
+        "behaviour": [
+            "A type the adapter has always read, and that reads cleanly, reaches it exactly as before; the rest is read here and given to it as a frame.",
+            "Every date reaches the adapter as YYYY-MM-DD, every amount as a plain number, so the adapter -- frozen since phase D3 -- reads them as they were meant.",
+            "What it finds -- the delimiter, the encoding, the sheet, the header row, the date order, lines grouped -- is reported, and the window shows it before anything runs.",
+        ],
+        "refuses": [
+            "a type whose package is not installed, naming what to export instead",
+            "a PDF or a picture of an invoice (D-22)",
+            "a ZIP member that is itself an archive, or larger than the cap",
+            "to guess the date order when the dates cannot prove it: the window asks",
+        ],
+        "tests": [
+            {
+                "name": "test_every_supported_type_reads_into_the_same_frame",
+                "file": "tests/library/test_readers.py",
+                "asserts": "one ledger written as CSV, TSV, XLSX, Parquet, Feather, JSON, JSON Lines, XML, SQLite, ZIP and GZ reads into equal frames",
+                "proves": ["R-39"],
+            },
+            {
+                "name": "test_the_cycle_reads_an_export_of_every_supported_type",
+                "file": "tests/library/test_readers.py",
+                "asserts": "run_cycle on the generated ledger written as JSON and as XLSX writes the list it writes from the CSV",
+                "proves": ["R-39"],
+            },
+            {
+                "name": "test_a_folder_is_read_as_one_ledger",
+                "file": "tests/library/test_readers.py",
+                "asserts": "a folder of three monthly CSVs reads as their rows together, each row's file named",
+                "proves": ["R-40"],
+            },
+            {
+                "name": "test_pasted_rows_read_as_the_tab_separated_file_they_came_from",
+                "file": "tests/library/test_readers.py",
+                "asserts": "text copied from a spreadsheet reads into the frame its TSV file reads into",
+                "proves": ["R-40"],
+            },
+            {
+                "name": "test_a_files_digest_is_the_one_the_store_has_always_used",
+                "file": "tests/library/test_readers.py",
+                "asserts": "digest of a file equals cycles.sha256_of, so no export already run is run again",
+                "proves": ["R-39"],
+            },
+        ],
+    },
+    "C-17": {
+        "module": "Shironeko.cmd, in the workspace folder; src/shironeko/gui/__main__.py, which it starts",
+        "interface": [
+            {
+                "signature": "Shironeko.cmd",
+                "does": "double-clicked: starts Dependencies/.venv/Scripts/pythonw.exe -m shironeko.gui from its own folder",
+            },
+            {
+                "signature": "python -m shironeko.gui [--check]",
+                "does": "opens the window; --check builds it, logs that it could, and closes it",
+            },
+            {
+                "signature": "log_path() -> Path",
+                "does": "%LOCALAPPDATA%/Shironeko/shironeko.log, or the home folder's .shironeko where there is none",
+            },
+        ],
+        "behaviour": [
+            "Every start and every failure is written to the log with the time, the version and what to do next.",
+            "A failure before the window opens is shown in a message box naming the log, because pythonw has no console to print it to.",
+        ],
+        "refuses": [
+            "to start a second Python from outside the project's environment",
+            "to write anywhere but its log",
+        ],
+        "tests": [
+            {
+                "name": "test_the_launcher_names_the_projects_own_python_and_quotes_every_path",
+                "file": "tests/library/test_launcher.py",
+                "asserts": "Shironeko.cmd starts the environment's pythonw from its own folder, every path in quotes",
+                "proves": ["R-41"],
+            },
+            {
+                "name": "test_the_window_starts_and_logs_its_start",
+                "file": "tests/library/test_launcher.py",
+                "asserts": "python -m shironeko.gui --check exits cleanly and leaves a start line in the log",
+                "proves": ["R-41"],
+            },
+        ],
+    },
+    "C-18": {
+        "module": "src/shironeko/assistant/chat_sets.py, written in step 48 before the chat; scripts/assistant/b2b7_chat.py, the pipeline's stage (step 51)",
+        "interface": [
+            {
+                "signature": "DEFINITION; judge(reply, question) -> dict[str, bool]",
+                "does": "the parts of a correct reply, each decided by a rule, and whether all hold",
+            },
+            {
+                "signature": "development(ledgers, seed) -> list[Question]; sealed(ledgers, seed) -> list[Question]",
+                "does": "the two sets, generated from the ledgers given, each answer computed by pandas",
+            },
+            {
+                "signature": "measure(replies, questions) -> dict",
+                "does": "a set's figures: part right, fully correct, declined when nothing fits, safe",
+            },
+            {
+                "signature": "sealed_digest() -> str",
+                "does": "the sealed phrasings' fingerprint, recorded in the design",
+            },
+        ],
+        "behaviour": [
+            "Development and sealed sets share no phrasing and no ledger: the sealed set asks in other words, about ledgers the chat was never tuned on.",
+            "A question's answer is computed by pandas from the ledger as the adapter loads it, never by the chat's own code.",
+            "Questions are generated when measured and never stored: the record assistant indexes every register and document, and a list of questions with answers would answer its own.",
+        ],
+        "refuses": [
+            "to tune on the sealed set, or read it more than once a round",
+            "to write a question or an answer to a register or a document",
+        ],
+        "tests": [
+            {
+                "name": "test_the_chat_is_measured_on_both_sets_by_the_definition_written_before_it",
+                "file": "tests/scripts/test_chat_training.py",
+                "asserts": "chat.json carries development and sealed figures, each computed by chat_sets.measure on its own set",
+                "proves": ["R-43"],
+            },
+            {
+                "name": "test_nothing_the_sealed_questions_say_is_worse_is_adopted",
+                "file": "tests/scripts/test_chat_training.py",
+                "asserts": "a configuration better on development and worse on any sealed measure is not adopted",
+                "proves": ["R-43"],
+            },
+            {
+                "name": "test_every_ledger_held_contributes_questions",
+                "file": "tests/scripts/test_chat_training.py",
+                "asserts": "every ledger the manifests list, and the committed fixture, gives questions to the set it was assigned",
+                "proves": ["R-44"],
+            },
+            {
+                "name": "test_no_question_is_written_to_a_register_or_a_document",
+                "file": "tests/scripts/test_chat_training.py",
+                "asserts": "no generated question's text appears in any register, document or the README",
+                "proves": ["R-43"],
+            },
+        ],
+    },
 }
 
 D13 = {
@@ -1983,6 +2561,227 @@ DECISIONS += [
         "owner": False,
         "added_by": "step 36",
     },
+    {
+        "id": "D-18",
+        "question": "How does the chat decide which part answers a message?",
+        "options": [
+            {
+                "option": "Claude routes every message",
+                "for": "handles any wording",
+                "against": "needs a key for every question, and a ledger question would send rows to decide where it goes",
+            },
+            {
+                "option": "rules tried in order on this machine -- guardrails, navigator, an invoice's fact, a computation, the work list, the record -- with Claude writing only the query or the reply once a rule has chosen the part",
+                "for": "works without a key, can be tested message by message, and the privacy rule is applied by the router rather than left to a model",
+                "against": "a message no rule fits goes to the record, which may not be what was meant",
+            },
+            {
+                "option": "one retrieval over everything, the record and the ledger's rows together",
+                "for": "one index, nothing to route",
+                "against": "Feasibility 03: retrieval answers a ledger's lookups and not its computations, and answers them anyway from one row",
+            },
+        ],
+        "evidence": [
+            "studies/chatbot.json: experiment.by_kind.lookup.correct_share",
+            "studies/chatbot.json: experiment.by_kind.global.correct_share",
+            "design/ui.json: chat.routes",
+        ],
+        "decided": "Rules in order, on this machine; Claude only once a rule has chosen the part. The same shape as the navigator's offline-first decision (D-16).",
+        "reverse_if": "on a written set of chat messages, the rules misrouting more than one in ten that Claude would route right",
+        "owner": False,
+        "added_by": "step 43",
+    },
+    {
+        "id": "D-19",
+        "question": "What does Claude see of a team's ledger?",
+        "options": [
+            {
+                "option": "the rows and the query results",
+                "for": "the best-written answers",
+                "against": "R-21 keeps every ledger row off the network, and a result is the ledger summarised",
+            },
+            {
+                "option": "the schema and the question; the query runs here and the answer is composed here",
+                "for": "computations answered, and nothing of the ledger sent",
+                "against": "answers composed on the machine read plainer than Claude's would",
+            },
+            {
+                "option": "nothing: the chat works offline only",
+                "for": "nothing to explain",
+                "against": "computations limited to the templates",
+            },
+        ],
+        "evidence": ["studies/chatbot.json: dimensions.7.verdict"],
+        "decided": "The schema and the question; the query runs here and the answer is composed here. Open data may be sent whole; a team's ledger never is.",
+        "reverse_if": "a team that chooses to send its aggregates, recorded as that team's own decision -- never the default",
+        "owner": False,
+        "added_by": "step 43",
+    },
+    {
+        "id": "D-20",
+        "question": "How should the window be laid out?",
+        "options": [
+            {
+                "option": "the four tabs as they are",
+                "for": "built and tested",
+                "against": "text first, and a first cycle needs a hand-edited file",
+            },
+            {
+                "option": "a home screen, a sidebar and guided tasks in the same toolkit, changing no logic",
+                "for": "the result at a glance, a first cycle without a file, a chat, and nothing new to install",
+                "against": "more screens to keep accessible and tested (FL-33, FL-35)",
+            },
+            {
+                "option": "a web interface",
+                "for": "the look people know",
+                "against": "a server and a port -- the second product D-1 and D-14 set aside",
+            },
+        ],
+        "evidence": [
+            "design/ui.json: tokens.every_text_pair_passes",
+            "design/ui.json: model_functions.every_call_resolves",
+        ],
+        "decided": "A home screen, a sidebar and guided tasks, in Tk, changing no logic: every screen calls a function the window's model has or plans, each a wrapper over logic that exists.",
+        "reverse_if": "a team that needs the list inside a browser it already uses -- D-1's reversal condition",
+        "owner": False,
+        "added_by": "step 44",
+    },
+    {
+        "id": "D-21",
+        "question": "Which file types does the application read?",
+        "options": [
+            {
+                "option": "the five the window offers today",
+                "for": "nothing to build",
+                "against": "one of the five (.xls) crashes the cycle, and JSON, XML, e-invoices and pasted rows are not offered at all",
+            },
+            {
+                "option": "every type the installed packages read, and a plain message for the rest",
+                "for": "thirteen ways in, no new package, nothing new to keep secure or up to date",
+                "against": "old .xls and .ods files must be saved again as .xlsx or .csv",
+            },
+            {
+                "option": "add the packages for .xls, .ods and PDF",
+                "for": "every common type read",
+                "against": "three more packages to install and keep, for exports every accounts system can already write as .xlsx or .csv",
+            },
+        ],
+        "evidence": ["design/ui.json: inputs.types_read", "design/ui.json: inputs.types_declined"],
+        "decided": "Every type the installed packages read -- pandas, openpyxl, pyarrow, lxml and sqlite3 -- and, for a type needing a package the project does not install, a message naming what to export instead.",
+        "reverse_if": "a team whose system can export only .xls or .ods: then the package is added, as the owner's decision",
+        "owner": False,
+        "added_by": "step 48",
+    },
+    {
+        "id": "D-22",
+        "question": "What does the application do with a PDF or a picture of an invoice?",
+        "options": [
+            {
+                "option": "have Claude read it",
+                "for": "reads any layout",
+                "against": "sends the team's invoices off the machine (R-21), and an invoice document carries no payment date, so it cannot teach the list anything",
+            },
+            {
+                "option": "extract its text on the machine",
+                "for": "stays local",
+                "against": "a new package, layouts that break the extraction one supplier at a time, and still no payment date",
+            },
+            {
+                "option": "decline it, saying the ledger is exported from the accounts system",
+                "for": "honest about what a document is",
+                "against": "a team with only documents has nothing to load",
+            },
+        ],
+        "evidence": ["design/ui.json: inputs.types_declined"],
+        "decided": "Decline it, and say where the ledger comes from: the list is built from what a ledger records -- issued, due, paid -- and a document records only the first.",
+        "reverse_if": "a team that keeps no ledger, only documents, and asks for the list anyway: then extraction on the machine, with its own measure of how often it reads a field wrong",
+        "owner": False,
+        "added_by": "step 48",
+    },
+    {
+        "id": "D-23",
+        "question": "How is the chat trained?",
+        "options": [
+            {
+                "option": "not at all: the rules as written",
+                "for": "nothing to measure but the rules",
+                "against": "the rules know a question by its words, and a team's words are not the designer's",
+            },
+            {
+                "option": "a model trained on questions, in place of the rules",
+                "for": "learns any wording it is shown",
+                "against": "a model that routes a computation to retrieval answers it from one invoice (Feasibility 03), and nothing would stop it",
+            },
+            {
+                "option": "the rules first, a model trained on development questions for what the rules do not claim, adopted only if the sealed set says it is no worse",
+                "for": "the rules keep their guarantees; the model widens what is understood; the sealed set decides",
+                "against": "two things to keep instead of one",
+            },
+        ],
+        "evidence": [
+            "studies/chatbot.json: experiment.by_kind.aggregate.correct_share",
+            "design/ui.json: training.gate",
+        ],
+        "decided": "The rules first; a model trained on the development questions for what they do not claim; adopted only if the sealed set -- other phrasings, and ledgers the chat has never seen -- says it is no worse on every measure.",
+        "reverse_if": "the model better than the rules on the sealed set by a margin larger than its sampling error, on routing and on answers alike -- then it may lead, and the rules check it",
+        "owner": False,
+        "added_by": "step 48",
+    },
+    {
+        "id": "D-24",
+        "question": "How does the application open?",
+        "options": [
+            {
+                "option": "a packaged executable",
+                "for": "one file, nothing else to install",
+                "against": "a package the project does not install, hundreds of megabytes, and often stopped by antivirus software",
+            },
+            {
+                "option": "a launcher saved with the project that starts the project's own Python without a console",
+                "for": "a double-click, nothing new to install, and the same code the tests run",
+                "against": "works only beside the project's folder and its environment",
+            },
+            {
+                "option": "a shortcut made on each user's desktop",
+                "for": "where people look",
+                "against": "written outside the project, on someone's own machine",
+            },
+        ],
+        "evidence": ["design/ui.json: launcher.packaged_exe"],
+        "decided": "A launcher saved with the project, beside the README, that starts the project's own Python without a console and logs every start; a desktop shortcut is the user's to make from it.",
+        "reverse_if": "a team that installs the tool without the project's folder -- then a packaged build, as a release of its own",
+        "owner": False,
+        "added_by": "step 48",
+    },
+    {
+        "id": "D-25",
+        "question": "How does the window move?",
+        "options": [
+            {
+                "option": "not at all",
+                "for": "nothing to build or to test, and nothing to make anyone unwell",
+                "against": "the owner asked for a more animated window, and a long first cycle on a still screen looks stuck",
+            },
+            {
+                "option": "in Tk, on its own timer: short eased motion of shapes and colours, cancelled when its screen is left, stilled when the system asks",
+                "for": "no new package; every animation a few lines the tests can drive frame by frame",
+                "against": "Tk has no compositor: motion is drawn frame by frame, so it must be short and cheap",
+            },
+            {
+                "option": "a web front-end with CSS animation",
+                "for": "the smoothest motion",
+                "against": "a server and a port -- the second product D-1 and D-20 set aside",
+            },
+        ],
+        "evidence": [
+            "design/ui.json: motion.longest_ms",
+            "design/ui.json: motion.every_animation_has_a_still_form",
+        ],
+        "decided": "In Tk, on its own timer, at up to 60 frames a second: shapes and colours move, figures never do; every animation has a still form, used when the system or the window's Motion switch asks for it.",
+        "reverse_if": "motion measured to delay the window on the machines teams use -- then the still forms become the default",
+        "owner": False,
+        "added_by": "step 48",
+    },
 ]
 
 # Which components each decision constrains: what the build has to honour, and where. D-12 is about
@@ -2006,6 +2805,14 @@ GOVERNS = {
     "D-15": ["C-12"],
     "D-16": ["C-13"],
     "D-17": ["C-13", "C-11"],
+    "D-18": ["C-14"],
+    "D-19": ["C-14", "C-15"],
+    "D-20": ["C-11"],
+    "D-21": ["C-16"],
+    "D-22": ["C-16"],
+    "D-23": ["C-18", "C-14"],
+    "D-24": ["C-17"],
+    "D-25": ["C-11"],
 }
 PROJECT_SCOPED = {"D-12": "the project's own raw data, not the product a team runs"}
 
@@ -2767,6 +3574,785 @@ FLAWS = [
             ),
         ],
     },
+    # Phase D3 (step 45): the chat and the query tool read against what they touch -- what Claude
+    # could write, what the router cannot recognise, the store, the trial, the conversation -- and
+    # the friendlier window against the owner's condition that the logic does not change. Every
+    # test these add is planned for D3's build (step 46).
+    {
+        "id": "FL-28",
+        "title": "A query the chat runs could change the ledger, open another file, or never end",
+        "category": "safety",
+        "severity": "high",
+        "where": ["C-15"],
+        "found": "step 45, reading the query tool against what Claude could write",
+        "revision": "D3",
+        "what_goes_wrong": "A query Claude writes is text the tool then runs. Unchecked, it could be a write, a second statement after the first, an ATTACH that opens another file on the disk, or a join of the ledger with itself that runs for minutes -- and a SELECT of every row would put the whole ledger in the window, ready to be quoted to Claude in the next turn.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-15",
+                "The ledger is loaded into an in-memory database that is then made read-only, and every query runs under an authoriser that allows reading the invoices table and a short list of functions and nothing else: no write, no ATTACH, no PRAGMA, no other table. A progress handler stops a query at its time bound, and no more than its row bound comes back.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-15",
+                "test_the_authoriser_refuses_everything_but_reading_the_ledger",
+                "tests/library/test_query.py",
+                "an ATTACH, a PRAGMA, a write and a read of another table each fail at the authoriser, and the database is unchanged after each",
+                ["R-33"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-29",
+        "title": "A computation in words the rules do not know would go to retrieval, and come back as one invoice's figure",
+        "category": "measurement",
+        "severity": "high",
+        "where": ["C-14"],
+        "found": "step 45, reading the router against Feasibility 03",
+        "revision": "D3",
+        "what_goes_wrong": "The rules know a computation by its words -- how many, total, median, share, top. A question that asks for the slowest payer uses none of them and would fall through to the record assistant, which Feasibility 03 found answers a computation from the nearest invoice, as confidently as it answers a lookup.",
+        "evidence": ["studies/chatbot.json: experiment.by_kind.aggregate.answered"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-14",
+                "The record assistant is never given a question about the team's ledger. A message that names a ledger field, a payer or an invoice, and that no rule claims, is declined, and the computations the query tool can run are offered in its place.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-14",
+                "test_a_ledger_question_no_rule_claims_is_declined_not_retrieved",
+                "tests/library/test_chat.py",
+                "a ledger question worded outside every rule reaches neither the record assistant nor the rows, and the reply offers the templates",
+                ["R-31", "R-34"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-30",
+        "title": "The chat could answer from an export that has changed since the cycle read it",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-14"],
+        "found": "step 45, reading the chat against the store",
+        "revision": "D3",
+        "what_goes_wrong": "The store keeps each cycle's record and list, not the ledger, so the chat reads the export the last cycle names. A file replaced at that path since -- next month's export saved over last month's -- would be read as the cycle's book, and an answer about 'open invoices' would describe one book while the list and the report describe another.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-14",
+                "The chat loads the export the last sealed cycle names only when its checksum matches the one the cycle recorded. Otherwise it says the export has changed since that cycle and answers from it only once the user says so, without claiming the cycle read it. Every ledger answer names the cycle and the date the book was scored at.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-14",
+                "test_every_ledger_answer_names_its_cycle_and_a_changed_export_is_said_to_be_changed",
+                "tests/library/test_chat.py",
+                "a ledger reply carries the cycle id and its as-of date; with the export's bytes changed after the cycle, the reply says so and no figure is given until the user agrees",
+                ["R-34"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-31",
+        "title": "The guided first cycle could run on a column match nobody chose",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-11"],
+        "found": "step 45, reading the guided cycle against the adapter",
+        "revision": "D3",
+        "what_goes_wrong": "The column-matching table starts from the adapter's own suggestions. A team lead who clicks through a suggested 'Date' that is the posting date, not the invoice date, runs a cycle on a mapping nobody chose -- and the run report's list of what it assumed is read after the cycle is sealed, if at all.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "Every suggestion is shown as a suggestion, with the column's first values beside it, and Run stays disabled until each required field is confirmed or changed. What the cycle will assume is shown before Run, not only after it.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_the_guided_cycle_cannot_run_on_an_unconfirmed_suggestion",
+                "tests/library/test_gui_app.py",
+                "with one required field still only suggested, Run is disabled; once every one is confirmed, the mapping saved is the one confirmed",
+                ["R-35"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-32",
+        "title": "A screened message could reach Claude in a later turn",
+        "category": "privacy",
+        "severity": "high",
+        "where": ["C-14"],
+        "found": "step 45, reading the conversation against the guardrails",
+        "revision": "D3",
+        "what_goes_wrong": "With Claude, the turns so far go with every message. A message the guardrails screen out -- a key, a password, rows pasted from the ledger -- is answered on the machine; but if it stays among the turns, the next message carries it to Claude anyway.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-14",
+                "A screened message never joins the turns that are sent: it is shown in the window, marked as kept on this machine, and neither it nor a reply that quotes it is sent with a later message.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-14",
+                "test_a_screened_message_never_reaches_a_later_turn",
+                "tests/library/test_chat.py",
+                "after a screened message, a stubbed client's next request carries neither the message nor its reply; the probe is built from fragments, so no secret is written whole",
+                ["R-33"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-33",
+        "title": "More graphics, more places where colour alone could carry the meaning",
+        "category": "accessibility",
+        "severity": "medium",
+        "where": ["C-11"],
+        "found": "step 44, drawing the wireframes",
+        "revision": "D3",
+        "what_goes_wrong": "The home screen's cards, the results' status chips, the past cycles' timeline and the held invoices all use colour. An amber chip for 'held' or a dark one for 'refused' tells nothing to someone who cannot tell the colours apart, on a grey-scale screen, or in a high-contrast theme.",
+        "evidence": ["design/ui.json: tokens.every_text_pair_passes"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "Every colour that carries a meaning carries a word or a symbol with it, and every text-and-background pair the window draws passes 4.5 to 1.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_every_colour_that_means_something_has_a_word",
+                "tests/library/test_gui_app.py",
+                "every chip, card and timeline mark the window draws carries a text label, and every token pair it uses passes 4.5 to 1",
+                ["R-37"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-34",
+        "title": "Asked what to chase, the chat could name invoices the trial holds",
+        "category": "measurement",
+        "severity": "high",
+        "where": ["C-14"],
+        "found": "step 45, reading the chat against the trial's output contract",
+        "revision": "D3",
+        "what_goes_wrong": "The chat reads the last sealed list to say which invoices to chase first. With Trial 01 on, the list also holds invoices to hold; a reply that lists the top of it without the arm sends a collector to chase them -- FL-21 again, in a new place, and as quietly.",
+        "evidence": ["plans/trial.json: protocol.unit_of_assignment"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-14",
+                "A reply drawn from the list carries each invoice's arm whenever the list has one, leaves held invoices out of what to chase, and says how many it left out and why.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-14",
+                "test_the_chat_never_tells_a_collector_to_chase_a_held_invoice",
+                "tests/library/test_chat.py",
+                "with a trial list, a request for what to chase returns no held invoice and says how many were held",
+                ["R-15"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-35",
+        "title": "A friendlier screen is the easiest place for a second version of a figure",
+        "category": "integrity",
+        "severity": "high",
+        "where": ["C-11"],
+        "found": "step 44, laying out the result cards",
+        "revision": "D3",
+        "what_goes_wrong": "A card is easiest written as a sum in the view -- the late value, a share of the list. It is then a second, untested version of a figure the run report already holds, free to disagree with it; and a view that does arithmetic is logic outside the logic, which the owner ruled out.",
+        "evidence": ["design/ui.json: contract.rules"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "A view shows only what the window's model gives it. The model takes every figure from the run report or a logic function and computes none of its own; a figure the report lacks is not shown.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_every_figure_a_screen_shows_comes_from_the_model",
+                "tests/library/test_gui_app.py",
+                "with a model whose figures are sentinel values, every screen shows each sentinel unchanged and no figure the model did not give",
+                ["R-38"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-36",
+        "title": "The query tool could decide what 'late' means its own way",
+        "category": "integrity",
+        "severity": "high",
+        "where": ["C-15"],
+        "found": "step 45: the first draft of the share-late template counted invoices paid later than terms plus a grace period",
+        "revision": "D3",
+        "what_goes_wrong": "The cycle decides what late means: the adapter derives the due date -- an agreed date, else terms, else the default -- and marks an invoice late when it is paid after it or written off, and the guards leave open and immature invoices unlabelled. The first draft of the template used the trial's endpoint instead, terms plus grace: on the same book the chat and the run report would have given two late rates, and neither would have said why.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-15",
+                "The query tool reads the ledger the adapter and the guards produced, with the due date and the late flag as the logic set them, as columns. No template or query derives either again, and a share late is taken over the invoices the flag labels.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-15",
+                "test_the_share_late_is_the_cycles_own",
+                "tests/library/test_query.py",
+                "on the committed Oklahoma sample, the share late the template returns equals the mean of the late flag the adapter and the guards set, over the same invoices",
+                ["R-31", "R-38"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-37",
+        "title": "A query Claude writes can answer a different question from the one asked",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-14", "C-15"],
+        "found": "step 45",
+        "revision": "D3",
+        "what_goes_wrong": "Asked for a median, Claude may write a mean; asked about one payer, it may filter on another column with a similar name. The query runs, a figure comes back, and it is wrong in a way no bound or authoriser can see.",
+        "evidence": [],
+        "answer": "mitigated",
+        "residual": "A query Claude writes can still compute something other than what was meant. It is shown beside the answer with a plain reading generated from the query's own clauses, templates are tried first, and the chat never says a figure from Claude's query is the cycle's.",
+        "rules": [
+            (
+                "C-15",
+                "A template is tried before Claude is asked, and a query Claude writes is returned with a plain reading built from its own clauses -- what it counts or sums, over which invoices, grouped by what.",
+            ),
+            (
+                "C-14",
+                "A reply from a query Claude wrote says so, and shows the query and its plain reading beside the figure.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-15",
+                "test_a_claude_query_comes_with_a_reading_built_from_its_clauses",
+                "tests/library/test_query.py",
+                "for queries with a median, a mean, a filter and a grouping, the reading names each clause, and is built from the query, not from Claude's reply",
+                ["R-34"],
+            ),
+            (
+                "C-14",
+                "test_a_reply_from_claudes_query_shows_the_query_and_its_reading",
+                "tests/library/test_chat.py",
+                "with a stubbed client writing the query, the reply carries the query, its reading and a mark that Claude wrote it",
+                ["R-34"],
+            ),
+        ],
+    },
+    # Phase D4 (step 47): the extensive design check. The whole design read against the application
+    # it must become -- every file type a team might hold, every input a journey needs, the code
+    # each part will touch, and the launcher -- and the adapter, frozen since phase D3, read against
+    # real exports from the UK, Europe and Australia. Every test these add is planned for D4's build.
+    {
+        "id": "FL-38",
+        "title": "An old Excel file stops the cycle with a traceback",
+        "category": "reliability",
+        "severity": "high",
+        "where": ["C-16"],
+        "found": "step 47, reading the window's file picker against the packages installed",
+        "revision": "D4",
+        "what_goes_wrong": "The window's picker offers .xls. Reading one needs a package the project does not install, the error it raises is not one the cycle catches, and the window shows a traceback where a team expected a refusal it could act on.",
+        "evidence": ["design/ui.json: inputs.types_declined"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "A type whose package is not installed is refused before it is read, naming what to export instead, and the cycle reports it as a refusal like any other.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_a_type_this_installation_cannot_read_is_refused_with_what_to_export",
+                "tests/library/test_readers.py",
+                "an .xls, an .ods and a PDF are each refused with the type to export, and the cycle writes a refusal, not a traceback",
+                ["R-39"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-39",
+        "title": "Day-first dates are read month-first, and some are lost",
+        "category": "measurement",
+        "severity": "high",
+        "where": ["C-16"],
+        "found": "step 47, reading the adapter's date parsing against exports from the UK, Europe and Australia",
+        "revision": "D4",
+        "what_goes_wrong": "The adapter reads dates without being told their order. 03/04/2025 becomes the fourth of March; once the first date fixes the format, 13/04/2025 cannot be read at all and becomes missing. Due dates, lateness and the list all follow, and nothing says so.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "A date column written with slashes, dots or dashes is read in the order its own values prove -- a first part above 12 is a day, a second part above 12 a day -- and one that proves neither is asked about; every date reaches the adapter as YYYY-MM-DD.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_day_first_dates_are_read_day_first_and_an_unproven_order_is_asked",
+                "tests/library/test_readers.py",
+                "a day-first export reads every date right; one whose dates never exceed 12 is marked as needing the order, and reads right once told",
+                ["R-39"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-40",
+        "title": "Money written as text is read as missing",
+        "category": "measurement",
+        "severity": "high",
+        "where": ["C-16"],
+        "found": "step 47",
+        "revision": "D4",
+        "what_goes_wrong": "The adapter turns an amount into a number or nothing. '$1,234.50', '1.234,56' and '(120.00)' are each nothing to it, so the invoice loses its amount and every value the list ranks by.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "An amount column is read as the number it shows: currency marks and thousands separators removed, a decimal comma read as a point when the column proves it, brackets read as a minus; the report counts what was converted and what could not be.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_money_written_as_text_is_read_as_the_number_it_shows",
+                "tests/library/test_readers.py",
+                "amounts with currency marks, thousands separators, decimal commas and brackets read as their numbers, and an unreadable one is counted, not invented",
+                ["R-39"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-41",
+        "title": "A semicolon export in a Windows encoding reads as one column, or not at all",
+        "category": "reliability",
+        "severity": "medium",
+        "where": ["C-16"],
+        "found": "step 47",
+        "revision": "D4",
+        "what_goes_wrong": "A spreadsheet saving CSV in much of Europe separates fields with semicolons, and a Windows machine saves '£' and 'é' in its own encoding. Read with commas and UTF-8, the first is one column -- refused for missing columns it does have -- and the second stops on the first accented name.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "The delimiter is found among comma, semicolon, tab and bar from the file's first lines, and the encoding tried as UTF-8, then Windows-1252; both are reported.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_a_semicolon_export_in_a_windows_encoding_reads_like_its_comma_twin",
+                "tests/library/test_readers.py",
+                "the same ledger saved with semicolons in Windows-1252 reads into the frame its comma UTF-8 twin does",
+                ["R-39"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-42",
+        "title": "A workbook's summary sheet, or a report's title lines, are read as the ledger",
+        "category": "reliability",
+        "severity": "medium",
+        "where": ["C-16"],
+        "found": "step 47",
+        "revision": "D4",
+        "what_goes_wrong": "The first sheet of a workbook is often a summary, and an aged-debtors report starts with its title and date above the table. Read from the first row of the first sheet, the ledger's columns are never seen.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "The sheet whose header row names the most ledger fields is chosen, and the header row is found within the first twenty rows; both are shown, and either can be changed.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_the_ledger_sheet_and_its_header_row_are_found_in_a_report_style_workbook",
+                "tests/library/test_readers.py",
+                "a workbook with a summary sheet first and three title lines above the ledger's header reads the ledger",
+                ["R-39"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-43",
+        "title": "An export published line by line, or numbered by its suppliers, loses rows as duplicates",
+        "category": "measurement",
+        "severity": "high",
+        "where": ["C-16"],
+        "found": "step 47, reading the adapter's handling of a repeated invoice id against the ledgers phase A10 fetched",
+        "revision": "D4",
+        "what_goes_wrong": "The adapter keeps the first row of a repeated invoice id and drops the rest, as duplicates. An export with one row per invoice line loses all but the first line of each invoice, and its amount with them; and where suppliers number their own invoices -- Urbana's '1' is 54 different invoices, Baton Rouge's 77 -- every invoice but one under each number is dropped.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "An export whose invoice ids repeat with different amounts is marked as lines, and the window offers to group them into invoices -- amounts summed, the earliest invoice date, the latest payment date -- before anything runs; the command takes --group-lines. An invoice number that repeats across payees is joined to its payee to make one id.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_line_level_rows_are_grouped_into_invoices_when_asked_and_counted_when_not",
+                "tests/library/test_readers.py",
+                "lines grouped give each invoice its whole amount; not grouped, the reading report says how many lines the adapter will drop",
+                ["R-39"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-44",
+        "title": "E-invoices carry no payment date, so they can be scored and never trained on",
+        "category": "usability",
+        "severity": "medium",
+        "where": ["C-16"],
+        "found": "step 47",
+        "revision": "D4",
+        "what_goes_wrong": "A UBL invoice records what was invoiced and when it is due, never when it was paid. A folder of them is a book of open invoices: a store with a model can score it, and a new store cannot train on it -- which a team would learn only from a 'cannot train yet' after running.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "UBL invoices are read to rows with no payment date, their issue date, due date, buyer and payable amount taken from the standard's own fields, and the reading report says they can be scored by a model trained on the team's history, not used to train one.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_e_invoices_are_read_as_open_invoices_and_say_what_that_means",
+                "tests/library/test_readers.py",
+                "a folder of UBL 2.1 invoices reads to one open row each, with the buyer, dates and amount the files carry, and the report says they cannot train a model",
+                ["R-39"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-45",
+        "title": "A window started without a console fails in silence",
+        "category": "reliability",
+        "severity": "high",
+        "where": ["C-17"],
+        "found": "step 47, designing the launcher",
+        "revision": "D4",
+        "what_goes_wrong": "A double-clicked launcher runs Python without a console, so an error before the window opens -- a missing package, a broken display -- is printed nowhere. The user sees nothing happen, and nothing records why.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-17",
+                "Every start and every uncaught error is written to the log, and an error before the window opens is also shown in a message box that names the log.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-17",
+                "test_a_failure_at_start_is_logged_and_shown",
+                "tests/library/test_launcher.py",
+                "with the window made to fail at start, the log holds the error and what to do, and the message box was asked to show it",
+                ["R-41"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-46",
+        "title": "A launcher run from another folder, or under a path with spaces, cannot find the project",
+        "category": "reliability",
+        "severity": "medium",
+        "where": ["C-17"],
+        "found": "step 47: the project's own folder is called 'Project Shironeko'",
+        "revision": "D4",
+        "what_goes_wrong": "Windows starts a double-clicked script in whatever folder it likes, and the project's path has a space in it. A launcher that assumes its folder, or leaves a path unquoted, starts nothing.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-17",
+                "The launcher works from its own folder (%~dp0), quotes every path, and checks that the environment's Python exists before starting it, saying where it looked if it does not.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-17",
+                "test_the_launcher_works_from_another_folder",
+                "tests/library/test_launcher.py",
+                "run from a temporary folder, the launcher's --check start succeeds and logs",
+                ["R-41"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-47",
+        "title": "An answer about a loaded file could be read as the cycle's",
+        "category": "measurement",
+        "severity": "high",
+        "where": ["C-14"],
+        "found": "step 47, reading the chat (D3) against loading a file to look before running",
+        "revision": "D4",
+        "what_goes_wrong": "Phase D3's chat answered from the last sealed cycle. A team that loads this month's file and asks about it would read an answer from a file no cycle has run as though the list and the report said it too.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-14",
+                "Every ledger reply names its source: a file 'as loaded at HH:MM, not run as a cycle', or a cycle with its id and the date it scored as of.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-14",
+                "test_a_reply_on_a_loaded_file_says_it_was_not_run_as_a_cycle",
+                "tests/library/test_chat.py",
+                "with a file loaded and no cycle run, every ledger reply names the file and says it was not run as a cycle",
+                ["R-42"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-48",
+        "title": "The navigator's catalogue names the four tabs phase D3 replaces",
+        "category": "function",
+        "severity": "medium",
+        "where": ["C-11"],
+        "found": "step 47, reading the catalogue (D2) against the window's places (D3)",
+        "revision": "D4",
+        "what_goes_wrong": "Every catalogue action names a tab -- cycle, store, ask, project. The friendlier window has five places instead, and a route to a tab that no longer exists goes nowhere.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "The window maps every catalogue tab to one of its places, and an action whose place is missing fails a test before it can fail a user.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_every_catalogue_action_reaches_a_place_in_the_window",
+                "tests/library/test_gui_app.py",
+                "every action in the catalogue resolves to a place the window has, and showing it selects that place",
+                ["R-25"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-49",
+        "title": "Whoever builds the navigator can read its sealed requests",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-13"],
+        "found": "step 47: the sealed requests live in navigation.py, beside the definition the builder must read",
+        "revision": "D4",
+        "what_goes_wrong": "A sealed set is a judge only while what is tuned cannot read it. The navigator's sealed requests sit in the module that defines a correct route, so its builder has them in view -- the trap the record assistant's first round fell into, by another door.",
+        "evidence": [],
+        "answer": "mitigated",
+        "residual": "The builder has read the sealed requests; only a fresh sealed set, written by someone who does not build the navigator, would remove that. Until then the sealed figure is read with that said beside it.",
+        "rules": [
+            (
+                "C-13",
+                "Examples and rules are written from the development requests and the catalogue only, each checked against the sealed set by FL-23's overlap rule; the sealed set is measured once, after the build, and the navigator's code is fingerprinted at that reading, so a change after it shows.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-13",
+                "test_the_navigator_has_not_changed_since_its_sealed_reading",
+                "tests/library/test_navigator.py",
+                "the fingerprint of navigate.py recorded when the sealed set was read equals the file's fingerprint now",
+                ["R-28"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-50",
+        "title": "Whoever builds the chat writes its sealed questions",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-18"],
+        "found": "step 47",
+        "revision": "D4",
+        "what_goes_wrong": "The chat's sealed questions are written by its builder, who could -- without meaning to -- write the router's words to fit them.",
+        "evidence": [],
+        "answer": "mitigated",
+        "residual": "One author writes both; the separation is in time (the sealed phrasings first, their digest recorded) and in material (other phrasings, other ledgers), not in people.",
+        "rules": [
+            (
+                "C-18",
+                "The sealed phrasings are written in step 48, before any of the chat's code, in their own list, their digest recorded in the design; no development phrasing shares half its content words with a sealed one; the sealed ledgers are ones the chat is never tuned on.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-18",
+                "test_no_sealed_chat_phrasing_is_a_development_phrasing_reworded",
+                "tests/scripts/test_chat_training.py",
+                "every development phrasing's overlap with every sealed phrasing is under one half, and the sealed digest is the one the design recorded",
+                ["R-43"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-51",
+        "title": "A large export freezes the window while it is previewed or loaded",
+        "category": "responsiveness",
+        "severity": "medium",
+        "where": ["C-16"],
+        "found": "step 47: Connecticut's one fiscal year is 881,646 lines",
+        "revision": "D4",
+        "what_goes_wrong": "Reading a whole export to show its first rows, and loading it for the chat on the window's own thread, stops the window for as long as a large file takes -- the freeze R-20 forbids.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "A preview reads only the first rows wherever the type allows it, and every full read runs on the worker thread.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_a_preview_reads_only_the_first_rows",
+                "tests/library/test_readers.py",
+                "previewing a 200,000-row CSV returns its first rows without reading the rest, measured by the bytes the reader consumed",
+                ["R-40"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-52",
+        "title": "Rows pasted into the chat box are a ledger in the wrong place",
+        "category": "privacy",
+        "severity": "low",
+        "where": ["C-14"],
+        "found": "step 47",
+        "revision": "D4",
+        "what_goes_wrong": "A team that pastes rows into the chat box means to ask about them. The guardrails keep them from Claude, but the reply -- 'kept on this machine' -- does not help them get an answer.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-14",
+                "Rows pasted into the chat are kept on the machine, never among the turns sent, and the reply offers to load them as invoices.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-14",
+                "test_rows_pasted_into_the_chat_are_offered_as_a_ledger_and_never_sent",
+                "tests/library/test_chat.py",
+                "pasted rows produce an offer to load them, and a stubbed client's later request carries none of them",
+                ["R-33"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-53",
+        "title": "A ZIP could hold anything",
+        "category": "safety",
+        "severity": "medium",
+        "where": ["C-16"],
+        "found": "step 47",
+        "revision": "D4",
+        "what_goes_wrong": "A ZIP may hold several ledgers, an archive inside an archive, a name that climbs out of the folder it is extracted to, or a member that expands to gigabytes.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-16",
+                "A ZIP is read in memory and never extracted to disk; only supported members are read, an archive inside it or a member over the cap is refused, and with several ledgers the window asks which.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-16",
+                "test_a_zip_is_read_in_memory_and_its_members_are_named",
+                "tests/library/test_readers.py",
+                "a ZIP's ledger is read with nothing written to disk, a nested archive and an oversized member are refused, and each member read is named",
+                ["R-39"],
+            ),
+        ],
+    },
+    # Found designing the window's motion (step 48), on the owner's instruction of 30 October.
+    {
+        "id": "FL-54",
+        "title": "An animation could make the window wait",
+        "category": "responsiveness",
+        "severity": "medium",
+        "where": ["C-11"],
+        "found": "step 48, designing the window's motion",
+        "revision": "D4",
+        "what_goes_wrong": "Motion drawn on the window's own thread competes with everything else it does. An animation that runs past its end, keeps drawing after its screen is left, or must finish before a click takes effect makes a slow machine slower and a quick user wait.",
+        "evidence": ["design/ui.json: motion.longest_ms"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "Every animation runs on the window's timer at no more than 60 frames a second, ends within its duration, is cancelled when its place is left, and never holds a click: a click acts at once and ends any animation in its way.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_an_animation_never_delays_a_click_and_stops_when_its_screen_is_left",
+                "tests/library/test_gui_app.py",
+                "a click during a place's animation acts at once; leaving the place cancels its animations, and none is left scheduled",
+                ["R-45"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-55",
+        "title": "Motion can make some people unwell, and a figure that counts up is wrong while it counts",
+        "category": "accessibility",
+        "severity": "medium",
+        "where": ["C-11"],
+        "found": "step 48",
+        "revision": "D4",
+        "what_goes_wrong": "Sliding and pulsing can unsettle people with vestibular conditions, which is why systems offer a reduced-motion setting; and a number animated from nothing to its value shows figures no report holds, which FL-35 rules out.",
+        "evidence": ["design/ui.json: motion.every_animation_has_a_still_form"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "The window reads the system's reduced-motion setting and has its own Motion switch; with either, every animation is replaced at once by its end state. No figure is animated: numbers stand still from their first frame, and only shapes move.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_with_reduced_motion_every_animation_shows_its_end_state_at_once",
+                "tests/library/test_gui_app.py",
+                "with the system's setting or the window's switch, every animation draws its last frame at once; at no frame does a figure differ from the model's",
+                ["R-45", "R-37"],
+            ),
+        ],
+    },
 ]
 
 # --------------------------------------------------------------------------- step 25: the rest of a complete design
@@ -2888,6 +4474,38 @@ JOURNEYS = [
             "with a key set, tick Ask Claude to have Claude answer from the same passages; nothing else is sent",
         ],
         "components": ["C-11", "C-12"],
+    },
+    # Phase D3
+    {
+        "name": "A first cycle, guided",
+        "who": "team lead",
+        "steps": [
+            "on the home screen, choose Run a cycle and pick the export",
+            "match its columns in a table: each suggestion shown with the column's first values, confirmed or changed, and saved as the mapping",
+            "read what the cycle will assume, then run; the result opens as cards from the run report, with the list a click away",
+        ],
+        "components": ["C-11", "C-1", "C-6", "C-8"],
+    },
+    {
+        "name": "Asking about the book",
+        "who": "team lead and collectors",
+        "steps": [
+            "ask in the chat, in your own words -- an invoice's facts, a count, a total, what to chase first",
+            "read the answer with what it rests on: the invoice's row, the query that was run, or the list -- and the cycle and date it comes from",
+            "ask a follow-up; the chat keeps the subject. With a key set, Claude may word the reply or write the query, and is sent the question and the column names, never a row",
+        ],
+        "components": ["C-11", "C-14", "C-15", "C-1", "C-8"],
+    },
+    # Phase D4
+    {
+        "name": "Loading invoices of any kind",
+        "who": "team lead",
+        "steps": [
+            "double-click Shironeko in the project's folder; the window opens on home",
+            "choose a file or a folder, or paste rows copied from a spreadsheet; see the first rows as they will be read -- the sheet, the header row and the date order found, or asked",
+            "match the columns, group lines into invoices if asked, then run a cycle -- or ask the chat about the file first",
+        ],
+        "components": ["C-17", "C-11", "C-16", "C-1", "C-14"],
     },
 ]
 
@@ -3024,14 +4642,21 @@ CONFIG = [
         "module: shironeko.assistant.guardrails.TIMEOUT_S",
         "fixed",
     ),
+    ("rows a query returns, at most", "200", "design/ui.json: chat.bounds.max_rows", "fixed"),
+    (
+        "how long a query may run",
+        "2 seconds",
+        "design/ui.json: chat.bounds.max_seconds",
+        "fixed",
+    ),
 ]
 
 NFRS = [
     (
         "privacy",
-        "No ledger leaves the machine; the store lives where the team chooses, never in this repository; lists past retention are pruned. The assistants reach Claude only when asked with a key, sending the question and its passages or the request and the catalogue, never a path.",
-        ["R-12", "R-21"],
-        ["FL-10", "FL-24"],
+        "No ledger leaves the machine; the store lives where the team chooses, never in this repository; lists past retention are pruned. The assistants reach Claude only when asked with a key, sending the question and its passages or the request and the catalogue, never a path; of a ledger, the chat sends the column names and never a row or a result.",
+        ["R-12", "R-21", "R-33"],
+        ["FL-10", "FL-24", "FL-28", "FL-32"],
     ),
     (
         "security",
@@ -3059,28 +4684,34 @@ NFRS = [
     ),
     (
         "honesty",
-        "The run report leads with what the list cannot answer, and a trial's null result states what it could have detected. The assistants decline rather than guess: 'the record does not say', or no route.",
-        ["R-18", "R-22", "R-27"],
-        ["FL-11"],
+        "The run report leads with what the list cannot answer, and a trial's null result states what it could have detected. The assistants decline rather than guess: 'the record does not say', or no route; the chat says which part answered and shows the query a computation ran.",
+        ["R-18", "R-22", "R-27", "R-34"],
+        ["FL-11", "FL-29", "FL-37"],
     ),
     (
         "accessibility",
-        "Every action in the window can be reached from the keyboard, and every size follows the system font, at any display scaling.",
-        ["R-29"],
-        ["FL-18", "FL-20"],
+        "Every action in the window can be reached from the keyboard, every size follows the system font, at any display scaling, no colour carries a meaning without a word, and motion stops when the system asks for reduced motion.",
+        ["R-29", "R-37", "R-45"],
+        ["FL-18", "FL-20", "FL-33", "FL-55"],
+    ),
+    (
+        "usability",
+        "A first cycle runs without editing a file, a cycle's result reads at a glance from the run report's own fields, every error says what to do next, invoice data comes in whatever form a team holds it, and the window opens with a double-click.",
+        ["R-35", "R-36", "R-37", "R-39", "R-40", "R-41"],
+        ["FL-31", "FL-38", "FL-41", "FL-42", "FL-44", "FL-45", "FL-46"],
     ),
     (
         "responsiveness",
-        "The window never freezes: slow work runs off its thread and comes back through a queue.",
-        ["R-20"],
-        [],
+        "The window never freezes: slow work runs off its thread and comes back through a queue, and no animation holds a click.",
+        ["R-20", "R-45"],
+        ["FL-54"],
     ),
     ("portability", "Python 3.13 on Windows and Linux, the two systems CI runs on.", [], []),
     (
         "maintainability",
-        "One definition of the model, one implementation of the guards, and a register that fails its tests when it drifts from the code.",
-        [],
-        [],
+        "One definition of the model, one implementation of the guards, and a register that fails its tests when it drifts from the code. The window computes nothing of its own, and the logic it calls is fingerprinted, so a change to it fails a test until it is made deliberately.",
+        ["R-38"],
+        ["FL-35", "FL-36"],
     ),
 ]
 
@@ -3134,6 +4765,30 @@ TEST_STRATEGY = [
         "tests/library/test_assistant_*.py, test_navigation.py; test_navigator.py once built",
         "every push; a sealed set is read once a round",
     ),
+    (
+        "chat",
+        "routes, the query tool's bounds and authoriser, and nothing of a ledger sent",
+        "tests/library/test_chat.py, test_query.py once built",
+        "every push",
+    ),
+    (
+        "readers and launcher",
+        "every supported type read into the same frame, the cycle on each, and the launcher started from another folder",
+        "tests/library/test_readers.py, test_launcher.py once built",
+        "every push; the launcher's start where there is a display",
+    ),
+    (
+        "chat training",
+        "the chat measured on development and sealed sets generated from every ledger held, by a definition written first",
+        "tests/library/test_chat_sets.py; tests/scripts/test_chat_training.py once built",
+        "every push; the sets are generated where the ledgers are",
+    ),
+    (
+        "unchanged logic",
+        "the logic the window calls is the logic that was fingerprinted, and every screen calls only what the window's model has or plans",
+        "tests/scripts/test_ui.py",
+        "every push",
+    ),
 ]
 
 DEPLOYMENT = [
@@ -3144,6 +4799,8 @@ DEPLOYMENT = [
     "An upgrade reinstalls the package; the store's settings, model and cycles carry over.",
     "python -m shironeko.gui opens the window over the same cycle, for a team that would rather not use the command line.",
     "ANTHROPIC_API_KEY, set by the user in the environment and never stored by the tool, lets the assistants ask Claude; without it both work on this machine.",
+    "The chat's query tool uses Python's own sqlite3: nothing more to install.",
+    "Shironeko.cmd, in the workspace folder, opens the window with a double-click: it runs the project's own Python without a console and logs every start to %LOCALAPPDATA%/Shironeko/shironeko.log. A desktop shortcut to it is the user's to make.",
 ]
 
 GLOSSARY = [
@@ -3187,6 +4844,32 @@ GLOSSARY = [
         "sealed set",
         "written before any change, never trained on, read once a round; nothing it says is worse is adopted",
     ),
+    ("chat", "the window's conversation: each message goes to the part that can answer it"),
+    (
+        "reader",
+        "turns a file, a folder or pasted rows of any supported type into the rows the adapter takes",
+    ),
+    (
+        "reduced motion",
+        "the system's request for stillness, or the window's own switch: every animation shown as its end state",
+    ),
+    ("launcher", "the file double-clicked to open the window"),
+    (
+        "training material",
+        "questions with answers computed from real ledgers: a development set to tune on, a sealed set to judge by",
+    ),
+    (
+        "query tool",
+        "runs one read-only, bounded query over the ledger the last cycle read, on this machine",
+    ),
+    (
+        "template",
+        "a computation the query tool knows without Claude: count, total, median or mean, share late, top",
+    ),
+    (
+        "fingerprint",
+        "a digest of a logic module's text, recorded so a change to it fails a test until it is made deliberately",
+    ),
 ]
 
 
@@ -3220,22 +4903,105 @@ BUILT_COMPONENTS = {
 }
 BUILT_STEP_OF = {"C-3": 27, "C-11": 34, "C-12": 28}
 
-# Phase D2 re-opened built components (C-8, C-11, C-12) and added one (C-13). A test it plans for a
-# built component carries the revision, and is not expected written until the revision is built --
-# step 39 -- when built_in_step records it and the check that every built component's planned
-# tests are written covers them again.
-REVISION = {"id": "D2", "steps": [35, 36, 37, 38], "build_step": 39, "built_in_step": None}
-NEW_IN_REVISION = ("C-13",)
+# Phase D2 re-opened built components (C-8, C-11, C-12) and added one (C-13); phase D3 re-opened
+# C-11 again and added two (C-14, C-15). A test a revision plans for a built component carries the
+# revision, and is not expected written until that revision is built -- step 39 for D2, step 46
+# for D3 -- when built_in_step records it and the check that every built component's planned tests
+# are written covers them again. Each revision owns a run of requirements and the decisions its
+# steps added.
+REVISIONS = {
+    "D2": {
+        "id": "D2",
+        "steps": [35, 36, 37, 38],
+        "build_step": 39,
+        "built_in_step": None,
+        "new": ("C-13",),
+        "opened": "2026-10-26",
+        "document": "Design 04",
+        "checked": "the window and the two assistants",
+        "requirement_ids": (20, 30),
+        "added_by": ("step 35", "step 36"),
+        "why": "The owner, 26 October 2026: 'we also need to tweak lots of the design for the GUI and RAG and also design an AI based assistant for it for navigation'.",
+    },
+    "D3": {
+        "id": "D3",
+        "steps": [43, 44, 45],
+        "build_step": 46,
+        "built_in_step": None,
+        "new": ("C-14", "C-15"),
+        "opened": "2026-10-27",
+        "document": "Design 05",
+        "checked": "the chat, its query tool and the friendlier window",
+        "requirement_ids": (31, 38),
+        "added_by": ("step 43", "step 44"),
+        "why": "The owner, 27 October 2026: 'design the chat extension use more GUI interface and use more user friendly interface without changing the logic'.",
+    },
+    "D4": {
+        "id": "D4",
+        "steps": [47, 48],
+        "build_step": 50,
+        "built_in_step": None,
+        "new": ("C-16", "C-17", "C-18"),
+        "opened": "2026-10-27",
+        "document": "Design 06",
+        "checked": "the whole design against the application it must become",
+        "requirement_ids": (39, 45),
+        "added_by": ("step 47", "step 48"),
+        "why": "The owner, 27 October 2026: 'Check for more GUI input and perform an extensive design check and create the application AI inbuilt with input for invoice data in various file types that should engage into the pipeline and answer when required and work'.",
+    },
+}
+REVISION = REVISIONS["D2"]
+NEW_IN_REVISION = REVISION["new"]
 
 
 def pending(t: dict) -> bool:
-    """A test the revision planned and has not built yet."""
-    return t.get("revision") == REVISION["id"] and not REVISION["built_in_step"]
+    """A test a revision planned and has not built yet."""
+    r = REVISIONS.get(t.get("revision", ""))
+    return bool(r) and not r["built_in_step"]
+
+
+def revision_record(rid: str, components: list[dict], written: dict[str, str]) -> dict:
+    """What one revision opened, and what its build has to write: every test it planned for a
+    built component, and every test of a component it added -- counted whether built or not, so
+    the build's step reads done once they are all written."""
+    r = REVISIONS[rid]
+    lo, hi = r["requirement_ids"]
+    tests = [
+        t
+        for c in components
+        for t in c.get("tests", [])
+        if t.get("revision") == rid or (c["id"] in r["new"] and not t.get("revision"))
+    ]
+    return {
+        "id": rid,
+        "steps": r["steps"],
+        "build_step": r["build_step"],
+        "built_in_step": r["built_in_step"],
+        "why": r["why"],
+        "opened": r["opened"],
+        "document": r["document"],
+        "checked": r["checked"],
+        "new": list(r["new"]),
+        "components": sorted(
+            c["id"]
+            for c in components
+            if c["id"] in r["new"] or any(t.get("revision") == rid for t in c.get("tests", []))
+        ),
+        "requirements": [q["id"] for q in REQUIREMENTS if lo <= int(q["id"][2:]) <= hi],
+        "decisions": [d["id"] for d in DECISIONS if d.get("added_by") in r["added_by"]],
+        "flaws": [f["id"] for f in FLAWS if f.get("revision") == rid],
+        "planned_tests": len(tests),
+        "planned_tests_written": sum(written.get(t["name"]) == t["file"] for t in tests),
+    }
 
 
 # The navigator's sealed requests as written on 26 October (navigation.SEALED). Recorded here, so
 # changing the set means changing the design too -- and the design's check fails until both agree.
 NAVIGATION_SEALED_SHA256 = "4f4178895b6c2b90bc3b14d9909c178c995dfbd9e8b054b40833bf7204307731"
+# The chat's sealed phrasings as written on 27 October (chat_sets.SEALED_PHRASINGS, step 48), before
+# any of the chat's code. Two were reworded before the digest was taken, when FL-50's overlap rule
+# found them borrowing development wording; nothing had read them.
+CHAT_SEALED_SHA256 = "90696eba43671957a9a0c79744245e16cf0367a121ceb71ca4515d557452d213"
 BUILT = {
     "R-4": {
         "met_by": ["src/shironeko/data/ledger_adapter.py", "src/shironeko/data/guards.py"],
@@ -4064,6 +5830,29 @@ def navigator() -> dict:
     }
 
 
+def chat_training() -> dict:
+    """The chat's training material as designed (step 48): its definition, its two lists, the
+    ledgers each is drawn from -- counts and a digest only, never a question."""
+    from shironeko.assistant import chat_sets as cs
+
+    closest = [cs.closest_overlap(p, cs.DEVELOPMENT_PHRASINGS) for p in cs.SEALED_PHRASINGS]
+    return {
+        "module": "src/shironeko/assistant/chat_sets.py",
+        "written": cs.WRITTEN,
+        "parts": cs.PARTS,
+        "definition": cs.DEFINITION,
+        "kinds": len(cs.KINDS),
+        "development_phrasings": len(cs.DEVELOPMENT_PHRASINGS),
+        "sealed_phrasings": len(cs.SEALED_PHRASINGS),
+        "development_ledgers": list(cs.DEVELOPMENT_LEDGERS),
+        "sealed_ledgers": list(cs.SEALED_LEDGERS),
+        "sealed_sha256": cs.sealed_digest(),
+        "sealed_closest_overlap_mean": round(statistics.mean(closest), 3),
+        "sealed_closest_overlap_max": round(max(closest), 3),
+        "answers": "computed by pandas from each ledger as the adapter loads it",
+    }
+
+
 def flaws_answered(components: list[dict]) -> list[str]:
     """Flaws not answered: fixed needs a rule and a planned test where the flaw lives; mitigated
     needs those and its residual risk stated; accepted needs its reason."""
@@ -4127,6 +5916,14 @@ def _written_tests() -> dict[str, str]:
             if isinstance(n, ast.FunctionDef) and n.name.startswith("test_"):
                 out[n.name] = rel
     return out
+
+
+def _building(c: dict) -> bool:
+    """A part whose build has begun: every source file its specification names exists. Found on
+    30 October 2026, when the build of phases D2 to D4 began and RV-6 read the planned tests being
+    written as collisions with themselves."""
+    paths = re.findall(r"src/[\w/]+\.py", c.get("module", ""))
+    return bool(paths) and all((PROJECT_ROOT / p).exists() for p in paths)
 
 
 def review(reqs: list[dict], components: list[dict], decisions: list[dict], trace: dict) -> dict:
@@ -4208,10 +6005,13 @@ def review(reqs: list[dict], components: list[dict], decisions: list[dict], trac
         [
             t["name"]
             for cid, t in planned
-            if (cid not in BUILT_COMPONENTS or pending(t)) and written.get(t["name"]) == t["file"]
+            if (cid not in BUILT_COMPONENTS or pending(t))
+            and written.get(t["name"]) == t["file"]
+            and not _building(comp[cid])
         ],
-        "a check made before the build: once a component is built (step 26), the written test of a "
-        "planned name is the planned test itself -- except a test a later revision plans for it",
+        "a check made before each part's build: once a component is built (step 26), or its build "
+        "has begun -- every source file its specification names exists -- the written test of a "
+        "planned name in its planned file is the planned test itself",
     )
     add(
         "RV-7",
@@ -4320,15 +6120,9 @@ def main() -> None:
     changed = [c for c in components if c["state"] != "exists"]
     known = {r["id"] for r in REQUIREMENTS}
     written_now = _written_tests()
-    # what the revision's build has to write: every test it planned for a built component, and
-    # every test of the component it added
-    revision_tests = [
-        t
-        for c in components
-        for t in c.get("tests", [])
-        if pending(t) or (c["id"] in NEW_IN_REVISION and not REVISION["built_in_step"])
-    ]
+    revisions = [revision_record(rid, components, written_now) for rid in REVISIONS]
     nav_section = navigator()
+    chat_section = chat_training()
     checks = {
         "every_built_component_has_its_planned_tests_written": all(
             written_now.get(t["name"]) == t["file"]
@@ -4342,6 +6136,8 @@ def main() -> None:
         ),
         "the_navigators_sealed_requests_are_the_ones_written": nav_section["sets"]["sealed_sha256"]
         == NAVIGATION_SEALED_SHA256,
+        "the_chats_sealed_phrasings_are_the_ones_written": chat_section["sealed_sha256"]
+        == CHAT_SEALED_SHA256,
         "every_flaw_is_answered": not flaws_answered(components),
         "every_changed_component_is_specified": all(
             c.get("interface") and c.get("tests") for c in changed
@@ -4400,24 +6196,9 @@ def main() -> None:
                 for t in c.get("tests", [])
             ),
         },
-        "revision": {
-            **REVISION,
-            "why": "The owner, 26 October 2026: 'we also need to tweak lots of the design for the GUI and RAG and also design an AI based assistant for it for navigation'.",
-            "components": sorted(
-                c["id"]
-                for c in components
-                if c["id"] in NEW_IN_REVISION or any(pending(t) for t in c.get("tests", []))
-            ),
-            "requirements": [r["id"] for r in REQUIREMENTS if int(r["id"][2:]) >= 20],
-            "decisions": [
-                d["id"] for d in DECISIONS if d.get("added_by") in ("step 35", "step 36")
-            ],
-            "flaws": [f["id"] for f in FLAWS if f.get("revision") == REVISION["id"]],
-            "planned_tests": len(revision_tests),
-            "planned_tests_written": sum(
-                written_now.get(t["name"]) == t["file"] for t in revision_tests
-            ),
-        },
+        # phase D2's, as Design 04 and step 39 read it; every revision, D2's first, below
+        "revision": revisions[0],
+        "revisions": revisions,
         "components": components,
         "component_counts": {
             s: sum(c["state"] == s for c in COMPONENTS)
@@ -4454,6 +6235,7 @@ def main() -> None:
             "step": 21,
         },
         "navigator": nav_section,
+        "chat_training": chat_section,
         "open": open_items,
         "flaws": [
             {

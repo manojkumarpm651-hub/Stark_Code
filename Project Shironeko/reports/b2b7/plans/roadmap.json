@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-27",
+  "generated": "2026-10-30",
   "history": [
     {
       "commit": "00d2fae",
@@ -386,6 +386,22 @@
       "files_changed": 3,
       "insertions": 253,
       "deletions": 133
+    },
+    {
+      "commit": "34b3459",
+      "date": "2026-10-27",
+      "subject": "Phase A9: methods for every disadvantage, and the chatbot question measured",
+      "files_changed": 43,
+      "insertions": 3153,
+      "deletions": 333
+    },
+    {
+      "commit": "642b424",
+      "date": "2026-10-27",
+      "subject": "Record 01 re-measured after the A9 commit: 10 of 10",
+      "files_changed": 3,
+      "insertions": 197,
+      "deletions": 89
     }
   ],
   "corrections": [
@@ -443,11 +459,15 @@
     "package_modules": [
       "assistant/__main__.py",
       "assistant/answer.py",
+      "assistant/chat.py",
+      "assistant/chat_sets.py",
       "assistant/corpus.py",
       "assistant/evaluation.py",
       "assistant/guardrails.py",
       "assistant/index.py",
+      "assistant/navigate.py",
       "assistant/navigation.py",
+      "assistant/query.py",
       "assistant/rag.py",
       "assistant/retrieval.py",
       "assistant/train.py",
@@ -457,6 +477,7 @@
       "data/ledger_adapter.py",
       "data/ledger_schema.py",
       "data/loaders.py",
+      "data/readers.py",
       "data/schemas.py",
       "delivery.py",
       "docstyle.py",
@@ -478,6 +499,7 @@
       "tuning.py"
     ],
     "scripts": [
+      "a10_acquire.py",
       "b2b7_assistant.py",
       "b2b7_au.py",
       "b2b7_audit2.py",
@@ -511,6 +533,7 @@
       "b2b7_timeline.py",
       "b2b7_transfer.py",
       "b2b7_trial.py",
+      "b2b7_ui.py",
       "b2b7_validate.py",
       "build_ci_fixture.py",
       "fs2_acquire.py",
@@ -533,6 +556,8 @@
       "build_design_02.py",
       "build_design_03.py",
       "build_design_04.py",
+      "build_design_05.py",
+      "build_design_06.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
       "build_feasibility_03.py",
@@ -564,6 +589,8 @@
       "Design-02-The-Parts-the-Design-Adds-Specified.docx",
       "Design-03-The-Complete-Design.docx",
       "Design-04-The-Window-and-Its-Assistants.docx",
+      "Design-05-The-Chat-and-a-Friendlier-Window.docx",
+      "Design-06-The-Application-Checked-and-Designed.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
       "Feasibility-03-A-Chatbot-over-Open-Databases.docx",
@@ -586,8 +613,9 @@
       "test_assistant_evaluation.py": 10,
       "test_assistant_guardrails.py": 16,
       "test_assistant_training.py": 25,
+      "test_chat_sets.py": 9,
       "test_ci_fixture.py": 7,
-      "test_cycles.py": 7,
+      "test_cycles.py": 9,
       "test_data_contracts.py": 5,
       "test_delivery.py": 9,
       "test_docstyle.py": 4,
@@ -604,6 +632,8 @@
       "test_ok_series.py": 9,
       "test_paths.py": 4,
       "test_progress.py": 10,
+      "test_query.py": 9,
+      "test_readers.py": 15,
       "test_runs.py": 10,
       "test_schedule.py": 10,
       "test_solution.py": 23,
@@ -620,11 +650,12 @@
       "test_mitigation.py": 4,
       "test_retention.py": 4,
       "test_trial.py": 12,
+      "test_ui.py": 10,
       "test_environment.py": 12
     },
-    "test_functions": 395,
-    "tests_collected": 515,
-    "figures": 22
+    "test_functions": 440,
+    "tests_collected": 562,
+    "figures": 28
   },
   "state": {
     "datasets": {
@@ -1721,7 +1752,9 @@
       "title": "Build what phase D2 specified",
       "why": "D2 designs; this builds it: the navigator, the window's trial fixes and keyboard routes, the store's lock, and the record assistant's account of why its sealed figures move.",
       "closes": [],
-      "unblocks": [],
+      "unblocks": [
+        46
+      ],
       "done_when": "Every test phase D2 planned is written; the navigator is measured on its sealed requests by the definition written before it; and the window shows a trial's held invoices and logs contacts the trial reads.",
       "needs_data": "have",
       "effort": "a week",
@@ -1809,6 +1842,238 @@
       },
       "unmet": [],
       "phase": "A9",
+      "blocked_because": ""
+    },
+    {
+      "id": 43,
+      "title": "Design the chat: a router, and a query tool for what retrieval cannot compute",
+      "why": "Feasibility 03 found the chat feasible as an extension and named what it needs: retrieval answers a ledger's lookups and almost none of its computations, and answers those anyway from one invoice. A chat designed without that would repeat it.",
+      "closes": [],
+      "unblocks": [
+        45,
+        46
+      ],
+      "done_when": "The chat and its query tool are specified: their interfaces, what they refuse and the tests that will prove them; the router's rules are written in order, each naming the part that answers; what Claude is sent of a ledger is decided -- the schema and the question, never a row; and the requirements the phase adds trace to a component and a test.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a chat that answers a ledger's computations from one invoice, as confidently as Feasibility 03 found.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the chat and its query tool are specified: their interfaces, what they refuse and the tests that will prove them": true,
+        "the router's rules are written in order, each naming the part that answers": true,
+        "what Claude is sent of a ledger is decided -- the schema and the question, never a row": true,
+        "the requirements the phase adds trace to a component and a test": true
+      },
+      "unmet": [],
+      "phase": "D3",
+      "blocked_because": ""
+    },
+    {
+      "id": 44,
+      "title": "Design a friendlier window that changes no logic",
+      "why": "The window opens on text, and a first cycle means correcting a JSON file by hand. The owner asked for more of a graphical interface and a friendlier one, with the logic left as it is -- which has to be checkable, or it is a hope.",
+      "closes": [],
+      "unblocks": [
+        45,
+        46
+      ],
+      "done_when": "Every screen is specified with the model functions it calls, and every call resolves; every text pair passes contrast; the logic the window calls is fingerprinted and unchanged, every module accounted for, and a test holds it; and the home screen, the guided cycle, the result and the chat are drawn.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a friendlier screen with a second, untested version of a figure in it.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every screen is specified with the model functions it calls, and every call resolves": true,
+        "every text pair passes contrast": true,
+        "the logic the window calls is fingerprinted and unchanged, every module accounted for, and a test holds it": true,
+        "the home screen, the guided cycle, the result and the chat are drawn": true
+      },
+      "unmet": [],
+      "phase": "D3",
+      "blocked_because": ""
+    },
+    {
+      "id": 45,
+      "title": "Check the chat and the window for flaws, review the design, and publish Design 05",
+      "why": "Step 37's lesson again: the new parts touch the ledger, the trial, the conversation and Claude, and a design can trace every requirement and still be wrong in use.",
+      "closes": [],
+      "unblocks": [
+        46
+      ],
+      "done_when": "The new parts were checked for flaws, and every flaw found is fixed by a rule and a planned test, or mitigated with its residual stated; the review finds nothing untraced, and every check the design runs passes; Design 05 is built; and the README says what phase D3 designed.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "among others, a query tool with its own idea of what late means.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the new parts were checked for flaws": true,
+        "every flaw found is fixed by a rule and a planned test, or mitigated with its residual stated": true,
+        "the review finds nothing untraced, and every check the design runs passes": true,
+        "Design 05 is built": true,
+        "the README says what phase D3 designed": true
+      },
+      "unmet": [],
+      "phase": "D3",
+      "blocked_because": ""
+    },
+    {
+      "id": 46,
+      "title": "Build the chat and the friendlier window",
+      "why": "D3 designs; this builds it: the chat and its query tool, the home screen, the guided cycle and the result cards -- changing no logic.",
+      "closes": [],
+      "unblocks": [
+        50,
+        51
+      ],
+      "done_when": "Every test phase D3 planned is written; the chat answers Feasibility 03's questions, lookups from rows and every computation by a query, right; and the chat and the query tool are new modules, with no logic module changed.",
+      "needs_data": "have",
+      "effort": "a week",
+      "risk_if_skipped": "a design for a chat, and a window that still opens on text.",
+      "disposition": "active",
+      "status": "part done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every test phase D3 planned is written": false,
+        "the chat answers Feasibility 03's questions: lookups from rows, every computation by a query, right": false,
+        "the chat and the query tool are new modules, and no logic module has changed": true
+      },
+      "unmet": [
+        "every test phase D3 planned is written",
+        "the chat answers Feasibility 03's questions: lookups from rows, every computation by a query, right"
+      ],
+      "phase": "E7",
+      "blocked_because": ""
+    },
+    {
+      "id": 47,
+      "title": "Check the whole design against the application it must become",
+      "why": "Phases D1 to D3 designed a tool for a team's own export in the types the adapter reads. The application takes invoice data in whatever form a team holds it, opens with a double-click, and trains its chat; every part has to be read again against that, and against real exports.",
+      "closes": [],
+      "unblocks": [
+        48
+      ],
+      "done_when": "The whole design was read against the application, and every flaw found is answered; and the window's inputs are counted against every journey.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "an application that loses day-first dates, money written as text and invoice lines without a word -- the losses the check found in the adapter.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the whole design was read against the application, and every flaw found is answered": true,
+        "the window's inputs are counted against every journey": true
+      },
+      "unmet": [],
+      "phase": "D4",
+      "blocked_because": ""
+    },
+    {
+      "id": 48,
+      "title": "Design the application's inputs, launcher, motion and the chat's training",
+      "why": "What the check found has to be designed out before it is built: the readers, the launcher, the window's motion the owner asked for, and the chat's definition and sets written before the chat.",
+      "closes": [],
+      "unblocks": [
+        50,
+        51
+      ],
+      "done_when": "The readers, the launcher and the chat's training are specified: interfaces, refusals and tests; the window's motion is designed, every animation with its still form; the chat's definition and its two sets were written before the chat, the sealed digest recorded; the review finds nothing untraced, and every check the design runs passes; Design 06 is built; and the README says what phase D4 designed.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a chat tuned on the questions that judge it, and animation that invents a figure while it counts.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the readers, the launcher and the chat's training are specified: interfaces, refusals and tests": true,
+        "the window's motion is designed, every animation with its still form": true,
+        "the chat's definition and its two sets were written before the chat, the sealed digest recorded": true,
+        "the review finds nothing untraced, and every check the design runs passes": true,
+        "Design 06 is built": true,
+        "the README says what phase D4 designed": true
+      },
+      "unmet": [],
+      "phase": "D4",
+      "blocked_because": ""
+    },
+    {
+      "id": 49,
+      "title": "Find more open invoice ledgers that publish both dates",
+      "why": "The owner asked for more invoices to train on. Two dates per invoice -- issued and paid -- are what make lateness measurable, and few publishers give both.",
+      "closes": [],
+      "unblocks": [
+        51
+      ],
+      "done_when": "The open ledgers that pass the rules are held, each with its query, licence and checksum; what else was found, and why it was left, is recorded; and every ledger held is listed for the chat's training.",
+      "needs_data": "fetch",
+      "effort": "a day",
+      "risk_if_skipped": "a chat trained on the ledgers it is measured on, and nothing new to learn a schema from.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the open ledgers that pass the rules are held, each with its query, licence and checksum": true,
+        "what else was found, and why it was left, is recorded": true,
+        "every ledger held is listed for the chat's training": true
+      },
+      "unmet": [],
+      "phase": "A10",
+      "blocked_because": ""
+    },
+    {
+      "id": 50,
+      "title": "Build the application: every file type, the animated window, the launcher",
+      "why": "D4 designs; this builds it -- on what steps 39 and 46 build.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every test phase D4 planned is written; the cycle reads every supported type; and the launcher opens the window from its own folder, and logs.",
+      "needs_data": "have",
+      "effort": "a week",
+      "risk_if_skipped": "a design for an application, and a window still opened from a command line.",
+      "disposition": "active",
+      "status": "part done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every test phase D4 planned is written": false,
+        "the cycle reads every supported type": true,
+        "the launcher opens the window from its own folder, and logs": false
+      },
+      "unmet": [
+        "every test phase D4 planned is written",
+        "the launcher opens the window from its own folder, and logs"
+      ],
+      "phase": "E8",
+      "blocked_because": ""
+    },
+    {
+      "id": 51,
+      "title": "Train the chat on every ledger held, gated by its sealed set",
+      "why": "The owner asked for training material for the chat. It is tuned on the development questions and judged once on the sealed ones, about ledgers it was never tuned on.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "The chat is measured on development and sealed sets by the definition written before it; nothing the sealed questions say is worse is adopted; and no question is written to a register or a document.",
+      "needs_data": "have",
+      "effort": "two days",
+      "risk_if_skipped": "a chat whose understanding is only what its builder thought to write.",
+      "disposition": "active",
+      "status": "not done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the chat is measured on development and sealed sets by the definition written before it": false,
+        "nothing the sealed questions say is worse is adopted": false,
+        "no question is written to a register or a document": false
+      },
+      "unmet": [
+        "the chat is measured on development and sealed sets by the definition written before it",
+        "nothing the sealed questions say is worse is adopted",
+        "no question is written to a register or a document"
+      ],
+      "phase": "E8",
       "blocked_because": ""
     }
   ],

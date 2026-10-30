@@ -124,13 +124,24 @@ def test_the_navigators_sealed_requests_are_the_ones_the_design_recorded(mod, d)
 
 
 def test_a_test_the_revision_plans_for_a_built_part_is_not_counted_as_written(mod, d):
-    """A built component's planned tests must be written -- except the ones phase D2 plans for its
-    build (step 39). Those are counted apart, so neither check can pass on the other's tests."""
-    rev = d["revision"]
-    pending = [t["name"] for c in d["components"] for t in c.get("tests", []) if mod.pending(t)]
-    assert rev["planned_tests"] >= len(pending) > 0 or rev["built_in_step"]
-    assert rev["planned_tests_written"] <= rev["planned_tests"]
-    assert set(rev["flaws"]) == {f["id"] for f in d["flaws"] if f.get("revision") == rev["id"]}
+    """A built component's planned tests must be written -- except the ones a revision plans for
+    its build (step 39 for D2, step 46 for D3). Those are counted apart, each with its own
+    revision, so no check can pass on another's tests."""
+    assert d["revision"] == d["revisions"][0] and d["revision"]["id"] == "D2"
+    for rev in d["revisions"]:
+        pending = [
+            t["name"]
+            for c in d["components"]
+            for t in c.get("tests", [])
+            if t.get("revision") == rev["id"] and mod.pending(t)
+        ]
+        assert rev["planned_tests"] >= len(pending) > 0 or rev["built_in_step"]
+        assert rev["planned_tests_written"] <= rev["planned_tests"]
+        assert set(rev["flaws"]) == {f["id"] for f in d["flaws"] if f.get("revision") == rev["id"]}
+    # no requirement, decision or flaw belongs to two revisions
+    for key in ("requirements", "decisions", "flaws", "new"):
+        ids = [x for rev in d["revisions"] for x in rev[key]]
+        assert len(ids) == len(set(ids)), key
 
 
 def test_the_cycle_opens_no_network_connection(mod):

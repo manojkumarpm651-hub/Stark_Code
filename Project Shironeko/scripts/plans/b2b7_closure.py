@@ -333,18 +333,38 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
     gate_can_close = has_date or bool(has_horizon_field)
     span = at("records/timeline.json: span_days")
     track_a_days = at("plans/plan.json: track_a_work_days")
-    return {
-        "problem": (
+    horizon = gate.get("horizon")
+    set_by = gate.get("horizon_set") or {}
+    if horizon:
+        set_on = date.fromisoformat(set_by.get("on", str(TODAY)))
+        days = (date.fromisoformat(horizon) - set_on).days
+        problem = (
+            "G3 asks whether a partner is available 'within the horizon the project is willing to "
+            "wait'. From the plan's writing until 30 October 2026 the horizon was never given a value, "
+            "so the gate had no condition that could be met or missed. The owner set it then: "
+            f"{horizon}, {days} days on. The gate can now close -- with a signed agreement by that "
+            "date, or without one, when the no-partner branch is taken."
+        )
+    else:
+        problem = (
             "G3 asks whether a partner is available 'within the horizon the project is willing "
             "to wait'. The horizon is never given a value, so the gate has no condition that can "
             "be met or missed. It cannot close; it can only stay open."
-        ),
+        )
+    return {
+        "problem": problem,
         "checked": {
             "gate_when": gate["when"],
             "gate_when_is_a_phase_reference_not_a_date": not has_date,
             "gate_has_a_field_holding_a_horizon": bool(has_horizon_field),
             "gate_fields_that_invoke_a_horizon": horizon_mentions,
-            "where_it_is_given_a_value": "nowhere. The condition is invoked and never set.",
+            "where_it_is_given_a_value": (
+                f"the gate's own horizon field: {horizon}, set by {set_by.get('by', 'the owner')} on "
+                f"{set_by.get('on')} -- '{set_by.get('in_their_words', '')}'"
+                if horizon
+                else "nowhere. The condition is invoked and never set."
+            ),
+            "horizon": horizon,
             "verdict": "the gate has no closeable condition"
             if not gate_can_close
             else "the gate names a horizon and can close",
@@ -355,7 +375,13 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
             ),
         },
         "consequence": (
-            "The risk register's mitigation for 'no partner ever materialises' is that G3 "
+            "The risk register's mitigation for 'no partner ever materialises' is that G3 forces "
+            "the decision at a date instead of letting it drift. For as long as no date existed the "
+            "mitigation was the drift it was written to prevent -- the shape of the defects Audit 03 "
+            "found. With the owner's date it is true: on that day the project takes the no-partner "
+            "branch unless a partner has signed."
+            if horizon
+            else "The risk register's mitigation for 'no partner ever materialises' is that G3 "
             "'forces the decision at a date instead of letting it drift'. With no date, the "
             "mitigation is the drift it was written to prevent. This is the same shape as the "
             "defects Audit 03 found: the project's account of itself describing a control that "
@@ -387,20 +413,33 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
         ],
         "where_the_anchors_agree": _horizon_convergence(track_a_days, span),
         "recommendation": (
-            "Set a date and write it into the gate. Which date is a judgement about how much a "
+            "The date is written into the gate. Which date was a judgement about how much a partner "
+            "is worth waiting for, and the owner made it, later than any candidate below: the "
+            "registers can say what waiting costs -- the retention risk, step 17's copy -- and not "
+            "what a partner is worth."
+            if horizon
+            else "Set a date and write it into the gate. Which date is a judgement about how much a "
             "partner is worth waiting for, which is the owner's to make and not a thing to "
             "derive from a register. What is not a judgement is that the field should hold a "
             "value: an open-ended gate is indistinguishable from an abandoned one, and the "
             "difference matters only if it is written down."
         ),
-        "whose_decision": "the owner's. This file states the defect and the options, and does "
-        "not pick one.",
+        "whose_decision": (
+            f"the owner's, taken on {set_by.get('on')}: {horizon}."
+            if horizon
+            else "the owner's. This file states the defect and the options, and does not pick one."
+        ),
         "fixed_meanwhile": (
             "The risk register's mitigation no longer claims a date the gate does not set. That "
             "much was a false statement about the repository rather than a decision, so it was "
             "corrected."
         ),
     }
+
+
+def _gate_horizon() -> str | None:
+    gate = next(g for g in at("plans/plan.json: gates") if g["gate"] == "G3")
+    return gate.get("horizon")
 
 
 def _horizon_convergence(track_a_days: int, span: int) -> str:
@@ -628,7 +667,10 @@ def main() -> None:
         "generated": str(TODAY),
         "written": str(WRITTEN),
         "status_of_the_gate": (
-            "open and unanswered, not closed. No partner is available yet; the branch is "
+            f"open until {_gate_horizon()}: no partner is available yet. Without a signed agreement "
+            "by then, the no-partner branch is taken; until then it is documented, not executed."
+            if _gate_horizon()
+            else "open and unanswered, not closed. No partner is available yet; the branch is "
             "documented against the possibility, not executed."
         ),
         "the_gate_cannot_close_as_written": the_gate_cannot_close_as_written(),

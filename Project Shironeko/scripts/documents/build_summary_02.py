@@ -20,7 +20,7 @@ from datetime import date
 from pathlib import Path
 
 import docx
-from shironeko.docstyle import GREY, NAVY, Doc
+from shironeko.docstyle import GREY, NAVY, Doc, when
 from shironeko.paths import PROJECT_ROOT, REPORTS
 from shironeko.progress import step_status, summary
 
@@ -220,7 +220,12 @@ def build() -> None:
         "G1": f"Yes. The share paid more than 45 days late ranges from {DRIFT['drift']['late45_min']:.3f} to "
         f"{DRIFT['drift']['late45_max']:.3f} across five years, not monotone. The monitor's thresholds are set from it.",
         "G2": g2,
-        "G3": "Open and unanswered. "
+        "G3": (
+            f"Open until {when(g3['checked']['horizon'])}, the horizon the owner set on 30 October 2026. "
+            + "A signed agreement by then and Track B proceeds; none, and the no-partner branch is taken."
+        )
+        if g3.get("checked", {}).get("horizon")
+        else "Open and unanswered. "
         + g3.get("problem", "")
         + " Candidate horizons: "
         + ", ".join(f"{h['expires']} ({h['horizon']})" for h in g3.get("candidate_horizons", []))

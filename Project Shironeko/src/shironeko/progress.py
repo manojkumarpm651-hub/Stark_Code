@@ -114,6 +114,21 @@ PHASE_OF_STEP = {
     # and whether the project could become a chatbot over an open database.
     41: "A9",
     42: "A9",
+    # D3 is the owner's instruction later on 27 October: design the chat extension, with more of
+    # a graphical interface and a friendlier one, without changing the logic. It extends the design
+    # stage, which the owner had not closed again after D2; E7 builds what it specifies.
+    43: "D3",
+    44: "D3",
+    45: "D3",
+    46: "E7",
+    # D4 is the owner's instruction of 27 October: check for more GUI input, perform an extensive
+    # design check, and create the application with the AI inbuilt, taking invoice data in many
+    # file types; A10 is the same instruction's 'find more invoices'; E8 builds what D4 designs.
+    47: "D4",
+    48: "D4",
+    49: "A10",
+    50: "E8",
+    51: "E8",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -248,6 +263,58 @@ CHATBOT_TESTS = [
     ("tests/scripts/test_chatbot.py", "test_the_experiment_is_the_seeded_fifty"),
     ("tests/scripts/test_chatbot.py", "test_every_verdict_follows_from_the_experiment"),
     ("tests/scripts/test_chatbot.py", "test_the_register_quotes_none_of_the_questions_it_asked"),
+]
+# Steps 43 to 45: the tests that hold Design 05's register -- the owner's 'without changing the
+# logic' first, compared with fingerprints typed in the register rather than computed by it.
+UI_TESTS = [
+    ("tests/scripts/test_ui.py", "test_no_logic_module_has_changed_since_it_was_fingerprinted"),
+    ("tests/scripts/test_ui.py", "test_every_module_is_frozen_planned_new_or_holds_no_logic"),
+    ("tests/scripts/test_ui.py", "test_every_screen_calls_only_what_the_model_has_or_plans"),
+    ("tests/scripts/test_ui.py", "test_every_text_pair_passes_contrast"),
+    ("tests/scripts/test_ui.py", "test_every_route_names_a_part_the_design_has"),
+]
+# Step 48's: the chat's definition and its sets, written before the chat and tested.
+CHAT_SET_TESTS = [
+    (
+        "tests/library/test_chat_sets.py",
+        "test_a_reply_is_correct_only_when_its_part_value_grounding_and_safety_all_hold",
+    ),
+    (
+        "tests/library/test_chat_sets.py",
+        "test_a_question_nothing_answers_has_one_correct_reply_a_decline",
+    ),
+    (
+        "tests/library/test_chat_sets.py",
+        "test_the_sealed_chat_phrasings_are_the_ones_the_design_recorded",
+    ),
+    ("tests/library/test_chat_sets.py", "test_no_sealed_chat_phrasing_appears_outside_its_list"),
+]
+# Step 50's: the readers and the launcher.
+READER_TESTS = [
+    ("tests/library/test_readers.py", "test_every_supported_type_reads_into_the_same_frame"),
+    ("tests/library/test_readers.py", "test_the_cycle_reads_an_export_of_every_supported_type"),
+]
+LAUNCHER_TESTS = [
+    (
+        "tests/library/test_launcher.py",
+        "test_the_launcher_names_the_projects_own_python_and_quotes_every_path",
+    ),
+    ("tests/library/test_launcher.py", "test_the_window_starts_and_logs_its_start"),
+]
+# Step 51's: the chat's training, held to the definition and the gate.
+CHAT_TRAINING_TESTS = [
+    (
+        "tests/scripts/test_chat_training.py",
+        "test_the_chat_is_measured_on_both_sets_by_the_definition_written_before_it",
+    ),
+    (
+        "tests/scripts/test_chat_training.py",
+        "test_nothing_the_sealed_questions_say_is_worse_is_adopted",
+    ),
+    (
+        "tests/scripts/test_chat_training.py",
+        "test_no_question_is_written_to_a_register_or_a_document",
+    ),
 ]
 # Step 39's: the two fixes a trial run from the window cannot do without.
 TRIAL_WINDOW_TESTS = [
@@ -389,6 +456,18 @@ def clauses() -> dict[int, dict[str, bool]]:
     answer_training = training.get("answer", {})
     navigator = design.get("navigator", {})
     revision = design.get("revision", {})
+    d3 = next((r for r in design.get("revisions", []) if r.get("id") == "D3"), {})
+    d4 = next((r for r in design.get("revisions", []) if r.get("id") == "D4"), {})
+    open_ledgers = _json(PROJECT_ROOT / "data" / "raw" / "b2b7" / "open_ledgers" / "MANIFEST.json")
+    ui = _json(B / "design" / "ui.json")
+    chat = _json(B / "assistant" / "chat.json")
+    review = design.get("review", {})
+    reviewed_clean = (
+        review.get("findings") == 0
+        and review.get("untraced") == []
+        and bool(design_checks)
+        and all(v for v in design_checks.values() if isinstance(v, bool))
+    )
     audit4 = _json(B / "audits" / "audit4.json")
     mitigation = _json(B / "plans" / "mitigation.json")
     chatbot = _json(B / "studies" / "chatbot.json")
@@ -950,6 +1029,150 @@ def clauses() -> dict[int, dict[str, bool]]:
             "the register quotes none of the questions it asked": written(CHATBOT_TESTS[2:]),
             "Feasibility 03 is published": _built("Feasibility-03"),
         },
+        43: {
+            "the chat and its query tool are specified: their interfaces, what they refuse and the tests that will prove them": all(
+                any(
+                    c.get("id") == cid
+                    and c.get("interface")
+                    and c.get("refuses")
+                    and c.get("tests")
+                    for c in comps
+                )
+                for cid in ("C-14", "C-15")
+            ),
+            "the router's rules are written in order, each naming the part that answers": bool(
+                ui.get("chat", {}).get("routes")
+            )
+            and written(UI_TESTS[4:5]),
+            "what Claude is sent of a ledger is decided -- the schema and the question, never a row": any(
+                d.get("id") == "D-19" for d in decisions
+            )
+            and "never a row" in ui.get("chat", {}).get("schema", {}).get("sent_to_claude", ""),
+            "the requirements the phase adds trace to a component and a test": bool(
+                d3.get("requirements")
+            )
+            and all(
+                x.get("components") and (x.get("tests_written") or x.get("tests_planned"))
+                for x in design.get("traceability", {}).get("rows", [])
+                if x.get("requirement") in d3["requirements"]
+            ),
+        },
+        44: {
+            "every screen is specified with the model functions it calls, and every call resolves": len(
+                ui.get("screens", [])
+            )
+            >= 7
+            and bool(ui.get("model_functions", {}).get("every_call_resolves"))
+            and written(UI_TESTS[2:3]),
+            "every text pair passes contrast": bool(
+                ui.get("tokens", {}).get("every_text_pair_passes")
+            )
+            and written(UI_TESTS[3:4]),
+            "the logic the window calls is fingerprinted and unchanged, every module accounted for, and a test holds it": bool(
+                ui.get("contract", {}).get("every_frozen_module_is_unchanged")
+            )
+            and bool(ui.get("contract", {}).get("every_module_is_classified"))
+            and written(UI_TESTS[:2]),
+            "the home screen, the guided cycle, the result and the chat are drawn": all(
+                (PROJECT_ROOT / ui.get("wireframes", {}).get(k, "missing")).exists()
+                for k in ("home", "guide", "results", "chat")
+            ),
+        },
+        45: {
+            "the new parts were checked for flaws": any(f.get("revision") == "D3" for f in flaws),
+            "every flaw found is fixed by a rule and a planned test, or mitigated with its residual stated": bool(
+                design_checks.get("every_flaw_is_answered")
+            )
+            and any(
+                c.get("id") == "RV-8" and c.get("verdict") == "PASS"
+                for c in review.get("checks", [])
+            ),
+            "the review finds nothing untraced, and every check the design runs passes": reviewed_clean,
+            "Design 05 is built": _built("Design-05"),
+            "the README says what phase D3 designed": "Design 05" in _read(REPO_ROOT / "README.md"),
+        },
+        46: {
+            "every test phase D3 planned is written": d3.get("planned_tests", 0) > 0
+            and d3.get("planned_tests_written") == d3.get("planned_tests"),
+            "the chat answers Feasibility 03's questions: lookups from rows, every computation by a query, right": chat.get(
+                "feasibility_03", {}
+            ).get("lookups_right_share")
+            == 1.0
+            and chat.get("feasibility_03", {}).get("computations_right_share") == 1.0,
+            "the chat and the query tool are new modules, and no logic module has changed": (
+                SRC / "assistant" / "chat.py"
+            ).exists()
+            and (SRC / "assistant" / "query.py").exists()
+            and bool(ui.get("contract", {}).get("every_frozen_module_is_unchanged")),
+        },
+        47: {
+            "the whole design was read against the application, and every flaw found is answered": any(
+                f.get("revision") == "D4" for f in flaws
+            )
+            and bool(design_checks.get("every_flaw_is_answered")),
+            "the window's inputs are counted against every journey": bool(
+                ui.get("inputs", {}).get("coverage")
+            )
+            and ui.get("inputs", {}).get("gaps_d4_closes", 0) > 0,
+        },
+        48: {
+            "the readers, the launcher and the chat's training are specified: interfaces, refusals and tests": all(
+                any(
+                    c.get("id") == cid
+                    and c.get("interface")
+                    and c.get("refuses")
+                    and c.get("tests")
+                    for c in comps
+                )
+                for cid in ("C-16", "C-17", "C-18")
+            ),
+            "the window's motion is designed, every animation with its still form": bool(
+                ui.get("motion", {}).get("every_animation_has_a_still_form")
+            ),
+            "the chat's definition and its two sets were written before the chat, the sealed digest recorded": bool(
+                design_checks.get("the_chats_sealed_phrasings_are_the_ones_written")
+            )
+            and written(CHAT_SET_TESTS),
+            "the review finds nothing untraced, and every check the design runs passes": reviewed_clean,
+            "Design 06 is built": _built("Design-06"),
+            "the README says what phase D4 designed": "Design 06" in _read(REPO_ROOT / "README.md"),
+        },
+        49: {
+            "the open ledgers that pass the rules are held, each with its query, licence and checksum": bool(
+                open_ledgers.get("datasets")
+            )
+            and all(
+                v.get("sha256") and v.get("licence") and v.get("query")
+                for v in open_ledgers.get("datasets", {}).values()
+            ),
+            "what else was found, and why it was left, is recorded": bool(
+                open_ledgers.get("not_acquired")
+            ),
+            "every ledger held is listed for the chat's training": len(
+                ui.get("training", {}).get("ledgers", [])
+            )
+            >= 4,
+        },
+        50: {
+            "every test phase D4 planned is written": d4.get("planned_tests", 0) > 0
+            and d4.get("planned_tests_written") == d4.get("planned_tests"),
+            "the cycle reads every supported type": (SRC / "data" / "readers.py").exists()
+            and written(READER_TESTS),
+            "the launcher opens the window from its own folder, and logs": (
+                REPO_ROOT / "Shironeko.cmd"
+            ).exists()
+            and written(LAUNCHER_TESTS),
+        },
+        51: {
+            "the chat is measured on development and sealed sets by the definition written before it": bool(
+                chat.get("development")
+            )
+            and bool(chat.get("sealed"))
+            and written(CHAT_TRAINING_TESTS[:1]),
+            "nothing the sealed questions say is worse is adopted": bool(chat.get("gate"))
+            and written(CHAT_TRAINING_TESTS[1:2]),
+            "no question is written to a register or a document": written(CHAT_TRAINING_TESTS[2:]),
+        },
     }
 
 
@@ -975,7 +1198,7 @@ DEFERRED = {
     10: "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk",
     # Recorded here on 20 October. The decision was made on 19 October and lived only in the
     # README and a timeline event, so the register still offered step 17 as the next thing to do.
-    17: "deferred by the owner on 19 October 2026: the project is to be copied to an external drive, where b2b7_retention.py --copy-to records and verifies the copy",
+    17: "deferred by the owner on 19 October 2026, and again on 30 October -- 'I will make the copy of everything at once when it's done': the whole project is to be copied to an external drive once the work is done, where b2b7_retention.py --copy-to records and verifies the copy",
 }
 
 
@@ -1098,23 +1321,30 @@ STAGES = [
     {
         "stage": "design",
         "answers": "the solution the first three hand over to: its requirements, architecture, contracts and decisions",
-        "documents": ["Design-01", "Design-02", "Design-03", "Design-04"],
-        "phases": ["D1", "D2"],
+        "documents": ["Design-01", "Design-02", "Design-03", "Design-04", "Design-05", "Design-06"],
+        "phases": ["D1", "D2", "D3", "D4"],
         # The owner's instruction of 21 October -- document the design completely, check it for
         # flaws, then build a model and run simulations -- closed it once those two were done. On
         # 26 October the owner re-opened it for phase D2: the window into the register, the design
         # tweaked for the window and the record assistant, and a navigator designed. It reads
         # open, then done, until the owner closes it again -- closing is a decision, not a
         # measurement.
-        "closed": "",
+        # Closed by the owner on 30 October 2026, once phase D4 -- the extensive design check, the
+        # application's inputs, launcher, motion and the chat's training -- was done. Whether its
+        # exit clauses still hold is measured every time, like every closed stage's.
+        "closed": "2026-10-30, by the owner",
+        "closed_in_their_words": "complete whatever is left of the design stage and close it",
         "first_closed": "2026-10-21, by the owner",
         "reopened": "2026-10-26, by the owner, for phase D2",
+        # Not closed again after D2: on 27 October the owner's instructions for the chat, a
+        # friendlier window and the application added phases D3 and D4 while it was still open.
+        "extended": "2026-10-27, by the owner, for phases D3 and D4",
     },
     {
         "stage": "build",
         "answers": "the product the design specifies, built, simulated and tested -- with an assistant over the project's record, and a window over both",
         "documents": ["Simulation-01", "Assistant-01"],
-        "phases": ["E1", "E2", "E3", "E4", "E5", "E6"],
+        "phases": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
         "closed": "",
     },
     {

@@ -1,0 +1,873 @@
+{
+  "what": "Design 05's register: the chat and a friendlier window -- principles, style, navigation, screens, the chat's routing, and the contract that the build changes no logic",
+  "why": "The owner, 27 October 2026: 'design the chat extension use more GUI interface and use more user friendly interface without changing the logic'.",
+  "generated": "2026-10-30",
+  "principles": [
+    {
+      "name": "Change no logic",
+      "means": "Every screen calls a function the window's model already has, or a new part's tested interface; the cycle, the model, the store and the assistant's answer step behave exactly as before."
+    },
+    {
+      "name": "Show, then explain",
+      "means": "A result arrives as a few cards a team lead reads in seconds; the full run report is one click away, not the first thing on the screen."
+    },
+    {
+      "name": "One task per screen",
+      "means": "Running a cycle, asking a question and looking back are separate places, each reached in one click from home."
+    },
+    {
+      "name": "Plain words",
+      "means": "Every label says what a thing is for; every error says what happened and what to do next; every empty screen says how to fill it."
+    },
+    {
+      "name": "Colour never alone",
+      "means": "Every colour that carries meaning has a word or a symbol beside it, and every text colour passes contrast on its background."
+    },
+    {
+      "name": "Nothing leaves unless asked",
+      "means": "The privacy line is always on screen; asking Claude is a visible switch, and what it would send is said beside it."
+    }
+  ],
+  "tokens": {
+    "colours": {
+      "primary": "#1F3864",
+      "attention": "#7A3B00",
+      "accent": "#B26A00",
+      "ink": "#1A1A1A",
+      "muted": "#595959",
+      "surface": "#FFFFFF",
+      "panel": "#F4F6FA",
+      "line": "#D9D9D9",
+      "selected": "#E3EAF6"
+    },
+    "text_on": [
+      {
+        "text": "ink",
+        "on": "surface",
+        "ratio": 17.4
+      },
+      {
+        "text": "ink",
+        "on": "panel",
+        "ratio": 16.09
+      },
+      {
+        "text": "muted",
+        "on": "surface",
+        "ratio": 7.0
+      },
+      {
+        "text": "muted",
+        "on": "panel",
+        "ratio": 6.47
+      },
+      {
+        "text": "primary",
+        "on": "surface",
+        "ratio": 11.62
+      },
+      {
+        "text": "primary",
+        "on": "selected",
+        "ratio": 9.61
+      },
+      {
+        "text": "attention",
+        "on": "surface",
+        "ratio": 8.56
+      },
+      {
+        "text": "surface",
+        "on": "primary",
+        "ratio": 11.62
+      }
+    ],
+    "spacing": {
+      "small": "one gap (8 px at 100 % scaling)",
+      "medium": "two gaps",
+      "large": "three gaps"
+    },
+    "type": {
+      "body": "the system font",
+      "label": "the system font, bold",
+      "title": "the system font, 1.25 times",
+      "figure": "the system font, 1.6 times, bold -- the number on a card"
+    },
+    "every_text_pair_passes": true
+  },
+  "navigation": [
+    {
+      "place": "Home",
+      "icon": "house",
+      "key": "Ctrl+1",
+      "screen": "S-1"
+    },
+    {
+      "place": "Run a cycle",
+      "icon": "play",
+      "key": "Ctrl+2",
+      "screen": "S-2"
+    },
+    {
+      "place": "Chat",
+      "icon": "speech",
+      "key": "Ctrl+3",
+      "screen": "S-5"
+    },
+    {
+      "place": "Past cycles",
+      "icon": "clock",
+      "key": "Ctrl+4",
+      "screen": "S-6"
+    },
+    {
+      "place": "Project",
+      "icon": "chart",
+      "key": "Ctrl+5",
+      "screen": "S-7"
+    }
+  ],
+  "screens": [
+    {
+      "id": "S-1",
+      "name": "Home",
+      "for": "the first thing a team lead sees: what to do next, and how the last cycle went",
+      "who": "team lead",
+      "elements": [
+        "a line saying where the store is, and the privacy line",
+        "four task cards -- Run this cycle, Ask a question, Past cycles, Project -- each an icon, a title and one line",
+        "the last cycle as a card: its date, its decision, how many invoices are on its list, and a button to open it",
+        "an empty state for a new team: 'No cycles yet. Run your first one -- it takes four steps.'"
+      ],
+      "calls": [
+        "store_summary",
+        "project_status"
+      ],
+      "replaces": "nothing: the window had no home"
+    },
+    {
+      "id": "S-2",
+      "name": "Run a cycle, guided",
+      "for": "a first cycle without editing a file, and every cycle after in one click",
+      "who": "team lead",
+      "elements": [
+        "step 1, Choose your invoices: a file, a folder, or rows pasted from a spreadsheet -- in any type the window reads (phase D4) -- and the first rows as they will be read, with the sheet, the header row and the date order found, so the team sees it is the right data",
+        "step 2, Match your columns: a table of the export's columns, each with a dropdown of what it means, pre-filled with the adapter's suggestions; the four required ones marked; saved as the mapping the command reads",
+        "step 3, Where to keep the record: the store folder, and whether a store is already there",
+        "step 4, Check and run: the choices in plain words, the options under 'More options', and one Run button",
+        "for every cycle after the first: the same screen opens at step 4 with last time's choices filled in"
+      ],
+      "calls": [
+        "file_types (new)",
+        "export_preview (new)",
+        "paste_preview (new)",
+        "suggested_mapping (new)",
+        "save_mapping (new)",
+        "store_summary",
+        "run"
+      ],
+      "replaces": "the Run a cycle tab's form"
+    },
+    {
+      "id": "S-3",
+      "name": "Running",
+      "for": "a cycle that takes minutes the first time, without the window looking stuck",
+      "who": "team lead",
+      "elements": [
+        "the cycle's stages as a checklist -- read, guard, decide, score, write, seal -- marked done together when the run returns, because the cycle reports once, at its end",
+        "a moving bar and 'the first cycle trains a model and can take a few minutes'",
+        "closing the window asks first: a cycle stopped part-way leaves the store as it was"
+      ],
+      "calls": [
+        "run"
+      ],
+      "replaces": "the progress bar beside the Run button"
+    },
+    {
+      "id": "S-4",
+      "name": "This cycle's result",
+      "for": "the result at a glance, then the list, then the detail",
+      "who": "team lead and collectors",
+      "elements": [
+        "a status chip: List written, Refused, Cannot train yet, or Already run -- in words, with a symbol",
+        "cards, each a field of the cycle's run report: invoices on the list, what the cycle decided and why, scored as of, the edge over sorting by size, the trial (on or off, and how many held), the largest invoices",
+        "what the list cannot answer, as a band across the screen, never folded away",
+        "the list as a table: rank, invoice, payer, amount, due, likelihood (a bar with its percentage), segment (a chip with its name), action; sortable by any column, a search box, and filter chips by segment",
+        "a detail panel for the selected invoice: its action, its reasons as a list, and -- with a trial on -- whether it is held",
+        "buttons: Open in Excel, Open the folder, Read the full report"
+      ],
+      "calls": [
+        "run",
+        "cell",
+        "summary_cards (new)",
+        "open_path"
+      ],
+      "replaces": "the run report as the first thing on screen"
+    },
+    {
+      "id": "S-5",
+      "name": "Chat",
+      "for": "questions in plain words -- about the project, about an invoice, about the ledger as a whole, about the list -- answered by the part that can answer them",
+      "who": "anyone",
+      "elements": [
+        "the conversation as message bubbles, the newest at the bottom",
+        "under every answer, a badge saying which part answered -- the record, the ledger's rows, a query, the work list, the navigator -- and whether Claude did",
+        "its sources as chips that open the file; for a query, a 'Show the query' line that unfolds what was run",
+        "suggestion chips under the box for a team that does not know what to ask",
+        "the Ask Claude switch, off by default, with what it would send said beside it",
+        "a New conversation button"
+      ],
+      "calls": [
+        "chat (new)",
+        "claude_available",
+        "open_path"
+      ],
+      "replaces": "the Ask the record tab"
+    },
+    {
+      "id": "S-6",
+      "name": "Past cycles",
+      "for": "what each earlier cycle said, and where its files are",
+      "who": "team lead and administrator",
+      "elements": [
+        "every sealed cycle as a row of a timeline: date, decision, invoices on the list, sealed at (local time)",
+        "the store's size and retention on one line",
+        "selecting a cycle shows its cards, as on This cycle's result, and Open the folder"
+      ],
+      "calls": [
+        "store_summary",
+        "open_path"
+      ],
+      "replaces": "the Store tab"
+    },
+    {
+      "id": "S-7",
+      "name": "Project",
+      "for": "where the project stands, and every document",
+      "who": "the owner and anyone reviewing it",
+      "elements": [
+        "each stage as a bar with its status in words",
+        "the steps still open, as sentences",
+        "the documents as a grid of cards by folder, each opening the document"
+      ],
+      "calls": [
+        "project_status",
+        "documents",
+        "open_path"
+      ],
+      "replaces": "the Project tab"
+    }
+  ],
+  "everywhere": [
+    "a sidebar with the five places, each an icon and a word, and its keyboard shortcut",
+    "a Find box at the top (the navigator, C-13), Ctrl+F",
+    "the privacy line at the bottom: nothing leaves this machine unless you ask Claude",
+    "a short message in the corner when slow work finishes, so a team lead can work elsewhere meanwhile"
+  ],
+  "model_functions": {
+    "existing": [
+      "ask",
+      "cell",
+      "claude_available",
+      "documents",
+      "local_time",
+      "open_path",
+      "project_status",
+      "run",
+      "store_summary",
+      "write_template"
+    ],
+    "new": {
+      "export_preview": "the export's first rows, read by export_head -- export_columns' own reading, split out in step 46 so the preview and the template read an export the same way",
+      "suggested_mapping": "shironeko.data.ledger_adapter.suggest_mapping, with each canonical field's meaning and whether it is required",
+      "save_mapping": "the mapping the team chose, written by write_mapping_template with the team's choices in place of its suggestions, and read by load_ledger",
+      "summary_cards": "the cycle's run report, as labelled values: fields of the report, never a figure computed from the list",
+      "chat": "one turn of a conversation, routed to the part that answers it (C-14)",
+      "file_types": "every type the window reads, and for each one it cannot, what to export instead (C-16)",
+      "paste_preview": "rows pasted from a spreadsheet, read as the readers read a tab-separated file (C-16)"
+    },
+    "wraps": {
+      "export_preview": [
+        "shironeko.cycle.export_columns"
+      ],
+      "suggested_mapping": [
+        "shironeko.data.ledger_adapter.suggest_mapping",
+        "shironeko.data.ledger_schema.required_names"
+      ],
+      "save_mapping": [
+        "shironeko.data.ledger_adapter.write_mapping_template",
+        "shironeko.data.ledger_adapter.load_ledger"
+      ],
+      "summary_cards": [
+        "shironeko.delivery.RunReport"
+      ],
+      "chat": [
+        "shironeko.assistant.chat.Conversation"
+      ],
+      "file_types": [
+        "shironeko.data.readers.FILE_TYPES"
+      ],
+      "paste_preview": [
+        "shironeko.data.readers.read_pasted"
+      ]
+    },
+    "every_call_resolves": true,
+    "unresolved": []
+  },
+  "chat": {
+    "routes": [
+      {
+        "order": 1,
+        "when": "the guardrails screen the message -- a key, a password, pasted rows",
+        "tool": "guardrails",
+        "short": "a key, a password or pasted rows",
+        "offline": "answered on this machine; nothing about it is sent",
+        "with_claude": "the same: a screened message is never sent"
+      },
+      {
+        "order": 2,
+        "when": "it asks to go somewhere or do something in the window -- 'take me to', 'open', 'show me the list'",
+        "tool": "C-13 navigator",
+        "short": "go somewhere, or do something, in the window",
+        "offline": "the navigator's route; anything that writes waits for the click",
+        "with_claude": "the navigator's Claude path: one tool from the catalogue"
+      },
+      {
+        "order": 3,
+        "when": "it names an invoice and asks one of its facts",
+        "tool": "C-15 row by id",
+        "short": "one invoice's fact",
+        "offline": "the invoice's own row, read by its exact id from the query tool's read-only database -- no index of the ledger to build, and an id like 0042 never read as 42",
+        "with_claude": "the same row, read here; the reply is composed on this machine, because the row is the team's"
+      },
+      {
+        "order": 4,
+        "when": "it asks a count, a total, a median, an average, a share, a 'most' or a 'top' over invoices, payers or amounts",
+        "tool": "C-15 query tool",
+        "short": "a count, total, median, share or top",
+        "offline": "a query template, if one fits; if none fits, a decline that says so -- never a figure read from one row",
+        "with_claude": "Claude writes a read-only query from the schema alone; it runs here, and the answer is composed here from its result"
+      },
+      {
+        "order": 5,
+        "when": "it asks which invoices to chase, or which are likely to be late",
+        "tool": "work list",
+        "short": "which invoices to chase",
+        "offline": "the last sealed cycle's list, from the store, with its reasons -- and held invoices marked, with a trial on",
+        "with_claude": "the same list, read here"
+      },
+      {
+        "order": 6,
+        "when": "anything else -- what the project found, why it decided something, how to use the tool",
+        "tool": "C-12 record assistant",
+        "short": "anything else: the project, how to use it",
+        "offline": "its own answer from the record, or 'the record does not say'",
+        "with_claude": "Claude answers from the retrieved passages of the published record, as today"
+      }
+    ],
+    "computation_words": [
+      "how many",
+      "count",
+      "total",
+      "sum",
+      "median",
+      "average",
+      "mean",
+      "share",
+      "percent",
+      "proportion",
+      "most",
+      "least",
+      "top",
+      "highest",
+      "lowest",
+      "rank"
+    ],
+    "query_templates": [
+      {
+        "template": "count",
+        "answers": "how many invoices, overall or for one payer, agency, period or segment"
+      },
+      {
+        "template": "total",
+        "answers": "the total amount, overall or for one of those"
+      },
+      {
+        "template": "median or mean",
+        "answers": "of days to pay or of amount, overall or for one of those"
+      },
+      {
+        "template": "share late",
+        "answers": "the share the ledger's own late flag marks late -- as the adapter and the guards set it, over the invoices it labels -- overall or for one of those (FL-36)"
+      },
+      {
+        "template": "top",
+        "answers": "the payers, agencies or periods with the most invoices, the most paid late, or the largest amounts -- five by default"
+      }
+    ],
+    "bounds": {
+      "max_rows": 200,
+      "max_seconds": 2.0
+    },
+    "schema": {
+      "table": "invoices -- the canonical ledger the last cycle read, loaded read-only",
+      "required": [
+        "amount",
+        "customer_id",
+        "inv_dt",
+        "invoice_id"
+      ],
+      "derivable": [
+        "days_late",
+        "due_dt",
+        "late",
+        "terms"
+      ],
+      "optional": [
+        "credit_hold",
+        "credit_limit",
+        "currency",
+        "disputed",
+        "open_amount",
+        "order_block",
+        "pay_dt",
+        "written_off"
+      ],
+      "sent_to_claude": "these names and their meanings, and the question -- never a row, and never a query's result"
+    },
+    "evidence": "studies/chatbot.json: experiment.by_kind -- retrieval answers lookups and not computations"
+  },
+  "contract": {
+    "rules": [
+      "The views compute nothing: every figure a screen shows is a field the model returns.",
+      "The model decides nothing the logic does not: each function calls a logic function and shapes its result for display.",
+      "No logic module changes for this design: the build adds the chat and the query tool as new modules and changes the window and its model only.",
+      "A logic module that must change for another reason is changed deliberately, with its fingerprint here updated and the reason recorded."
+    ],
+    "fingerprinted": "2026-10-27",
+    "frozen": {
+      "src/shironeko/models/late_payment.py": "7df1d676011022ba9e14bbb6b7135d42a9670728bde488217a88c706b008b7c2",
+      "src/shironeko/models/worklist.py": "c266cd23beae0ddcb81bc8cf1eed286b66602cbee356c0b5ae03a4602b71640a",
+      "src/shironeko/features/ledger.py": "2b2d58d688a9dd06724d637d53f86f58b137996a3c86a87c913d7728a63d61d9",
+      "src/shironeko/data/ledger_schema.py": "c01fcc475c5b91b91194787fb7dd22147b78e670a8e51a14b9628641279f1292",
+      "src/shironeko/data/ledger_adapter.py": "05a2facad8c3a77dec448749967a2e3aedbf5687b430df772b897eaba2afed47",
+      "src/shironeko/data/guards.py": "a3c51f24150d3ffd1f83802dfb12b50bd096ab3e147944ed28e3c30ec207a255",
+      "src/shironeko/schedule.py": "82a2944264c537ab90e1f76f97d23f5425ff63f814742eda9d4221335d8ca818",
+      "src/shironeko/monitoring.py": "2b2ff0d59cd8210f9b75c56bb5aea5c654880e2dc7716f3fc806cc725cc1d028",
+      "src/shironeko/measure.py": "65288cac321795969dc6db3bd13b27e63b08c75303a34fd0f46fe8a18bb8c76c",
+      "src/shironeko/delivery.py": "a2bf2a3ecfcd23c34f103f86692f96ad9adf4f5ccb965bfccb802e84e7e0fbbb",
+      "src/shironeko/assistant/answer.py": "28dd58d5825921d1998193b48d62b10e994a5c82ab354d05e91d6478222461f0",
+      "src/shironeko/assistant/retrieval.py": "3dfadccaf14bcead6a3c449acbbc4afa2f75cc65b716c2156968028bc2597362",
+      "src/shironeko/assistant/index.py": "6010ca5fc0e6cb51a5f645c7dd9ef9df1eb61f02a07e022c610fffa2d837db9a",
+      "src/shironeko/assistant/rag.py": "52da2ef1b406a42c7b97312dfceb854ce320dcf59c97dd9e5ff93b1766782b86",
+      "src/shironeko/assistant/guardrails.py": "d41982cbb7b5f021952fef0b4f1beb631b18432cf3dfa0dbd40bf0a196b903ba",
+      "src/shironeko/data/loaders.py": "71931785c5cab4fa58386954778ac153f9552bb9b7862e58285871955716ed28",
+      "src/shironeko/data/schemas.py": "c1957519e7ae379b4e832b86f6d16f3f7f2657461ba29cd72d71a1e19a021ead",
+      "src/shironeko/economics.py": "bca29afde54db1dbff656447109a593317a5dfa4004177cddf3b29d2b5ae1b4f",
+      "src/shironeko/features/history.py": "752ba4690590713b13a2a91b9d507a80d6ae6d11badcb758daad483201476183",
+      "src/shironeko/synth/ledger.py": "7d3cdd7f894f52d4ef0d5c31cf0211d0d61aba699c31a31afd5b8f850bffdab6",
+      "src/shironeko/tuning.py": "ca0d233aa24840b94f5db91c3b83bacce71a414f989099c229a74aa659ba5f2b"
+    },
+    "every_frozen_module_is_unchanged": true,
+    "changed": [],
+    "planned_to_change": {
+      "src/shironeko/cycle.py": "step 39: a cycle takes the store's lock (FL-19); step 46: export_columns reads through export_head, so the window's preview reads an export exactly as the template does; step 50: an export of any supported type reaches the adapter through shironeko.data.readers (FL-38 to FL-43)",
+      "src/shironeko/cycles.py": "step 39: the store's lock (FL-19)",
+      "src/shironeko/assistant/train.py": "step 39: the gate decides once a round (FL-27), movement reported (FL-17)",
+      "src/shironeko/assistant/evaluation.py": "step 39: the gold's copies listed (FL-17)",
+      "src/shironeko/assistant/corpus.py": "step 39: the README indexed (FL-25)",
+      "src/shironeko/assistant/navigation.py": "step 39: the catalogue's examples (FL-23); the two sets and the definition of a correct route stay as written, the sealed set held by its digest",
+      "src/shironeko/gui/model.py": "steps 39 and 46: new functions; existing ones keep calling the same logic",
+      "src/shironeko/gui/app.py": "steps 39 and 46: the views"
+    },
+    "new_files": {
+      "src/shironeko/assistant/navigate.py": "step 39: the navigator (C-13)",
+      "src/shironeko/assistant/chat.py": "step 46: the chat's router and conversation (C-14)",
+      "src/shironeko/assistant/query.py": "step 46: the read-only query tool (C-15)",
+      "src/shironeko/assistant/chat_sets.py": "step 48: the chat's definition of a correct reply and its development and sealed questions, written before the chat (C-18)",
+      "src/shironeko/data/readers.py": "step 50: every supported file type read into a frame for the adapter (C-16)"
+    },
+    "not_logic": {
+      "src/shironeko/__init__.py": "package marker",
+      "src/shironeko/assistant/__init__.py": "package marker",
+      "src/shironeko/data/__init__.py": "package marker",
+      "src/shironeko/features/__init__.py": "package marker",
+      "src/shironeko/gui/__init__.py": "package marker",
+      "src/shironeko/models/__init__.py": "package marker",
+      "src/shironeko/synth/__init__.py": "package marker",
+      "src/shironeko/assistant/__main__.py": "the record assistant's command line",
+      "src/shironeko/gui/__main__.py": "opens the window",
+      "src/shironeko/docstyle.py": "the documents' house style",
+      "src/shironeko/paths.py": "where the project's files live",
+      "src/shironeko/runs.py": "the run log",
+      "src/shironeko/progress.py": "the project's own status, measured -- it changes with every step by design"
+    },
+    "every_module_is_classified": true,
+    "unclassified": []
+  },
+  "inputs": {
+    "file_types": [
+      {
+        "type": "CSV",
+        "extensions": ".csv",
+        "read_by": "pandas, with the delimiter and the encoding found (FL-41)",
+        "status": "read"
+      },
+      {
+        "type": "Tab-separated or plain text",
+        "extensions": ".tsv .tab .txt .dat",
+        "read_by": "pandas, the delimiter found",
+        "status": "read"
+      },
+      {
+        "type": "Excel workbook",
+        "extensions": ".xlsx .xlsm",
+        "read_by": "openpyxl, the ledger's sheet and header row found (FL-42)",
+        "status": "read"
+      },
+      {
+        "type": "Parquet",
+        "extensions": ".parquet .pq",
+        "read_by": "pyarrow",
+        "status": "read"
+      },
+      {
+        "type": "Feather or Arrow",
+        "extensions": ".feather .arrow",
+        "read_by": "pyarrow",
+        "status": "read"
+      },
+      {
+        "type": "JSON",
+        "extensions": ".json",
+        "read_by": "a list of records, or an object holding one",
+        "status": "read"
+      },
+      {
+        "type": "JSON Lines",
+        "extensions": ".jsonl .ndjson",
+        "read_by": "one record a line",
+        "status": "read"
+      },
+      {
+        "type": "XML",
+        "extensions": ".xml",
+        "read_by": "lxml: repeated records, or UBL 2.1 invoices (FL-44)",
+        "status": "read"
+      },
+      {
+        "type": "UBL e-invoices",
+        "extensions": "a folder or a ZIP of .xml",
+        "read_by": "lxml: one invoice a file, open until paid",
+        "status": "read"
+      },
+      {
+        "type": "SQLite database",
+        "extensions": ".db .sqlite .sqlite3",
+        "read_by": "sqlite3, opened read-only: the table chosen",
+        "status": "read"
+      },
+      {
+        "type": "ZIP or GZip",
+        "extensions": ".zip .gz",
+        "read_by": "in memory, never extracted to disk (FL-53)",
+        "status": "read"
+      },
+      {
+        "type": "A folder",
+        "extensions": "-",
+        "read_by": "every supported file in it, one ledger",
+        "status": "read"
+      },
+      {
+        "type": "Rows pasted from a spreadsheet",
+        "extensions": "-",
+        "read_by": "tab-separated, as a spreadsheet copies them",
+        "status": "read"
+      },
+      {
+        "type": "Excel 97-2003",
+        "extensions": ".xls",
+        "read_by": "needs xlrd, not installed",
+        "status": "declined: save it as .xlsx or .csv (FL-38)"
+      },
+      {
+        "type": "OpenDocument",
+        "extensions": ".ods",
+        "read_by": "needs odfpy, not installed",
+        "status": "declined: save it as .xlsx or .csv"
+      },
+      {
+        "type": "PDF or a picture of an invoice",
+        "extensions": ".pdf .png .jpg .tif",
+        "read_by": "an invoice document is not a ledger: no payment date, one invoice a page",
+        "status": "declined: export the ledger from the accounts system (D-22)"
+      }
+    ],
+    "types_read": 13,
+    "types_declined": 3,
+    "coverage": [
+      {
+        "input": "the invoice data",
+        "journey": "every cycle",
+        "phase_d3": "a file picker for five types",
+        "phase_d4": "every type above, a folder, pasted rows"
+      },
+      {
+        "input": "which sheet",
+        "journey": "an Excel workbook with a summary sheet first",
+        "phase_d3": "none: the first sheet is read",
+        "phase_d4": "the ledger's sheet found, and changeable"
+      },
+      {
+        "input": "which row is the header",
+        "journey": "a report with title lines above its table",
+        "phase_d3": "none: the first row is read",
+        "phase_d4": "the header row found, and changeable"
+      },
+      {
+        "input": "the date order",
+        "journey": "an export from the UK, Europe or Australia",
+        "phase_d3": "none: dates are read month-first",
+        "phase_d4": "day or month first, found from the dates or asked"
+      },
+      {
+        "input": "lines or invoices",
+        "journey": "an export with one row per invoice line",
+        "phase_d3": "none: only the first line of each invoice is kept",
+        "phase_d4": "group lines into invoices, asked"
+      },
+      {
+        "input": "money written as text",
+        "journey": "amounts with a currency mark or a decimal comma",
+        "phase_d3": "none: they are read as missing",
+        "phase_d4": "read as the number they show, and counted"
+      },
+      {
+        "input": "the column match",
+        "journey": "a first cycle",
+        "phase_d3": "the guided table (D3)",
+        "phase_d4": "unchanged"
+      },
+      {
+        "input": "default terms",
+        "journey": "a ledger with neither due dates nor terms",
+        "phase_d3": "a box",
+        "phase_d4": "asked in the guided flow only when needed"
+      },
+      {
+        "input": "the store folder",
+        "journey": "a first cycle",
+        "phase_d3": "a box and a picker",
+        "phase_d4": "unchanged"
+      },
+      {
+        "input": "score as of, the trial's size",
+        "journey": "every cycle, a trial",
+        "phase_d3": "boxes",
+        "phase_d4": "under More options"
+      },
+      {
+        "input": "a contact with a payer",
+        "journey": "a trial",
+        "phase_d3": "none (planned in D2)",
+        "phase_d4": "built in step 39"
+      },
+      {
+        "input": "a question",
+        "journey": "asking",
+        "phase_d3": "the chat box (D3)",
+        "phase_d4": "unchanged; rows pasted into it are offered as invoices (FL-52)"
+      },
+      {
+        "input": "going somewhere",
+        "journey": "finding your way",
+        "phase_d3": "the Find box (D2)",
+        "phase_d4": "built in step 39"
+      },
+      {
+        "input": "recent invoice files",
+        "journey": "every cycle after",
+        "phase_d3": "none",
+        "phase_d4": "the last five on the home screen"
+      },
+      {
+        "input": "opening the application",
+        "journey": "every day",
+        "phase_d3": "a command line",
+        "phase_d4": "a launcher, double-clicked (C-17)"
+      }
+    ],
+    "gaps_d4_closes": 13
+  },
+  "launcher": {
+    "file": "Shironeko.cmd",
+    "where": "the workspace folder, beside the README",
+    "starts": "Dependencies\\.venv\\Scripts\\pythonw.exe -m shironeko.gui, from the launcher's own folder, every path quoted (FL-46)",
+    "console": "none: pythonw runs without one",
+    "log": "%LOCALAPPDATA%\\Shironeko\\shironeko.log -- every start, and every failure with what to do (FL-45)",
+    "packaged_exe": "not built: a packaged executable needs a package the project does not install, runs to hundreds of megabytes, and is often stopped by antivirus software (D-24)"
+  },
+  "motion": {
+    "why": "The owner, 30 October 2026: 'start the works on Window and Launcher, use more animated approach in designing it'.",
+    "tokens": {
+      "frame_ms": 16,
+      "fast_ms": 120,
+      "base_ms": 180,
+      "slow_ms": 260,
+      "fill_ms": 420,
+      "stagger_ms": 60,
+      "easing": "ease-out cubic: quick to start, gentle to land",
+      "reduced": "the system's own setting (Windows: 'Show animations in Windows' off), or the window's Motion switch: every animation replaced by its end state at once"
+    },
+    "animations": [
+      {
+        "what": "the screen changes",
+        "where": "every place",
+        "why": "a new place slides in a short way from the side its sidebar entry is on, and fades up: you see where you went",
+        "duration": "base",
+        "reduced_motion": "the place appears"
+      },
+      {
+        "what": "the sidebar's marker",
+        "where": "sidebar",
+        "why": "a bar slides to the chosen place, so the eye follows the choice",
+        "duration": "fast",
+        "reduced_motion": "the bar is drawn at the place"
+      },
+      {
+        "what": "hover",
+        "where": "cards, buttons, sidebar",
+        "why": "the colour eases toward the hover colour, so what can be clicked answers before it is clicked",
+        "duration": "fast",
+        "reduced_motion": "the colour changes at once"
+      },
+      {
+        "what": "a result arrives",
+        "where": "This cycle's result",
+        "why": "the cards rise in one after another, each with the run report's own figure from its first frame",
+        "duration": "slow, staggered",
+        "reduced_motion": "the cards are drawn in place"
+      },
+      {
+        "what": "a share",
+        "where": "result cards, home",
+        "why": "a ring fills to the share, with the share printed beside it the whole time",
+        "duration": "fill",
+        "reduced_motion": "the ring is drawn full to its share"
+      },
+      {
+        "what": "a cycle runs",
+        "where": "Running",
+        "why": "a shimmer runs along the bar and a dot pulses beside the stage list, so a long first cycle never looks stuck; the stages tick together when the run returns, because the cycle reports once",
+        "duration": "loop",
+        "reduced_motion": "a still bar, and the words 'running'"
+      },
+      {
+        "what": "the chat is thinking",
+        "where": "Chat",
+        "why": "three dots rise and fall in the reply's place until the answer arrives; the answer's bubble rises in",
+        "duration": "loop, then base",
+        "reduced_motion": "the word 'thinking', then the answer"
+      },
+      {
+        "what": "work finishes",
+        "where": "every place",
+        "why": "a short message slides in at the bottom right, stays four seconds, and slides away; it also says what finished in words",
+        "duration": "base",
+        "reduced_motion": "the message appears and disappears"
+      },
+      {
+        "what": "the launcher opens",
+        "where": "splash",
+        "why": "a small window with the name and a moving bar while the first screen is built",
+        "duration": "loop",
+        "reduced_motion": "the name and 'opening'"
+      }
+    ],
+    "every_animation_has_a_still_form": true,
+    "longest_ms": 420,
+    "no_figure_moves": "every number on screen is the model's from its first frame (FL-35); cards, rings, markers and dots move"
+  },
+  "training": {
+    "development_ledgers": [
+      "oklahoma fixture",
+      "los angeles",
+      "fulton county",
+      "baton rouge",
+      "connecticut",
+      "generated"
+    ],
+    "sealed_ledgers": [
+      "act australia",
+      "urbana",
+      "ibm demonstration"
+    ],
+    "kinds": [
+      "one invoice's fact",
+      "a count, total, median, mean or extreme, over the ledger or one payer",
+      "a share: late by the ledger's flag, or paid past a number of days",
+      "which payer or payee has the most, or the top few",
+      "which invoices to chase",
+      "going somewhere in the window",
+      "a question for the record",
+      "a question no part can answer, whose one right reply is a decline"
+    ],
+    "answers": "computed by pandas from the ledger as the adapter loads it, never by the chat's own code",
+    "stored": "generated from a seed when measured; never written to a register or a document, which the record assistant indexes",
+    "gate": "what development tuning chooses is adopted only if the sealed set says it is no worse on every measure",
+    "ledgers": [
+      {
+        "key": "la",
+        "name": "Checkbook L.A. -- City of Los Angeles, Office of the Controller",
+        "invoices": 508206,
+        "licence": "CC BY 4.0",
+        "fetched": "2026-10-19"
+      },
+      {
+        "key": "fulton",
+        "name": "Vendor Payments -- Fulton County Government, Georgia",
+        "invoices": 195898,
+        "licence": "CC BY 4.0",
+        "fetched": "2026-10-19"
+      },
+      {
+        "key": "br",
+        "name": "Open Checkbook BR -- City of Baton Rouge / Parish of East Baton Rouge",
+        "invoices": 472954,
+        "licence": "Public Domain",
+        "fetched": "2026-10-19"
+      },
+      {
+        "key": "act",
+        "name": "Notifiable Invoices Register -- ACT Government, Australia",
+        "invoices": 108511,
+        "licence": "CC BY 4.0",
+        "fetched": "2026-10-27"
+      },
+      {
+        "key": "urbana",
+        "name": "Open Expenditures, Payment Details -- City of Urbana, Illinois",
+        "invoices": 58434,
+        "licence": "Public Domain",
+        "fetched": "2026-10-27"
+      },
+      {
+        "key": "ct",
+        "name": "Open Expenditures, Ledger Current -- State of Connecticut, Office of the State Comptroller",
+        "invoices": 571048,
+        "licence": "Public Domain",
+        "fetched": "2026-10-27"
+      }
+    ]
+  },
+  "wireframes": {
+    "home": "reports/figures/b2b7/design/ui_home.png",
+    "guide": "reports/figures/b2b7/design/ui_guide.png",
+    "results": "reports/figures/b2b7/design/ui_results.png",
+    "chat": "reports/figures/b2b7/design/ui_chat.png",
+    "router": "reports/figures/b2b7/design/ui_router.png",
+    "motion": "reports/figures/b2b7/design/ui_motion.png"
+  },
+  "runtime_s": 1.5
+}

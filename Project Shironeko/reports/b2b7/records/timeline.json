@@ -1,9 +1,9 @@
 {
-  "generated": "2026-10-27",
+  "generated": "2026-10-30",
   "first_day": "2026-09-17",
-  "last_day": "2026-10-27",
-  "span_days": 41,
-  "active_days": 20,
+  "last_day": "2026-10-30",
+  "span_days": 44,
+  "active_days": 21,
   "events": [
     {
       "date": "2026-09-17",
@@ -532,13 +532,61 @@
       "what": "Step 42, Feasibility 03. The project's RAG pipeline, unchanged, over 67,820 real open invoices: 100% of lookups answered right; 5% of agency computations and 0% of ledger-wide ones -- and 28 of those 30 answered anyway, each from one invoice's figure.",
       "outcome": "A chatbot over a database needs a query tool, not more retrieval: about 104 invoices fit under the cap on what is sent and the median agency question needs 290. Training a model of its own is neither possible on this machine nor needed, and a team's own ledger cannot go to Claude. Feasible as an extension -- a chat over the record and the ledger with a query tool and the work list as tools -- not as a conversion that sets the work list aside.",
       "evidence": "studies/chatbot.json; Feasibility 03"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "decision",
+      "title": "The owner asked for the chat designed, and a friendlier window that changes no logic",
+      "what": "In the owner's words: 'commit and push it, then design the chat extension use more GUI interface and use more user friendly interface without changing the logic'.",
+      "outcome": "Opened as phase D3, extending the design stage the owner had not closed again after D2: step 43 designs the chat, step 44 the friendlier window, step 45 checks both for flaws, reviews the design and publishes Design 05. Step 46, the build, follows step 39's.",
+      "evidence": "plan.json phases D3 and E7; roadmap.json steps 43-46"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "finding",
+      "title": "The chat designed around a query tool, and 'without changing the logic' made a test",
+      "what": "Steps 43 to 45, Design 05. Eight requirements, two new components -- the chat and a read-only query tool -- and the window revised, with three decisions: the chat routes each message by rules on this machine, Claude sees a ledger's schema and never a row, and the window gains a home screen, a sidebar and guided tasks in the same toolkit.",
+      "outcome": "The owner's condition is a test: 21 logic modules are fingerprinted, every module of the package is frozen, planned to change, new, or named as holding no logic, and a change to a frozen one fails on every push until it is made deliberately. The flaw check found ten, six of them high -- among them the first draft of the chat's share-late template, which counted invoices paid later than terms plus a grace period: the trial's endpoint, not the cycle's own late flag, so the chat and the run report would have given two late rates for one book.",
+      "evidence": "design.json revisions and flaws; design/ui.json; tests/scripts/test_ui.py; Design 05"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "decision",
+      "title": "The owner asked for the application, with the AI inbuilt, and for more invoices",
+      "what": "In the owner's words: 'Check if the AI based chatbot is working as it intended and create an application file which launches and save it. Then complete the pipeline with training material for the AI chatbot. Find more invoices to train over every corner of the Internet if possible. Check for more GUI input and perform an extensive design check and create the application AI inbuilt with input for invoice data in various file types that should engage into the pipeline and answer when required and work'.",
+      "outcome": "Checked first: the chat and the navigator were designed, not built, and the record assistant -- built -- answers a ledger's computations almost never. Opened as phase D4 (steps 47 and 48: the design check and the application's design), A10 (step 49: more invoices) and E8 (steps 50 and 51: the build and the chat's training).",
+      "evidence": "plan.json phases D4, A10 and E8; roadmap.json steps 47-51"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "data",
+      "title": "Three more open ledgers, found by searching every Socrata portal and five national catalogues",
+      "what": "Step 49. The Socrata discovery API, which indexes the open-data portals of several hundred governments, was searched for datasets whose columns carry both an invoice date and a payment date: 36 were found. The CKAN catalogues of the UK, Canada, Ireland and Australia, and the European data portal, added aggregates and two Spanish registers that did not answer from this machine.",
+      "outcome": "Three pass the rules Feasibility 02 used: the State of Connecticut's ledger (571,048 invoices, public domain), the ACT Government's notifiable invoices register in Australia (108,511, CC BY 4.0) and the City of Urbana's (58,434, public domain). Ten other finds are recorded with why they were left -- most for stating no licence.",
+      "evidence": "data/raw/b2b7/open_ledgers/MANIFEST.json; scripts/data/a10_acquire.py"
+    },
+    {
+      "date": "2026-10-27",
+      "kind": "finding",
+      "title": "The design check: the adapter loses real exports without a word",
+      "what": "Step 47. Every part read against the application it must become and against real exports. The adapter, unchanged since step 26, reads 03/04/2025 as the fourth of March and 13/04/2025 as nothing; turns '$1,234.50' and '1.234,56' into missing amounts; and keeps only the first row of a repeated invoice id -- so an export published line by line loses all but each invoice's first line, and one whose suppliers number their own invoices loses every invoice but one under each number.",
+      "outcome": "Eighteen flaws in phase D4, each answered: the readers (C-16) put dates, money and lines right before the adapter, which stays frozen, and an export it has always read cleanly reaches it exactly as before. The navigator's and the chat's builders have read their sealed sets, which is recorded beside each, and the chat's sealed phrasings were written before any of its code.",
+      "evidence": "design.json flaws FL-38 to FL-55; Design 06"
+    },
+    {
+      "date": "2026-10-30",
+      "kind": "decision",
+      "title": "The owner closed the design stage, set gate G3's horizon, and asked for an animated window",
+      "what": "In the owner's words: 'complete whatever is left of the design stage and close it. Set the G3 horizon to 31st march 2027. I will make the copy of everything at once when it's done. commit and push everything that needs to be put. And start the works on Window and Launcher, use more animated approach in designing it'.",
+      "outcome": "The window's motion was designed into phase D4 before the stage closed -- every figure still from its first frame, every animation with a still form for reduced motion -- and the design stage closed with its exit clauses holding. Gate G3 can close for the first time since the plan was written: a partner by 31 March 2027, or the no-partner branch. Step 17's copy is to be made of everything at once.",
+      "evidence": "progress.py STAGES; plan.json gates; closure.json; design.json R-45, D-25, FL-54, FL-55"
     }
   ],
   "counts_by_kind": {
-    "decision": 13,
+    "decision": 16,
     "build": 18,
-    "finding": 18,
-    "data": 4,
+    "finding": 20,
+    "data": 5,
     "correction": 13
   },
   "commits_by_date": {
@@ -758,6 +806,14 @@
       {
         "commit": "5617539",
         "subject": "Record 01 re-measured after the D2 and Audit 04 commit: 10 of 10"
+      },
+      {
+        "commit": "34b3459",
+        "subject": "Phase A9: methods for every disadvantage, and the chatbot question measured"
+      },
+      {
+        "commit": "642b424",
+        "subject": "Record 01 re-measured after the A9 commit: 10 of 10"
       }
     ]
   },
@@ -824,11 +880,13 @@
     "2026-10-23": 182,
     "2026-10-25": 21,
     "2026-10-26": 149,
-    "2026-10-27": 82
+    "2026-10-27": 202,
+    "2026-10-30": 100
   },
   "event_dates_anchored_by_runs_alone": [
     "2026-10-22",
-    "2026-10-23"
+    "2026-10-23",
+    "2026-10-30"
   ],
   "unanchored_event_dates": []
 }

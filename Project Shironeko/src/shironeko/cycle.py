@@ -4,6 +4,10 @@
     python -m shironeko.cycle template --export FILE --out mapping.json
     python -m shironeko.cycle run --export FILE --mapping mapping.json --store DIR [--as-of DATE] [--trial-top-k N]
 
+The export may be any type shironeko.data.readers reads -- CSV, TSV, Excel, Parquet, Feather, JSON,
+XML, UBL e-invoices, SQLite, a folder, a ZIP or GZ of these (phase D4). One the adapter has always
+read, needing no correction, reaches it as before; the rest is read and corrected there first.
+
 ``run`` is the whole cycle, in the order Design 03 fixes:
 
   read      the export and its digest; an export the store already holds is not run twice (FL-6)
@@ -33,7 +37,8 @@ import numpy as np
 import pandas as pd
 from pandera.errors import SchemaError, SchemaErrors
 
-from shironeko.cycles import CycleStore, StoreError, sha256_of
+from shironeko.cycles import CycleStore, StoreError
+from shironeko.data import readers
 from shironeko.data.guards import as_of_view, guard, matured_outcomes
 from shironeko.data.ledger_adapter import (
     LedgerLoadError,
@@ -140,12 +145,52 @@ def run_cycle(
     as_of: str | pd.Timestamp | None = None,
     trial_top_k: int | None = None,
     net_terms_default: float | None = None,
+    day_first: bool | None = None,
+    group_lines: bool = False,
+    join_ids: bool = False,
+    sheet: str | None = None,
+    member: str | None = None,
+    table: str | None = None,
 ) -> RunReport:
-    """One cycle on one export. Returns the run report it wrote beside the list."""
+    """One cycle on one export. Returns the run report it wrote beside the list.
+
+    The store is held for the whole cycle (FL-19): a second cycle on it meanwhile is refused with
+    StoreBusyError, naming the first.
+    """
     export = Path(export)
     store = CycleStore(store_dir)
-    digest = sha256_of(export)
+    digest = readers.digest(export)
+    with store.lock(f"the cycle on {export.name}"):
+        return _run_locked(
+            store,
+            export,
+            digest,
+            mapping,
+            as_of=as_of,
+            trial_top_k=trial_top_k,
+            net_terms_default=net_terms_default,
+            choices=dict(
+                day_first=day_first,
+                group_lines=group_lines,
+                join_ids=join_ids,
+                sheet=sheet,
+                member=member,
+                table=table,
+            ),
+        )
 
+
+def _run_locked(
+    store: CycleStore,
+    export: Path,
+    digest: str,
+    mapping: Path | str | None,
+    *,
+    as_of: str | pd.Timestamp | None,
+    trial_top_k: int | None,
+    net_terms_default: float | None,
+    choices: dict[str, Any],
+) -> RunReport:
     # ---------------------------------------------------------------- read (FL-6)
     held = store.find_digest(digest)
     if held:
@@ -154,11 +199,23 @@ def run_cycle(
     # ---------------------------------------------------------------- ingest
     cols, declared = _read_mapping(Path(mapping) if mapping else None)
     nt = net_terms_default if net_terms_default is not None else declared
+    notes: list[str] = []
     try:
-        frame, load = load_ledger(export, cols, net_terms_default=nt)
-    except (LedgerLoadError, SchemaError, SchemaErrors, ValueError) as e:
+        ok, why = readers.supported(export)
+        if not ok:
+            raise readers.ReadError(why)
+        # the path itself for an export the adapter has always read cleanly; otherwise the frame
+        # the readers read and corrected (FL-38 to FL-43)
+        source, reading = readers.source_for(export, cols, **choices)
+        notes = reading.notes() if reading is not None else []
+        frame, load = load_ledger(source, cols, net_terms_default=nt)
+    except (LedgerLoadError, readers.ReadError, SchemaError, SchemaErrors, ValueError) as e:
         # a refusal becomes a report the team can read, not a traceback
-        why = str(e) if isinstance(e, LedgerLoadError) else f"the export failed validation: {e}"
+        why = (
+            str(e)
+            if isinstance(e, (LedgerLoadError, readers.ReadError))
+            else f"the export failed validation: {e}"
+        )
         report = RunReport(
             cycle_id=f"refused-{digest[:8]}",
             status="refused",
@@ -179,6 +236,7 @@ def run_cycle(
         as_of=as_of,
         trial_top_k=trial_top_k,
         net_terms_default=nt,
+        read_notes=notes,
     )
 
 
@@ -194,6 +252,7 @@ def cycle_on_frame(
     net_terms_default: float | None = None,
     features: pd.DataFrame | None = None,
     write_files: bool = True,
+    read_notes: list[str] | None = None,
 ) -> RunReport:
     """The cycle itself, from the loaded ledger to the sealed record.
 
@@ -304,7 +363,8 @@ def cycle_on_frame(
         },
         "maturity_days": {"value": maturity, "source": guards.maturity_why},
     }
-    assumed = [*load.summary_lines(), *guards.summary_lines()]
+    # what the readers found and corrected comes first: it is what the adapter was given
+    assumed = [*(read_notes or []), *load.summary_lines(), *guards.summary_lines()]
     report = RunReport(
         cycle_id=cycle.cycle_id,
         status="list written",
@@ -466,16 +526,15 @@ def cycle_on_frame(
     return report
 
 
-def export_columns(path: Path | str) -> list[str]:
+def export_head(path: Path | str, rows: int = 20, **choices: Any) -> readers.Reading:
+    """An export's first rows, read as the cycle reads it: what the window's preview shows."""
+    return readers.preview(path, rows=rows, **choices)
+
+
+def export_columns(path: Path | str, **choices: Any) -> list[str]:
     """The column names an export carries, from its first rows: what a mapping template is
     written from, by the command and by the window alike."""
-    p = Path(path)
-    if p.suffix.lower() in (".xlsx", ".xls"):
-        return list(pd.read_excel(p, nrows=5).columns)
-    if p.suffix.lower() in (".parquet", ".pq"):
-        return list(pd.read_parquet(p).columns)
-    sep = "\t" if p.suffix.lower() in (".tsv", ".tab") else ","
-    return list(pd.read_csv(p, nrows=5, sep=sep).columns)
+    return [str(c) for c in export_head(path, rows=5, **choices).frame.columns]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -489,7 +548,12 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--export", required=True)
     t.add_argument("--out", required=True)
     r = sub.add_parser("run", help="run one cycle")
-    r.add_argument("--export", required=True, help="csv, tsv, parquet or xlsx export of the ledger")
+    r.add_argument(
+        "--export",
+        required=True,
+        help="the ledger: csv, tsv, txt, xlsx, parquet, feather, json, jsonl, xml (or UBL e-invoices), "
+        "sqlite, a folder, or a zip or gz of these",
+    )
     r.add_argument("--mapping", help="the mapping file the template wrote, corrected")
     r.add_argument(
         "--store",
@@ -505,6 +569,33 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         help="declare default terms in days for invoices with neither a due date nor terms",
     )
+    order = r.add_mutually_exclusive_group()
+    order.add_argument(
+        "--day-first",
+        dest="day_first",
+        action="store_true",
+        default=None,
+        help="dates are day-first: 03/04/2025 is 3 April",
+    )
+    order.add_argument(
+        "--month-first",
+        dest="day_first",
+        action="store_false",
+        help="dates are month-first: 03/04/2025 is 4 March",
+    )
+    r.add_argument(
+        "--group-lines",
+        action="store_true",
+        help="the export has one row per invoice line: group them into invoices",
+    )
+    r.add_argument(
+        "--join-ids",
+        action="store_true",
+        help="invoice numbers repeat across payers: join each to its payer",
+    )
+    r.add_argument("--sheet", help="the workbook's sheet that holds the ledger")
+    r.add_argument("--member", help="the file inside a zip or a folder that holds the ledger")
+    r.add_argument("--table", help="the table of a sqlite database that holds the ledger")
     a = ap.parse_args(argv)
 
     if a.command == "template":
@@ -519,6 +610,12 @@ def main(argv: list[str] | None = None) -> int:
             as_of=a.as_of,
             trial_top_k=a.trial_top_k,
             net_terms_default=a.net_terms,
+            day_first=a.day_first,
+            group_lines=a.group_lines,
+            join_ids=a.join_ids,
+            sheet=a.sheet,
+            member=a.member,
+            table=a.table,
         )
     except StoreError as e:
         print(f"REFUSED: {e}", file=sys.stderr)

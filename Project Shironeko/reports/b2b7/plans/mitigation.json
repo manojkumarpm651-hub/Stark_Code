@@ -1,7 +1,7 @@
 {
   "what": "Mitigation 01: the methods that could reduce each of Audit 04's disadvantages, what each needs, and the order to take them in",
   "why": "The owner, 27 October 2026: 'check for methods to mitigate the disadvantages'.",
-  "generated": "2026-10-27",
+  "generated": "2026-10-30",
   "sizes": {
     "cash_on_large_invoices": {
       "breakeven_invoice_gbp": 6387.5,
@@ -46,10 +46,10 @@
         },
         {
           "method": "set gate G3's horizon, so recruiting a partner has a date",
-          "needs": "the owner",
+          "needs": "have",
           "startable_now": true,
           "effort": "minutes",
-          "effect": "turns 'a partner some day' into a decision with an end"
+          "effect": "already in place: the owner set it on 30 October 2026 -- 31 March 2027 -- so 'a partner some day' is a decision with an end"
         },
         {
           "method": "build contact logging into the window (step 39)",
@@ -388,14 +388,14 @@
       "id": "W-18",
       "title": "Nothing forces a decision about a partner",
       "severity": "medium",
-      "status": "open: the owner's decision",
+      "status": "mitigated: the owner set the horizon",
       "methods": [
         {
           "method": "set gate G3's horizon",
-          "needs": "the owner",
+          "needs": "have",
           "startable_now": true,
           "effort": "minutes",
-          "effect": "the recommendation is a quarter, with the second copy made so waiting costs nothing"
+          "effect": "already in place: 31 March 2027, set by the owner on 30 October 2026; the second copy is to be made of everything at once, when the work is done"
         }
       ]
     },
@@ -417,15 +417,6 @@
   ],
   "order_of_work": {
     "startable_today": [
-      {
-        "disadvantage": "W-1",
-        "severity": "high",
-        "method": "set gate G3's horizon, so recruiting a partner has a date",
-        "needs": "the owner",
-        "startable_now": true,
-        "effort": "minutes",
-        "effect": "turns 'a partner some day' into a decision with an end"
-      },
       {
         "disadvantage": "W-1",
         "severity": "high",
@@ -506,15 +497,6 @@
         "startable_now": true,
         "effort": "part of step 39",
         "effect": "the trial's records are kept where the team works"
-      },
-      {
-        "disadvantage": "W-18",
-        "severity": "medium",
-        "method": "set gate G3's horizon",
-        "needs": "the owner",
-        "startable_now": true,
-        "effort": "minutes",
-        "effect": "the recommendation is a quarter, with the second copy made so waiting costs nothing"
       },
       {
         "disadvantage": "W-4",
@@ -658,14 +640,14 @@
   "counts": {
     "disadvantages": 19,
     "methods": 33,
-    "startable_today": 16,
-    "already_in_place": 7,
+    "startable_today": 14,
+    "already_in_place": 9,
     "waiting": {
       "a partner": 9,
       "a key": 1
     },
     "every_disadvantage_has_a_method": true
   },
-  "in_one_line": "Of 19 disadvantages, every one has a method; 16 methods can start today -- two of them the owner's in minutes -- and the four high ones split: the cash case can be made where it holds, on the large invoices, and the volume threshold falls with what owning the model costs, while whether chasing works and how a commercial book behaves still wait on a partner.",
-  "runtime_s": 0.1
+  "in_one_line": "Of 19 disadvantages, every one has a method; 14 methods can start today -- two of them the owner's in minutes -- and the four high ones split: the cash case can be made where it holds, on the large invoices, and the volume threshold falls with what owning the model costs, while whether chasing works and how a commercial book behaves still wait on a partner.",
+  "runtime_s": 0.9
 }

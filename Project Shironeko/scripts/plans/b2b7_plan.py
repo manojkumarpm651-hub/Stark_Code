@@ -52,6 +52,12 @@ DAYS = {
     40: 1,
     # Phase A9: the methods a day; the chatbot study a day -- one experiment on a committed sample.
     41: 1, 42: 1,
+    # Phase D3: the chat a day, the window a day, the flaw check, review and Design 05 a day. E7
+    # builds the chat, the query tool and four screens: a week.
+    43: 1, 44: 1, 45: 1, 46: 5,
+    # Phase D4: the design check a day, the application's design a day. A10 a day of searching and
+    # fetching. E8 builds the readers, the animated window and the launcher, and trains the chat.
+    47: 1, 48: 1, 49: 1, 50: 5, 51: 2,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -227,6 +233,51 @@ PHASES = [
         "exit": "Every test D2 planned is written and passing; the navigator is measured on its sealed requests by the definition written before it, adopting nothing they say is worse; and the window shows a trial's held invoices and logs contacts the trial reads.",
         "why_first": "Last, because it builds what D2 designed -- and the trial's two fixes first within it: a collector working from the window today would chase invoices a trial holds.",
     },
+    {
+        "phase": "D3",
+        "track": "D",
+        "name": "Design the chat, and a friendlier window that changes no logic",
+        "steps": [43, 44, 45],
+        "entry": "Feasibility 03 published, and the owner's instruction of 27 October: design the chat extension, with more of a graphical interface and a friendlier one, without changing the logic.",
+        "exit": "The chat and its query tool are specified, with the router's rules in order and nothing of a ledger sent to Claude but its schema; every screen calls only what the window's model has or plans; every logic module is fingerprinted and every module of the package accounted for, with a test that fails if one changes; every flaw in the new parts is answered; the review is clean; and Design 05 is published.",
+        "why_first": "Before the chat is built, because Feasibility 03 showed what a chat over a ledger gets wrong when it is built from retrieval alone -- and 'without changing the logic' has to be a check before the build, or the build is the first to test it.",
+    },
+    {
+        "phase": "E7",
+        "track": "E",
+        "name": "Build the chat and the friendlier window",
+        "steps": [46],
+        "entry": "Phases D3 and E6 done -- the chat routes requests to go somewhere to the navigator E6 builds -- and Design 05 read by the owner.",
+        "exit": "Every test D3 planned is written and passing; the chat answers Feasibility 03's questions, lookups from rows and every computation by a query, right; and no logic module has changed.",
+        "why_first": "Last, because it builds what D3 designed on what E6 builds.",
+    },
+    {
+        "phase": "D4",
+        "track": "D",
+        "name": "Check the whole design against the application, and design what it adds",
+        "steps": [47, 48],
+        "entry": "The owner's instruction of 27 October: check for more GUI input, perform an extensive design check, and create the application with the AI inbuilt, taking invoice data in various file types into the pipeline; and of 30 October: a more animated window.",
+        "exit": "Every part read against the application and real exports, every flaw answered; the window's inputs counted against every journey; the readers, the launcher, the motion and the chat's training specified, the chat's definition and sets written before it; the review clean; Design 06 published; and the design stage closed by the owner.",
+        "why_first": "Before the application is built, because the check found the adapter loses real exports silently -- dates read the wrong way round, money read as missing, lines dropped as duplicates -- and a friendlier window would only have made those losses easier to reach.",
+    },
+    {
+        "phase": "A10",
+        "track": "A",
+        "name": "More invoices, from every open source that publishes both dates",
+        "steps": [49],
+        "entry": "The owner's instruction of 27 October to find more invoices to train on, from every corner of the Internet that publishes them.",
+        "exit": "Every Socrata portal and five national catalogues searched; the ledgers that pass the rules fetched with their query, licence and checksum; what was left recorded with why.",
+        "why_first": "It needs nothing the project does not hold, and the chat's training (step 51) is drawn from every ledger held.",
+    },
+    {
+        "phase": "E8",
+        "track": "E",
+        "name": "Build the application: every file type, the animated window, the launcher, and the chat trained",
+        "steps": [50, 51],
+        "entry": "Phases D4 and E7 done, and the owner's go-ahead of 30 October.",
+        "exit": "Every test D4 planned written and passing; the launcher opens the window from its own folder and logs; the chat measured on development and sealed sets by the definition written first, adopting nothing the sealed set says is worse.",
+        "why_first": "Last, because it builds what D4 designed on what E6 and E7 build.",
+    },
 ]
 
 GATES = [
@@ -248,11 +299,18 @@ GATES = [
     },
     {
         "gate": "G3",
-        "when": "Entry to Phase B1",
+        "when": "Entry to Phase B1, and no later than 31 March 2027",
         "question": "Is a partner available within the horizon the project is willing to wait?",
-        "evidence": "A signed data-sharing agreement, or its absence.",
+        # Set by the owner on 30 October 2026 -- the value the gate lacked since the plan was written
+        "horizon": "2027-03-31",
+        "horizon_set": {
+            "on": "2026-10-30",
+            "by": "the owner",
+            "in_their_words": "Set the G3 horizon to 31st march 2027",
+        },
+        "evidence": "A signed data-sharing agreement by 31 March 2027, or its absence on that date.",
         "if_yes": "Track B proceeds.",
-        "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it.",
+        "if_no": "On 31 March 2027, without a signed agreement, take the no-partner branch below. Do not substitute more synthetic work for it.",
     },
 ]
 
@@ -284,7 +342,7 @@ RISKS = [
         "risk": "No partner ever materialises",
         "likelihood": "moderate to high",
         "impact": "The value claim stays unmeasurable; three of ten steps never start.",
-        "mitigation": "The no-partner branch is written and does not depend on hope, and Closure 01 resolves it against the registers rather than leaving it as four bullets. Track A delivers a complete real-data study without a partner. One correction, 7 October 2026: this mitigation used to say the gate forced the decision by a deadline. It does not. G3 asks whether a partner arrives within a horizon the plan never gives a value, so as written the gate cannot close -- it can only stay open, which is the drift the mitigation claimed to prevent. Setting that horizon is outstanding and is the owner's call.",
+        "mitigation": "The no-partner branch is written and does not depend on hope, and Closure 01 resolves it against the registers rather than leaving it as four bullets. Track A delivers a complete real-data study without a partner. One correction, 7 October 2026: this mitigation used to say the gate forced the decision by a deadline. It does not. G3 asks whether a partner arrives within a horizon the plan never gives a value, so as written the gate cannot close -- it can only stay open, which is the drift the mitigation claimed to prevent. On 30 October 2026 the owner set it: 31 March 2027, so the gate now forces the decision on that date.",
     },
     {
         "risk": "The Oklahoma back-series is not comparable across years",

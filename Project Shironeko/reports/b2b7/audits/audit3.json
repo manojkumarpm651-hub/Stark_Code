@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-27",
+  "generated": "2026-10-30",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-10-27",
-        "timeline_events": 66,
+        "timeline_last_day": "2026-10-30",
+        "timeline_events": 72,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -664,12 +664,135 @@
               "Feasibility 03 is published": true
             },
             "agrees": true
+          },
+          {
+            "id": 43,
+            "title": "Design the chat: a router, and a query tool for what retrieval cannot compute",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the chat and its query tool are specified: their interfaces, what they refuse and the tests that will prove them": true,
+              "the router's rules are written in order, each naming the part that answers": true,
+              "what Claude is sent of a ledger is decided -- the schema and the question, never a row": true,
+              "the requirements the phase adds trace to a component and a test": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 44,
+            "title": "Design a friendlier window that changes no logic",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "every screen is specified with the model functions it calls, and every call resolves": true,
+              "every text pair passes contrast": true,
+              "the logic the window calls is fingerprinted and unchanged, every module accounted for, and a test holds it": true,
+              "the home screen, the guided cycle, the result and the chat are drawn": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 45,
+            "title": "Check the chat and the window for flaws, review the design, and publish Design 05",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the new parts were checked for flaws": true,
+              "every flaw found is fixed by a rule and a planned test, or mitigated with its residual stated": true,
+              "the review finds nothing untraced, and every check the design runs passes": true,
+              "Design 05 is built": true,
+              "the README says what phase D3 designed": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 46,
+            "title": "Build the chat and the friendlier window",
+            "recorded_status": "part done",
+            "recorded_disposition": "active",
+            "measured_status": "part done",
+            "clauses": {
+              "every test phase D3 planned is written": false,
+              "the chat answers Feasibility 03's questions: lookups from rows, every computation by a query, right": false,
+              "the chat and the query tool are new modules, and no logic module has changed": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 47,
+            "title": "Check the whole design against the application it must become",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the whole design was read against the application, and every flaw found is answered": true,
+              "the window's inputs are counted against every journey": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 48,
+            "title": "Design the application's inputs, launcher, motion and the chat's training",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the readers, the launcher and the chat's training are specified: interfaces, refusals and tests": true,
+              "the window's motion is designed, every animation with its still form": true,
+              "the chat's definition and its two sets were written before the chat, the sealed digest recorded": true,
+              "the review finds nothing untraced, and every check the design runs passes": true,
+              "Design 06 is built": true,
+              "the README says what phase D4 designed": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 49,
+            "title": "Find more open invoice ledgers that publish both dates",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the open ledgers that pass the rules are held, each with its query, licence and checksum": true,
+              "what else was found, and why it was left, is recorded": true,
+              "every ledger held is listed for the chat's training": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 50,
+            "title": "Build the application: every file type, the animated window, the launcher",
+            "recorded_status": "part done",
+            "recorded_disposition": "active",
+            "measured_status": "part done",
+            "clauses": {
+              "every test phase D4 planned is written": false,
+              "the cycle reads every supported type": true,
+              "the launcher opens the window from its own folder, and logs": false
+            },
+            "agrees": true
+          },
+          {
+            "id": 51,
+            "title": "Train the chat on every ledger held, gated by its sealed set",
+            "recorded_status": "not done",
+            "recorded_disposition": "active",
+            "measured_status": "not done",
+            "clauses": {
+              "the chat is measured on development and sealed sets by the definition written before it": false,
+              "nothing the sealed questions say is worse is adopted": false,
+              "no question is written to a register or a document": false
+            },
+            "agrees": true
           }
         ],
         "disagreeing_step_ids": [],
         "steps_still_carrying_a_typed_status": 0,
         "status_source": "shironeko.progress, measured from the repository",
-        "n_steps": 42
+        "n_steps": 51
       }
     },
     {
@@ -695,7 +818,7 @@
           "why_first",
           "work_days"
         ],
-        "phases_with_a_status": 19,
+        "phases_with_a_status": 24,
         "phases_measured_done": [
           "A1",
           "A2",
@@ -711,10 +834,13 @@
           "E3",
           "E4",
           "E5",
-          "D2"
+          "D2",
+          "D3",
+          "D4",
+          "A10"
         ],
         "completed_phases_still_scheduled": [],
-        "track_a_work_days": 21,
+        "track_a_work_days": 22,
         "track_a_work_days_remaining": 1,
         "track_a_finishes": "complete",
         "readme_states_done_for": [
@@ -765,7 +891,7 @@
           "build_audit_03.py",
           "build_okseries_01.py"
         ],
-        "figures_total": 22,
+        "figures_total": 28,
         "figures_no_document_shows": [
           "audit4_breakeven.png",
           "design1_architecture.png",
@@ -773,7 +899,13 @@
           "design3_window.png",
           "simulation1_edge.png",
           "simulation2_checks.png",
-          "simulation3_trial.png"
+          "simulation3_trial.png",
+          "ui_chat.png",
+          "ui_guide.png",
+          "ui_home.png",
+          "ui_motion.png",
+          "ui_results.png",
+          "ui_router.png"
         ]
       }
     },
@@ -782,7 +914,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 34,
+        "stages": 35,
         "reports": [
           "assistant.json",
           "au.json",
@@ -814,10 +946,12 @@
           "timeline.json",
           "transfer.json",
           "trial.json",
+          "ui.json",
           "validation.json"
         ],
         "reports_no_stage_produces": [],
         "scripts_outside_the_pipeline": [
+          "a10_acquire.py",
           "b2b7_pipeline.py",
           "b2b7_retention.py",
           "fs2_acquire.py",
@@ -942,16 +1076,16 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 66,
-          "timeline span": 41,
-          "releases": 46,
+          "timeline events": 72,
+          "timeline span": 44,
+          "releases": 48,
           "raw files verified": 35,
           "raw bytes": 2.7,
-          "documents": 29
+          "documents": 31
         },
         "counts_the_readme_does_not_state": {},
         "status_line": "27 October 2026",
-        "newest_report_generated": "2026-10-27"
+        "newest_report_generated": "2026-10-30"
       }
     }
   ],
@@ -960,11 +1094,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "515 passed, 1 warning in 159.40s (0:02:39)",
+      "summary": "562 passed in 211.46s (0:03:31)",
       "counts": {
-        "515": "passed"
+        "562": "passed"
       },
-      "seconds": 161.8
+      "seconds": 213.7
     },
     {
       "id": "H-2",
@@ -974,7 +1108,7 @@
         "All checks passed!"
       ],
       "format": [
-        "160 files already formatted"
+        "173 files already formatted"
       ]
     },
     {
@@ -989,15 +1123,15 @@
       "id": "H-4",
       "states": "every figure a document or script names exists on disk",
       "verdict": "PASS",
-      "figures_on_disk": 22,
-      "referenced": 22,
+      "figures_on_disk": 28,
+      "referenced": 28,
       "named_but_missing": []
     },
     {
       "id": "H-5",
       "states": "no source module is unreachable from a script, test or document",
       "verdict": "PASS",
-      "modules": 35,
+      "modules": 40,
       "orphans": []
     },
     {
@@ -1015,7 +1149,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 266,
+      "tracked_files": 276,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -1024,8 +1158,8 @@
       "states": "the registers and the repository give one answer, not two",
       "verdict": "PASS",
       "disagreements": [],
-      "steps_measured": 42,
-      "phases_measured": 19
+      "steps_measured": 51,
+      "phases_measured": 24
     }
   ],
   "counts": {
@@ -1040,7 +1174,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-27",
+      "measured": "2026-10-30",
       "steps_done": [
         2,
         3,
@@ -1079,17 +1213,28 @@
         38,
         40,
         41,
-        42
+        42,
+        43,
+        44,
+        45,
+        47,
+        48,
+        49
       ],
-      "steps_part_done": [],
+      "steps_part_done": [
+        46,
+        50
+      ],
       "steps_not_done": [
         1,
         7,
         17,
-        39
+        39,
+        51
       ],
       "phases_done": [
         "A1",
+        "A10",
         "A2",
         "A3",
         "A4",
@@ -1099,6 +1244,8 @@
         "A9",
         "D1",
         "D2",
+        "D3",
+        "D4",
         "E1",
         "E2",
         "E3",
@@ -1109,7 +1256,9 @@
         "A7",
         "B1",
         "B2",
-        "E6"
+        "E6",
+        "E7",
+        "E8"
       ],
       "phases_blocked": [
         "B1",
@@ -1126,6 +1275,13 @@
         "steps": [
           3,
           9
+        ],
+        "blocked": false
+      },
+      "A10": {
+        "status": "done",
+        "steps": [
+          49
         ],
         "blocked": false
       },
@@ -1231,6 +1387,23 @@
         ],
         "blocked": false
       },
+      "D3": {
+        "status": "done",
+        "steps": [
+          43,
+          44,
+          45
+        ],
+        "blocked": false
+      },
+      "D4": {
+        "status": "done",
+        "steps": [
+          47,
+          48
+        ],
+        "blocked": false
+      },
       "E1": {
         "status": "done",
         "steps": [
@@ -1276,6 +1449,21 @@
           39
         ],
         "blocked": false
+      },
+      "E7": {
+        "status": "part done",
+        "steps": [
+          46
+        ],
+        "blocked": false
+      },
+      "E8": {
+        "status": "part done",
+        "steps": [
+          50,
+          51
+        ],
+        "blocked": false
       }
     },
     "done": [
@@ -1316,7 +1504,13 @@
       38,
       40,
       41,
-      42
+      42,
+      43,
+      44,
+      45,
+      47,
+      48,
+      49
     ],
     "remaining": [
       {
@@ -1380,6 +1574,55 @@
         "risk_if_skipped": "a design that says what to build, and a window that still hides a trial's held invoices.",
         "disposition": "active",
         "blocked_because": ""
+      },
+      {
+        "step": 46,
+        "phase": "E7",
+        "title": "Build the chat and the friendlier window",
+        "why": "D3 designs; this builds it: the chat and its query tool, the home screen, the guided cycle and the result cards -- changing no logic.",
+        "done_when": "Every test phase D3 planned is written; the chat answers Feasibility 03's questions, lookups from rows and every computation by a query, right; and the chat and the query tool are new modules, with no logic module changed.",
+        "unmet": [
+          "every test phase D3 planned is written",
+          "the chat answers Feasibility 03's questions: lookups from rows, every computation by a query, right"
+        ],
+        "needs_data": "have",
+        "effort": "a week",
+        "risk_if_skipped": "a design for a chat, and a window that still opens on text.",
+        "disposition": "active",
+        "blocked_because": ""
+      },
+      {
+        "step": 50,
+        "phase": "E8",
+        "title": "Build the application: every file type, the animated window, the launcher",
+        "why": "D4 designs; this builds it -- on what steps 39 and 46 build.",
+        "done_when": "Every test phase D4 planned is written; the cycle reads every supported type; and the launcher opens the window from its own folder, and logs.",
+        "unmet": [
+          "every test phase D4 planned is written",
+          "the launcher opens the window from its own folder, and logs"
+        ],
+        "needs_data": "have",
+        "effort": "a week",
+        "risk_if_skipped": "a design for an application, and a window still opened from a command line.",
+        "disposition": "active",
+        "blocked_because": ""
+      },
+      {
+        "step": 51,
+        "phase": "E8",
+        "title": "Train the chat on every ledger held, gated by its sealed set",
+        "why": "The owner asked for training material for the chat. It is tuned on the development questions and judged once on the sealed ones, about ledgers it was never tuned on.",
+        "done_when": "The chat is measured on development and sealed sets by the definition written before it; nothing the sealed questions say is worse is adopted; and no question is written to a register or a document.",
+        "unmet": [
+          "the chat is measured on development and sealed sets by the definition written before it",
+          "nothing the sealed questions say is worse is adopted",
+          "no question is written to a register or a document"
+        ],
+        "needs_data": "have",
+        "effort": "two days",
+        "risk_if_skipped": "a chat whose understanding is only what its builder thought to write.",
+        "disposition": "active",
+        "blocked_because": ""
       }
     ],
     "next_phase": "E6",
@@ -1413,16 +1656,22 @@
       },
       {
         "gate": "G3",
-        "when": "Entry to Phase B1",
+        "when": "Entry to Phase B1, and no later than 31 March 2027",
         "question": "Is a partner available within the horizon the project is willing to wait?",
-        "evidence": "A signed data-sharing agreement, or its absence.",
+        "horizon": "2027-03-31",
+        "horizon_set": {
+          "on": "2026-10-30",
+          "by": "the owner",
+          "in_their_words": "Set the G3 horizon to 31st march 2027"
+        },
+        "evidence": "A signed data-sharing agreement by 31 March 2027, or its absence on that date.",
         "if_yes": "Track B proceeds.",
-        "if_no": "Take the no-partner branch below. Do not substitute more synthetic work for it."
+        "if_no": "On 31 March 2027, without a signed agreement, take the no-partner branch below. Do not substitute more synthetic work for it."
       }
     ],
     "track_a_finishes": "complete",
     "track_a_work_days_remaining": 1
   },
-  "done_when_clauses_measured": 126,
-  "runtime_s": 164.5
+  "done_when_clauses_measured": 159,
+  "runtime_s": 216.8
 }

@@ -459,11 +459,14 @@ FEASIBILITY: list[dict[str, Any]] = [
         "evidence": [
             "plans/closure.json: status_of_the_gate",
             "plans/closure.json: the_gate_cannot_close_as_written.checked.gate_has_a_field_holding_a_horizon",
+            "plans/closure.json: the_gate_cannot_close_as_written.checked.horizon",
         ],
         "rule": "holds if a partner is engaged, or the gate holds a horizon that forces the decision",
         "judge": lambda e: "holds" if e[1] or not str(e[0]).startswith("open") else "does not hold",
         "reading": lambda e: (
-            "No partner, and gate G3 still holds no horizon: the steps that need one (1 and 7) can wait for ever, which is the drift the gate was written to prevent."
+            f"No partner yet, and gate G3 now holds a horizon -- {e[2]}, set by the owner on 30 October 2026 -- so waiting has an end: a signed agreement by then, or the no-partner branch."
+            if e[1]
+            else "No partner, and gate G3 still holds no horizon: the steps that need one (1 and 7) can wait for ever, which is the drift the gate was written to prevent."
         ),
     },
     {
@@ -838,9 +841,9 @@ DISADVANTAGES: list[dict[str, Any]] = [
         "evidence": [
             "plans/closure.json: the_gate_cannot_close_as_written.checked.gate_has_a_field_holding_a_horizon"
         ],
-        "consequence": "gate G3 has no horizon, so waiting for a partner has no end",
-        "mitigation": "the owner sets the horizon; a quarter is the recommendation",
-        "status": "open: the owner's decision",
+        "consequence": "until 30 October 2026 gate G3 had no horizon, so waiting for a partner had no end",
+        "mitigation": "the owner set the horizon on 30 October 2026: 31 March 2027",
+        "status": "mitigated: the owner set the horizon",
     },
     {
         "id": "W-19",

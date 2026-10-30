@@ -227,6 +227,14 @@ def build() -> None:
             "Figure 2. The window and the two assistants around the cycle.",
             16.5,
         )
+    if any(r["id"] == "D3" for r in D.get("revisions", [])):
+        doc.p(
+            "Phase D3 designed the chat over a team's own ledger -- a router that sends each "
+            "message to the one part that can answer it, and a read-only query tool for the "
+            "computations retrieval cannot do -- and a friendlier window around it, changing no "
+            "logic: the logic modules are fingerprinted, and a test fails if one changes. Design 05 "
+            "has them in full."
+        )
 
     # ---------------------------------------------------------------- 4
     doc.h1("4. The contracts")

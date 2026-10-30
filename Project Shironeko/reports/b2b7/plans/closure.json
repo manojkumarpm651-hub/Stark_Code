@@ -1,55 +1,56 @@
 {
   "what": "the no-partner branch made specific: what the project becomes if gate G3 closes",
   "why": "The branch was written before the answer was known, which is the right time to write it and the wrong time to leave it as four bullets. Asked on 7 October 2026 with no partner available, this resolves it against the registers.",
-  "generated": "2026-10-27",
+  "generated": "2026-10-30",
   "written": "2026-10-07",
-  "status_of_the_gate": "open and unanswered, not closed. No partner is available yet; the branch is documented against the possibility, not executed.",
+  "status_of_the_gate": "open until 2027-03-31: no partner is available yet. Without a signed agreement by then, the no-partner branch is taken; until then it is documented, not executed.",
   "the_gate_cannot_close_as_written": {
-    "problem": "G3 asks whether a partner is available 'within the horizon the project is willing to wait'. The horizon is never given a value, so the gate has no condition that can be met or missed. It cannot close; it can only stay open.",
+    "problem": "G3 asks whether a partner is available 'within the horizon the project is willing to wait'. From the plan's writing until 30 October 2026 the horizon was never given a value, so the gate had no condition that could be met or missed. The owner set it then: 2027-03-31, 152 days on. The gate can now close -- with a signed agreement by that date, or without one, when the no-partner branch is taken.",
     "checked": {
-      "gate_when": "Entry to Phase B1",
-      "gate_when_is_a_phase_reference_not_a_date": true,
-      "gate_has_a_field_holding_a_horizon": false,
+      "gate_when": "Entry to Phase B1, and no later than 31 March 2027",
+      "gate_when_is_a_phase_reference_not_a_date": false,
+      "gate_has_a_field_holding_a_horizon": true,
       "gate_fields_that_invoke_a_horizon": [
         "G3.question"
       ],
-      "where_it_is_given_a_value": "nowhere. The condition is invoked and never set.",
-      "verdict": "the gate has no closeable condition",
+      "where_it_is_given_a_value": "the gate's own horizon field: 2027-03-31, set by the owner on 2026-10-30 -- 'Set the G3 horizon to 31st march 2027'",
+      "horizon": "2027-03-31",
+      "verdict": "the gate names a horizon and can close",
       "risk_register_corrected": "Until 7 October 2026 the mitigation for 'no partner ever materialises' read that G3 'forces the decision at a date instead of letting it drift'. No date existed. The wording now says so, which was a repair rather than a decision."
     },
-    "consequence": "The risk register's mitigation for 'no partner ever materialises' is that G3 'forces the decision at a date instead of letting it drift'. With no date, the mitigation is the drift it was written to prevent. This is the same shape as the defects Audit 03 found: the project's account of itself describing a control that the repository does not contain.",
+    "consequence": "The risk register's mitigation for 'no partner ever materialises' is that G3 forces the decision at a date instead of letting it drift. For as long as no date existed the mitigation was the drift it was written to prevent -- the shape of the defects Audit 03 found. With the owner's date it is true: on that day the project takes the no-partner branch unless a partner has signed.",
     "candidate_horizons": [
       {
         "horizon": "one Track A again",
-        "working_days": 21,
-        "days": 29,
-        "expires": "2026-11-05",
-        "expires_if_set_today": "2026-11-25",
+        "working_days": 22,
+        "days": 31,
+        "expires": "2026-11-07",
+        "expires_if_set_today": "2026-11-30",
         "lapsed_unset": false,
         "argument": "the time it took to build everything the gate is waiting to use. Symmetrical, and short enough that the answer is still about this project."
       },
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "days": 41,
-        "expires": "2026-11-17",
-        "expires_if_set_today": "2026-12-07",
+        "days": 44,
+        "expires": "2026-11-20",
+        "expires_if_set_today": "2026-12-13",
         "lapsed_unset": false,
-        "argument": "41 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "argument": "44 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
         "working_days": null,
         "days": 90,
         "expires": "2027-01-05",
-        "expires_if_set_today": "2027-01-25",
+        "expires_if_set_today": "2027-01-28",
         "lapsed_unset": false,
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "The anchors disagree: Track A's 21 working days is about 29 calendar days against the project's 41.",
-    "recommendation": "Set a date and write it into the gate. Which date is a judgement about how much a partner is worth waiting for, which is the owner's to make and not a thing to derive from a register. What is not a judgement is that the field should hold a value: an open-ended gate is indistinguishable from an abandoned one, and the difference matters only if it is written down.",
-    "whose_decision": "the owner's. This file states the defect and the options, and does not pick one.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 22 working days is about 31 calendar days against the project's 44.",
+    "recommendation": "The date is written into the gate. Which date was a judgement about how much a partner is worth waiting for, and the owner made it, later than any candidate below: the registers can say what waiting costs -- the retention risk, step 17's copy -- and not what a partner is worth.",
+    "whose_decision": "the owner's, taken on 2026-10-30: 2027-03-31.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."
   },
   "claim_register": [

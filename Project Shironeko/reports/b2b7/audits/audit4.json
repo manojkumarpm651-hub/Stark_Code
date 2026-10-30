@@ -1,7 +1,7 @@
 {
   "what": "Audit 04: the project's feasibility, its room to grow and its disadvantages, rechecked against the registers with the design built",
   "why": "The owner, 27 October 2026: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
-  "generated": "2026-10-27",
+  "generated": "2026-10-30",
   "then": {
     "feasibility_01": "feasible with conditions",
     "audit_02": {
@@ -317,15 +317,19 @@
       "evidence": [
         {
           "address": "plans/closure.json: status_of_the_gate",
-          "value": "open and unanswered, not closed. No partner is available yet; the branch is documented against the possibility, not executed."
+          "value": "open until 2027-03-31: no partner is available yet. Without a signed agreement by then, the no-partner branch is taken; until then it is documented, not executed."
         },
         {
           "address": "plans/closure.json: the_gate_cannot_close_as_written.checked.gate_has_a_field_holding_a_horizon",
-          "value": false
+          "value": true
+        },
+        {
+          "address": "plans/closure.json: the_gate_cannot_close_as_written.checked.horizon",
+          "value": "2027-03-31"
         }
       ],
-      "verdict": "does not hold",
-      "reading": "No partner, and gate G3 still holds no horizon: the steps that need one (1 and 7) can wait for ever, which is the drift the gate was written to prevent."
+      "verdict": "holds",
+      "reading": "No partner yet, and gate G3 now holds a horizon -- 2027-03-31, set by the owner on 30 October 2026 -- so waiting has an end: a signed agreement by then, or the no-partner branch."
     },
     {
       "id": "F-14",
@@ -355,7 +359,7 @@
       "evidence": [
         {
           "address": "assistant/assistant.json: measured.sealed.retrieval.evidence_at_k",
-          "value": 0.7692
+          "value": 0.7436
         },
         {
           "address": "assistant/assistant.json: measured.sealed.answers.fully_correct",
@@ -366,8 +370,8 @@
           "value": 0.7143
         }
       ],
-      "verdict": "holds, with conditions",
-      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 77% of sealed questions. As an authority, no: 26% of its own answers are fully correct, and it declines 71% of the questions the record does not answer."
+      "verdict": "does not hold",
+      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 74% of sealed questions. As an authority, no: 26% of its own answers are fully correct, and it declines 71% of the questions the record does not answer."
     },
     {
       "id": "F-16",
@@ -382,7 +386,7 @@
         },
         {
           "address": "design/design.json: revision.planned_tests_written",
-          "value": 0
+          "value": 1
         },
         {
           "address": "design/design.json: navigator.sets.sealed",
@@ -390,12 +394,12 @@
         }
       ],
       "verdict": "unmeasured",
-      "reading": "Unmeasured. Its definition and 36 sealed requests exist; 0 of the 22 tests phase D2 planned are written."
+      "reading": "Unmeasured. Its definition and 36 sealed requests exist; 1 of the 22 tests phase D2 planned are written."
     }
   ],
   "feasibility_counts": {
-    "holds": 3,
-    "holds, with conditions": 7,
+    "holds": 4,
+    "holds, with conditions": 6,
     "does not hold": 4,
     "unmeasured": 2
   },
@@ -423,13 +427,13 @@
       "holds, with conditions"
     ],
     "partner": [
-      "does not hold"
+      "holds"
     ],
     "privacy": [
       "holds"
     ],
     "the assistants": [
-      "holds, with conditions",
+      "does not hold",
       "unmeasured"
     ]
   },
@@ -840,7 +844,7 @@
         },
         {
           "address": "design/design.json: revision.planned_tests_written",
-          "value": 0
+          "value": 1
         }
       ],
       "consequence": "a desktop window on two operating systems, and an AI component with its own evaluation sets, before the first team uses either",
@@ -909,8 +913,8 @@
         {
           "address": "design/design.json: flaw_counts.by_answer",
           "value": {
-            "fixed": 24,
-            "mitigated": 1,
+            "fixed": 49,
+            "mitigated": 4,
             "accepted": 2
           }
         }
@@ -927,12 +931,12 @@
       "evidence": [
         {
           "address": "plans/closure.json: the_gate_cannot_close_as_written.checked.gate_has_a_field_holding_a_horizon",
-          "value": false
+          "value": true
         }
       ],
-      "consequence": "gate G3 has no horizon, so waiting for a partner has no end",
-      "mitigation": "the owner sets the horizon; a quarter is the recommendation",
-      "status": "open: the owner's decision"
+      "consequence": "until 30 October 2026 gate G3 had no horizon, so waiting for a partner had no end",
+      "mitigation": "the owner set the horizon on 30 October 2026: 31 March 2027",
+      "status": "mitigated: the owner set the horizon"
     },
     {
       "id": "W-19",
@@ -962,8 +966,8 @@
     },
     "by_status": {
       "accepted": 7,
-      "mitigated": 2,
-      "open": 9,
+      "mitigated": 3,
+      "open": 8,
       "unmeasured": 1
     }
   },
@@ -977,9 +981,9 @@
       "the cost of owning the model measured on a live book: the threshold is assumed"
     ],
     "steps": {
-      "done": 38,
-      "of": 42
+      "done": 44,
+      "of": 51
     }
   },
-  "runtime_s": 1.1
+  "runtime_s": 4.8
 }

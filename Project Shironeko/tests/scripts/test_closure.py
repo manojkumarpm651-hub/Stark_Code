@@ -6,10 +6,13 @@ independently and check it still agrees. That is the guard the project keeps red
 needs: a document whose numbers were right when it was written and wrong by the time anyone
 read it.
 
-The second job is the gate finding. It asserts that G3 has no closeable condition, which is a
-claim about the repository, and a claim about the repository should fail loudly if the
-repository changes -- including if somebody fixes it, which is the outcome this document asks
-for.
+The second job is the gate finding. Until 30 October 2026 it asserted that G3 had no closeable
+condition -- a claim about the repository, written to fail loudly if the repository changed,
+including if somebody fixed it, which was the outcome the document asked for. The owner fixed it
+that day, setting the horizon to 31 March 2027, and those tests failed as they said they would.
+They now guard what replaced the finding: the gate's own field holds the owner's date, the
+register reads it from there, and the branch stays documented, not executed, until the date
+passes without a partner.
 """
 
 from __future__ import annotations
@@ -93,18 +96,20 @@ def test_the_register_is_not_all_good_news(c):
 
 
 # ------------------------------------------------------------------ the gate finding
-def test_the_gate_still_has_no_closeable_condition(c):
-    """The finding this document leads on, stated as a testable claim about plan.json.
+def test_the_gate_has_the_closeable_condition_the_owner_set(c):
+    """The finding this document led on, as the repository now states it.
 
-    If somebody sets a horizon on G3 -- which is what Closure 01 asks for -- this test fails and
-    the document needs rewriting. That is correct behaviour, not a brittle test: the finding is
-    about a state of the repository, and the whole point of writing it as a predicate is that it
-    stops being true when the state changes.
+    Until 30 October 2026 this asserted that G3 had no closeable condition, and said it would fail
+    when somebody set a horizon. The owner set one that day; it failed, and the document was
+    rewritten. What it asserts now is the state that replaced the finding: the gate's own field
+    holds the owner's date, so the gate can close -- and if the date is changed or removed, this
+    fails just as loudly.
     """
     checked = c["the_gate_cannot_close_as_written"]["checked"]
-    assert checked["gate_when_is_a_phase_reference_not_a_date"] is True
-    assert checked["gate_has_a_field_holding_a_horizon"] is False
-    assert checked["verdict"] == "the gate has no closeable condition"
+    assert checked["gate_has_a_field_holding_a_horizon"] is True
+    assert checked["horizon"] == "2027-03-31"  # the owner's date, set on 30 October 2026
+    assert checked["verdict"] == "the gate names a horizon and can close"
+    assert checked["gate_when_is_a_phase_reference_not_a_date"] is False
     assert checked["gate_fields_that_invoke_a_horizon"] == ["G3.question"]
 
 
@@ -113,7 +118,11 @@ def test_the_verdict_does_not_depend_on_parsing_prose(mod):
     phrase it used to assert, and then fired on the corrected text that disclaims it. The
     verdict must follow from the gate's own fields."""
     gate = next(g for g in mod.at("plans/plan.json: gates") if g["gate"] == "G3")
-    assert not [k for k in gate if "horizon" in k.lower() or "deadline" in k.lower()]
+    # the horizon is a field of the gate, an ISO date with who set it, not a phrase in its text
+    assert date.fromisoformat(gate["horizon"]) and gate["horizon_set"]["by"] == "the owner"
+    assert mod._gate_horizon() == gate["horizon"]
+    # and the date written in the gate's prose is not where the verdict comes from
+    assert gate["horizon"] not in gate["when"] and gate["horizon"] not in gate["question"]
 
 
 def test_candidate_horizons_are_dated_and_argued(c):
@@ -137,12 +146,18 @@ def test_the_register_is_dated_the_day_it_was_generated(c):
     assert c["generated"] >= c["written"]
 
 
-def test_the_horizon_is_left_to_the_owner(c):
+def test_the_horizon_is_the_owners_and_not_derived(mod, c):
     """The project's standing rule: a decision about what the work is worth is not derived from
-    a register. The document must state the options and decline to pick."""
+    a register. The document stated the options and declined to pick; the owner picked, and the
+    register records the owner's words and date rather than any figure of its own."""
     g = c["the_gate_cannot_close_as_written"]
-    assert "owner" in g["whose_decision"].lower()
-    assert "does not pick one" in g["whose_decision"]
+    gate = next(x for x in mod.at("plans/plan.json: gates") if x["gate"] == "G3")
+    assert g["whose_decision"].lower().startswith("the owner's")
+    assert gate["horizon"] in g["whose_decision"]
+    assert gate["horizon_set"]["on"] in g["whose_decision"]
+    assert gate["horizon_set"]["in_their_words"].strip()
+    # the options it offered are still there, argued, beside the one the owner chose
+    assert len(g["candidate_horizons"]) >= 3
 
 
 # ------------------------------------------------------------------ the loss
@@ -198,5 +213,6 @@ def test_re_entry_names_what_expires(c):
 def test_the_gate_is_documented_as_open_not_closed(c):
     """The branch is written against the possibility. Recording it as executed would make the
     repository claim a decision the owner has not made."""
-    assert "open" in c["status_of_the_gate"].lower()
-    assert "not closed" in c["status_of_the_gate"].lower()
+    status = c["status_of_the_gate"].lower()
+    assert status.startswith("open until 2027-03-31")
+    assert "documented, not executed" in status

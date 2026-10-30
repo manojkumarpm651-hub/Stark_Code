@@ -155,3 +155,36 @@ def test_lists_past_retention_are_pruned_once_their_outcomes_join(tmp_path):
     assert store.prune(long_after) == [rec["cycle_id"]]
     assert not (d / "list.parquet").exists()
     assert (d / "cycle.json").exists(), "the record outlives the list"
+
+
+def test_a_second_cycle_on_a_busy_store_is_refused(tmp_path, exporter):
+    """FL-19. A cycle holds the store from its start until it is sealed or fails: a second one
+    meanwhile is refused, naming the first, and once the first is done the second runs."""
+    from shironeko.cycle import run_cycle
+    from shironeko.cycles import LOCK_FILE, StoreBusyError
+
+    store = CycleStore(tmp_path / "store")
+    f, mapping = exporter("2024-12-31", name="busy.csv")
+    with store.lock("the cycle on first.csv"):
+        assert (store.root / LOCK_FILE).exists()
+        assert store.lock_holder()["cycle"] == "the cycle on first.csv"
+        with pytest.raises(StoreBusyError, match="first.csv"):
+            run_cycle(f, mapping, store.root)
+    assert store.lock_holder() is None
+    report = run_cycle(f, mapping, store.root)
+    assert report.status in ("list written", "cannot train yet")
+    assert store.lock_holder() is None  # released however the cycle ended
+
+
+def test_a_lock_older_than_a_day_is_reported_as_stale_and_never_cleared(tmp_path):
+    from shironeko.cycles import LOCK_FILE, StoreBusyError
+
+    store = CycleStore(tmp_path / "store")
+    (store.root / LOCK_FILE).write_text(
+        json.dumps({"cycle": "a run that stopped", "since": "2026-01-01T00:00:00+00:00"}),
+        encoding="utf-8",
+    )
+    assert store.lock_holder()["stale"]
+    with pytest.raises(StoreBusyError, match="stale"), store.lock("another"):
+        pass
+    assert (store.root / LOCK_FILE).exists()

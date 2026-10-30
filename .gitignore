@@ -38,6 +38,10 @@ Project Shironeko/data/raw/b2b7/us_ap_series/*
 !Project Shironeko/data/raw/b2b7/municipal/
 Project Shironeko/data/raw/b2b7/municipal/*
 !Project Shironeko/data/raw/b2b7/municipal/MANIFEST.json
+# Open ledgers (phase A10): extracts ignored, manifest tracked
+!Project Shironeko/data/raw/b2b7/open_ledgers/
+Project Shironeko/data/raw/b2b7/open_ledgers/*
+!Project Shironeko/data/raw/b2b7/open_ledgers/MANIFEST.json
 Project Shironeko/data/interim/*
 !Project Shironeko/data/interim/.gitkeep
 Project Shironeko/data/processed/*

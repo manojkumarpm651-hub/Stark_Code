@@ -51,7 +51,12 @@ def build() -> None:
             ),
             (
                 "The thing nobody had noticed",
-                "The gate cannot close. It asks whether a partner arrives within a horizon the "
+                "The gate could not close. It asked whether a partner arrives within a horizon the "
+                "plan never gave a value, so there was no condition to meet or miss -- while the "
+                "risk register claimed the gate forced the decision by a deadline. The owner set "
+                f"the date on 30 October 2026: {when(GATE['checked']['horizon'])}."
+                if GATE["checked"].get("horizon")
+                else "The gate cannot close. It asks whether a partner arrives within a horizon the "
                 "plan never gives a value, so there is no condition to meet or miss -- while "
                 "the risk register claimed the gate forced the decision by a deadline. Setting "
                 "that date is the one genuinely outstanding decision.",
@@ -65,7 +70,11 @@ def build() -> None:
     doc.page_break()
 
     # ---------------------------------------------------------------- 1
-    doc.h1("1. The gate cannot close as written")
+    doc.h1(
+        "1. The gate, and its horizon"
+        if GATE["checked"].get("horizon")
+        else "1. The gate cannot close as written"
+    )
     doc.p(GATE["problem"])
     doc.kv_table(
         [
@@ -112,7 +121,12 @@ def build() -> None:
         font_pt=9,
     )
     doc.p(
-        f"A horizon runs from the day it is set. As of {when(C['generated'])} none has been, so "
+        (
+            f"A horizon runs from the day it is set. The owner set one on 30 October 2026: "
+            f"{when(GATE['checked']['horizon'])}, later than any of these."
+        )
+        if GATE["checked"].get("horizon")
+        else f"A horizon runs from the day it is set. As of {when(C['generated'])} none has been, so "
         "each one's end moves with every day the gate stays open.",
         size=9,
     )

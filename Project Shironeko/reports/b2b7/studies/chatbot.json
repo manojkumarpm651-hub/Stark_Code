@@ -1,7 +1,7 @@
 {
   "what": "Feasibility 03: whether the project could become an AI chatbot over an open database, answered by pointing its own RAG pipeline at a real open ledger",
   "why": "The owner, 27 October 2026: 'check for feasibility to convert the entire project into training an AI based chatbot with open database input which activates the RAG pipeline and work similar to chatbots'.",
-  "generated": "2026-10-27",
+  "generated": "2026-10-30",
   "readings": {
     "open data": "a public database -- the project's own open ledgers, or any published dataset -- that anyone may send anywhere",
     "your own database": "a team's own ledger, connected by the user, which the design keeps on the machine"
@@ -16,9 +16,9 @@
       "passages": 67820
     },
     "seconds": {
-      "to_make_the_passages": 1.51,
-      "to_index_them": 6.7,
-      "per_question_mean": 0.0073
+      "to_make_the_passages": 1.64,
+      "to_index_them": 6.4,
+      "per_question_mean": 0.008
     },
     "by_kind": {
       "lookup": {
@@ -73,15 +73,15 @@
     },
     {
       "invoices": 30000,
-      "seconds_to_index": 2.89
+      "seconds_to_index": 3.02
     },
     {
       "invoices": 67820,
-      "seconds_to_index": 6.59
+      "seconds_to_index": 6.95
     }
   ],
   "assistant_on_its_own_record": {
-    "evidence_at_8": 0.7692,
+    "evidence_at_8": 0.7436,
     "fully_correct": 0.2564
   },
   "dimensions": [
@@ -90,11 +90,11 @@
       "dimension": "retrieval over documents",
       "question": "Can the RAG pipeline find what a document-and-register record says?",
       "values": [
-        0.7692
+        0.7436
       ],
       "rule": "holds if the evidence is in the first eight passages for three quarters of the record assistant's sealed questions",
-      "verdict": "holds",
-      "reading": "Yes: the record assistant finds the evidence in its first eight passages for 77% of the sealed questions it has never trained on."
+      "verdict": "holds, with conditions",
+      "reading": "Yes: the record assistant finds the evidence in its first eight passages for 74% of the sealed questions it has never trained on."
     },
     {
       "id": "CB-2",
@@ -204,8 +204,8 @@
     }
   ],
   "counts": {
-    "holds": 2,
-    "holds, with conditions": 3,
+    "holds": 1,
+    "holds, with conditions": 4,
     "does not hold": 4,
     "unmeasured": 2
   },
@@ -254,5 +254,5 @@
   "verdict": {
     "in_one_line": "Retrieval answers a database's lookups -- 100% right here -- and almost none of its computations (5% of agency questions, 0% ledger-wide), so a chatbot over a database needs a query tool, not more RAG; training a model of its own is neither possible here nor needed; and a team's own ledger cannot be sent to Claude. Feasible as an extension of the project -- a chat over the record and the ledger with a query tool and the work list as tools -- and not advisable as a conversion that sets the work list aside."
   },
-  "runtime_s": 21.7
+  "runtime_s": 22.1
 }

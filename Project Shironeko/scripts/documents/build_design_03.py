@@ -342,7 +342,10 @@ def build() -> None:
     doc.h1(f"{next(n)}. Flaws found, and how the design answers them")
     checked = [f for f in D["flaws"] if not f.get("found")]
     later = [f for f in D["flaws"] if f.get("found") and not f.get("revision")]
-    revised = [f for f in D["flaws"] if f.get("revision")]
+    revised = [
+        (rev, [f for f in D["flaws"] if f.get("revision") == rev["id"]])
+        for rev in D.get("revisions", [])
+    ]
     doc.p(
         "A design can trace every requirement to a component and a test and still fail in use. "
         f"Reading each component against the code it extends and the evidence it rests on found "
@@ -352,11 +355,11 @@ def build() -> None:
             if later
             else ""
         )
-        + (
-            f", and phase D2's check of the window and the two assistants found {len(revised)} "
-            f"({revised[0]['id']} to {revised[-1]['id']})"
-            if revised
-            else ""
+        + "".join(
+            f", {'and ' if i == len(revised) - 1 else ''}phase {rev['id']}'s check of "
+            f"{rev['checked']} found {len(fs)} ({fs[0]['id']} to {fs[-1]['id']})"
+            for i, (rev, fs) in enumerate(revised)
+            if fs
         )
         + f": {fc['by_severity']['high']} high, {fc['by_severity']['medium']} medium "
         f"and {fc['by_severity']['low']} low in severity. Each is answered in the design, with the "
