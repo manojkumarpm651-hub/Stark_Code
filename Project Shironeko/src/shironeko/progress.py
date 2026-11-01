@@ -205,13 +205,15 @@ WINDOW_TESTS = {
         ),
         ("tests/scripts/test_design.py", "test_the_cycle_opens_no_network_connection"),
     ],
+    # Step 50 rebuilt the four tabs as five places (phases D3 and D4); the tests that hold this
+    # clause are the same four, renamed for what they now open, on 30 October 2026.
     "its views are tested where there is a display, and its model where there is not": [
-        ("tests/library/test_gui_app.py", "test_the_window_has_its_four_tabs"),
-        ("tests/library/test_gui_app.py", "test_a_cycle_with_no_export_is_not_started"),
+        ("tests/library/test_gui_app.py", "test_the_window_has_its_five_places"),
+        ("tests/library/test_gui_app.py", "test_a_cycle_with_no_invoices_is_not_started"),
         ("tests/library/test_gui_app.py", "test_a_selected_invoice_is_shown_in_full_as_written"),
         (
             "tests/library/test_gui_app.py",
-            "test_the_store_and_project_tabs_take_what_the_model_gives",
+            "test_the_past_cycles_and_project_places_take_what_the_model_gives",
         ),
     ],
 }

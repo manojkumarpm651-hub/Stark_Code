@@ -611,6 +611,14 @@ EVENTS = [
         "outcome": "The window's motion was designed into phase D4 before the stage closed -- every figure still from its first frame, every animation with a still form for reduced motion -- and the design stage closed with its exit clauses holding. Gate G3 can close for the first time since the plan was written: a partner by 31 March 2027, or the no-partner branch. Step 17's copy is to be made of everything at once.",
         "evidence": "progress.py STAGES; plan.json gates; closure.json; design.json R-45, D-25, FL-54, FL-55",
     },
+    {
+        "date": "2026-10-30",
+        "kind": "build",
+        "title": "The window rebuilt as five places that move, and a launcher that opens it with a double-click",
+        "what": "Step 50, in part: the four tabs became Home, Run a cycle, Chat, Past cycles and Project; the first cycle became four guided steps over any file the readers read, its suggestions confirmed before Run; the result became the run report's own fields on cards; and Shironeko.cmd starts the window with no console and logs every start and failure.",
+        "outcome": "Places slide, cards rise, rings fill and a running cycle shimmers -- every figure still from its first frame, every animation cancelled when its place is left, and the window still when the system asks. Sixteen tests the design planned for the window and four for the launcher written; the first screenshots found the sidebar's marker drawn 84 pixels above its row, a card's note over its figure, and an animation outliving its card, each fixed before the commit.",
+        "evidence": "src/shironeko/gui/app.py, motion.py, launch.py; Shironeko.cmd; tests/library/test_gui_app.py, test_launcher.py, test_motion.py",
+    },
 ]
 
 

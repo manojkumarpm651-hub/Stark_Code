@@ -1,7 +1,7 @@
 {
   "what": "Design 01: the solution the analysis stages hand over to -- the requirements it must meet, the operating cycle that meets them, the contracts between its parts, and the decisions that shape it, each resolved from the register that measured it.",
   "why": "The owner closed problem statement, data planning and requirement analysis on 20 October 2026. A stage is closed when the next one can be built on it; this is what is built on them.",
-  "generated": "2026-10-30",
+  "generated": "2026-11-01",
   "baseline": [
     {
       "stage": "problem statement",
@@ -1486,7 +1486,7 @@
       "R-19"
     ],
     "planned_tests": 140,
-    "planned_tests_written": 87
+    "planned_tests_written": 107
   },
   "revision": {
     "id": "D2",
@@ -1544,7 +1544,7 @@
       "FL-27"
     ],
     "planned_tests": 22,
-    "planned_tests_written": 1
+    "planned_tests_written": 7
   },
   "revisions": [
     {
@@ -1603,7 +1603,7 @@
         "FL-27"
       ],
       "planned_tests": 22,
-      "planned_tests_written": 1
+      "planned_tests_written": 7
     },
     {
       "id": "D3",
@@ -1655,7 +1655,7 @@
         "FL-37"
       ],
       "planned_tests": 25,
-      "planned_tests_written": 8
+      "planned_tests_written": 15
     },
     {
       "id": "D4",
@@ -1719,7 +1719,7 @@
         "FL-55"
       ],
       "planned_tests": 29,
-      "planned_tests_written": 14
+      "planned_tests_written": 21
     }
   ],
   "components": [
@@ -8991,7 +8991,7 @@
     "complete": true
   },
   "review": {
-    "ran": "2026-10-30",
+    "ran": "2026-11-01",
     "checks": [
       {
         "id": "RV-1",
@@ -9141,5 +9141,5 @@
     "every_decision_weighs_options": true,
     "the_cycle_opens_no_network_connection": true
   },
-  "runtime_s": 25.7
+  "runtime_s": 14.2
 }

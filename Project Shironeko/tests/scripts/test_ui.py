@@ -85,7 +85,13 @@ def test_every_screen_calls_only_what_the_model_has_or_plans(mod, u):
     calls = {c.split(" ")[0] for s in mod.SCREENS for c in s["calls"]}
     unknown = calls - defined - set(mod.NEW_MODEL_FUNCTIONS)
     assert not unknown, unknown
-    assert not set(mod.NEW_MODEL_FUNCTIONS) & defined, "a planned function already exists"
+    # Before the build none of the planned functions existed; the build (step 50) adds them
+    # together, so the model holds none of them or all of them -- never a screen calling a function
+    # half the build has written.
+    built = set(mod.NEW_MODEL_FUNCTIONS) & defined
+    assert built in (set(), set(mod.NEW_MODEL_FUNCTIONS)), sorted(
+        set(mod.NEW_MODEL_FUNCTIONS) - built
+    )
     assert u["model_functions"]["every_call_resolves"] is True
 
 

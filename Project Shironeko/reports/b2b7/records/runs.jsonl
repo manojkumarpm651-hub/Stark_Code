@@ -1008,3 +1008,123 @@
 {"at": "2026-10-30T11:47:13+00:00", "stage": "b2b7_files", "commit": "0839f85", "dirty": true, "python": "3.13.9", "metrics": {"files": 299, "all_open": true, "raw_verified": true}, "seconds": 11.3}
 {"at": "2026-10-30T11:47:13+00:00", "stage": "b2b7_files", "commit": "0839f85", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 12.0}
 {"at": "2026-10-30T11:47:14+00:00", "stage": "build_record_01", "commit": "0839f85", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-10-30T16:27:47+00:00", "stage": "b2b7_roadmap", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 18.6}
+{"at": "2026-10-30T16:27:47+00:00", "stage": "b2b7_timeline", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:27:49+00:00", "stage": "b2b7_plan", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.8}
+{"at": "2026-10-30T16:27:50+00:00", "stage": "closure", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"claims": 14, "survive": 11, "gate_has_a_horizon": true}}
+{"at": "2026-10-30T16:27:50+00:00", "stage": "b2b7_closure", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-10-30T16:28:00+00:00", "stage": "ui", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"screens": 7, "frozen": 21, "changed": 0}}
+{"at": "2026-10-30T16:28:01+00:00", "stage": "b2b7_ui", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 10.7}
+{"at": "2026-10-30T16:28:57+00:00", "stage": "design", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"requirements": 45, "decisions": 25, "checks_failed": 0}}
+{"at": "2026-10-30T16:28:59+00:00", "stage": "b2b7_design", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 57.9}
+{"at": "2026-10-30T16:29:01+00:00", "stage": "record", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"materials": 299, "findings": 1}}
+{"at": "2026-10-30T16:29:01+00:00", "stage": "b2b7_record", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.8}
+{"at": "2026-10-30T16:34:32+00:00", "stage": "b2b7_assistant", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"documents_indexed": 30, "registers_indexed": 30, "passages": 6564, "sealed_evidence_in_first_8": 0.7436, "sealed_evidence_mrr": 0.5849, "sealed_correct_results": 0.3774, "development_correct_results": 0.6047, "adopted": "k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles", "decline_coverage": 0.6, "only_published_material": true}, "seconds": 324.8}
+{"at": "2026-10-30T16:34:33+00:00", "stage": "b2b7_assistant", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 332.2}
+{"at": "2026-10-30T16:34:40+00:00", "stage": "audit4", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"disadvantages": 19}}
+{"at": "2026-10-30T16:34:40+00:00", "stage": "b2b7_audit4", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 7.0}
+{"at": "2026-10-30T16:34:41+00:00", "stage": "mitigation", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"methods": 33, "startable_today": 14}}
+{"at": "2026-10-30T16:34:41+00:00", "stage": "b2b7_mitigation", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.0}
+{"at": "2026-10-30T16:35:40+00:00", "stage": "chatbot", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"lookup_correct": 1.0, "aggregate_correct": 0.05, "global_correct": 0.0}}
+{"at": "2026-10-30T16:35:41+00:00", "stage": "b2b7_chatbot", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 59.5}
+{"at": "2026-10-30T16:35:52+00:00", "stage": "b2b7_roadmap", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 10.9}
+{"at": "2026-10-30T16:35:52+00:00", "stage": "b2b7_timeline", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.2}
+{"at": "2026-10-30T16:35:53+00:00", "stage": "b2b7_plan", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.9}
+{"at": "2026-10-30T16:46:19+00:00", "stage": "b2b7_audit3", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 625.8}
+{"at": "2026-10-30T16:46:19+00:00", "stage": "build_brainstorm_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.5}
+{"at": "2026-10-30T16:46:20+00:00", "stage": "build_analysis_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-10-30T16:46:21+00:00", "stage": "build_feasibility_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-10-30T16:46:21+00:00", "stage": "build_behaviour_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-10-30T16:46:21+00:00", "stage": "build_summary_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:22+00:00", "stage": "build_audit_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-10-30T16:46:22+00:00", "stage": "build_audit_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-10-30T16:46:23+00:00", "stage": "build_roadmap_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.8}
+{"at": "2026-10-30T16:46:24+00:00", "stage": "build_timeline_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.5}
+{"at": "2026-10-30T16:46:24+00:00", "stage": "build_roadmap_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-10-30T16:46:25+00:00", "stage": "build_runbook_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.8}
+{"at": "2026-10-30T16:46:26+00:00", "stage": "build_audit_03", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.6}
+{"at": "2026-10-30T16:46:26+00:00", "stage": "build_audit_04", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.5}
+{"at": "2026-10-30T16:46:27+00:00", "stage": "build_costcase_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:27+00:00", "stage": "build_reproducibility_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:27+00:00", "stage": "build_trial_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:28+00:00", "stage": "build_closure_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:28+00:00", "stage": "build_mitigation_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:29+00:00", "stage": "build_record_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-10-30T16:46:29+00:00", "stage": "build_okseries_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:29+00:00", "stage": "build_feasibility_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:30+00:00", "stage": "build_feasibility_03", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.3}
+{"at": "2026-10-30T16:46:30+00:00", "stage": "build_design_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.8}
+{"at": "2026-10-30T16:46:31+00:00", "stage": "build_design_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-10-30T16:46:32+00:00", "stage": "build_design_03", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.2}
+{"at": "2026-10-30T16:46:35+00:00", "stage": "build_design_04", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 2.5}
+{"at": "2026-10-30T16:46:36+00:00", "stage": "build_design_05", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.9}
+{"at": "2026-10-30T16:46:37+00:00", "stage": "build_design_06", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.9}
+{"at": "2026-10-30T16:46:37+00:00", "stage": "build_simulation_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.5}
+{"at": "2026-10-30T16:46:38+00:00", "stage": "build_assistant_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-10-30T16:46:40+00:00", "stage": "build_summary_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.9}
+{"at": "2026-10-30T16:46:41+00:00", "stage": "record", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"materials": 299, "findings": 1}}
+{"at": "2026-10-30T16:46:41+00:00", "stage": "b2b7_record", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-10-30T16:46:59+00:00", "stage": "b2b7_files", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"files": 304, "all_open": true, "raw_verified": true}, "seconds": 18.6}
+{"at": "2026-10-30T16:47:00+00:00", "stage": "b2b7_files", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 19.3}
+{"at": "2026-10-30T16:47:00+00:00", "stage": "build_record_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-11-01T06:46:16+00:00", "stage": "ui", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"screens": 7, "frozen": 21, "changed": 0}}
+{"at": "2026-11-01T06:46:35+00:00", "stage": "design", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"requirements": 45, "decisions": 25, "checks_failed": 0}}
+{"at": "2026-11-01T06:47:00+00:00", "stage": "b2b7_roadmap", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 10.1}
+{"at": "2026-11-01T06:47:00+00:00", "stage": "b2b7_timeline", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.2}
+{"at": "2026-11-01T06:47:02+00:00", "stage": "b2b7_plan", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.5}
+{"at": "2026-11-01T06:47:02+00:00", "stage": "closure", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"claims": 14, "survive": 11, "gate_has_a_horizon": true}}
+{"at": "2026-11-01T06:47:02+00:00", "stage": "b2b7_closure", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
+{"at": "2026-11-01T06:47:06+00:00", "stage": "ui", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"screens": 7, "frozen": 21, "changed": 0}}
+{"at": "2026-11-01T06:47:07+00:00", "stage": "b2b7_ui", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 4.3}
+{"at": "2026-11-01T06:47:25+00:00", "stage": "design", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"requirements": 45, "decisions": 25, "checks_failed": 0}}
+{"at": "2026-11-01T06:47:25+00:00", "stage": "b2b7_design", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 18.7}
+{"at": "2026-11-01T06:47:27+00:00", "stage": "record", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"materials": 299, "findings": 1}}
+{"at": "2026-11-01T06:47:27+00:00", "stage": "b2b7_record", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.4}
+{"at": "2026-11-01T06:49:30+00:00", "stage": "b2b7_assistant", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"documents_indexed": 30, "registers_indexed": 30, "passages": 6582, "sealed_evidence_in_first_8": 0.7436, "sealed_evidence_mrr": 0.5827, "sealed_correct_results": 0.3774, "development_correct_results": 0.6047, "adopted": "k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles", "decline_coverage": 0.6, "only_published_material": true}, "seconds": 120.2}
+{"at": "2026-11-01T06:49:30+00:00", "stage": "b2b7_assistant", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 123.5}
+{"at": "2026-11-01T06:49:33+00:00", "stage": "audit4", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"disadvantages": 19}}
+{"at": "2026-11-01T06:49:33+00:00", "stage": "b2b7_audit4", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 2.5}
+{"at": "2026-11-01T06:49:34+00:00", "stage": "mitigation", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"methods": 33, "startable_today": 14}}
+{"at": "2026-11-01T06:49:35+00:00", "stage": "b2b7_mitigation", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.4}
+{"at": "2026-11-01T06:50:00+00:00", "stage": "chatbot", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"lookup_correct": 1.0, "aggregate_correct": 0.05, "global_correct": 0.0}}
+{"at": "2026-11-01T06:50:00+00:00", "stage": "b2b7_chatbot", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 25.8}
+{"at": "2026-11-01T06:50:09+00:00", "stage": "b2b7_roadmap", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 8.8}
+{"at": "2026-11-01T06:50:10+00:00", "stage": "b2b7_timeline", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.2}
+{"at": "2026-11-01T06:50:11+00:00", "stage": "b2b7_plan", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.2}
+{"at": "2026-11-01T06:54:23+00:00", "stage": "b2b7_audit3", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 251.8}
+{"at": "2026-11-01T06:54:24+00:00", "stage": "build_brainstorm_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.0}
+{"at": "2026-11-01T06:54:26+00:00", "stage": "build_analysis_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.5}
+{"at": "2026-11-01T06:54:26+00:00", "stage": "build_feasibility_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-11-01T06:54:27+00:00", "stage": "build_behaviour_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-11-01T06:54:28+00:00", "stage": "build_summary_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.6}
+{"at": "2026-11-01T06:54:29+00:00", "stage": "build_audit_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.8}
+{"at": "2026-11-01T06:54:30+00:00", "stage": "build_audit_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-11-01T06:54:31+00:00", "stage": "build_roadmap_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.5}
+{"at": "2026-11-01T06:54:32+00:00", "stage": "build_timeline_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.9}
+{"at": "2026-11-01T06:54:33+00:00", "stage": "build_roadmap_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.0}
+{"at": "2026-11-01T06:54:35+00:00", "stage": "build_runbook_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.5}
+{"at": "2026-11-01T06:54:36+00:00", "stage": "build_audit_03", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.1}
+{"at": "2026-11-01T06:54:37+00:00", "stage": "build_audit_04", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.9}
+{"at": "2026-11-01T06:54:38+00:00", "stage": "build_costcase_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-11-01T06:54:39+00:00", "stage": "build_reproducibility_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.6}
+{"at": "2026-11-01T06:54:39+00:00", "stage": "build_trial_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.5}
+{"at": "2026-11-01T06:54:40+00:00", "stage": "build_closure_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.6}
+{"at": "2026-11-01T06:54:41+00:00", "stage": "build_mitigation_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}
+{"at": "2026-11-01T06:54:42+00:00", "stage": "build_record_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.8}
+{"at": "2026-11-01T06:54:42+00:00", "stage": "build_okseries_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.6}
+{"at": "2026-11-01T06:54:43+00:00", "stage": "build_feasibility_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.6}
+{"at": "2026-11-01T06:54:44+00:00", "stage": "build_feasibility_03", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.9}
+{"at": "2026-11-01T06:54:49+00:00", "stage": "build_design_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 4.4}
+{"at": "2026-11-01T06:54:50+00:00", "stage": "build_design_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.3}
+{"at": "2026-11-01T06:54:53+00:00", "stage": "build_design_03", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 2.3}
+{"at": "2026-11-01T06:55:01+00:00", "stage": "build_design_04", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 8.4}
+{"at": "2026-11-01T06:55:03+00:00", "stage": "build_design_05", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.9}
+{"at": "2026-11-01T06:55:05+00:00", "stage": "build_design_06", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.8}
+{"at": "2026-11-01T06:55:06+00:00", "stage": "build_simulation_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.9}
+{"at": "2026-11-01T06:55:07+00:00", "stage": "build_assistant_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.8}
+{"at": "2026-11-01T06:55:10+00:00", "stage": "build_summary_02", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 3.0}
+{"at": "2026-11-01T06:55:12+00:00", "stage": "record", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"materials": 299, "findings": 1}}
+{"at": "2026-11-01T06:55:12+00:00", "stage": "b2b7_record", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 2.3}
+{"at": "2026-11-01T06:55:25+00:00", "stage": "b2b7_files", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"files": 305, "all_open": true, "raw_verified": true}, "seconds": 12.8}
+{"at": "2026-11-01T06:55:26+00:00", "stage": "b2b7_files", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 13.5}
+{"at": "2026-11-01T06:55:27+00:00", "stage": "build_record_01", "commit": "6b74c74", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.7}

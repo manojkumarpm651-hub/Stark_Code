@@ -746,8 +746,8 @@ PLANNED_TO_CHANGE = {
     "src/shironeko/assistant/evaluation.py": "step 39: the gold's copies listed (FL-17)",
     "src/shironeko/assistant/corpus.py": "step 39: the README indexed (FL-25)",
     "src/shironeko/assistant/navigation.py": "step 39: the catalogue's examples (FL-23); the two sets and the definition of a correct route stay as written, the sealed set held by its digest",
-    "src/shironeko/gui/model.py": "steps 39 and 46: new functions; existing ones keep calling the same logic",
-    "src/shironeko/gui/app.py": "steps 39 and 46: the views",
+    "src/shironeko/gui/model.py": "steps 39, 46 and 50: new functions; existing ones keep calling the same logic, run() passing the readers' choices through and the list keeping the trial's arm",
+    "src/shironeko/gui/app.py": "steps 39, 46 and 50: the views -- five places, the guided cycle, the chat, the motion",
 }
 # The rest of the package holds no logic: package markers, command lines that call the logic, and
 # the project's own plumbing. Every module is in exactly one of these four groups.
@@ -772,6 +772,9 @@ NEW_FILES = {
     "src/shironeko/assistant/query.py": "step 46: the read-only query tool (C-15)",
     "src/shironeko/assistant/chat_sets.py": "step 48: the chat's definition of a correct reply and its development and sealed questions, written before the chat (C-18)",
     "src/shironeko/data/readers.py": "step 50: every supported file type read into a frame for the adapter (C-16)",
+    "src/shironeko/gui/motion.py": "step 50: the window's motion -- shapes and colours over time, never a figure (R-45)",
+    "src/shironeko/gui/launch.py": "step 50: the launcher's start, its log and its check (C-17)",
+    "src/shironeko/gui/actions.py": "steps 39 and 50: the navigator's catalogue bound to the window's widgets (C-11, FL-48)",
 }
 
 

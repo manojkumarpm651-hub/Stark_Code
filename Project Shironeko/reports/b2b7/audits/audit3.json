@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-30",
+  "generated": "2026-11-01",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -107,7 +107,7 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "timeline_last_day": "2026-10-30",
-        "timeline_events": 72,
+        "timeline_events": 73,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -613,13 +613,13 @@
           {
             "id": 39,
             "title": "Build what phase D2 specified",
-            "recorded_status": "not done",
+            "recorded_status": "part done",
             "recorded_disposition": "active",
-            "measured_status": "not done",
+            "measured_status": "part done",
             "clauses": {
               "every test phase D2 planned is written": false,
               "the navigator is measured on its sealed requests by the definition written before it": false,
-              "the window shows a trial's held invoices and logs contacts the trial reads": false
+              "the window shows a trial's held invoices and logs contacts the trial reads": true
             },
             "agrees": true
           },
@@ -771,7 +771,7 @@
             "clauses": {
               "every test phase D4 planned is written": false,
               "the cycle reads every supported type": true,
-              "the launcher opens the window from its own folder, and logs": false
+              "the launcher opens the window from its own folder, and logs": true
             },
             "agrees": true
           },
@@ -1073,19 +1073,22 @@
     {
       "id": "X-7",
       "claim": "the README quotes counts the registers can answer, and several of them stopped being true",
-      "verdict": "NOT CONFIRMED",
+      "verdict": "CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 72,
+          "timeline events": 73,
           "timeline span": 44,
-          "releases": 48,
+          "releases": 50,
           "raw files verified": 35,
           "raw bytes": 2.7,
           "documents": 31
         },
-        "counts_the_readme_does_not_state": {},
+        "counts_the_readme_does_not_state": {
+          "timeline events": 73,
+          "releases": 50
+        },
         "status_line": "27 October 2026",
-        "newest_report_generated": "2026-10-30"
+        "newest_report_generated": "2026-11-01"
       }
     }
   ],
@@ -1094,11 +1097,12 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "562 passed in 211.46s (0:03:31)",
+      "summary": "595 passed, 2 skipped, 1 warning in 246.19s (0:04:06)",
       "counts": {
-        "562": "passed"
+        "595": "passed",
+        "2": "skipped"
       },
-      "seconds": 213.7
+      "seconds": 248.2
     },
     {
       "id": "H-2",
@@ -1108,7 +1112,7 @@
         "All checks passed!"
       ],
       "format": [
-        "173 files already formatted"
+        "178 files already formatted"
       ]
     },
     {
@@ -1131,7 +1135,7 @@
       "id": "H-5",
       "states": "no source module is unreachable from a script, test or document",
       "verdict": "PASS",
-      "modules": 40,
+      "modules": 43,
       "orphans": []
     },
     {
@@ -1149,7 +1153,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 276,
+      "tracked_files": 299,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -1166,15 +1170,17 @@
     "claims_tested": 13,
     "confirmed_as_found": 12,
     "not_confirmed_as_found": 1,
-    "confirmed_on_recheck": 0,
-    "repaired": 12,
-    "still_open": [],
+    "confirmed_on_recheck": 1,
+    "repaired": 11,
+    "still_open": [
+      "X-7"
+    ],
     "health_checks": 8,
     "health_failed": 0
   },
   "steps": {
     "progress": {
-      "measured": "2026-10-30",
+      "measured": "2026-11-01",
       "steps_done": [
         2,
         3,
@@ -1222,6 +1228,7 @@
         49
       ],
       "steps_part_done": [
+        39,
         46,
         50
       ],
@@ -1229,7 +1236,6 @@
         1,
         7,
         17,
-        39,
         51
       ],
       "phases_done": [
@@ -1444,7 +1450,7 @@
         "blocked": false
       },
       "E6": {
-        "status": "not done",
+        "status": "part done",
         "steps": [
           39
         ],
@@ -1566,8 +1572,7 @@
         "done_when": "Every test phase D2 planned is written; the navigator is measured on its sealed requests by the definition written before it; and the window shows a trial's held invoices and logs contacts the trial reads.",
         "unmet": [
           "every test phase D2 planned is written",
-          "the navigator is measured on its sealed requests by the definition written before it",
-          "the window shows a trial's held invoices and logs contacts the trial reads"
+          "the navigator is measured on its sealed requests by the definition written before it"
         ],
         "needs_data": "have",
         "effort": "a week",
@@ -1598,8 +1603,7 @@
         "why": "D4 designs; this builds it -- on what steps 39 and 46 build.",
         "done_when": "Every test phase D4 planned is written; the cycle reads every supported type; and the launcher opens the window from its own folder, and logs.",
         "unmet": [
-          "every test phase D4 planned is written",
-          "the launcher opens the window from its own folder, and logs"
+          "every test phase D4 planned is written"
         ],
         "needs_data": "have",
         "effort": "a week",
@@ -1673,5 +1677,5 @@
     "track_a_work_days_remaining": 1
   },
   "done_when_clauses_measured": 159,
-  "runtime_s": 216.8
+  "runtime_s": 251.6
 }

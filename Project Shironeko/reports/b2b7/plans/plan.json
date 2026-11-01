@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-30",
+  "generated": "2026-11-01",
   "phases": [
     {
       "phase": "A1",
@@ -492,7 +492,7 @@
         "Build what phase D2 specified"
       ],
       "work_days": 5,
-      "status": "not done",
+      "status": "part done",
       "status_is": "measured from the repository by shironeko.progress",
       "unmet_steps": [
         39
@@ -627,7 +627,7 @@
     }
   ],
   "progress": {
-    "measured": "2026-10-30",
+    "measured": "2026-11-01",
     "steps_done": [
       2,
       3,
@@ -675,6 +675,7 @@
       49
     ],
     "steps_part_done": [
+      39,
       46,
       50
     ],
@@ -682,7 +683,6 @@
       1,
       7,
       17,
-      39,
       51
     ],
     "phases_done": [

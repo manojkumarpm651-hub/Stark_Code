@@ -1,7 +1,7 @@
 {
   "what": "Audit 04: the project's feasibility, its room to grow and its disadvantages, rechecked against the registers with the design built",
   "why": "The owner, 27 October 2026: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
-  "generated": "2026-10-30",
+  "generated": "2026-11-01",
   "then": {
     "feasibility_01": "feasible with conditions",
     "audit_02": {
@@ -386,7 +386,7 @@
         },
         {
           "address": "design/design.json: revision.planned_tests_written",
-          "value": 1
+          "value": 7
         },
         {
           "address": "design/design.json: navigator.sets.sealed",
@@ -394,7 +394,7 @@
         }
       ],
       "verdict": "unmeasured",
-      "reading": "Unmeasured. Its definition and 36 sealed requests exist; 1 of the 22 tests phase D2 planned are written."
+      "reading": "Unmeasured. Its definition and 36 sealed requests exist; 7 of the 22 tests phase D2 planned are written."
     }
   ],
   "feasibility_counts": {
@@ -844,7 +844,7 @@
         },
         {
           "address": "design/design.json: revision.planned_tests_written",
-          "value": 1
+          "value": 7
         }
       ],
       "consequence": "a desktop window on two operating systems, and an AI component with its own evaluation sets, before the first team uses either",
@@ -985,5 +985,5 @@
       "of": 51
     }
   },
-  "runtime_s": 4.8
+  "runtime_s": 1.2
 }

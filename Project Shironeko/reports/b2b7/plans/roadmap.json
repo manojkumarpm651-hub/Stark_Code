@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-30",
+  "generated": "2026-11-01",
   "history": [
     {
       "commit": "00d2fae",
@@ -410,6 +410,14 @@
       "files_changed": 89,
       "insertions": 16543,
       "deletions": 1573
+    },
+    {
+      "commit": "6b74c74",
+      "date": "2026-10-30",
+      "subject": "Record 01 re-measured after the D4 commit: 10 of 10",
+      "files_changed": 7,
+      "insertions": 458,
+      "deletions": 205
     }
   ],
   "corrections": [
@@ -493,8 +501,11 @@
       "features/history.py",
       "features/ledger.py",
       "gui/__main__.py",
+      "gui/actions.py",
       "gui/app.py",
+      "gui/launch.py",
       "gui/model.py",
+      "gui/motion.py",
       "measure.py",
       "models/late_payment.py",
       "models/worklist.py",
@@ -629,13 +640,15 @@
       "test_docstyle.py": 4,
       "test_economics.py": 13,
       "test_guards.py": 6,
-      "test_gui_app.py": 5,
-      "test_gui_model.py": 11,
+      "test_gui_app.py": 18,
+      "test_gui_model.py": 21,
+      "test_launcher.py": 5,
       "test_leakage.py": 5,
       "test_ledger_features.py": 8,
       "test_ledger_schema.py": 29,
       "test_measure.py": 10,
       "test_monitoring.py": 13,
+      "test_motion.py": 7,
       "test_navigation.py": 10,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
@@ -661,8 +674,8 @@
       "test_ui.py": 10,
       "test_environment.py": 12
     },
-    "test_functions": 440,
-    "tests_collected": 562,
+    "test_functions": 475,
+    "tests_collected": 597,
     "figures": 28
   },
   "state": {
@@ -1768,17 +1781,16 @@
       "effort": "a week",
       "risk_if_skipped": "a design that says what to build, and a window that still hides a trial's held invoices.",
       "disposition": "active",
-      "status": "not done",
+      "status": "part done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
         "every test phase D2 planned is written": false,
         "the navigator is measured on its sealed requests by the definition written before it": false,
-        "the window shows a trial's held invoices and logs contacts the trial reads": false
+        "the window shows a trial's held invoices and logs contacts the trial reads": true
       },
       "unmet": [
         "every test phase D2 planned is written",
-        "the navigator is measured on its sealed requests by the definition written before it",
-        "the window shows a trial's held invoices and logs contacts the trial reads"
+        "the navigator is measured on its sealed requests by the definition written before it"
       ],
       "phase": "E6",
       "blocked_because": ""
@@ -2049,11 +2061,10 @@
       "done_when_clauses": {
         "every test phase D4 planned is written": false,
         "the cycle reads every supported type": true,
-        "the launcher opens the window from its own folder, and logs": false
+        "the launcher opens the window from its own folder, and logs": true
       },
       "unmet": [
-        "every test phase D4 planned is written",
-        "the launcher opens the window from its own folder, and logs"
+        "every test phase D4 planned is written"
       ],
       "phase": "E8",
       "blocked_because": ""

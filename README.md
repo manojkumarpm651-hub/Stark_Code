@@ -194,18 +194,30 @@ questions -- and adopts what it chose only if the sealed questions say it is no 
 
 ## Using the window
 
+Double-click **Shironeko.cmd**, beside this README. It starts the window with the project's own
+Python and no console, from wherever the workspace is copied, and writes every start and every
+failure to `%LOCALAPPDATA%\Shironeko\shironeko.log`. From a command line, the same:
+
 ```bash
 Dependencies/.venv/Scripts/python.exe -m shironeko.gui
 ```
 
-The same cycle, store and assistant in four tabs, for anyone who would rather not use a command
-line. **Run a cycle** takes the export, the mapping -- or writes a template from the export's
-headers -- and the store folder, runs the cycle the command runs, and shows the run report, led by
-what the list cannot answer, beside the list itself: select an invoice to read its action and its
-reasons in full, or open the workbook. **Store** lists every sealed cycle. **Ask the record** is
-the assistant, with its sources a double-click away. **Project** shows where the project stands,
-measured from the repository, and opens any document. It needs nothing beyond the standard
-library's Tk, and nothing leaves the machine unless you tick *Ask Claude* with a key set.
+The same cycle, store and assistant in five places, for anyone who would rather not use a command
+line. **Home** says what to do next and how the last cycle went. **Run a cycle** takes your
+invoices in four steps the first time -- a file of any type the readers read, a folder, or rows
+pasted from a spreadsheet; the columns matched, every suggestion confirmed; the store; Run -- and
+every later cycle opens at the fourth with last time's choices. The result comes as the run
+report's own fields on cards, led by what the list cannot answer, beside the list itself: search
+it, filter it by segment, select an invoice to read its action and its reasons in full, log a
+contact for the trial, or open the workbook. **Chat** answers in plain words, and says which part
+answered. **Past cycles** lists every sealed cycle and its cards. **Project** shows where the
+project stands, measured from the repository, and opens any document. The **Find** box takes a
+request in your own words to the place that does it, and never presses a button for you.
+
+Places slide in, cards rise and a running cycle shimmers -- but no figure ever moves, no animation
+holds a click, and the window is still when Windows' *Show animations* is off or its own *Motion*
+switch is. It needs nothing beyond the standard library's Tk, and nothing leaves the machine unless
+you tick *Ask Claude* with a key set.
 
 ## Getting started
 

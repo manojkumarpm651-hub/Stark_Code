@@ -1,24 +1,37 @@
 # ruff: noqa: E501
-"""The window: four tabs over shironeko.gui.model, and nothing else.
+"""The window (component C-11): a sidebar of five places over shironeko.gui.model, and nothing else.
 
-Slow work -- a first cycle trains a model, a first question reads the record -- runs on a worker
-thread, and its result comes back through a queue the window reads ten times a second, because
-Tk may only be touched from the thread that made it.
+    Home          what to do next, and how the last cycle went
+    Run a cycle   four guided steps the first time -- your invoices, the columns, the store, run --
+                  then the result: a status, the run report as cards, and the list
+    Chat          questions in plain words, each answered by the part that can answer it
+    Past cycles   every sealed cycle; select one to see its cards
+    Project       each stage as a bar, the steps still open, every document
 
-Every size comes from the font and the screen, never from a count of pixels: on a screen scaled
-to 150 % a table's rows otherwise overlap and its columns cut their text short.
+Motion (R-45): a place slides in from the side its sidebar entry is on, the sidebar's marker
+slides to it, cards rise in turn and their rings fill, a running cycle shimmers, the chat shows it
+is thinking, and finished work is said in a short message that slides in and away -- on the
+window's own timer, through shironeko.gui.motion. No figure moves: every number is the model's from
+its first frame. No animation holds a click. With the system's reduced-motion setting, or the
+window's Motion switch, every animation is drawn at its end at once.
 
-    python -m shironeko.gui
+Slow work runs on a worker thread and comes back through a queue the window reads ten times a
+second, because Tk may only be touched from the thread that made it. Every size comes from the
+font and the screen, never a count of pixels. Every button has an underlined key (Alt and the
+letter), every table opens its selection on Enter, and Ctrl+1 to Ctrl+5 go to the five places.
+
+    python -m shironeko.gui        (the launcher, shironeko.gui.launch, opens it)
 """
 
 from __future__ import annotations
 
+import math
 import queue
-import sys
+import re
 import threading
 import tkinter as tk
 from collections.abc import Callable
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter import font as tkfont
@@ -27,12 +40,130 @@ from typing import Any
 
 from shironeko.docstyle import when
 from shironeko.gui import model
+from shironeko.gui.motion import BASE_MS, FAST_MS, FILL_MS, SLOW_MS, STAGGER_MS, Motion, blend
 
-TITLE = "Shironeko -- the collections work list"
+TITLE = "Shironeko"
 PAD = 8
 LOCAL = "Nothing leaves this machine unless you ask Claude."
-GREY = "#595959"
-WARN = "#7a3b00"
+# the design's tokens (design/ui.json)
+PRIMARY, ATTENTION, ACCENT = "#1F3864", "#7A3B00", "#B26A00"
+INK, MUTED, SURFACE, PANEL, LINE, SELECTED = (
+    "#1A1A1A",
+    "#595959",
+    "#FFFFFF",
+    "#F4F6FA",
+    "#D9D9D9",
+    "#E3EAF6",
+)
+SIDEBAR_HOVER = "#2B4A80"
+# Every pair of text colour and background the window writes in: each passes 4.5 to 1 (FL-33).
+TEXT_PAIRS = (
+    (INK, SURFACE),
+    (INK, PANEL),
+    (INK, SELECTED),
+    (MUTED, SURFACE),
+    (MUTED, PANEL),
+    (PRIMARY, SURFACE),
+    (PRIMARY, SELECTED),
+    (ATTENTION, SURFACE),
+    (SURFACE, PRIMARY),
+    (SURFACE, SIDEBAR_HOVER),
+    (SURFACE, ATTENTION),
+)
+PLACES = (
+    ("home", "Home", "⌂", "Ctrl+1"),
+    ("run", "Run a cycle", "▶", "Ctrl+2"),
+    ("chat", "Chat", "✉", "Ctrl+3"),
+    ("past", "Past cycles", "◷", "Ctrl+4"),
+    ("project", "Project", "▤", "Ctrl+5"),
+)
+ORDER = [p[0] for p in PLACES]
+# Each status with its word and its symbol: colour never carries a meaning alone (FL-33).
+STATUS = {
+    "list written": ("✓", "List written", PRIMARY),
+    "already run": ("↺", "Already run", PRIMARY),
+    "refused": ("✕", "Refused", ATTENTION),
+    "cannot train yet": ("⏸", "Cannot train yet", ATTENTION),
+}
+# The stages a cycle reports, ticked together when it returns: it reports once, at its end.
+CYCLE_STAGES = ("read", "guard", "decide", "score", "write", "seal")
+# What the window says when something cannot be done: what happened, and what to do next (R-37).
+MESSAGES = {
+    "no_data": (
+        "There are no invoices to run on yet.",
+        "Choose a file or a folder, or paste rows, on step 1.",
+    ),
+    "unmatched": (
+        "Some required columns are not matched yet: {missing}.",
+        "Match each one on step 2, then confirm it.",
+    ),
+    "unconfirmed": (
+        "{n} columns still hold only a suggestion.",
+        "Confirm each suggestion on step 2, or change it.",
+    ),
+    "no_store": (
+        "There is no store folder.",
+        "Choose one on step 3: the record of every cycle is kept there.",
+    ),
+    "busy": (
+        "{holder} is using this store, since {since}.",
+        "Wait for it to finish, then run again.",
+    ),
+    "bad_date": (
+        "Score as of must be a date written YYYY-MM-DD.",
+        "Write it that way, or leave it blank for the latest date in the data.",
+    ),
+    "bad_number": (
+        "{name} must be a whole number above nothing.",
+        "Write a number, or leave it blank for the default.",
+    ),
+    "unreadable": (
+        "These invoices could not be read: {why}",
+        "Choose another file, or export the ledger as .csv or .xlsx.",
+    ),
+    "failed": (
+        "The cycle did not run: {why}",
+        "Check the invoices and the column match, then run again.",
+    ),
+    "no_list": ("There is no list to open.", "Run a cycle first: its list opens from here."),
+    "no_folder": ("There is no folder there yet.", "Run a cycle: the first one makes it."),
+    "pick_invoice": ("No invoice is selected.", "Select one on the list first."),
+    "contact": (
+        "That contact could not be logged: {why}",
+        "Choose an invoice on this cycle's list, and one of the four contacts.",
+    ),
+    "chat_load": (
+        "The invoices could not be loaded for the chat: {why}",
+        "Match the columns on Run a cycle, then load them again.",
+    ),
+    "chat_failed": (
+        "That could not be answered: {why}",
+        "Ask it another way, or ask about the project instead.",
+    ),
+    "find_nothing": ("Nothing in the window fits that.", "Try one of these: {nearest}."),
+    "store_unreadable": (
+        "The store could not be read: {why}",
+        "Check the folder, or choose another.",
+    ),
+    "unmeasured": (
+        "The project could not be measured: {why}",
+        "Measure it again from the Project place.",
+    ),
+    "nothing_pasted": (
+        "Nothing is on the clipboard.",
+        "Copy the rows in your spreadsheet, headings included, then press Paste rows again.",
+    ),
+    "no_mapping": (
+        "That mapping file could not be used: {why}",
+        "Choose a mapping the command wrote, or match the columns here.",
+    ),
+}
+
+
+def say(key: str, **values: Any) -> str:
+    """A message from MESSAGES: what happened, a blank line, and what to do next."""
+    what, then = MESSAGES[key]
+    return f"{what.format(**values)}\n\n{then.format(**values)}"
 
 
 # ---------------------------------------------------------------------- small parts
@@ -66,20 +197,30 @@ def _table(
     return frame, tree
 
 
-def _fill(tree: ttk.Treeview, rows: list[list[str]]) -> None:
-    """Replace a table's rows. Its last column, which takes whatever room is left, is made at
-    least as wide as its longest text, so the scroll bar beneath reaches what it would cut."""
+def _fill(
+    tree: ttk.Treeview,
+    rows: list[list[str]],
+    tags: list[tuple[str, ...]] | None = None,
+    *,
+    char: int,
+) -> None:
+    """Replace a table's rows. Its last column, which takes the room left, is made at least as wide
+    as its longest text, in whole characters, so the scroll bar beneath reaches what it would cut."""
     tree.delete(*tree.get_children())
-    for r in rows:
-        tree.insert("", "end", values=r)
+    for i, r in enumerate(rows):
+        tree.insert("", "end", values=r, tags=(tags[i] if tags else ()))
+    if not tree["columns"]:
+        return
     last = tree["columns"][-1]
     measure = tkfont.nametofont("TkDefaultFont").measure
-    wide = max([measure(tree.heading(last, "text"))] + [measure(r[-1]) for r in rows])
-    tree.column(last, minwidth=wide + 3 * PAD, width=wide + 3 * PAD)
+    wide = max([measure(tree.heading(last, "text"))] + [measure(str(r[-1])) for r in rows if r])
+    whole = math.ceil((wide + 3 * PAD) / char) * char
+    tree.column(last, minwidth=whole, width=whole)
 
 
-def _count(n: int, noun: str) -> str:
-    return f"{n:,} {noun}" + ("" if n == 1 else "s")
+def _wrapping(label: Any) -> Any:
+    label.bind("<Configure>", lambda e: label.configure(wraplength=max(e.width - 4, 100)))
+    return label
 
 
 def _set_text(box: ScrolledText, text: str) -> None:
@@ -89,82 +230,510 @@ def _set_text(box: ScrolledText, text: str) -> None:
     box.configure(state="disabled")
 
 
-def _wrapping(label: ttk.Label) -> ttk.Label:
-    """A label whose text wraps to the width it is given, whatever the window's size."""
-    label.bind("<Configure>", lambda e: label.configure(wraplength=max(e.width - 4, 100)))
-    return label
+def _rounded(
+    canvas: tk.Canvas, x0: float, y0: float, x1: float, y1: float, r: float, **kw: Any
+) -> int:
+    pts = [
+        x0 + r,
+        y0,
+        x1 - r,
+        y0,
+        x1,
+        y0,
+        x1,
+        y0 + r,
+        x1,
+        y1 - r,
+        x1,
+        y1,
+        x1 - r,
+        y1,
+        x0 + r,
+        y1,
+        x0,
+        y1,
+        x0,
+        y1 - r,
+        x0,
+        y0 + r,
+        x0,
+        y0,
+    ]
+    return canvas.create_polygon(pts, smooth=True, **kw)
 
 
-def _number(text: str, kind: type, name: str, problems: list[str]) -> Any:
-    """A blank box is the default; anything else must be a positive number."""
-    text = text.strip()
-    if not text:
-        return None
+def _bar(share: Any, cells: int = 5) -> str:
+    """A likelihood as a short bar drawn beside its percentage: a shape, never a figure."""
     try:
-        value = kind(text)
-    except ValueError:
-        problems.append(f"{name} must be a {'whole ' if kind is int else ''}number.")
-        return None
-    if value <= 0:
-        problems.append(f"{name} must be more than nothing.")
-    return value
+        s = float(share)
+    except (TypeError, ValueError):
+        return ""
+    if math.isnan(s):
+        return ""
+    n = max(0, min(cells, round(s * cells)))
+    return "▮" * n + "▯" * (cells - n)
+
+
+class Card(tk.Canvas):
+    """A card: a label, a figure that stands still from its first frame, a note, and a ring when
+    it shows a share. It is as tall as its text needs; it rises into place; a card that can be
+    clicked eases toward its hover colour."""
+
+    def __init__(
+        self,
+        master: tk.Misc,
+        app: App,
+        *,
+        label: str,
+        value: str,
+        note: str = "",
+        share: float | None = None,
+        command: Callable[[], None] | None = None,
+        glyph: str = "",
+        width_chars: int = 24,
+        figure: bool = True,
+    ) -> None:
+        self.app = app
+        lh = app.base.metrics("linespace")
+        self.w = w = width_chars * app.char
+        super().__init__(
+            master, width=w, height=lh, bg=SURFACE, highlightthickness=0, takefocus=bool(command)
+        )
+        self.share, self.command = share, command
+        self.label, self.value, self.note = label, value, note
+        self.offset = 0.0
+        x = int(1.6 * app.char)
+        if glyph:
+            self.create_text(
+                x, int(lh * 0.6), text=glyph, anchor="nw", font=app.heading, fill=PRIMARY
+            )
+        self.create_text(
+            x + (3 * app.char if glyph else 0),
+            int(lh * 0.6),
+            text=label,
+            anchor="nw",
+            font=app.small,
+            fill=MUTED,
+            width=w - 2 * x,
+        )
+        ring = int(lh * 2.2) if share is not None else 0
+        top = int(lh * 1.7)
+        self.figure = self.create_text(
+            x,
+            top,
+            text=value,
+            anchor="nw",
+            font=app.figure if figure else app.strong,
+            fill=INK,
+            width=w - 2 * x - ring,
+        )
+        bottom = self.bbox(self.figure)[3]
+        if note:
+            n = self.create_text(
+                x,
+                bottom + lh // 4,
+                text=note,
+                anchor="nw",
+                font=app.small,
+                fill=MUTED,
+                width=w - 2 * x,
+            )
+            bottom = self.bbox(n)[3]
+        self.ring = None
+        if share is not None:
+            rr = lh * 0.9
+            cx, cy = w - int(1.6 * app.char) - rr, top + rr * 0.9
+            self.create_oval(
+                cx - rr, cy - rr, cx + rr, cy + rr, outline=LINE, width=max(2, lh // 6)
+            )
+            self.ring = self.create_arc(
+                cx - rr,
+                cy - rr,
+                cx + rr,
+                cy + rr,
+                start=90,
+                extent=0,
+                style="arc",
+                outline=ACCENT,
+                width=max(2, lh // 6),
+            )
+            bottom = max(bottom, int(cy + rr))
+        self.h = 0
+        self.body = self.create_polygon(
+            0, 0, 0, 0, smooth=True, fill=SURFACE, outline=LINE, width=1
+        )
+        self.fit(bottom + int(lh * 0.7))
+        if command:
+            for seq in ("<Button-1>", "<Return>", "<space>"):
+                self.bind(seq, lambda _e: command())
+            self.bind("<Enter>", lambda _e: self.hover(True))
+            self.bind("<Leave>", lambda _e: self.hover(False))
+            self.bind("<FocusIn>", lambda _e: self.hover(True))
+            self.bind("<FocusOut>", lambda _e: self.hover(False))
+            self.configure(cursor="hand2")
+
+    def fit(self, h: int) -> None:
+        """Make the card ``h`` tall, its outline drawn to fit."""
+        self.h = h
+        self.configure(height=h)
+        r, w = self.app.char, self.w
+        x0, y0, x1, y1 = 2, 2 + self.offset, w - 2, h - 2 + self.offset
+        self.coords(
+            self.body,
+            *(x0 + r, y0, x1 - r, y0, x1, y0, x1, y0 + r, x1, y1 - r, x1, y1),
+            *(x1 - r, y1, x0 + r, y1, x0, y1, x0, y1 - r, x0, y0 + r, x0, y0),
+        )
+        self.tag_lower(self.body)
+
+    @staticmethod
+    def even(cards: list[Card]) -> None:
+        """Cards in one row, made as tall as the tallest of them."""
+        tallest = max((c.h for c in cards), default=0)
+        for c in cards:
+            c.fit(tallest)
+
+    def texts(self) -> list[str]:
+        """Every text the card draws -- the tests read its figure here."""
+        return [self.itemcget(i, "text") for i in self.find_all() if self.type(i) == "text"]
+
+    def ring_extent(self) -> float:
+        return float(self.itemcget(self.ring, "extent")) if self.ring is not None else 0.0
+
+    def hover(self, on: bool) -> None:
+        a, b = (SURFACE, SELECTED) if on else (SELECTED, SURFACE)
+        self.app.motion.run(
+            f"{self.app.current}.hover.{id(self)}",
+            FAST_MS,
+            lambda t: self.itemconfigure(self.body, fill=blend(a, b, t)),
+        )
+
+    def _settle(self, offset: float) -> None:
+        self.move("all", 0, offset - self.offset)
+        self.offset = offset
+
+    def rise(self, key: str, delay_ms: int = 0) -> None:
+        """Rise into place and fill the ring: shapes move, and the figure stands still (FL-35)."""
+        lift = float(self.app.base.metrics("linespace"))
+        self._settle(lift)
+        if self.ring is not None:
+            self.itemconfigure(self.ring, extent=0)
+
+        def step(t: float) -> None:
+            self._settle(lift * (1 - t))
+            self.itemconfigure(self.body, outline=blend(SURFACE, LINE, t))
+
+        def fill(t: float) -> None:
+            if self.ring is not None and self.share is not None:
+                self.itemconfigure(self.ring, extent=-359.9 * max(0.0, min(self.share, 1.0)) * t)
+
+        self.app.motion.run(key, SLOW_MS, step, delay_ms=delay_ms)
+        self.app.motion.run(key + ".ring", FILL_MS, fill, delay_ms=delay_ms)
+
+
+class Chip(tk.Canvas):
+    """A status in a word and a symbol, never a colour alone (FL-33)."""
+
+    def __init__(self, master: tk.Misc, app: App, status: str) -> None:
+        symbol, word, colour = STATUS.get(status, ("•", status.capitalize(), PRIMARY))
+        text = f"{symbol}  {word}"
+        w = app.strong.measure(text) + 3 * app.char
+        h = app.base.metrics("linespace") + PAD
+        super().__init__(master, width=w, height=h, bg=SURFACE, highlightthickness=0)
+        _rounded(self, 1, 1, w - 1, h - 1, h // 2, fill=SURFACE, outline=colour, width=2)
+        self.create_text(w // 2, h // 2, text=text, font=app.strong, fill=colour)
+        self.word = word
+
+
+class Shimmer(tk.Canvas):
+    """A running cycle: a highlight runs along a track. Still: the track, and the word 'running'."""
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        self.app = app
+        self.h = max(6, app.base.metrics("linespace") // 3)
+        super().__init__(master, height=self.h, bg=SURFACE, highlightthickness=0)
+        self.track = self.create_rectangle(0, 0, 0, self.h, fill=PANEL, outline="")
+        self.glow = self.create_rectangle(0, 0, 0, self.h, fill=ACCENT, outline="")
+
+    def start(self, key: str) -> None:
+        def step(t: float | None) -> None:
+            w = max(self.winfo_width(), 10)
+            self.coords(self.track, 0, 0, w, self.h)
+            if t is None:
+                self.coords(self.glow, 0, 0, w, self.h)
+                self.itemconfigure(self.glow, fill=SELECTED)
+                return
+            self.itemconfigure(self.glow, fill=ACCENT)
+            span = w * 0.25
+            x = -span + (w + span) * t
+            self.coords(self.glow, x, 0, x + span, self.h)
+
+        self.app.motion.loop(key, 1400, step)
+
+
+class Pulse(tk.Canvas):
+    """A dot that pulses beside the running stages. Still: the dot."""
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        self.app = app
+        lh = app.base.metrics("linespace")
+        super().__init__(master, width=lh, height=lh, bg=SURFACE, highlightthickness=0)
+        self.c, self.r = lh / 2, lh / 4
+        self.dot = self.create_oval(
+            self.c - self.r,
+            self.c - self.r,
+            self.c + self.r,
+            self.c + self.r,
+            fill=ACCENT,
+            outline="",
+        )
+
+    def start(self, key: str) -> None:
+        def step(t: float | None) -> None:
+            r = self.r if t is None else self.r * (0.7 + 0.5 * math.sin(math.pi * t))
+            self.coords(self.dot, self.c - r, self.c - r, self.c + r, self.c + r)
+
+        self.app.motion.loop(key, 1000, step)
+
+
+class Dots(tk.Canvas):
+    """The chat thinking: three dots rise and fall. Still: the word 'thinking'."""
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        self.app = app
+        self.lh = app.base.metrics("linespace")
+        super().__init__(
+            master, width=10 * app.char, height=self.lh + PAD, bg=SURFACE, highlightthickness=0
+        )
+        self.r = max(3, self.lh // 6)
+        self.dots = [self.create_oval(0, 0, 0, 0, fill=MUTED, outline="") for _ in range(3)]
+        self.word = self.create_text(
+            0, (self.lh + PAD) // 2, text="", anchor="w", font=app.small, fill=MUTED
+        )
+
+    def start(self, key: str) -> None:
+        def step(t: float | None) -> None:
+            if t is None:
+                for d in self.dots:
+                    self.coords(d, 0, 0, 0, 0)
+                self.itemconfigure(self.word, text="thinking")
+                return
+            self.itemconfigure(self.word, text="")
+            for i, d in enumerate(self.dots):
+                x = self.app.char * (1 + 2 * i)
+                y = (self.lh + PAD) / 2 - self.r * 1.4 * max(
+                    0.0, math.sin(2 * math.pi * (t - i * 0.15))
+                )
+                self.coords(d, x - self.r, y - self.r, x + self.r, y + self.r)
+
+        self.app.motion.loop(key, 900, step)
+
+
+class Splash(tk.Toplevel):
+    """While the first screen is built: the name, and a bar that grows as each place is made.
+    Still: the name and 'opening'."""
+
+    def __init__(self, app: App) -> None:
+        super().__init__(app)
+        self.overrideredirect(True)
+        self.configure(bg=PRIMARY)
+        self.app = app
+        w, h = 40 * app.char, 9 * app.base.metrics("linespace")
+        sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
+        self.geometry(f"{w}x{h}+{(sw - w) // 2}+{(sh - h) // 3}")
+        tk.Label(self, text="Shironeko", font=app.heading, bg=PRIMARY, fg=SURFACE).pack(
+            pady=(3 * PAD, 0)
+        )
+        tk.Label(
+            self, text="the collections work list", font=app.small, bg=PRIMARY, fg=SURFACE
+        ).pack()
+        tk.Label(self, text="opening", font=app.small, bg=PRIMARY, fg=SURFACE).pack(pady=(PAD, 0))
+        self.bar = tk.Canvas(
+            self,
+            width=w - 8 * PAD,
+            height=max(4, app.base.metrics("linespace") // 4),
+            bg=SIDEBAR_HOVER,
+            highlightthickness=0,
+        )
+        self.bar.pack(pady=PAD)
+        self.fill = self.bar.create_rectangle(
+            0, 0, 0, int(self.bar["height"]), fill=ACCENT, outline=""
+        )
+        self.update()
+
+    def advance(self, share: float) -> None:
+        if not self.app.motion.reduced:
+            self.bar.coords(
+                self.fill, 0, 0, int(self.bar["width"]) * share, int(self.bar["height"])
+            )
+        self.update()
 
 
 # ---------------------------------------------------------------------- the window
 class App(tk.Tk):
-    """The window. ``load`` fills the tabs as it opens; tests open it without."""
+    """The window. ``load`` fills the places as it opens; tests open it without, and may still its
+    motion or choose its font's size. ``splash`` shows the launcher's splash while it builds."""
 
-    def __init__(self, *, load: bool = True) -> None:
+    def __init__(
+        self,
+        *,
+        load: bool = True,
+        reduced_motion: bool | None = None,
+        splash: bool = False,
+        font_size: int | None = None,
+    ) -> None:
         super().__init__()
-        self.title(TITLE)
+        self.title(TITLE + " -- the collections work list")
         sw, sh = self.winfo_screenwidth(), self.winfo_screenheight()
         w, h = int(sw * 0.86), int(sh * 0.86)
         self.geometry(f"{w}x{h}+{(sw - w) // 2}+{(sh - h) // 3}")
         self.minsize(int(sw * 0.5), int(sh * 0.5))
+        self.configure(bg=SURFACE)
         style = ttk.Style(self)
         for theme in ("vista", "clam"):
             if theme in style.theme_names():
                 style.theme_use(theme)
                 break
         base = tkfont.nametofont("TkDefaultFont")
+        if font_size:
+            base.configure(size=font_size)
+        self.base = base
         self.char = max(base.measure("0"), 6)
+        size = base.cget("size")
         self.strong = base.copy()
         self.strong.configure(weight="bold")
+        self.small = base.copy()
+        self.small.configure(size=size - (1 if size > 0 else -1) if abs(size) > 8 else size)
         self.heading = base.copy()
-        self.heading.configure(
-            size=base.cget("size") + 3 if base.cget("size") > 0 else base.cget("size") - 4,
-            weight="bold",
-        )
-        style.configure("Treeview", rowheight=base.metrics("linespace") + 8)
+        self.heading.configure(size=round(size * 1.25), weight="bold")
+        self.figure = base.copy()
+        self.figure.configure(size=round(size * 1.6), weight="bold")
+        self.row_height = base.metrics("linespace") + PAD
+        style.configure("Treeview", rowheight=self.row_height)
         style.configure("Treeview.Heading", font=self.strong)
-        style.configure("TNotebook.Tab", padding=(2 * PAD, PAD // 2))
+        for name in (
+            "TFrame",
+            "TLabel",
+            "TCheckbutton",
+            "TRadiobutton",
+            "TLabelframe",
+            "TLabelframe.Label",
+        ):
+            style.configure(name, background=SURFACE)
+        style.configure("Proposed.TButton", foreground=PRIMARY, font=self.strong)
+        self.motion = Motion(self, reduced=reduced_motion)
         self.store = tk.StringVar(value=str(model.DEFAULT_STORE))
         self._jobs: queue.Queue = queue.Queue()
         self._busy = 0
-        self.notebook = ttk.Notebook(self)
-        self.cycle_tab = CycleTab(self.notebook, self)
-        self.store_tab = StoreTab(self.notebook, self)
-        self.ask_tab = AskTab(self.notebook, self)
-        self.project_tab = ProjectTab(self.notebook, self)
-        for tab, name in (
-            (self.cycle_tab, "Run a cycle"),
-            (self.store_tab, "Store"),
-            (self.ask_tab, "Ask the record"),
-            (self.project_tab, "Project"),
-        ):
-            self.notebook.add(tab, text=name)
-        self.notebook.pack(fill="both", expand=True, padx=PAD, pady=(PAD, 0))
-        self.status = tk.StringVar(value=LOCAL)
-        ttk.Label(self, textvariable=self.status, anchor="w", foreground=GREY).pack(
-            fill="x", padx=PAD, pady=4
-        )
-        self.protocol("WM_DELETE_WINDOW", self._close)
-        self.after(100, self._poll)
-        if load:
-            self.project_tab.refresh()
-            self.store_tab.refresh()
-            self.ask_tab.check_claude()
+        self.current: str | None = None
+        self.errors: list[str] = []  # every error the window said, newest last
+        sp = Splash(self) if splash else None
+        if sp is not None:
+            self.withdraw()
 
+        self.sidebar = Sidebar(self, self)
+        self.sidebar.pack(side="left", fill="y")
+        main = tk.Frame(self, bg=SURFACE)
+        main.pack(side="left", fill="both", expand=True)
+        header = tk.Frame(main, bg=SURFACE)
+        header.pack(fill="x", padx=2 * PAD, pady=(PAD, 0))
+        tk.Label(header, text="Find", font=self.strong, bg=SURFACE, fg=PRIMARY).pack(side="left")
+        self.find_text = tk.StringVar()
+        self.find_box = ttk.Entry(header, textvariable=self.find_text)
+        self.find_box.pack(side="left", fill="x", expand=True, padx=PAD)
+        self.find_box.bind("<Return>", lambda _e: self.find())
+        tk.Label(
+            header,
+            text="Ctrl+F: say what you want to do, in your own words",
+            font=self.small,
+            bg=SURFACE,
+            fg=MUTED,
+        ).pack(side="left")
+        self.stage = tk.Frame(main, bg=SURFACE)
+        self.stage.pack(fill="both", expand=True, padx=2 * PAD, pady=PAD)
+        self.status = tk.StringVar(value=LOCAL)
+        tk.Label(
+            main, textvariable=self.status, anchor="w", bg=SURFACE, fg=MUTED, font=self.small
+        ).pack(fill="x", padx=2 * PAD, pady=(0, PAD))
+
+        self.places: dict[str, Place] = {}
+        for i, cls in enumerate((HomePlace, RunPlace, ChatPlace, PastPlace, ProjectPlace)):
+            place = cls(self.stage, self)
+            self.places[place.key] = place
+            if sp is not None:
+                sp.advance((i + 1) / 5)
+        for i, key in enumerate(ORDER, start=1):
+            self.bind_all(f"<Control-Key-{i}>", lambda _e, k=key: self.show(k))
+        self.bind_all("<Control-f>", lambda _e: self.find_box.focus_set())
+        self.bind_all("<Alt-KeyPress>", self._alt)
+        self.protocol("WM_DELETE_WINDOW", self._close)
+        self.show("home", animate=False)
+        self.after(100, self._poll)
+        if sp is not None:
+            sp.destroy()
+            self.deiconify()
+        if load:
+            for place in self.places.values():
+                place.refresh()
+
+    # ---------------------------------------------------------------- places
+    def show(self, key: str, *, animate: bool = True) -> None:
+        """Go to a place: it slides in from the side its sidebar entry is on (R-45). The place left
+        has every animation it started cancelled (FL-54)."""
+        if key == self.current:
+            return
+        old = self.places.get(self.current) if self.current else None
+        direction = (
+            1 if self.current is None or ORDER.index(key) > ORDER.index(self.current) else -1
+        )
+        if old is not None:
+            self.motion.cancel_prefix(f"{self.current}.")
+            old.on_leave()
+            old.place_forget()
+        new = self.places[key]
+        self.current = key
+        new.place(x=0, y=0, relwidth=1, relheight=1)
+        self.sidebar.select(key)
+        new.on_show()
+        if animate:
+            shift = 6 * self.char * direction
+            new.place_configure(x=shift)
+            self.motion.run(
+                f"{key}.enter", BASE_MS, lambda t: new.place_configure(x=int(shift * (1 - t)))
+            )
+
+    def _alt(self, event: tk.Event) -> None:
+        """Alt and an underlined letter presses that button of the place being shown (FL-20)."""
+        place = self.places.get(self.current or "")
+        if place is None or not event.char:
+            return
+        b = place.keys.get(event.char.lower())
+        if b is not None and b.winfo_ismapped() and str(b.cget("state")) != "disabled":
+            b.invoke()
+
+    def find(self) -> None:
+        """The navigator: a request in plain words, taken to the place that does it (C-13).
+        Anything that writes is filled and highlighted, never pressed (D-17)."""
+        request = self.find_text.get().strip()
+        if not request:
+            return
+        nav = model.find(request)
+        if not nav["action"]:
+            self.error(
+                "find_nothing",
+                nearest="; ".join(nav["nearest"][:3]) or "Run a cycle, Chat, Project",
+            )
+            return
+        self.apply_route(nav)
+
+    def apply_route(self, nav: dict[str, Any]) -> None:
+        """Move to the route's place and let it fill and select what the route gives; a button the
+        route needs is highlighted for the user's own click (R-25, R-26)."""
+        place = nav["place"] or "home"
+        self.show(place)
+        self.places[place].take(nav)
+        self.toast(nav["says"] + (": waiting for your click." if nav["writes"] else "."))
+
+    # ---------------------------------------------------------------- slow work, messages
     def work(
         self,
         fn: Callable[..., Any],
@@ -193,511 +762,2067 @@ class App(tk.Tk):
             done(result, error)
         self.after(100, self._poll)
 
+    def toast(self, text: str, *, seconds: float = 4.0, error: bool = False) -> tk.Frame:
+        """A short message that slides in at the bottom right, stays, and slides away (R-45)."""
+        bg = ATTENTION if error else PRIMARY
+        box = tk.Frame(self, bg=bg, padx=2 * PAD, pady=PAD)
+        tk.Label(
+            box,
+            text=text,
+            bg=bg,
+            fg=SURFACE,
+            justify="left",
+            wraplength=44 * self.char,
+            font=self.base,
+        ).pack()
+        lift = 8 * self.base.metrics("linespace")
+        box.place(relx=1.0, rely=1.0, anchor="se", x=-2 * PAD, y=lift)
+        key = f"toast.{id(box)}"
+        self.motion.run(
+            key, BASE_MS, lambda t: box.place_configure(y=int(lift * (1 - t)) - 2 * PAD)
+        )
+
+        def away() -> None:
+            if box.winfo_exists():
+                self.motion.run(
+                    key,
+                    BASE_MS,
+                    lambda t: box.place_configure(y=int(lift * t) - 2 * PAD),
+                    done=box.destroy,
+                )
+
+        self.after(int(seconds * 1000), away)
+        return box
+
+    def error(self, key: str, *, where: tk.StringVar | None = None, **values: Any) -> str:
+        """Say an error from MESSAGES -- in the line beside the action when there is one, else in a
+        message in the corner. Every error says what to do next (R-37)."""
+        text = say(key, **values)
+        self.errors.append(text)
+        if where is not None:
+            where.set(text)
+        else:
+            self.toast(text, seconds=7.0, error=True)
+        return text
+
     def _close(self) -> None:
         if self._busy and not messagebox.askyesno(
             TITLE,
-            "Work is still running. A cycle stopped part-way leaves no record of itself. Close anyway?",
+            "Work is still running. A cycle stopped part-way leaves the store as it was.\n\nClose anyway?",
         ):
             return
+        self.motion.cancel_prefix("")
         self.destroy()
 
 
-# ---------------------------------------------------------------------- run a cycle
-class CycleTab(ttk.Frame):
-    """The team lead's every-cycle journey: export, run, open the list."""
+class Sidebar(tk.Frame):
+    """Five places, each a glyph, a word and its key; a marker slides to the one chosen."""
 
     def __init__(self, master: tk.Misc, app: App) -> None:
-        super().__init__(master, padding=PAD)
+        super().__init__(master, bg=PRIMARY, width=26 * app.char)
         self.app = app
-        self.export = tk.StringVar()
-        self.mapping = tk.StringVar()
-        self.as_of = tk.StringVar()
-        self.trial = tk.StringVar()
-        self.terms = tk.StringVar()
-        self.result: model.CycleResult | None = None
-
-        form = ttk.LabelFrame(self, text="The cycle", padding=PAD)
-        form.pack(fill="x")
-        form.columnconfigure(1, weight=1)
-        self._path_row(form, 0, "Ledger export", self.export, self._pick_export)
-        self._path_row(form, 1, "Column mapping", self.mapping, self._pick_mapping)
-        ttk.Button(form, text="Write a template...", command=self._template).grid(
-            row=1, column=3, padx=(4, 0), pady=2
+        self.pack_propagate(False)
+        tk.Label(self, text="Shironeko", font=app.heading, bg=PRIMARY, fg=SURFACE, anchor="w").pack(
+            fill="x", padx=2 * PAD, pady=(2 * PAD, 0)
         )
-        self._path_row(form, 2, "Store folder", app.store, self._pick_store)
-        options = ttk.Frame(form)
-        options.grid(row=3, column=0, columnspan=4, sticky="w", pady=(PAD, 2))
-        for label, var, width in (
-            ("Score as of", self.as_of, 12),
-            ("Trial: top invoices", self.trial, 8),
-            ("Default terms, days", self.terms, 8),
-        ):
-            ttk.Label(options, text=label).pack(side="left")
-            ttk.Entry(options, textvariable=var, width=width).pack(side="left", padx=(4, 3 * PAD))
-        _wrapping(
-            ttk.Label(
-                form,
-                foreground=GREY,
-                text="The export comes straight from your accounts-receivable system, and the mapping says which of "
-                "its columns is which: write a template once, correct it, keep it. Every cycle is kept in the store, "
-                "on this machine and outside the project. Blank options keep the defaults -- the latest date in the "
-                "export, no trial, and terms only where a ledger has none.",
+        tk.Label(
+            self,
+            text="the collections work list",
+            font=app.small,
+            bg=PRIMARY,
+            fg=SURFACE,
+            anchor="w",
+        ).pack(fill="x", padx=2 * PAD, pady=(0, 2 * PAD))
+        body = tk.Frame(self, bg=PRIMARY)
+        body.pack(fill="x")
+        # no height of its own: a canvas asks for 7 cm, which would centre the rows lower down
+        self.marker_canvas = tk.Canvas(
+            body, width=max(4, app.char // 2), height=1, bg=PRIMARY, highlightthickness=0
+        )
+        self.marker_canvas.pack(side="left", fill="y")
+        self.marker = self.marker_canvas.create_rectangle(0, 0, 0, 0, fill=ACCENT, outline="")
+        self.marker_canvas.bind("<Configure>", lambda _e: self._place_marker())
+        rows = tk.Frame(body, bg=PRIMARY)
+        rows.pack(side="left", fill="x", expand=True)
+        self.rows: dict[str, tk.Frame] = {}
+        lh = app.base.metrics("linespace")
+        for key, word, glyph, keys in PLACES:
+            row = tk.Frame(rows, bg=PRIMARY, height=lh * 2 + PAD, takefocus=True)
+            row.pack(fill="x")
+            row.pack_propagate(False)
+            parts = (
+                tk.Label(row, text=glyph, font=app.strong, bg=PRIMARY, fg=SURFACE, width=2),
+                tk.Label(row, text=word, font=app.base, bg=PRIMARY, fg=SURFACE, anchor="w"),
+                tk.Label(row, text=keys, font=app.small, bg=PRIMARY, fg=SURFACE),
             )
-        ).grid(row=4, column=0, columnspan=4, sticky="ew")
+            parts[0].pack(side="left", padx=(PAD, 0))
+            parts[1].pack(side="left", fill="x", expand=True)
+            parts[2].pack(side="right", padx=PAD)
+            for w in (row, *parts):
+                w.bind("<Button-1>", lambda _e, kk=key: app.show(kk))
+                w.bind("<Enter>", lambda _e, r=row: self._hover(r, True))
+                w.bind("<Leave>", lambda _e, r=row: self._hover(r, False))
+            row.bind("<Return>", lambda _e, kk=key: app.show(kk))
+            row.bind("<Configure>", lambda _e, kk=key: kk == app.current and self._place_marker())
+            row.bind("<space>", lambda _e, kk=key: app.show(kk))
+            self.rows[key] = row
+        tk.Frame(self, bg=PRIMARY).pack(fill="both", expand=True)
+        self.motion_on = tk.BooleanVar(value=not app.motion.reduced)
+        self.switch = tk.Checkbutton(
+            self,
+            text="Motion",
+            variable=self.motion_on,
+            command=lambda: app.motion.set_reduced(not self.motion_on.get()),
+            bg=PRIMARY,
+            fg=SURFACE,
+            selectcolor=PRIMARY,
+            activebackground=PRIMARY,
+            activeforeground=SURFACE,
+            font=app.small,
+            anchor="w",
+        )
+        self.switch.pack(fill="x", padx=2 * PAD, pady=(0, 2 * PAD))
+        self._at: tuple[float, float] | None = None
 
-        bar = ttk.Frame(self)
-        bar.pack(fill="x", pady=(PAD, 0))
-        self.run_button = ttk.Button(bar, text="Run the cycle", command=self._run)
+    def _paint(self, row: tk.Frame, colour: str, text: str = SURFACE) -> None:
+        row.configure(bg=colour)
+        for w in row.winfo_children():
+            w.configure(bg=colour, fg=text)
+
+    def _hover(self, row: tk.Frame, on: bool) -> None:
+        if row is self.rows.get(self.app.current or ""):
+            return
+        a, b = (PRIMARY, SIDEBAR_HOVER) if on else (SIDEBAR_HOVER, PRIMARY)
+        self.app.motion.run(
+            f"sidebar.hover.{id(row)}", FAST_MS, lambda t: self._paint(row, blend(a, b, t))
+        )
+
+    def select(self, key: str) -> None:
+        """The chosen place in the selected colour, and the marker sliding to it."""
+        for k, row in self.rows.items():
+            self.app.motion.cancel(f"sidebar.hover.{id(row)}")
+            if k == key:
+                self._paint(row, SELECTED, PRIMARY)
+            else:
+                self._paint(row, PRIMARY)
+        self.update_idletasks()
+        y0, h = self._row_at(key)
+        if h <= 1:  # not laid out yet: placed when it is
+            return
+        w = int(self.marker_canvas["width"])
+        start = self._at or (y0, h)
+        self._at = (y0, h)
+        self.app.motion.run(
+            "sidebar.marker",
+            FAST_MS,
+            lambda t: self.marker_canvas.coords(
+                self.marker,
+                0,
+                start[0] + (y0 - start[0]) * t,
+                w,
+                start[0] + (y0 - start[0]) * t + h,
+            ),
+        )
+
+    def _place_marker(self) -> None:
+        """The marker at the chosen place once the sidebar is laid out, or laid out again."""
+        if self.app.current not in self.rows:
+            return
+        y0, h = self._row_at(self.app.current)
+        if h <= 1:
+            return
+        self.app.motion.cancel("sidebar.marker")
+        self._at = (y0, h)
+        self.marker_canvas.coords(self.marker, 0, y0, int(self.marker_canvas["width"]), y0 + h)
+
+    def _row_at(self, key: str) -> tuple[float, float]:
+        """Where a place's row is on the marker's canvas, and how tall: read from the screen, so
+        no packing can put the marker beside the wrong row."""
+        row = self.rows[key]
+        return float(row.winfo_rooty() - self.marker_canvas.winfo_rooty()), float(
+            row.winfo_height()
+        )
+
+
+class Place(tk.Frame):
+    """One of the five places. on_show and on_leave are called as the window moves; ``keys`` holds
+    each button's underlined letter, so Alt and the letter presses it."""
+
+    key = ""
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        super().__init__(master, bg=SURFACE)
+        self.app = app
+        self.keys: dict[str, ttk.Button] = {}
+
+    def button(
+        self, parent: tk.Misc, text: str, command: Callable[[], Any], **kw: Any
+    ) -> ttk.Button:
+        """A button with an underlined key: the first letter of its text that no other button of
+        this place has taken (FL-20). A button since destroyed gives its letter back."""
+        for k in [k for k, b in self.keys.items() if not b.winfo_exists()]:
+            del self.keys[k]
+        at = next(
+            (i for i, ch in enumerate(text) if ch.isalnum() and ch.lower() not in self.keys), -1
+        )
+        b = ttk.Button(parent, text=text, command=command, underline=at, **kw)
+        if at >= 0:
+            self.keys[text[at].lower()] = b
+        return b
+
+    def propose(self, b: ttk.Button) -> None:
+        """A route's button, highlighted and focused for the user's own click -- never pressed."""
+        b.configure(style="Proposed.TButton")
+        b.focus_set()
+        self.app.after(4000, lambda: b.winfo_exists() and b.configure(style="TButton"))
+
+    def on_show(self) -> None:
+        pass
+
+    def on_leave(self) -> None:
+        pass
+
+    def refresh(self) -> None:
+        pass
+
+    def take(self, nav: dict[str, Any]) -> None:
+        """A route the navigator chose: the control it reaches is highlighted if it is a button,
+        and given the focus if not. Nothing is pressed (D-17)."""
+        control = getattr(self, nav.get("control") or "", None)
+        if isinstance(control, ttk.Button):
+            self.propose(control)
+        elif control is not None:
+            control.focus_set()
+
+    def heading(self, text: str, sub: str = "") -> None:
+        tk.Label(self, text=text, font=self.app.heading, bg=SURFACE, fg=PRIMARY, anchor="w").pack(
+            fill="x"
+        )
+        if sub:
+            _wrapping(
+                tk.Label(
+                    self,
+                    text=sub,
+                    font=self.app.base,
+                    bg=SURFACE,
+                    fg=MUTED,
+                    anchor="w",
+                    justify="left",
+                )
+            ).pack(fill="x", pady=(0, PAD))
+
+
+# ---------------------------------------------------------------------- home
+class HomePlace(Place):
+    """What to do next, and how the last cycle went (S-1)."""
+
+    key = "home"
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        super().__init__(master, app)
+        hour = datetime.now().hour
+        self.heading(
+            "Good morning" if hour < 12 else ("Good afternoon" if hour < 18 else "Good evening"),
+            "What would you like to do?",
+        )
+        self.where = tk.StringVar()
+        _wrapping(
+            tk.Label(
+                self,
+                textvariable=self.where,
+                font=app.base,
+                bg=SURFACE,
+                fg=MUTED,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x")
+        app.store.trace_add("write", lambda *_: self._say_where())
+        self._say_where()
+        cards = tk.Frame(self, bg=SURFACE)
+        cards.pack(fill="x", pady=PAD)
+        self.task_cards: list[Card] = []
+        for i, (label, value, note, glyph, place) in enumerate(
+            (
+                ("Run this cycle", "Your invoices", "Four steps the first time", "▶", "run"),
+                ("Ask a question", "Chat", "In your own words", "✉", "chat"),
+                ("Look back", "Past cycles", "Every sealed cycle", "◷", "past"),
+                ("Where it stands", "Project", "Stages, steps, documents", "▤", "project"),
+            )
+        ):
+            c = Card(
+                cards,
+                app,
+                label=label,
+                value=value,
+                note=note,
+                glyph=glyph,
+                command=lambda p=place: app.show(p),
+                width_chars=24,
+            )
+            c.grid(row=0, column=i, padx=(0, PAD), sticky="w")
+            self.task_cards.append(c)
+        tk.Label(self, text="The last cycle", font=app.strong, bg=SURFACE, fg=INK, anchor="w").pack(
+            fill="x", pady=(2 * PAD, PAD // 2)
+        )
+        self.last = tk.Frame(self, bg=SURFACE)
+        self.last.pack(fill="x")
+        self.last_cards: list[Card] = []
+        self._empty("Looking for the last cycle...")
+
+    def _say_where(self) -> None:
+        self.where.set(f"The store: {self.app.store.get()}. {LOCAL}")
+
+    def _empty(self, text: str) -> None:
+        for w in self.last.winfo_children():
+            w.destroy()
+        self.last_cards = []
+        _wrapping(
+            tk.Label(
+                self.last,
+                text=text,
+                font=self.app.base,
+                bg=SURFACE,
+                fg=MUTED,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x")
+
+    def on_show(self) -> None:
+        for i, c in enumerate([*self.task_cards, *self.last_cards]):
+            c.rise(f"home.card.{i}", delay_ms=i * STAGGER_MS)
+
+    def refresh(self) -> None:
+        self.app.work(model.last_cycle, self.shown, self.app.store.get().strip())
+
+    def shown(self, last: dict[str, Any] | None, error: Exception | None) -> None:
+        if error is not None or not last:
+            self._empty(
+                "No cycles yet. Run your first one -- it takes four steps, and the first trains a model."
+            )
+            return
+        for w in self.last.winfo_children():
+            w.destroy()
+        row = tk.Frame(self.last, bg=SURFACE)
+        row.pack(fill="x")
+        self.last_cards = [
+            Card(
+                row,
+                self.app,
+                label="Scored as of",
+                value=str(last["as_of"]),
+                note=f"sealed {last['sealed_at']}",
+                width_chars=22,
+            ),
+            Card(
+                row,
+                self.app,
+                label="The model",
+                value=str(last["decision"]).capitalize() or "Kept",
+                width_chars=22,
+            ),
+            Card(
+                row,
+                self.app,
+                label="On its list",
+                value=f"{int(last['rows']):,} invoices",
+                note=str(last["export"]),
+                width_chars=26,
+            ),
+        ]
+        Card.even(self.last_cards)
+        for i, c in enumerate(self.last_cards):
+            c.grid(row=0, column=i, padx=(0, PAD), sticky="w")
+            if self.app.current == "home":
+                c.rise(f"home.last.{i}", delay_ms=i * STAGGER_MS)
+        self.button(
+            row, "Open its cycle", lambda: self.app.places["past"].open_cycle(last["cycle"])
+        ).grid(row=0, column=len(self.last_cards), sticky="w")
+
+
+# ---------------------------------------------------------------------- run a cycle, guided
+STEPS = ("Your invoices", "Match the columns", "Where to keep it", "Check and run")
+
+
+class StepBar(tk.Canvas):
+    """The four steps, the current one marked; the line between them grows to it."""
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        self.app = app
+        self.lh = app.base.metrics("linespace")
+        super().__init__(master, height=int(self.lh * 2.6), bg=SURFACE, highlightthickness=0)
+        self.at = 0.0
+        self.index = 0
+        self.bind("<Configure>", lambda _e: self.draw(self.index, animate=False))
+
+    def draw(self, index: int, *, animate: bool = True) -> None:
+        start, self.index = self.at, index
+        n = len(STEPS)
+        r = self.lh * 0.45
+        y = self.lh * 0.8
+
+        def paint(t: float) -> None:
+            w = max(self.winfo_width(), 400)
+            xs = [w * (i + 0.5) / n for i in range(n)]
+            self.at = start + (index - start) * t
+            self.delete("all")
+            self.create_line(xs[0], y, xs[-1], y, fill=LINE, width=2)
+            self.create_line(
+                xs[0], y, xs[0] + (xs[-1] - xs[0]) * self.at / (n - 1), y, fill=PRIMARY, width=3
+            )
+            for i, x in enumerate(xs):
+                done = i <= index
+                self.create_oval(
+                    x - r,
+                    y - r,
+                    x + r,
+                    y + r,
+                    fill=PRIMARY if done else SURFACE,
+                    outline=PRIMARY,
+                    width=2,
+                )
+                self.create_text(
+                    x,
+                    y,
+                    text="✓" if i < index else str(i + 1),
+                    font=self.app.small,
+                    fill=SURFACE if done else PRIMARY,
+                )
+                self.create_text(
+                    x,
+                    y + r + self.lh * 0.7,
+                    text=STEPS[i],
+                    font=self.app.strong if i == index else self.app.small,
+                    fill=INK if i == index else MUTED,
+                )
+
+        if animate:
+            self.app.motion.run("run.steps", BASE_MS, paint)
+        else:
+            paint(1.0)
+
+
+class RunPlace(Place):
+    """The team lead's journey (S-2 to S-4): choose the invoices, match the columns, keep the
+    record, run -- then the result. Run stays disabled until every required column is matched and
+    every suggestion confirmed (FL-31), and while another cycle holds the store (FL-19)."""
+
+    key = "run"
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        super().__init__(master, app)
+        self.heading(
+            "Run a cycle",
+            "Four steps the first time; every cycle after opens at the fourth, with last time's choices.",
+        )
+        self.bar = StepBar(self, app)
+        self.bar.pack(fill="x")
+        nav = tk.Frame(self, bg=SURFACE)
+        nav.pack(side="bottom", fill="x", pady=(PAD, 0))
+        self.back = self.button(
+            nav, "Back", lambda: self.go(3 if self.on_result else self.step - 1)
+        )
+        self.back.pack(side="left")
+        self.next = self.button(nav, "Next", lambda: self.go(self.step + 1))
+        self.next.pack(side="left", padx=PAD)
+        self.note = tk.StringVar()
+        _wrapping(
+            tk.Label(
+                nav,
+                textvariable=self.note,
+                bg=SURFACE,
+                fg=ATTENTION,
+                font=app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(side="left", fill="x", expand=True)
+        self.body = tk.Frame(self, bg=SURFACE)
+        self.body.pack(fill="both", expand=True, pady=(PAD, 0))
+        # what the team chose
+        self.source: Path | None = None
+        self.pasted = ""
+        self.preview: model.Preview | None = None
+        self.choices: dict[str, str | None] = {}
+        self.confirmed: set[str] = set()
+        self.day_first = tk.StringVar(value="")
+        self.group_lines = tk.BooleanVar(value=False)
+        self.join_ids = tk.BooleanVar(value=False)
+        self.sheet = tk.StringVar(value="")
+        self.as_of, self.trial, self.terms = tk.StringVar(), tk.StringVar(), tk.StringVar()
+        self.holder: dict[str, Any] | None = None
+        self.running_now = False
+        self.on_result = False
+        self.result: model.CycleResult | None = None
+        self.rows: list[dict[str, Any]] = []
+        self.shown_rows: list[dict[str, Any]] = []
+        self._watch: str | None = None
+        self.pages = [
+            self._page_invoices(),
+            self._page_columns(),
+            self._page_store(),
+            self._page_run(),
+        ]
+        self.result_page = self._page_result()
+        self.step = -1
+        self.go(0, animate=False)
+        app.store.trace_add("write", lambda *_: self.check_lock())
+
+    # ---------------------------------------------------------------- moving between steps
+    def go(self, index: int, *, animate: bool = True, check: bool = True) -> None:
+        index = max(0, min(index, len(self.pages) - 1))
+        if check and index > self.step >= 0:
+            for i in range(self.step, index):
+                problem = self.problem(i)
+                if problem:
+                    self.app.error(problem[0], where=self.note, **problem[1])
+                    return
+        for p in (*self.pages, self.result_page):
+            p.place_forget()
+        self.on_result = False
+        page = self.pages[index]
+        direction = 1 if index >= self.step else -1
+        self.step = index
+        page.place(in_=self.body, x=0, y=0, relwidth=1, relheight=1)
+        self.bar.draw(index, animate=animate)
+        self.back.configure(state="normal" if index > 0 else "disabled")
+        self.next.configure(state="normal" if index < len(self.pages) - 1 else "disabled")
+        self.note.set("")
+        if index == 2:
+            self.check_lock()
+        if index == 3:
+            self._summarise()
+        if animate:
+            shift = 4 * self.app.char * direction
+            page.place_configure(x=shift)
+            self.app.motion.run(
+                "run.page", BASE_MS, lambda t: page.place_configure(x=int(shift * (1 - t)))
+            )
+
+    def problem(self, index: int) -> tuple[str, dict[str, Any]] | None:
+        """What stops the team leaving a step, as a message and its values -- or None."""
+        if index == 0 and self.preview is None:
+            return ("no_data", {})
+        if index == 1:
+            missing = model.missing_required(self.choices)
+            if missing:
+                return ("unmatched", {"missing": ", ".join(missing)})
+            waiting = model.unconfirmed(self.choices, self.confirmed)
+            if waiting:
+                return ("unconfirmed", {"n": len(waiting)})
+        if index == 2 and not self.app.store.get().strip():
+            return ("no_store", {})
+        return None
+
+    def run_state(self) -> tuple[bool, tuple[str, dict[str, Any]] | None]:
+        """Whether Run can be pressed, and if not, why: every step's condition, then the store's
+        lock (FL-19, FL-31)."""
+        if self.running_now:
+            return False, None
+        for i in range(3):
+            p = self.problem(i)
+            if p:
+                return False, p
+        if self.holder:
+            return False, (
+                "busy",
+                {
+                    "holder": self.holder.get("cycle", "Another cycle"),
+                    "since": model.local_time(self.holder.get("since", "")),
+                },
+            )
+        return True, None
+
+    def refresh_run(self) -> None:
+        ok, why = self.run_state()
+        self.run_button.configure(state="normal" if ok else "disabled")
+        if why:
+            self.ready.set(say(why[0], **why[1]).replace("\n\n", " "))
+        elif ok:
+            self.ready.set("✓ Ready to run.")
+
+    # ---------------------------------------------------------------- step 1: the invoices
+    def _page_invoices(self) -> tk.Frame:
+        f = tk.Frame(self.body, bg=SURFACE)
+        bar = tk.Frame(f, bg=SURFACE)
+        bar.pack(fill="x")
+        self.pick_file_button = self.button(bar, "Choose a file...", self.pick_file)
+        self.pick_file_button.pack(side="left")
+        self.button(bar, "Choose a folder...", self.pick_folder).pack(side="left", padx=PAD)
+        self.button(bar, "Paste rows", self.paste).pack(side="left")
+        self.source_line = tk.StringVar(value="No invoices chosen yet.")
+        tk.Label(
+            f, textvariable=self.source_line, font=self.app.strong, bg=SURFACE, fg=INK, anchor="w"
+        ).pack(fill="x", pady=(PAD, 0))
+        read = ", ".join(t["type"] for t in model.file_types() if t["read"])
+        _wrapping(
+            tk.Label(
+                f,
+                text=f"Reads: {read}.",
+                font=self.app.small,
+                bg=SURFACE,
+                fg=MUTED,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x")
+        frame, self.preview_view = _table(f, self.app, [("c0", "")], {}, height=7)
+        frame.pack(fill="both", expand=True, pady=(PAD, 0))
+        self.preview_view.bind("<Return>", lambda _e: self.go(1))
+        self.found = tk.StringVar()
+        _wrapping(
+            tk.Label(
+                f,
+                textvariable=self.found,
+                font=self.app.base,
+                bg=SURFACE,
+                fg=INK,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x", pady=(PAD // 2, 0))
+        self.asks = tk.Frame(f, bg=SURFACE)
+        self.asks.pack(fill="x")
+        return f
+
+    def pick_file(self) -> None:
+        path = filedialog.askopenfilename(title="The invoices", filetypes=model.picker_types())
+        if path:
+            self.load_path(path)
+
+    def pick_folder(self) -> None:
+        path = filedialog.askdirectory(title="A folder of invoice files", mustexist=True)
+        if path:
+            self.load_path(path)
+
+    def paste(self) -> None:
+        try:
+            text = self.clipboard_get()
+        except tk.TclError:
+            text = ""
+        if not text.strip():
+            self.app.error("nothing_pasted", where=self.note)
+            return
+        self.load_pasted(text)
+
+    def load_pasted(self, text: str) -> None:
+        self.pasted, self.source, self.preview = text, None, None
+        self.choices, self.confirmed = {}, set()
+        self.source_line.set(
+            f"Rows pasted from a spreadsheet: {max(len(text.strip().splitlines()) - 1, 0):,}."
+        )
+        self.read_invoices()
+
+    def load_path(self, path: str | Path, *, keep: bool = False) -> None:
+        """Invoices from a file or a folder. ``keep`` holds last time's match and options."""
+        self.source, self.pasted = Path(path), ""
+        if not keep:
+            self.preview, self.choices, self.confirmed = None, {}, set()
+        self.source_line.set(f"{self.source.name}  --  {self.source.parent}")
+        self.read_invoices()
+
+    def options(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.day_first.get():
+            out["day_first"] = self.day_first.get() == "day"
+        if self.group_lines.get():
+            out["group_lines"] = True
+        if self.join_ids.get():
+            out["join_ids"] = True
+        if self.sheet.get():
+            out["sheet"] = self.sheet.get()
+        return out
+
+    def read_invoices(self) -> None:
+        self.found.set("Reading the first rows...")
+        mapping = {c: v for c, v in self.choices.items() if v} or None
+        if self.pasted:
+            self.app.work(
+                model.paste_preview, self.previewed, self.pasted, mapping=mapping, **self.options()
+            )
+        else:
+            self.app.work(
+                model.export_preview, self.previewed, self.source, mapping=mapping, **self.options()
+            )
+
+    def previewed(self, p: model.Preview | None, error: Exception | None) -> None:
+        if error is not None or p is None:
+            self.preview = None
+            self.found.set("")
+            self.app.error("unreadable", where=self.note, why=error)
+            self.refresh_run()
+            return
+        self.preview = p
+        self.note.set("")
+        cols = [(f"c{i}", c) for i, c in enumerate(p.columns)]
+        self.preview_view.configure(columns=[c for c, _ in cols])
+        for c, h in cols:
+            self.preview_view.heading(c, text=h, anchor="w")
+            self.preview_view.column(
+                c, width=14 * self.app.char, minwidth=4 * self.app.char, anchor="w", stretch=False
+            )
+        _fill(self.preview_view, p.rows, char=self.app.char)
+        found = (
+            f"read as {p.kind}"
+            + (f", sheet '{p.sheet}'" if p.sheet else "")
+            + (f", headings on row {p.header_row + 1}" if p.header_row else "")
+        )
+        self.found.set("\n".join(f"• {n}" for n in [found, *p.notes]))
+        if p.open_only:
+            self.app.toast(
+                "These invoices carry no payment dates: a store with a model can score them; they cannot train one."
+            )
+        self._asks(p)
+        if not self.choices or not set(self.choices) <= set(p.columns):
+            # new invoices: the adapter's suggestions, none confirmed
+            self.match(p.columns)
+        else:
+            # the same invoices read again, or last time's match: kept, a column it left out
+            # unmatched
+            self.choices = {c: self.choices.get(c) for c in p.columns}
+            self.show_columns()
+
+    def _asks(self, p: model.Preview) -> None:
+        """What the readers could not settle alone, asked: the date order, lines, ids, the sheet."""
+        for w in self.asks.winfo_children():
+            w.destroy()
+        if "date_order" in p.needs or self.day_first.get():
+            row = tk.Frame(self.asks, bg=SURFACE)
+            row.pack(fill="x", pady=2)
+            tk.Label(
+                row,
+                text="The dates could be either way round. They are:",
+                bg=SURFACE,
+                font=self.app.base,
+            ).pack(side="left")
+            ttk.Radiobutton(
+                row,
+                text="day first (03/04 is 3 April)",
+                value="day",
+                variable=self.day_first,
+                command=self.read_invoices,
+            ).pack(side="left", padx=PAD)
+            ttk.Radiobutton(
+                row,
+                text="month first (03/04 is 4 March)",
+                value="month",
+                variable=self.day_first,
+                command=self.read_invoices,
+            ).pack(side="left")
+        if "group_lines" in p.needs or self.group_lines.get():
+            ttk.Checkbutton(
+                self.asks,
+                text="Group invoice lines into invoices, their amounts added up",
+                variable=self.group_lines,
+                command=self.read_invoices,
+            ).pack(anchor="w")
+        if "join_ids" in p.needs or self.join_ids.get():
+            ttk.Checkbutton(
+                self.asks,
+                text="Join each invoice number to its payer, to make one id",
+                variable=self.join_ids,
+                command=self.read_invoices,
+            ).pack(anchor="w")
+        if len(p.sheets) > 1:
+            row = tk.Frame(self.asks, bg=SURFACE)
+            row.pack(fill="x", pady=2)
+            tk.Label(row, text="Sheet:", bg=SURFACE, font=self.app.base).pack(side="left")
+            box = ttk.Combobox(
+                row, values=p.sheets, textvariable=self.sheet, state="readonly", width=24
+            )
+            box.pack(side="left", padx=PAD)
+            if not self.sheet.get():
+                self.sheet.set(p.sheet or p.sheets[0])
+            box.bind("<<ComboboxSelected>>", lambda _e: self.read_invoices())
+
+    # ---------------------------------------------------------------- step 2: the columns
+    def _page_columns(self) -> tk.Frame:
+        f = tk.Frame(self.body, bg=SURFACE)
+        _wrapping(
+            tk.Label(
+                f,
+                text="Each column of your invoices, with what it means. A suggestion stays marked 'suggested' until you confirm or change it; the cycle cannot run without the ones marked 'required'.",
+                bg=SURFACE,
+                fg=MUTED,
+                font=self.app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x")
+        frame, self.column_view = _table(
+            f,
+            self.app,
+            [
+                ("column", "Your column"),
+                ("means", "Means"),
+                ("state", "Status"),
+                ("first", "First values"),
+            ],
+            {"column": 22, "means": 22, "state": 20, "first": 40},
+            height=9,
+        )
+        frame.pack(fill="both", expand=True, pady=PAD)
+        self.column_view.tag_configure("suggested", background=SELECTED)
+        self.column_view.bind("<<TreeviewSelect>>", lambda _e: self._picked_column())
+        self.column_view.bind("<Return>", lambda _e: self.meaning.focus_set())
+        row = tk.Frame(f, bg=SURFACE)
+        row.pack(fill="x")
+        tk.Label(row, text="The selected column means:", bg=SURFACE, font=self.app.base).pack(
+            side="left"
+        )
+        self.meaning = ttk.Combobox(
+            row,
+            state="readonly",
+            width=28,
+            values=["(nothing: ignore it)"] + [x["name"] for x in model.canonical_fields()],
+        )
+        self.meaning.pack(side="left", padx=PAD)
+        self.meaning.bind("<<ComboboxSelected>>", lambda _e: self._choose())
+        self.button(row, "Confirm this", self._confirm_one).pack(side="left")
+        self.button(row, "Confirm every suggestion", self.confirm_all).pack(side="left", padx=PAD)
+        more = tk.Frame(f, bg=SURFACE)
+        more.pack(fill="x", pady=(PAD, 0))
+        self.use_mapping_button = self.button(more, "Use a mapping file...", self._use_mapping)
+        self.use_mapping_button.pack(side="left")
+        self.save_mapping_button = self.button(
+            more, "Save the match as a file...", self._save_match
+        )
+        self.save_mapping_button.pack(side="left", padx=PAD)
+        self.missing = tk.StringVar()
+        tk.Label(
+            f, textvariable=self.missing, bg=SURFACE, fg=ATTENTION, font=self.app.strong, anchor="w"
+        ).pack(fill="x", pady=(PAD, 0))
+        return f
+
+    def match(self, columns: list[str]) -> None:
+        """The adapter's suggestions, shown as suggestions: none is confirmed until the team says."""
+        self.choices = {s["column"]: s["suggested"] for s in model.suggested_mapping(columns)}
+        self.confirmed = set()
+        self.show_columns()
+
+    def _selected_column(self) -> str | None:
+        sel = self.column_view.selection()
+        if not sel or self.preview is None:
+            return None
+        return self.preview.columns[self.column_view.index(sel[0])]
+
+    def show_columns(self) -> None:
+        if self.preview is None:
+            return
+        keep = self._selected_column()
+        firsts = {
+            c: ", ".join(r[i] for r in self.preview.rows[:3] if i < len(r))
+            for i, c in enumerate(self.preview.columns)
+        }
+        required = {x["name"] for x in model.canonical_fields() if x["required"]}
+        rows, tags = [], []
+        for c in self.preview.columns:
+            v = self.choices.get(c)
+            state = "ignored" if not v else ("✓ confirmed" if c in self.confirmed else "suggested")
+            if v in required:
+                state += ", required"
+            rows.append([c, v or "(nothing)", state, firsts.get(c, "")])
+            tags.append(("suggested",) if v and c not in self.confirmed else ())
+        _fill(self.column_view, rows, tags, char=self.app.char)
+        if keep in self.preview.columns:
+            item = self.column_view.get_children()[self.preview.columns.index(keep)]
+            self.column_view.selection_set(item)
+        missing = model.missing_required(self.choices)
+        waiting = model.unconfirmed(self.choices, self.confirmed)
+        self.missing.set(
+            ("Still needed: " + ", ".join(missing))
+            if missing
+            else (
+                f"{len(waiting)} suggestions still to confirm."
+                if waiting
+                else "✓ Every required field has a column, and every match is confirmed."
+            )
+        )
+        self.refresh_run()
+
+    def _picked_column(self) -> None:
+        column = self._selected_column()
+        if column is not None:
+            self.meaning.set(self.choices.get(column) or "(nothing: ignore it)")
+
+    def _choose(self) -> None:
+        column = self._selected_column()
+        if column is None:
+            return
+        v = self.meaning.get()
+        self.choices[column] = None if v.startswith("(") else v
+        self.confirmed.add(column)
+        self.show_columns()
+
+    def _confirm_one(self) -> None:
+        column = self._selected_column()
+        if column is not None:
+            self.confirmed.add(column)
+            self.show_columns()
+
+    def confirm_all(self) -> None:
+        self.confirmed |= {c for c, v in self.choices.items() if v}
+        self.show_columns()
+
+    def _use_mapping(self) -> None:
+        path = filedialog.askopenfilename(
+            title="A mapping file", filetypes=[("Mapping", "*.json"), ("All files", "*.*")]
+        )
+        if not path:
+            return
+        try:
+            chosen = model.read_mapping(path)
+        except (OSError, ValueError) as e:
+            self.app.error("no_mapping", where=self.note, why=e)
+            return
+        self.use_choices(chosen)
+
+    def use_choices(self, chosen: dict[str, str | None]) -> None:
+        """A mapping the team wrote: every match in it is theirs, so each is confirmed."""
+        columns = self.preview.columns if self.preview else list(chosen)
+        self.choices = {c: chosen.get(c) for c in columns}
+        self.confirmed = {c for c, v in self.choices.items() if v}
+        self.show_columns()
+
+    def _save_match(self) -> None:
+        if self.preview is None:
+            self.app.error("no_data", where=self.note)
+            return
+        path = filedialog.asksaveasfilename(
+            title="Save the match as a mapping file",
+            defaultextension=".json",
+            filetypes=[("Mapping", "*.json")],
+        )
+        if path:
+            model.save_mapping(self.choices, self.preview.columns, path)
+            self.app.toast(
+                f"The match is saved as {Path(path).name}: the command line reads it as it is."
+            )
+
+    # ---------------------------------------------------------------- step 3: the store
+    def _page_store(self) -> tk.Frame:
+        f = tk.Frame(self.body, bg=SURFACE)
+        _wrapping(
+            tk.Label(
+                f,
+                text="Every cycle is sealed in a store: a folder on this machine, outside the project, that keeps the model, each cycle's record and its list.",
+                bg=SURFACE,
+                fg=MUTED,
+                font=self.app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x")
+        row = tk.Frame(f, bg=SURFACE)
+        row.pack(fill="x", pady=PAD)
+        ttk.Entry(row, textvariable=self.app.store).pack(side="left", fill="x", expand=True)
+        self.store_button = self.button(row, "Choose the store...", self._pick_store)
+        self.store_button.pack(side="left", padx=PAD)
+        self.lock_line = tk.StringVar()
+        _wrapping(
+            tk.Label(
+                f,
+                textvariable=self.lock_line,
+                bg=SURFACE,
+                fg=INK,
+                font=self.app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x")
+        return f
+
+    def _pick_store(self) -> None:
+        d = filedialog.askdirectory(title="The store folder", mustexist=False)
+        if d:
+            self.app.store.set(d)
+
+    def check_lock(self) -> None:
+        """Read the store's lock: while another cycle holds it, say which and keep Run disabled."""
+        store = self.app.store.get().strip()
+        self.holder = model.store_lock(store) if store else None
+        if self.holder:
+            since = model.local_time(self.holder.get("since", ""))
+            self.lock_line.set(
+                say("busy", holder=self.holder.get("cycle", "Another cycle"), since=since).replace(
+                    "\n\n", " "
+                )
+            )
+        else:
+            summary = model.store_summary(store) if store else None
+            self.lock_line.set(
+                f"✓ A store is here: {summary['cycles']} cycles sealed."
+                if summary
+                else "✓ No store here yet: the first cycle makes one."
+            )
+        if hasattr(self, "run_button"):
+            self.refresh_run()
+
+    def _watch_lock(self) -> None:
+        """While step 4 is shown, the lock is read again every two seconds: the command line may
+        take the store while the window waits."""
+        if self.app.current == "run" and self.step == 3 and not self.running_now:
+            self.check_lock()
+        self._watch = self.app.after(2000, self._watch_lock)
+
+    # ---------------------------------------------------------------- step 4: check and run
+    def _page_run(self) -> tk.Frame:
+        f = tk.Frame(self.body, bg=SURFACE)
+        self.summary = tk.StringVar()
+        _wrapping(
+            tk.Label(
+                f,
+                textvariable=self.summary,
+                bg=SURFACE,
+                fg=INK,
+                font=self.app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x")
+        more = ttk.LabelFrame(f, text="More options", padding=PAD)
+        more.pack(fill="x", pady=PAD)
+        self.option_entries: dict[str, ttk.Entry] = {}
+        for name, label, var, width in (
+            ("as_of", "Score as of (YYYY-MM-DD)", self.as_of, 12),
+            ("trial", "Trial: top invoices", self.trial, 8),
+            ("terms", "Default terms, days", self.terms, 8),
+        ):
+            tk.Label(more, text=label, bg=SURFACE, font=self.app.base).pack(side="left")
+            e = ttk.Entry(more, textvariable=var, width=width)
+            e.pack(side="left", padx=(4, 3 * PAD))
+            self.option_entries[name] = e
+        self.as_of_entry, self.trial_entry, self.terms_entry = (
+            self.option_entries[k] for k in ("as_of", "trial", "terms")
+        )
+        row = tk.Frame(f, bg=SURFACE)
+        row.pack(fill="x", pady=(PAD, 0))
+        self.run_button = self.button(row, "Run the cycle", self.run)
         self.run_button.pack(side="left")
-        # shown only while a cycle runs: an idle bar reads as a stalled one
-        self.progress = ttk.Progressbar(bar, mode="indeterminate", length=12 * app.char)
-        self.open_list = ttk.Button(
-            bar, text="Open the list", state="disabled", command=self._open_list
-        )
-        self.open_list.pack(side="left", padx=(PAD, 0))
-        self.open_folder = ttk.Button(
-            bar, text="Open the folder", state="disabled", command=self._open_folder
-        )
-        self.open_folder.pack(side="left", padx=4)
-        self.state = tk.StringVar()
-        _wrapping(ttk.Label(self, textvariable=self.state)).pack(fill="x", pady=(4, 0))
-        self.cannot = _wrapping(
-            ttk.Label(self, text="", font=app.strong, foreground=WARN, justify="left")
-        )
-        self.cannot.pack(fill="x", pady=(4, 4))
+        self.ready = tk.StringVar()
+        _wrapping(
+            tk.Label(
+                row,
+                textvariable=self.ready,
+                bg=SURFACE,
+                fg=INK,
+                font=self.app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(side="left", fill="x", expand=True, padx=PAD)
+        self.running = tk.Frame(f, bg=SURFACE)
+        self.shimmer = Shimmer(self.running, self.app)
+        self.shimmer.pack(fill="x", pady=(PAD, PAD // 2))
+        line = tk.Frame(self.running, bg=SURFACE)
+        line.pack(fill="x")
+        self.pulse = Pulse(line, self.app)
+        self.pulse.pack(side="left")
+        self.stage_words = tk.StringVar()
+        tk.Label(
+            line,
+            textvariable=self.stage_words,
+            bg=SURFACE,
+            fg=MUTED,
+            font=self.app.base,
+            anchor="w",
+            justify="left",
+        ).pack(side="left", fill="x", expand=True)
+        tk.Label(
+            self.running,
+            text="running -- the first cycle trains a model and can take a few minutes",
+            bg=SURFACE,
+            fg=MUTED,
+            font=self.app.small,
+            anchor="w",
+        ).pack(fill="x")
+        return f
 
-        self.results = ttk.Notebook(self)
-        self.results.pack(fill="both", expand=True)
+    def _summarise(self) -> None:
+        source = (
+            self.source.name
+            if self.source
+            else ("rows pasted from a spreadsheet" if self.pasted else "nothing yet")
+        )
+        matched = ", ".join(f"{c} → {v}" for c, v in self.choices.items() if v)
+        found = "\n".join(f"  • {n}" for n in (self.preview.notes if self.preview else []))
+        self.summary.set(
+            f"Invoices: {source}\nColumns: {matched or 'none matched yet'}\nStore: {self.app.store.get()}"
+            + (f"\nAs they will be read:\n{found}" if found else "")
+        )
+        self.check_lock()
+
+    def _numbers(self) -> tuple[dict[str, Any], list[str]]:
+        problems: list[str] = []
+        out: dict[str, Any] = {}
+        a = self.as_of.get().strip()
+        if a:
+            try:
+                date.fromisoformat(a)
+                out["as_of"] = a
+            except ValueError:
+                problems.append(say("bad_date"))
+        for name, var, key, kind in (
+            ("The trial's top invoices", self.trial, "trial_top_k", int),
+            ("Default terms", self.terms, "net_terms", float),
+        ):
+            t = var.get().strip()
+            if t:
+                try:
+                    v = kind(t)
+                    if v <= 0:
+                        raise ValueError(t)
+                    out[key] = v
+                except ValueError:
+                    problems.append(say("bad_number", name=name))
+        return out, problems
+
+    def run(self) -> None:
+        """Run the cycle -- only from the user's own click, never from a route (D-17)."""
+        self.check_lock()
+        ok, why = self.run_state()
+        if not ok:
+            if why:
+                self.app.error(why[0], where=self.note, **why[1])
+            return
+        numbers, problems = self._numbers()
+        if problems:
+            self.note.set("\n".join(problems))
+            self.app.errors.extend(problems)
+            return
+        store = self.app.store.get().strip()
+        export = self.source if self.source else model.save_pasted(self.pasted, store)
+        mapping = model.save_mapping(
+            self.choices,
+            self.preview.columns,
+            Path(store).expanduser() / "mappings" / f"{Path(export).stem}.json",
+        )
+        model.keep_choices(
+            {
+                "store": store,
+                "export": str(export),
+                "mapping": str(mapping),
+                "options": self.options(),
+                "trial": self.trial.get(),
+                "terms": self.terms.get(),
+            }
+        )
+        self.running_now = True
+        self.refresh_run()
+        self.running.pack(fill="x")
+        self._spin()
+        self.stage_words.set("   ".join(f"○ {s}" for s in CYCLE_STAGES))
+        self.app.status.set("A cycle is running on this machine. Nothing leaves it.")
+        self.app.work(model.run, self.ran, export, mapping, store, **numbers, **self.options())
+
+    def _spin(self) -> None:
+        self.shimmer.start("run.shimmer")
+        self.pulse.start("run.pulse")
+
+    def ran(self, result: model.CycleResult | None, error: Exception | None) -> None:
+        self.app.motion.cancel("run.shimmer")
+        self.app.motion.cancel("run.pulse")
+        self.running_now = False
+        self.running.pack_forget()
+        self.app.status.set(LOCAL)
+        self.refresh_run()
+        if error is not None or result is None:
+            self.app.error("failed", where=self.note, why=error)
+            return
+        self.stage_words.set("   ".join(f"✓ {s}" for s in CYCLE_STAGES))
+        self.show_result(result)
+        word = STATUS.get(result.status, ("", result.status.capitalize(), ""))[1]
+        self.app.toast(f"{word}: cycle {result.cycle_id}.")
+        for key in ("home", "past"):
+            self.app.places[key].refresh()
+
+    # ---------------------------------------------------------------- the result
+    def _page_result(self) -> tk.Frame:
+        f = tk.Frame(self.body, bg=SURFACE)
+        top = tk.Frame(f, bg=SURFACE)
+        top.pack(fill="x")
+        self.chip_row = tk.Frame(top, bg=SURFACE)
+        self.chip_row.pack(side="left")
+        self.button(top, "Another cycle", lambda: self.go(3, check=False)).pack(side="right")
+        self.card_row = tk.Frame(f, bg=SURFACE)
+        self.card_row.pack(fill="x", pady=PAD)
+        self.cards: list[Card] = []
+        band = tk.Frame(f, bg=SELECTED, padx=PAD, pady=PAD // 2)
+        band.pack(fill="x")
+        self.cannot = _wrapping(
+            tk.Label(
+                band,
+                text="",
+                font=self.app.strong,
+                bg=SELECTED,
+                fg=PRIMARY,
+                anchor="w",
+                justify="left",
+            )
+        )
+        self.cannot.pack(fill="x")
+        bar = tk.Frame(f, bg=SURFACE)
+        bar.pack(fill="x", pady=PAD)
+        self.open_list = self.button(bar, "Open in Excel", self._open_list)
+        self.open_list.pack(side="left")
+        self.open_folder = self.button(bar, "Open the folder", self._open_folder)
+        self.open_folder.pack(side="left", padx=PAD)
+        self.report_button = self.button(bar, "Read the full report", self._report)
+        self.report_button.pack(side="left")
+        self.contact_button = self.button(bar, "Log a contact...", self._log_contact)
+        self.contact_button.pack(side="left", padx=PAD)
+        filters = tk.Frame(f, bg=SURFACE)
+        filters.pack(fill="x")
+        tk.Label(filters, text="Search", bg=SURFACE, font=self.app.base).pack(side="left")
+        self.search = tk.StringVar()
+        self.search.trace_add("write", lambda *_: self._show_rows())
+        ttk.Entry(filters, textvariable=self.search, width=24).pack(side="left", padx=PAD)
+        self.segment = tk.StringVar(value="")
+        self.segment_chips = tk.Frame(filters, bg=SURFACE)
+        self.segment_chips.pack(side="left")
+        self.columns = [*model.LIST_VIEW, model.TRIAL_COLUMN]
         chars = {
             "rank": 6,
             "invoice_id": 12,
             "customer_id": 12,
             "amount": 12,
             "due_dt": 11,
-            "p_late": 6,
+            "p_late": 12,
             "expected_late_value": 12,
-            "segment": 16,
+            "segment": 18,
             "action": 26,
-            "reason": 40,
+            "reason": 30,
+            "arm": 20,
         }
-        page = ttk.Frame(self.results)
-        list_frame, self.list_view = _table(page, app, list(model.LIST_VIEW), chars, height=12)
-        list_frame.pack(fill="both", expand=True)
-        self.rows: list[list[str]] = []
+        frame, self.list_view = _table(f, self.app, self.columns, chars, height=9)
+        frame.pack(fill="both", expand=True, pady=(PAD, 0))
+        self.list_view.tag_configure("hold", background=SELECTED)
+        for c, _ in self.columns:
+            self.list_view.heading(c, command=lambda col=c: self._sort(col))
+        self.sort_by: tuple[str, bool] = ("rank", False)
         self.detail = tk.StringVar(
             value="Select an invoice to read its action and its reasons in full."
         )
-        _wrapping(ttk.Label(page, textvariable=self.detail, justify="left")).pack(
-            fill="x", pady=(4, 0)
-        )
-        self.list_view.bind("<<TreeviewSelect>>", self._picked)
-        self.report = ScrolledText(self.results, wrap="word", font="TkFixedFont", state="disabled")
-        self.results.add(page, text="The list")
-        self.results.add(self.report, text="The run report")
-
-    def _path_row(
-        self, parent: ttk.Frame, row: int, label: str, var: tk.StringVar, pick: Callable[[], None]
-    ) -> None:
-        ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", padx=(0, PAD), pady=2)
-        ttk.Entry(parent, textvariable=var).grid(row=row, column=1, sticky="ew", pady=2)
-        ttk.Button(parent, text="Choose...", command=pick).grid(
-            row=row, column=2, padx=(4, 0), pady=2
-        )
-
-    def _pick_export(self) -> None:
-        f = filedialog.askopenfilename(
-            title="The ledger export",
-            filetypes=[
-                ("Ledger exports", "*.csv *.tsv *.tab *.xlsx *.xls *.parquet *.pq"),
-                ("All files", "*.*"),
-            ],
-        )
-        if f:
-            self.export.set(f)
-
-    def _pick_mapping(self) -> None:
-        f = filedialog.askopenfilename(
-            title="The column mapping", filetypes=[("Mapping", "*.json")]
-        )
-        if f:
-            self.mapping.set(f)
-
-    def _pick_store(self) -> None:
-        d = filedialog.askdirectory(title="The store folder", mustexist=False)
-        if d:
-            self.app.store.set(d)
-            self.app.store_tab.refresh()
-
-    def _picked(self, _event: Any) -> None:
-        """The selected invoice's action and reasons, which the table's columns cut short. Read
-        from the rows as written, not back from the table, which turns '0042' into 42."""
-        picked = self.list_view.selection()
-        if picked:
-            row = dict(
-                zip(
-                    [c for c, _ in model.LIST_VIEW],
-                    self.rows[self.list_view.index(picked[0])],
-                    strict=True,
-                )
+        _wrapping(
+            tk.Label(
+                f,
+                textvariable=self.detail,
+                bg=SURFACE,
+                font=self.app.base,
+                anchor="w",
+                justify="left",
             )
-            self.detail.set(
-                f"{row['invoice_id']} ({row['customer_id']}), {row['p_late']} likely to be paid late. "
-                f"Action: {row['action']}  Why: {row['reason']}"
+        ).pack(fill="x", pady=(4, 0))
+        self.list_view.bind("<<TreeviewSelect>>", lambda _e: self._picked())
+        self.list_view.bind("<Return>", lambda _e: self._picked())
+        return f
+
+    def show_result(self, result: model.CycleResult) -> None:
+        """The status, the run report as cards that rise in turn, what the list cannot answer,
+        and the list -- every figure the model's own (FL-35)."""
+        for p in self.pages:
+            p.place_forget()
+        self.result, self.on_result = result, True
+        self.back.configure(state="normal")
+        self.next.configure(state="disabled")
+        self.result_page.place(in_=self.body, x=0, y=0, relwidth=1, relheight=1)
+        for w in (
+            *self.chip_row.winfo_children(),
+            *self.card_row.winfo_children(),
+            *self.segment_chips.winfo_children(),
+        ):
+            w.destroy()
+        Chip(self.chip_row, self.app, result.status).pack(side="left")
+        tk.Label(
+            self.chip_row,
+            text=f"  cycle {result.cycle_id}",
+            bg=SURFACE,
+            fg=MUTED,
+            font=self.app.base,
+        ).pack(side="left")
+        self.cards = []
+        for i, card in enumerate(model.summary_cards(result.report)):
+            c = Card(
+                self.card_row,
+                self.app,
+                label=card["label"],
+                value=card["value"],
+                note=card["note"],
+                share=card["share"],
+                width_chars=22,
             )
+            c.grid(row=0, column=i, padx=(0, PAD), sticky="nw")
+            self.cards.append(c)
+        Card.even(self.cards)
+        for i, c in enumerate(self.cards):
+            c.rise(f"run.card.{i}", delay_ms=i * STAGGER_MS)
+        self.cannot.configure(text=f"What this list cannot answer: {result.cannot_answer}")
+        self.rows = []
+        if result.rows is not None:
+            names = list(result.rows.columns)
+            for r in result.rows.itertuples(index=False):
+                values = dict(zip(names, r, strict=True))
+                row: dict[str, Any] = {c: model.cell(c, values.get(c)) for c, _ in self.columns}
+                row["_arm"] = str(values.get("arm") or "")
+                row["_p"] = values.get("p_late")
+                self.rows.append(row)
+        segments = sorted({r["segment"] for r in self.rows if r.get("segment")})
+        if segments:
+            for value, word in (("", "All"), *((s, s) for s in segments)):
+                ttk.Radiobutton(
+                    self.segment_chips,
+                    text=word,
+                    value=value,
+                    variable=self.segment,
+                    style="Toolbutton",
+                    command=self._show_rows,
+                ).pack(side="left", padx=(0, 2))
+        self.segment.set("")
+        self.detail.set("Select an invoice to read its action and its reasons in full.")
+        self._show_rows()
+        self.open_list.configure(state="normal" if result.workbook else "disabled")
+
+    def _show_rows(self) -> None:
+        if not hasattr(self, "list_view"):
+            return
+        q = self.search.get().strip().lower()
+        seg = self.segment.get()
+        shown = [
+            r
+            for r in self.rows
+            if (not seg or r.get("segment") == seg)
+            and (not q or any(q in str(v).lower() for k, v in r.items() if not k.startswith("_")))
+        ]
+        col, down = self.sort_by
+        shown.sort(key=lambda r: self._sort_key(col, r), reverse=down)
+        self.shown_rows = shown
+        values = [
+            [
+                (f"{_bar(r['_p'])} {r['p_late']}" if c == "p_late" and r["p_late"] else r[c])
+                for c, _ in self.columns
+            ]
+            for r in shown
+        ]
+        _fill(
+            self.list_view,
+            values,
+            [("hold",) if r["_arm"] == "hold" else () for r in shown],
+            char=self.app.char,
+        )
+
+    @staticmethod
+    def _sort_key(col: str, r: dict[str, Any]) -> Any:
+        if col == "p_late":
+            try:
+                return (0, float(r["_p"]))
+            except (TypeError, ValueError):
+                return (1, 0.0)
+        v = str(r.get(col, ""))
+        try:
+            return (0, float(v.replace(",", "")))
+        except ValueError:
+            return (1, v)
+
+    def _sort(self, col: str) -> None:
+        prev, down = self.sort_by
+        self.sort_by = (
+            col,
+            (not down) if prev == col else col in ("p_late", "amount", "expected_late_value"),
+        )
+        self._show_rows()
+
+    def selected_row(self) -> dict[str, Any] | None:
+        sel = self.list_view.selection()
+        if not sel:
+            return None
+        return self.shown_rows[self.list_view.index(sel[0])]
+
+    def _picked(self) -> None:
+        """The selected invoice in full, from the rows as written -- the table reads '0042' as 42:
+        its action, its reasons as a list, and whether the trial holds it."""
+        row = self.selected_row()
+        if row is None:
+            return
+        reasons = "\n".join(
+            f"  • {x.strip()}" for x in re.split(r";\s*", row["reason"]) if x.strip()
+        )
+        held = (
+            "\nThis invoice is held by the trial: do not contact its payer about it."
+            if row["_arm"] == "hold"
+            else ""
+        )
+        self.detail.set(
+            f"{row['invoice_id']} ({row['customer_id']}), {row['p_late']} likely to be paid late.\nAction: {row['action']}\nWhy:\n{reasons}{held}"
+        )
 
     def _open_list(self) -> None:
-        if self.result is not None and self.result.workbook is not None:
-            model.open_path(self.result.workbook)
+        if self.result is None or self.result.workbook is None:
+            self.app.error("no_list")
+            return
+        model.open_path(self.result.workbook)
 
     def _open_folder(self) -> None:
         if self.result is not None:
             model.open_path(self.result.folder)
 
-    def _template(self) -> None:
-        export = self.export.get().strip()
-        if not export or not Path(export).is_file():
-            messagebox.showwarning(
-                TITLE,
-                "Choose the ledger export first: the template is written from its column names.",
-            )
+    def _report(self) -> None:
+        if self.result is None:
+            self.app.error("no_list")
             return
-        out = filedialog.asksaveasfilename(
-            title="Save the mapping template",
-            defaultextension=".json",
-            initialfile="mapping.json",
-            filetypes=[("Mapping", "*.json")],
-        )
-        if not out:
-            return
-        try:
-            path = model.write_template(export, out)
-        except Exception as e:
-            messagebox.showerror(TITLE, f"No template was written:\n\n{e}")
-            return
-        self.mapping.set(str(path))
-        if messagebox.askyesno(
-            TITLE,
-            f"Wrote {path}.\n\nEach of your columns has a suggested meaning, or none. Correct any it "
-            "got wrong and save it; it is kept for every cycle after. Open it now?",
-        ):
-            model.open_path(path)
+        top = tk.Toplevel(self)
+        top.title("The run report")
+        box = ScrolledText(top, wrap="word", font="TkFixedFont", width=100, height=40)
+        box.pack(fill="both", expand=True)
+        _set_text(box, self.result.text)
 
-    def _run(self) -> None:
-        export, mapping, store = (
-            self.export.get().strip(),
-            self.mapping.get().strip(),
-            self.app.store.get().strip(),
-        )
-        problems: list[str] = []
-        if not export or not Path(export).is_file():
-            problems.append("Choose the ledger export to run the cycle on.")
-        if mapping and not Path(mapping).is_file():
-            problems.append(
-                "The column mapping does not exist. Write a template, or leave it blank."
-            )
-        if not store:
-            problems.append("Choose a store folder.")
-        as_of = self.as_of.get().strip() or None
-        if as_of:
+    def _log_contact(self) -> None:
+        row = self.selected_row()
+        if self.result is None or row is None:
+            self.app.error("pick_invoice")
+            return
+        invoice = row["invoice_id"]
+        top = tk.Toplevel(self)
+        top.title(f"A contact about {invoice}")
+        event = tk.StringVar(value="call")
+        on = tk.StringVar(value=date.today().isoformat())
+        tk.Label(
+            top,
+            text=f"A contact about invoice {invoice}, for the trial's log",
+            font=self.app.strong,
+        ).pack(padx=2 * PAD, pady=(2 * PAD, PAD))
+        ttk.Combobox(
+            top,
+            values=["reminder", "call", "escalation", "promise to pay"],
+            textvariable=event,
+            state="readonly",
+        ).pack(padx=2 * PAD, pady=PAD)
+        ttk.Entry(top, textvariable=on).pack(padx=2 * PAD)
+
+        def save() -> None:
             try:
-                date.fromisoformat(as_of)
-            except ValueError:
-                problems.append("Score as of must be a date written YYYY-MM-DD.")
-        trial = _number(self.trial.get(), int, "The trial's top invoices", problems)
-        terms = _number(self.terms.get(), float, "Default terms", problems)
-        if problems:
-            messagebox.showwarning(TITLE, "\n".join(problems))
+                path = model.log_contact(
+                    self.app.store.get().strip(),
+                    self.result.cycle_id,
+                    invoice,
+                    event.get(),
+                    on=on.get(),
+                )
+            except ValueError as e:
+                messagebox.showwarning(TITLE, say("contact", why=e), parent=top)
+                return
+            top.destroy()
+            self.app.toast(f"Logged: {event.get()} about {invoice}, in {path.name}.")
+
+        ttk.Button(top, text="Save the contact", underline=0, command=save).pack(pady=PAD)
+
+    # ---------------------------------------------------------------- shown, left, routed
+    def on_show(self) -> None:
+        if self.running_now:
+            self._spin()
+        if self._watch is None:
+            self._watch_lock()
+
+    def on_leave(self) -> None:
+        if self._watch is not None:
+            self.app.after_cancel(self._watch)
+            self._watch = None
+
+    def refresh(self) -> None:
+        """Every cycle after the first opens at step 4, with last time's choices (S-2)."""
+        last = model.last_choices()
+        if not last or not Path(last.get("export", "")).exists():
             return
-        self.run_button.configure(state="disabled")
-        self.progress.pack(side="left", padx=(PAD, 0), after=self.run_button)
-        self.progress.start(12)
-        self.state.set(
-            "Running: read, guard, decide, score. A first cycle trains a model and can take minutes."
+        if last.get("store"):
+            self.app.store.set(last["store"])
+        opts = last.get("options", {})
+        self.day_first.set(
+            "" if "day_first" not in opts else ("day" if opts["day_first"] else "month")
         )
-        self.app.status.set("A cycle is running on this machine. Nothing leaves it.")
+        self.group_lines.set(bool(opts.get("group_lines")))
+        self.join_ids.set(bool(opts.get("join_ids")))
+        self.sheet.set(opts.get("sheet") or "")
+        self.trial.set(last.get("trial", ""))
+        self.terms.set(last.get("terms", ""))
+        try:
+            chosen = model.read_mapping(last["mapping"])
+        except (OSError, ValueError, KeyError):
+            chosen = {}
+        self.choices, self.confirmed = dict(chosen), {c for c, v in chosen.items() if v}
+        self.load_path(last["export"], keep=True)
+        self.go(3, animate=False, check=False)
+
+    def take(self, nav: dict[str, Any]) -> None:
+        """A route opens the result, or the step it belongs to, and fills what it was given."""
+        s, a = nav["slots"], nav["action"] or ""
+        if nav.get("on_result") and self.result is not None:
+            self.show_result(self.result)
+            if s.get("invoice"):
+                for item, r in zip(self.list_view.get_children(), self.shown_rows, strict=True):
+                    if r["invoice_id"] == s["invoice"]:
+                        self.list_view.selection_set(item)
+                        self.list_view.see(item)
+                        self._picked()
+        else:
+            self.go(nav.get("step") or 0, animate=False, check=False)
+            if s.get("date") and a in ("cycle.as_of", "cycle.run"):
+                self.as_of.set(s["date"])
+            if s.get("number") and a in ("cycle.trial", "cycle.terms", "cycle.run"):
+                (self.terms if a == "cycle.terms" else self.trial).set(s["number"])
+            if s.get("folder") and a == "cycle.store":
+                self.app.store.set(s["folder"])
+        super().take(nav)
+
+
+# ---------------------------------------------------------------------- the chat
+class ChatPlace(Place):
+    """A conversation (S-5): each message answered by the part that can answer it, which the badge
+    under the answer names, with what it rests on."""
+
+    key = "chat"
+    SUGGESTIONS = (
+        "How many invoices are there?",
+        "Which payer has the most invoices?",
+        "Which invoices should I chase first?",
+        "What is gate G3?",
+    )
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        super().__init__(master, app)
+        self.heading(
+            "Chat",
+            "Ask about the invoices loaded, the last cycle's list, or the project -- in your own words.",
+        )
+        top = tk.Frame(self, bg=SURFACE)
+        top.pack(fill="x")
+        self.loaded = tk.StringVar(
+            value="No invoices loaded: questions about the project are answered; load invoices to ask about them."
+        )
+        _wrapping(
+            tk.Label(
+                top,
+                textvariable=self.loaded,
+                bg=SURFACE,
+                fg=MUTED,
+                font=app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(side="left", fill="x", expand=True)
+        self.button(top, "New conversation", self.new).pack(side="right")
+        self.button(top, "Use the invoices on Run a cycle", self.load_from_run).pack(
+            side="right", padx=PAD
+        )
+        self.text = ScrolledText(
+            self,
+            wrap="word",
+            font=app.base,
+            state="disabled",
+            relief="flat",
+            bg=SURFACE,
+            padx=PAD,
+            pady=PAD,
+        )
+        self.text.pack(fill="both", expand=True, pady=PAD)
+        lm = 24 * app.char
+        self.text.tag_configure(
+            "me",
+            justify="right",
+            lmargin1=lm,
+            lmargin2=lm,
+            rmargin=PAD,
+            background=SELECTED,
+            foreground=INK,
+            spacing1=PAD,
+            spacing3=PAD,
+        )
+        self.text.tag_configure(
+            "bot",
+            lmargin1=PAD,
+            lmargin2=PAD,
+            rmargin=lm // 2,
+            foreground=INK,
+            spacing1=PAD,
+            spacing3=2,
+        )
+        self.text.tag_configure(
+            "badge", lmargin1=PAD, lmargin2=PAD, foreground=MUTED, font=app.small, spacing3=PAD
+        )
+        self.text.tag_configure(
+            "query",
+            lmargin1=2 * PAD,
+            lmargin2=2 * PAD,
+            foreground=PRIMARY,
+            font="TkFixedFont",
+            spacing3=PAD,
+        )
+        self.dots = Dots(self, app)
+        chips = tk.Frame(self, bg=SURFACE)
+        chips.pack(fill="x")
+        for q in self.SUGGESTIONS:
+            self.button(chips, q, lambda t=q: self.ask(t)).pack(side="left", padx=(0, PAD // 2))
+        row = tk.Frame(self, bg=SURFACE)
+        row.pack(fill="x", pady=(PAD, 0))
+        self.entry = ttk.Entry(row)
+        self.entry.pack(side="left", fill="x", expand=True)
+        self.entry.bind("<Return>", lambda _e: self.ask(self.entry.get()))
+        self.send = self.button(row, "Send", lambda: self.ask(self.entry.get()))
+        self.send.pack(side="left", padx=PAD)
+        self.use_claude = tk.BooleanVar(value=False)
+        self.claude = ttk.Checkbutton(
+            row,
+            text="Ask Claude: sends the question and the ledger's column names, never a row",
+            variable=self.use_claude,
+            state="disabled",
+        )
+        self.claude.pack(side="left")
+        self.talk: Any = None
+        self.waiting = False
+        self.turn = 0
+        self._loaded_with: tuple[tuple[Any, ...], dict[str, Any]] | None = None
+
+    def on_show(self) -> None:
+        self.entry.focus_set()
+        if self.waiting:
+            self.dots.start("chat.dots")
+
+    def refresh(self) -> None:
+        def shown(ok: bool | None, e: Exception | None) -> None:
+            if ok and e is None:
+                self.claude.configure(state="normal")
+            else:
+                self.claude.configure(
+                    text="Ask Claude: not available -- no key is set on this machine"
+                )
+
+        self.app.work(model.claude_available, shown)
+
+    def new(self) -> None:
+        """A new conversation, over the same invoices if some are loaded."""
+        _set_text(self.text, "")
+        self.turn = 0
+        self.talk = None
+        if self._loaded_with:
+            args, choices = self._loaded_with
+            self.app.work(
+                lambda: (model.conversation(*args, **choices), (args, choices)), self.loaded_now
+            )
+
+    def load_from_run(self) -> None:
+        run: RunPlace = self.app.places["run"]  # type: ignore[assignment]
+        if run.preview is None:
+            self.app.error("no_data")
+            return
+        store = self.app.store.get().strip()
+        source = run.source if run.source else model.save_pasted(run.pasted, store)
+        mapping = model.save_mapping(
+            run.choices,
+            run.preview.columns,
+            Path(store).expanduser() / "mappings" / f"{Path(source).stem}.json",
+        )
+        self.loaded.set("Loading the invoices for the chat...")
+        args, choices = (store, source, mapping), run.options()
         self.app.work(
-            model.run,
-            self._ran,
-            export,
-            mapping or None,
-            store,
-            as_of=as_of,
-            trial_top_k=trial,
-            net_terms=terms,
+            lambda: (model.conversation(*args, **choices), (args, choices)), self.loaded_now
         )
 
-    def _ran(self, result: model.CycleResult | None, error: Exception | None) -> None:
-        self.progress.stop()
-        self.progress.pack_forget()
-        self.run_button.configure(state="normal")
-        self.app.status.set(LOCAL)
-        if error is not None or result is None:
-            self.state.set("The cycle did not run.")
-            messagebox.showerror(TITLE, f"The cycle did not run:\n\n{error}")
+    def loaded_now(self, out: Any, error: Exception | None) -> None:
+        if error is not None or out is None:
+            self.loaded.set("")
+            self.app.error("chat_load", why=error)
             return
-        self.result = result
-        counted = f" -- {result.list_rows:,} invoices on the list" if result.list_rows else ""
-        self.state.set(f"{result.status.capitalize()}: cycle {result.cycle_id}{counted}.")
-        self.cannot.configure(text=f"What this list cannot answer: {result.cannot_answer}")
-        _set_text(self.report, result.text)
-        rows = (
-            []
-            if result.rows is None
-            else [
-                [model.cell(c, v) for c, v in zip(result.rows.columns, r, strict=True)]
-                for r in result.rows.itertuples(index=False)
-            ]
+        self.talk, self._loaded_with = out
+        self.loaded.set(
+            self.talk.source.note() if self.talk.source else "Answering from the project's record."
         )
-        self.rows = rows
-        _fill(self.list_view, rows)
-        self.detail.set("Select an invoice to read its action and its reasons in full.")
-        self.results.select(0 if rows else 1)
-        self.open_list.configure(state="normal" if result.workbook else "disabled")
-        self.open_folder.configure(state="normal")
-        self.app.store_tab.refresh()
+        self.app.toast("The invoices are loaded for the chat.")
+
+    def ask(self, message: str) -> None:
+        message = message.strip()
+        if not message or self.waiting:
+            return
+        self.entry.delete(0, "end")
+        self._put(message + "\n", "me")
+        if self.talk is None:
+            self.talk = model.conversation()
+        self.waiting = True
+        self.dots.pack(anchor="w", padx=PAD, before=self.text)
+        self.dots.start("chat.dots")
+        self.send.configure(state="disabled")
+        self.app.work(
+            model.chat, self.answered, self.talk, message, use_claude=bool(self.use_claude.get())
+        )
+
+    def answered(self, out: dict[str, Any] | None, error: Exception | None) -> None:
+        self.app.motion.cancel("chat.dots")
+        self.dots.pack_forget()
+        self.waiting = False
+        self.send.configure(state="normal")
+        if error is not None or out is None:
+            self.app.error("chat_failed", why=error)
+            return
+        self.turn += 1
+        bubble = f"bubble{self.turn}"
+        self.text.tag_configure(bubble, background=SURFACE)
+        self._put(out["text"].rstrip() + "\n", ("bot", bubble))
+        self.app.motion.run(
+            f"chat.bubble.{self.turn}",
+            BASE_MS,
+            lambda t, b=bubble: self.text.tag_configure(b, background=blend(SURFACE, PANEL, t)),
+        )
+        badge = f"Answered by {out['part_label']}" + (
+            " -- Claude was asked" if out["sent"] else " -- nothing left this machine"
+        )
+        self._put(badge + "\n", "badge")
+        for s in out.get("sources", [])[:6]:
+            self._chip(s["name"], lambda p=s["path"]: Path(p).exists() and model.open_path(p))
+        if out.get("query"):
+            q = f"query{self.turn}"
+            self.text.tag_configure(q, elide=True)
+            self._chip(
+                "Show the query",
+                lambda tag=q: self.text.tag_configure(
+                    tag, elide=not self.text.tag_cget(tag, "elide")
+                ),
+            )
+            self._put("\n", "badge")
+            self._put(
+                out["query"] + ("\n" + out["reading"] if out.get("reading") else "") + "\n",
+                ("query", q),
+            )
+        if out.get("route"):
+            self.app.apply_route(out["route"])
+        if out.get("offer") == "load_pasted":
+            self.app.toast(
+                "Those look like invoice rows: use Paste rows on Run a cycle to load them. Nothing was sent."
+            )
+
+    def _chip(self, text: str, command: Callable[[], Any]) -> None:
+        self.text.configure(state="normal")
+        b = ttk.Button(self.text, text=text, command=command, cursor="hand2")
+        self.text.window_create("end", window=b, padx=2)
+        self.text.configure(state="disabled")
+
+    def _put(self, text: str, tags: str | tuple[str, ...]) -> None:
+        self.text.configure(state="normal")
+        self.text.insert("end", text, tags)
+        self.text.configure(state="disabled")
+        self.text.see("end")
+
+    def take(self, nav: dict[str, Any]) -> None:
+        """A question routed here is put in the box, and Send highlighted: the user sends it."""
+        q = nav["slots"].get("question")
+        if q:
+            self.entry.delete(0, "end")
+            self.entry.insert(0, q)
+        super().take(nav)
 
 
-# ---------------------------------------------------------------------- the store
-class StoreTab(ttk.Frame):
-    """Where the cycles are kept: for the team lead, and for whoever looks after the machine."""
+# ---------------------------------------------------------------------- past cycles
+class PastPlace(Place):
+    """Every sealed cycle (S-6); selecting one shows its cards, as the result shows them."""
 
+    key = "past"
     COLUMNS = [
         ("cycle", "Cycle"),
         ("as_of", "As of"),
-        ("export", "Export"),
+        ("export", "Invoices"),
         ("rows", "On the list"),
         ("decision", "Decision"),
         ("sealed_at", "Sealed, local time"),
     ]
 
     def __init__(self, master: tk.Misc, app: App) -> None:
-        super().__init__(master, padding=PAD)
-        self.app = app
-        top = ttk.Frame(self)
-        top.pack(fill="x")
-        top.columnconfigure(1, weight=1)
-        ttk.Label(top, text="Store folder").grid(row=0, column=0, sticky="w", padx=(0, PAD))
-        ttk.Entry(top, textvariable=app.store).grid(row=0, column=1, sticky="ew")
-        ttk.Button(top, text="Look", command=self.refresh).grid(row=0, column=2, padx=4)
-        ttk.Button(top, text="Open the folder", command=self._open).grid(row=0, column=3)
-        self.summary = tk.StringVar()
-        _wrapping(ttk.Label(self, textvariable=self.summary, font=app.strong, justify="left")).pack(
-            fill="x", pady=PAD
+        super().__init__(master, app)
+        self.heading(
+            "Past cycles",
+            "Every cycle the store has sealed, newest first. A sealed cycle is never rewritten.",
         )
+        top = tk.Frame(self, bg=SURFACE)
+        top.pack(fill="x")
+        ttk.Entry(top, textvariable=app.store).pack(side="left", fill="x", expand=True)
+        self.look = self.button(top, "Look", self.refresh)
+        self.look.pack(side="left", padx=PAD)
+        self.folder_button = self.button(top, "Open the store folder", self._open)
+        self.folder_button.pack(side="left")
+        self.summary = tk.StringVar()
+        _wrapping(
+            tk.Label(
+                self,
+                textvariable=self.summary,
+                bg=SURFACE,
+                font=app.strong,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x", pady=PAD)
         frame, self.cycles = _table(
             self,
             app,
             self.COLUMNS,
-            {"cycle": 22, "as_of": 11, "export": 28, "rows": 10, "decision": 14, "sealed_at": 24},
-            height=16,
+            {"cycle": 24, "as_of": 11, "export": 28, "rows": 10, "decision": 14, "sealed_at": 20},
+            height=10,
         )
         frame.pack(fill="both", expand=True)
+        self.cycles.bind("<<TreeviewSelect>>", lambda _e: self._picked())
+        self.cycles.bind("<Return>", lambda _e: self._picked())
+        self.card_row = tk.Frame(self, bg=SURFACE)
+        self.card_row.pack(fill="x", pady=PAD)
+        self.sealed: list[dict[str, Any]] = []
+        self.cards: list[Card] = []
 
     def refresh(self) -> None:
         store = self.app.store.get().strip()
         if store:
-            self.app.work(model.store_summary, self._shown, store)
+            self.app.work(model.store_summary, self.shown, store)
 
-    def _shown(self, summary: dict[str, Any] | None, error: Exception | None) -> None:
+    def shown(self, summary: dict[str, Any] | None, error: Exception | None) -> None:
         if error is not None:
-            self.summary.set(f"The store could not be read: {error}")
-            _fill(self.cycles, [])
+            self.summary.set("")
+            self.app.error("store_unreadable", why=error)
+            _fill(self.cycles, [], char=self.app.char)
             return
         if summary is None:
-            self.summary.set("No store in this folder yet. The first cycle run will make one here.")
-            _fill(self.cycles, [])
+            self.summary.set("No store in this folder yet. The first cycle run makes one here.")
+            self.sealed = []
+            _fill(self.cycles, [], char=self.app.char)
             return
         self.summary.set(
-            f"{summary['location']} -- {summary['size']}; {_count(summary['cycles'], 'cycle')} sealed, "
-            f"{_count(summary['lists_held'], 'list')} held, each kept for {_count(summary['retention_days'], 'day')}."
+            f"{summary['location']} -- {summary['size']}; {summary['cycles']} cycles sealed, {summary['lists_held']} lists held, each kept {summary['retention_days']} days."
         )
-        _fill(self.cycles, [[str(c[k]) for k, _ in self.COLUMNS] for c in summary["sealed"]])
+        self.sealed = summary["sealed"]
+        _fill(
+            self.cycles,
+            [[str(c[k]) for k, _ in self.COLUMNS] for c in self.sealed],
+            char=self.app.char,
+        )
+
+    def _picked(self) -> None:
+        sel = self.cycles.selection()
+        if sel:
+            self.show_cards(self.sealed[self.cycles.index(sel[0])]["cycle"])
+
+    def show_cards(self, cycle_id: str) -> None:
+        for w in self.card_row.winfo_children():
+            w.destroy()
+        report = model.cycle_report(self.app.store.get().strip(), cycle_id) or {}
+        self.cards = []
+        for i, card in enumerate(model.summary_cards(report)[:5]):
+            c = Card(
+                self.card_row,
+                self.app,
+                label=card["label"],
+                value=card["value"],
+                note=card["note"],
+                share=card["share"],
+                width_chars=22,
+            )
+            c.grid(row=0, column=i, padx=(0, PAD), sticky="nw")
+            self.cards.append(c)
+        Card.even(self.cards)
+        for i, c in enumerate(self.cards):
+            c.rise(f"past.card.{i}", delay_ms=i * STAGGER_MS)
+
+    def open_cycle(self, cycle_id: str) -> None:
+        """From the home screen's card: this place, that cycle selected and its cards shown."""
+        self.app.show("past")
+        for item, c in zip(self.cycles.get_children(), self.sealed, strict=False):
+            if c["cycle"] == cycle_id:
+                self.cycles.selection_set(item)
+                self.cycles.see(item)
+        self.show_cards(cycle_id)
 
     def _open(self) -> None:
         p = Path(self.app.store.get().strip()).expanduser()
         if p.exists():
             model.open_path(p)
         else:
-            messagebox.showinfo(
-                TITLE, "There is no folder there yet. The first cycle run makes it."
-            )
+            self.app.error("no_folder")
 
-
-# ---------------------------------------------------------------------- ask the record
-class AskTab(ttk.Frame):
-    """A question to the project's record, answered from its own documents and registers."""
-
-    def __init__(self, master: tk.Misc, app: App) -> None:
-        super().__init__(master, padding=PAD)
-        self.app = app
-        self.question = tk.StringVar()
-        self.use_claude = tk.BooleanVar(value=False)
-        self.sources: list[dict[str, str]] = []
-        top = ttk.Frame(self)
-        top.pack(fill="x")
-        top.columnconfigure(0, weight=1)
-        entry = ttk.Entry(top, textvariable=self.question)
-        entry.grid(row=0, column=0, sticky="ew")
-        entry.bind("<Return>", lambda _e: self._ask())
-        self.ask_button = ttk.Button(top, text="Ask", command=self._ask)
-        self.ask_button.grid(row=0, column=1, padx=(4, 0))
-        self.claude = ttk.Checkbutton(
-            top,
-            variable=self.use_claude,
-            state="disabled",
-            text="Ask Claude -- sends the question and the passages retrieved for it to Anthropic, and nothing else",
-        )
-        self.claude.grid(row=1, column=0, sticky="w", pady=4)
-        self.note = tk.StringVar(
-            value="Answers come from the project's own documents and registers, found on this machine."
-        )
-        _wrapping(ttk.Label(self, textvariable=self.note, foreground=GREY)).pack(fill="x")
-        panes = ttk.PanedWindow(self, orient="vertical")
-        panes.pack(fill="both", expand=True, pady=(4, 0))
-        self.answer = ScrolledText(
-            panes, height=10, wrap="word", font="TkTextFont", state="disabled"
-        )
-        panes.add(self.answer, weight=3)
-        sources = ttk.Frame(panes)
-        ttk.Label(sources, text="Its sources -- double-click one to open it").pack(
-            anchor="w", pady=(PAD, 2)
-        )
-        frame, self.source_view = _table(
-            sources,
-            app,
-            [("title", "Passage"), ("source", "File")],
-            {"title": 72, "source": 50},
-            height=5,
-        )
-        frame.pack(fill="both", expand=True)
-        panes.add(sources, weight=1)
-        self.source_view.bind("<Double-1>", self._open_source)
-
-    def check_claude(self) -> None:
-        self.app.work(model.claude_available, self._claude_known)
-
-    def _claude_known(self, available: bool | None, error: Exception | None) -> None:
-        if available and error is None:
-            self.claude.configure(state="normal")
-        else:
-            self.claude.configure(
-                text="Ask Claude -- set ANTHROPIC_API_KEY in the environment to allow it"
-            )
-
-    def _ask(self) -> None:
-        q = self.question.get().strip()
-        if not q:
-            return
-        self.ask_button.configure(state="disabled")
-        self.note.set(
-            "Reading the record..." + (" and asking Claude" if self.use_claude.get() else "")
-        )
-        self.app.work(model.ask, self._answered, q, use_claude=bool(self.use_claude.get()))
-
-    def _answered(self, out: dict[str, Any] | None, error: Exception | None) -> None:
-        self.ask_button.configure(state="normal")
-        if error is not None or out is None:
-            self.note.set("The question could not be answered.")
-            _set_text(self.answer, str(error))
-            return
-        how = (
-            "Claude, from the passages retrieved"
-            if out["mode"] == "claude"
-            else "the assistant's own reading of the passages, on this machine"
-        )
-        self.note.set(f"Answered by {how}.")
-        _set_text(self.answer, out["text"])
-        self.sources = out["sources"]
-        _fill(self.source_view, [[s["title"], s["source"]] for s in self.sources])
-
-    def _open_source(self, _event: Any) -> None:
-        picked = self.source_view.selection()
-        if picked:
-            model.open_path(self.sources[self.source_view.index(picked[0])]["path"])
+    def take(self, nav: dict[str, Any]) -> None:
+        """A folder routed here is filled in; a cycle routed here, by its date, is selected."""
+        s = nav["slots"]
+        if s.get("folder"):
+            self.app.store.set(s["folder"])
+        if s.get("cycle"):
+            for item, c in zip(self.cycles.get_children(), self.sealed, strict=False):
+                if str(c["as_of"]) == s["cycle"]:
+                    self.cycles.selection_set(item)
+                    self.cycles.see(item)
+                    self.show_cards(c["cycle"])
+        super().take(nav)
 
 
 # ---------------------------------------------------------------------- the project
-class ProjectTab(ttk.Frame):
-    """Where the project stands, as the repository measures it, and every document."""
+class ProjectPlace(Place):
+    """Where the project stands (S-7): each stage a bar that grows to its status, the steps still
+    open, and every document as a card by folder."""
+
+    key = "project"
+    FULL = {
+        "closed": 1.0,
+        "done": 1.0,
+        "open": 0.55,
+        "waits on a partner": 0.3,
+        "not started": 0.04,
+    }
 
     def __init__(self, master: tk.Misc, app: App) -> None:
-        super().__init__(master, padding=PAD)
-        self.app = app
-        self.docs: list[dict[str, str]] = []
-        top = ttk.Frame(self)
+        super().__init__(master, app)
+        top = tk.Frame(self, bg=SURFACE)
         top.pack(fill="x")
         self.headline = tk.StringVar(value="Measuring the project...")
-        ttk.Label(top, textvariable=self.headline, font=app.heading).pack(side="left")
-        ttk.Button(top, text="Measure again", command=self.refresh).pack(side="right")
-        middle = ttk.Frame(self)
-        middle.pack(fill="x", pady=PAD)
-        stages, self.stages = _table(
-            middle,
-            app,
-            [("stage", "Stage"), ("status", "Status")],
-            {"stage": 26, "status": 20},
-            height=7,
+        tk.Label(
+            top, textvariable=self.headline, font=app.heading, bg=SURFACE, fg=PRIMARY, anchor="w"
+        ).pack(side="left", fill="x", expand=True)
+        self.measure_button = self.button(top, "Measure again", self.refresh)
+        self.measure_button.pack(side="right")
+        self.bars = tk.Canvas(
+            self, height=int(app.base.metrics("linespace") * 8.8), bg=SURFACE, highlightthickness=0
         )
-        stages.pack(side="left", fill="y")
-        steps = ttk.Frame(middle)
-        steps.pack(side="left", fill="both", expand=True, padx=(PAD, 0))
-        ttk.Label(steps, text="The steps still open, and what each waits on", font=app.strong).pack(
-            anchor="w"
-        )
-        # prose, not a table: what a step waits on runs to a sentence or two, which a column cuts
-        self.open_steps = ScrolledText(
-            steps, height=6, wrap="word", font="TkTextFont", state="disabled"
-        )
-        self.open_steps.pack(fill="both", expand=True)
-        ttk.Label(self, text="The documents -- double-click one to open it").pack(anchor="w")
-        frame, self.documents = _table(
+        self.bars.pack(fill="x", pady=PAD)
+        self.bars.bind("<Configure>", lambda _e: self.draw_bars(animate=False))
+        tk.Label(
             self,
-            app,
-            [("kind", "Folder"), ("name", "Document"), ("title", "Title")],
-            {"kind": 14, "name": 16, "title": 70},
-            height=12,
+            text="The steps still open, and what each waits on",
+            font=app.strong,
+            bg=SURFACE,
+            anchor="w",
+        ).pack(fill="x")
+        self.open_steps = ScrolledText(
+            self, height=5, wrap="word", font=app.base, state="disabled", relief="flat", bg=PANEL
         )
-        frame.pack(fill="both", expand=True)
-        self.documents.bind("<Double-1>", self._open_document)
+        self.open_steps.pack(fill="x")
+        tk.Label(
+            self,
+            text="The documents -- a click, or Enter, opens one",
+            font=app.strong,
+            bg=SURFACE,
+            anchor="w",
+        ).pack(fill="x", pady=(PAD, 0))
+        holder = tk.Frame(self, bg=SURFACE)
+        holder.pack(fill="both", expand=True)
+        self.grid_canvas = tk.Canvas(holder, bg=SURFACE, highlightthickness=0)
+        down = ttk.Scrollbar(holder, orient="vertical", command=self.grid_canvas.yview)
+        self.grid_canvas.configure(yscrollcommand=down.set)
+        down.pack(side="right", fill="y")
+        self.grid_canvas.pack(side="left", fill="both", expand=True)
+        self.doc_grid = tk.Frame(self.grid_canvas, bg=SURFACE)
+        self.grid_canvas.create_window(0, 0, window=self.doc_grid, anchor="nw")
+        self.doc_grid.bind(
+            "<Configure>",
+            lambda _e: self.grid_canvas.configure(scrollregion=self.grid_canvas.bbox("all")),
+        )
+        self.docs: list[dict[str, str]] = []
+        self.doc_cards: list[Card] = []
+        self.stages: list[dict[str, str]] = []
+
+    def on_show(self) -> None:
+        self.draw_bars()
 
     def refresh(self) -> None:
-        self.app.work(lambda: (model.project_status(), model.documents()), self._shown)
+        self.headline.set("Measuring the project...")
+        self.app.work(lambda: (model.project_status(), model.documents()), self.shown)
 
-    def _shown(
-        self, out: tuple[dict[str, Any], list[dict[str, str]]] | None, error: Exception | None
-    ) -> None:
+    def shown(self, out: Any, error: Exception | None) -> None:
         if error is not None or out is None:
-            self.headline.set(f"The project could not be measured: {error}")
+            self.headline.set("")
+            self.app.error("unmeasured", why=error)
             return
         status, self.docs = out
         self.headline.set(
-            f"{status['steps_done']} of {status['steps']} steps done -- measured from the repository on {when(status['measured'])}"
+            f"{status['steps_done']} of {status['steps']} steps done, measured on {when(status['measured'])}"
         )
-        _fill(self.stages, [[s["stage"], s["status"]] for s in status["stages"]])
+        self.stages = status["stages"]
         _set_text(
             self.open_steps,
-            "\n\n".join(f"Step {o['step']} ({o['phase']}): {o['why']}" for o in status["open"])
+            "\n".join(f"Step {o['step']} ({o['phase']}): {o['why']}" for o in status["open"])
             or "None: every step is done.",
         )
-        _fill(self.documents, [[d["kind"], d["name"], d["title"]] for d in self.docs])
+        for w in self.doc_grid.winfo_children():
+            w.destroy()
+        self.doc_cards = []
+        kinds: dict[str, list[dict[str, str]]] = {}
+        for d in self.docs:
+            kinds.setdefault(d["kind"], []).append(d)
+        r = 0
+        for kind, docs in kinds.items():
+            tk.Label(
+                self.doc_grid, text=kind, font=self.app.strong, bg=SURFACE, fg=MUTED, anchor="w"
+            ).grid(row=r, column=0, columnspan=4, sticky="w", pady=(PAD, 2))
+            r += 1
+            for i, d in enumerate(docs):
+                c = Card(
+                    self.doc_grid,
+                    self.app,
+                    label=d["name"],
+                    value=d["title"],
+                    command=lambda p=d["path"]: model.open_path(p),
+                    width_chars=30,
+                    figure=False,
+                )
+                c.grid(row=r + i // 4, column=i % 4, padx=(0, PAD), pady=(0, PAD), sticky="nw")
+                self.doc_cards.append(c)
+            r += (len(docs) + 3) // 4
+        if self.app.current == "project":
+            self.draw_bars()
 
-    def _open_document(self, _event: Any) -> None:
-        picked = self.documents.selection()
-        if picked:
-            model.open_path(self.docs[self.documents.index(picked[0])]["path"])
+    def draw_bars(self, *, animate: bool = True) -> None:
+        """Each stage a bar that grows to its status, the status written beside it in words."""
+        c = self.bars
+        c.delete("all")
+        lh = self.app.base.metrics("linespace")
+        w = max(c.winfo_width(), 60 * self.app.char)
+        label_w = 24 * self.app.char
+        right = w - 24 * self.app.char
+        bars = []
+        for i, s in enumerate(self.stages):
+            y = i * lh * 1.2 + lh * 0.3
+            c.create_text(
+                0, y + lh * 0.45, text=s["stage"], anchor="w", font=self.app.base, fill=INK
+            )
+            c.create_rectangle(label_w, y, right, y + lh * 0.9, fill=PANEL, outline="")
+            colour = PRIMARY if s["status"] in ("closed", "done") else ACCENT
+            bar = c.create_rectangle(label_w, y, label_w, y + lh * 0.9, fill=colour, outline="")
+            c.create_text(
+                right + self.app.char,
+                y + lh * 0.45,
+                text=s["status"],
+                anchor="w",
+                font=self.app.small,
+                fill=INK,
+            )
+            bars.append(
+                (
+                    bar,
+                    y,
+                    label_w + (right - label_w) * self.FULL.get(s["status"].split(",")[0], 0.5),
+                )
+            )
+
+        def step(t: float) -> None:
+            for bar, y, end in bars:
+                c.coords(bar, label_w, y, label_w + (end - label_w) * t, y + lh * 0.9)
+
+        if animate:
+            self.app.motion.run("project.bars", FILL_MS, step)
+        else:
+            step(1.0)
+
+    def take(self, nav: dict[str, Any]) -> None:
+        """Measuring again is a move, not a write, so it measures; a document routed here, by its
+        short name, is the card given the focus -- opening it is the user's click."""
+        a, s = nav["action"], nav["slots"]
+        if a == "project.measure":
+            self.refresh()
+        hit = next(
+            (c for c in self.doc_cards if c.label.lower() == s.get("document", "").lower()), None
+        )
+        if hit is not None:
+            hit.focus_set()
+            hit.hover(True)
+        else:
+            super().take(nav)
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Open the window."""
-    if sys.platform.startswith("win"):
-        try:  # sharp text on a scaled screen; every size below follows the font, not pixels
-            import ctypes
-
-            ctypes.windll.shcore.SetProcessDpiAwareness(1)
-        except (AttributeError, OSError):
-            pass
-    App().mainloop()
-    return 0
-
-
-__all__ = ["App", "main"]
+__all__ = ["App", "CYCLE_STAGES", "MESSAGES", "PLACES", "STATUS", "TEXT_PAIRS", "say"]
