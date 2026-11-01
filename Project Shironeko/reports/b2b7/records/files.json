@@ -15,7 +15,7 @@
       "table": 4,
       "text": 21
     },
-    "bytes": 15462758,
+    "bytes": 15466572,
     "failures": [],
     "how": "documents: the zip's members tested and the document opened; registers: parsed; figures: verified and every pixel decoded; fixtures: read as tables; tables: every row the same width; code: compiled; settings: parsed; everything else: read as UTF-8 text"
   },
@@ -24,14 +24,14 @@
       "what": "documents (.docx)",
       "files": 32,
       "stored_as": "deflate level 9",
-      "bytes": 5682187,
+      "bytes": 5682267,
       "compared_with": "deflate level 6, as python-docx writes",
-      "bytes_compared": 5777282,
+      "bytes_compared": 5777357,
       "stored_is_smaller_by": 0.0165,
       "lossless": true,
       "in_git": true,
       "decision": "level 9: 1.6% smaller than python-docx's level 6 -- little, because a document's bulk is its figures, already compressed",
-      "bytes_at_level_9": 5682187,
+      "bytes_at_level_9": 5682267,
       "not_yet_at_level_9": []
     },
     {
@@ -333,9 +333,9 @@
     {
       "path": "Project Shironeko/docs/plans/Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
       "kind": "document",
-      "bytes": 70718,
+      "bytes": 70796,
       "ok": true,
-      "read": "396 paragraphs, 117 tables"
+      "read": "399 paragraphs, 118 tables"
     },
     {
       "path": "Project Shironeko/docs/plans/Roadmap-02-Execution-Plan.docx",
@@ -354,7 +354,7 @@
     {
       "path": "Project Shironeko/docs/records/Record-01-Every-Material-in-Date-Order.docx",
       "kind": "document",
-      "bytes": 44157,
+      "bytes": 44159,
       "ok": true,
       "read": "32 paragraphs, 7 tables"
     },
@@ -655,7 +655,7 @@
     {
       "path": "Project Shironeko/reports/b2b7/plans/roadmap.json",
       "kind": "register",
-      "bytes": 112980,
+      "bytes": 113231,
       "ok": true,
       "read": "JSON"
     },
@@ -669,23 +669,23 @@
     {
       "path": "Project Shironeko/reports/b2b7/records/files.json",
       "kind": "register",
-      "bytes": 58842,
+      "bytes": 58844,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/record.json",
       "kind": "register",
-      "bytes": 137273,
+      "bytes": 139506,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/runs.jsonl",
       "kind": "register",
-      "bytes": 233247,
+      "bytes": 234495,
       "ok": true,
-      "read": "1,235 records"
+      "read": "1,242 records"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/timeline.json",
@@ -2263,5 +2263,5 @@
       "read": "TOML"
     }
   ],
-  "runtime_s": 7018.4
+  "runtime_s": 23.5
 }

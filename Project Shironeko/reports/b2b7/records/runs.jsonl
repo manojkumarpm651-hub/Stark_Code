@@ -1236,3 +1236,10 @@
 {"at": "2026-11-01T10:20:32+00:00", "stage": "b2b7_files", "commit": "7463792", "dirty": true, "python": "3.13.9", "metrics": {"files": 312, "all_open": true, "raw_verified": true}, "seconds": 7018.4}
 {"at": "2026-11-01T10:20:33+00:00", "stage": "b2b7_files", "commit": "7463792", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 7019.4}
 {"at": "2026-11-01T10:20:34+00:00", "stage": "build_record_01", "commit": "7463792", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.0}
+{"at": "2026-11-01T10:22:23+00:00", "stage": "b2b7_roadmap", "commit": "0a6fa31", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 13.9}
+{"at": "2026-11-01T10:22:25+00:00", "stage": "build_roadmap_01", "commit": "0a6fa31", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 2.0}
+{"at": "2026-11-01T10:22:26+00:00", "stage": "record", "commit": "0a6fa31", "dirty": true, "python": "3.13.9", "metrics": {"materials": 312, "findings": 0}}
+{"at": "2026-11-01T10:22:26+00:00", "stage": "b2b7_record", "commit": "0a6fa31", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 1.4}
+{"at": "2026-11-01T10:22:50+00:00", "stage": "b2b7_files", "commit": "0a6fa31", "dirty": true, "python": "3.13.9", "metrics": {"files": 312, "all_open": true, "raw_verified": true}, "seconds": 23.5}
+{"at": "2026-11-01T10:22:51+00:00", "stage": "b2b7_files", "commit": "0a6fa31", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 24.7}
+{"at": "2026-11-01T10:22:52+00:00", "stage": "build_record_01", "commit": "0a6fa31", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.8}
