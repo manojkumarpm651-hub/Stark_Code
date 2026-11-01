@@ -222,11 +222,20 @@ def load_file(
 class Conversation:
     """One conversation: the source it answers from, the turns it may send, and the last subject."""
 
-    def __init__(self, source: Source | None = None, *, assistant: Any = None) -> None:
+    def __init__(
+        self,
+        source: Source | None = None,
+        *,
+        assistant: Any = None,
+        threshold: float | None = None,
+    ) -> None:
         self.source = source
         self.turns: list[str] = []
         self.subject: dict[str, Any] = {}
         self._assistant = assistant
+        # the navigator's confidence floor, the one setting the router has: tuned on the
+        # development set by the pipeline's chat stage, and adopted only if the sealed set agrees
+        self.threshold = navigate.THRESHOLD if threshold is None else threshold
 
     # ---------------------------------------------------------------- the router
     def screened(self, message: str) -> list[str]:
@@ -290,7 +299,7 @@ class Conversation:
         if self.source is not None and self._ledger_question(message):
             return "decline"
         if nav is None:
-            scored = navigate.route(message)
+            scored = navigate.route(message, threshold=self.threshold)
             if (
                 scored.route.action
                 and BY_ID[scored.route.action].kind not in ("ask", "explain")
@@ -391,7 +400,7 @@ class Conversation:
         return Reply(text, "screened", offer="load_pasted" if pasted else None)
 
     def _navigator(self, message: str, **_: Any) -> Reply:
-        nav = navigate.route(message)
+        nav = navigate.route(message, threshold=self.threshold)
         if nav.route.action is None:
             return self._record(message)
         a = BY_ID[nav.route.action]

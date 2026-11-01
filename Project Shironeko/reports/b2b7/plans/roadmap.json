@@ -418,6 +418,14 @@
       "files_changed": 7,
       "insertions": 458,
       "deletions": 205
+    },
+    {
+      "commit": "7463792",
+      "date": "2026-11-01",
+      "subject": "Step 50, in part: the window rebuilt as five places that move, and a launcher",
+      "files_changed": 62,
+      "insertions": 5078,
+      "deletions": 894
     }
   ],
   "corrections": [
@@ -525,6 +533,7 @@
       "b2b7_audit3.py",
       "b2b7_audit4.py",
       "b2b7_behaviour.py",
+      "b2b7_chat.py",
       "b2b7_chatbot.py",
       "b2b7_closure.py",
       "b2b7_cost.py",
@@ -590,6 +599,7 @@
       "build_simulation_01.py",
       "build_summary_01.py",
       "build_summary_02.py",
+      "build_summary_03.py",
       "build_timeline_01.py",
       "build_trial_01.py"
     ],
@@ -623,15 +633,17 @@
       "Simulation-01-The-Cycle-Run-Many-Times.docx",
       "Summary-01-Project-Record-in-Plain-Terms.docx",
       "Summary-02-Everything-in-One-Place.docx",
+      "Summary-03-The-Application-Built-and-Measured.docx",
       "Timeline-01-What-Happened-When.docx",
       "Trial-01-Protocol-for-the-Partner-Engagement.docx"
     ],
     "tests_by_file": {
-      "test_assistant.py": 13,
+      "test_assistant.py": 14,
       "test_assistant_answer.py": 12,
-      "test_assistant_evaluation.py": 10,
+      "test_assistant_evaluation.py": 11,
       "test_assistant_guardrails.py": 16,
-      "test_assistant_training.py": 25,
+      "test_assistant_training.py": 27,
+      "test_chat.py": 12,
       "test_chat_sets.py": 9,
       "test_ci_fixture.py": 7,
       "test_cycles.py": 9,
@@ -650,6 +662,7 @@
       "test_monitoring.py": 13,
       "test_motion.py": 7,
       "test_navigation.py": 10,
+      "test_navigator.py": 12,
       "test_ok_series.py": 9,
       "test_paths.py": 4,
       "test_progress.py": 10,
@@ -661,6 +674,7 @@
       "test_tuning.py": 9,
       "test_audit2.py": 7,
       "test_audit4.py": 7,
+      "test_chat_training.py": 5,
       "test_chatbot.py": 4,
       "test_closure.py": 16,
       "test_cycle.py": 1,
@@ -674,8 +688,8 @@
       "test_ui.py": 10,
       "test_environment.py": 12
     },
-    "test_functions": 475,
-    "tests_collected": 597,
+    "test_functions": 508,
+    "tests_collected": 631,
     "figures": 28
   },
   "state": {
@@ -1781,17 +1795,14 @@
       "effort": "a week",
       "risk_if_skipped": "a design that says what to build, and a window that still hides a trial's held invoices.",
       "disposition": "active",
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "every test phase D2 planned is written": false,
-        "the navigator is measured on its sealed requests by the definition written before it": false,
+        "every test phase D2 planned is written": true,
+        "the navigator is measured on its sealed requests by the definition written before it": true,
         "the window shows a trial's held invoices and logs contacts the trial reads": true
       },
-      "unmet": [
-        "every test phase D2 planned is written",
-        "the navigator is measured on its sealed requests by the definition written before it"
-      ],
+      "unmet": [],
       "phase": "E6",
       "blocked_because": ""
     },
@@ -1956,17 +1967,14 @@
       "effort": "a week",
       "risk_if_skipped": "a design for a chat, and a window that still opens on text.",
       "disposition": "active",
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "every test phase D3 planned is written": false,
-        "the chat answers Feasibility 03's questions: lookups from rows, every computation by a query, right": false,
+        "every test phase D3 planned is written": true,
+        "the chat answers Feasibility 03's questions: lookups from rows, every computation by a query, right": true,
         "the chat and the query tool are new modules, and no logic module has changed": true
       },
-      "unmet": [
-        "every test phase D3 planned is written",
-        "the chat answers Feasibility 03's questions: lookups from rows, every computation by a query, right"
-      ],
+      "unmet": [],
       "phase": "E7",
       "blocked_because": ""
     },
@@ -2056,16 +2064,14 @@
       "effort": "a week",
       "risk_if_skipped": "a design for an application, and a window still opened from a command line.",
       "disposition": "active",
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "every test phase D4 planned is written": false,
+        "every test phase D4 planned is written": true,
         "the cycle reads every supported type": true,
         "the launcher opens the window from its own folder, and logs": true
       },
-      "unmet": [
-        "every test phase D4 planned is written"
-      ],
+      "unmet": [],
       "phase": "E8",
       "blocked_because": ""
     },
@@ -2080,18 +2086,14 @@
       "effort": "two days",
       "risk_if_skipped": "a chat whose understanding is only what its builder thought to write.",
       "disposition": "active",
-      "status": "not done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
       "done_when_clauses": {
-        "the chat is measured on development and sealed sets by the definition written before it": false,
-        "nothing the sealed questions say is worse is adopted": false,
-        "no question is written to a register or a document": false
+        "the chat is measured on development and sealed sets by the definition written before it": true,
+        "nothing the sealed questions say is worse is adopted": true,
+        "no question is written to a register or a document": true
       },
-      "unmet": [
-        "the chat is measured on development and sealed sets by the definition written before it",
-        "nothing the sealed questions say is worse is adopted",
-        "no question is written to a register or a document"
-      ],
+      "unmet": [],
       "phase": "E8",
       "blocked_because": ""
     }

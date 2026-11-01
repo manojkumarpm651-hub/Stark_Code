@@ -66,8 +66,67 @@ class Passage:
         return {"pid": self.pid, "source": self.source, "kind": self.kind, "title": self.title}
 
 
+# The README sits beside the project folder, and says how to use the tool: indexed section by
+# section as published material beside the documents (FL-25), so 'how do I open the window' finds
+# the README's own answer.
+README = PROJECT_ROOT.parent / "README.md"
+README_SOURCE = "../README.md"
+
+
 def _rel(p: Path) -> str:
+    if p.resolve() == README.resolve():
+        return README_SOURCE
     return str(p.relative_to(PROJECT_ROOT)).replace("\\", "/")
+
+
+def readme_sections(path: Path = README) -> tuple[str, str, list[Section]]:
+    """The README read heading by heading: its name, its path relative to the project folder, and
+    its sections, each a list of its paragraphs -- a table or a block of code is one paragraph."""
+    sections: list[tuple[str, list[str]]] = [("opening", [])]
+    block: list[str] = []
+
+    def close() -> None:
+        if block:
+            sections[-1][1].append(" ".join(block))
+            block.clear()
+
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line)
+        if m:
+            close()
+            sections.append((m.group(1).strip(), []))
+        elif not line.strip():
+            close()
+        elif not line.strip().startswith("```"):
+            block.append(line.strip())
+    close()
+    return "README", README_SOURCE, [x for x in sections if x[1]]
+
+
+def readme_passages(
+    name: str,
+    src: str,
+    sections: list[Section],
+    *,
+    words: int = WORDS_PER_PASSAGE,
+    full_titles: bool = False,
+) -> list[Passage]:
+    """The README as passages, one a paragraph, each titled by its section's heading (FL-25); a
+    paragraph longer than ``words`` is cut as a document's section is."""
+    out: list[Passage] = []
+    for head, paragraphs in sections:
+        for para in paragraphs:
+            for chunk in _windows(para.split(), words):
+                out.append(
+                    Passage(
+                        pid=f"{src}#{len(out)}",
+                        source=src,
+                        kind="document",
+                        title=f"{name}: {head}"[: 200 if full_titles else 160],
+                        text=f"{name} -- {head}\n{chunk}",
+                    )
+                )
+    return out
 
 
 def _windows(words: list[str], size: int = WORDS_PER_PASSAGE, overlap: int = 40) -> list[str]:
@@ -260,18 +319,21 @@ def sources() -> dict[str, list[Path]]:
         for p in sorted(REGISTERS.rglob("*.json"))
         if str(p.relative_to(REGISTERS)).replace("\\", "/") not in EXCLUDED
     ]
-    ignored = _ignored(docs + regs)
+    readme = [README] if README.exists() else []
+    ignored = _ignored(docs + regs + readme)
 
     def keep(ps: list[Path]) -> list[Path]:
         # a "~$" file is Word's lock file for a document open on this machine, not a document
         return [p for p in ps if str(p.resolve()) not in ignored and not p.name.startswith("~$")]
 
-    return {"documents": keep(docs), "registers": keep(regs)}
+    return {"documents": keep(docs), "registers": keep(regs), "readme": keep(readme)}
 
 
 def is_published(path: Path) -> bool:
     """Under docs/ or reports/b2b7/, outside data/, and not ignored by git."""
     p = path.resolve()
+    if p == README.resolve():
+        return str(p) not in _ignored([path])
     inside = any(root.resolve() in p.parents for root in (DOCS, REGISTERS))
     raw = (PROJECT_ROOT / "data").resolve() in p.parents
     return inside and not raw and str(p) not in _ignored([path])
@@ -294,7 +356,8 @@ class Material:
     ) -> list[Passage]:
         out: list[Passage] = []
         for name, src, sections in self.documents:
-            out.extend(section_passages(name, src, sections, words=words, full_titles=full_titles))
+            cut = readme_passages if src == README_SOURCE else section_passages
+            out.extend(cut(name, src, sections, words=words, full_titles=full_titles))
         for src, fs in self.registers:
             out.extend(fact_passages(src, fs, per=facts))
         return out
@@ -303,7 +366,8 @@ class Material:
 def read_material(found: dict[str, list[Path]] | None = None) -> Material:
     found = sources() if found is None else found
     return Material(
-        [document_sections(p) for p in found["documents"]],
+        [document_sections(p) for p in found["documents"]]
+        + [readme_sections(p) for p in found.get("readme", [])],
         [(_rel(p), register_facts(p)) for p in found["registers"]],
     )
 
@@ -351,7 +415,7 @@ def fingerprint(
         "excluded_documents": EXCLUDED_DOCUMENTS,
     }
     h.update(json.dumps(settings, sort_keys=True).encode("utf-8"))
-    for p in found["documents"] + found["registers"]:
+    for p in found["documents"] + found["registers"] + found.get("readme", []):
         st = p.stat()
         h.update(f"{_rel(p)}|{st.st_size}|{st.st_mtime_ns}\n".encode())
     return h.hexdigest()

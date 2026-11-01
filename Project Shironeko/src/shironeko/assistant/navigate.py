@@ -147,8 +147,18 @@ def _iso(y: int, m: int, d: int) -> str | None:
         return None
 
 
+# Every way a date is written, so a number is never read out of one: '30 November 2026' gives a
+# date, not the number 30.
+_DATES = re.compile(
+    r"\b\d{4}-\d{1,2}-\d{1,2}\b|\b\d{1,2}[/.]\d{1,2}[/.]\d{4}\b|"
+    r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:of\s+)?[a-z]+\s*,?\s+\d{4}\b|\b[a-z]+\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}\b",
+    re.I,
+)
+
+
 def _number(text: str) -> str | None:
-    m = re.search(r"(?<![\w./-])(\d{1,5})(?![\w./-])", text)
+    bare = _DATES.sub(lambda m: m.group(0) if not _date(m.group(0)) else " ", text)
+    m = re.search(r"(?<![\w./-])(\d{1,5})(?![\w./-])", bare)
     return m.group(1) if m else None
 
 
@@ -225,6 +235,17 @@ def rules(request: str) -> Navigation | None:
     if re.search(r"\bhow (?:do|can|should) i\b|\bhow to\b", t):
         return Navigation(_route("help.how", question=request), "how, from the record")
     if (
+        d
+        and n
+        and re.search(r"\b(?:trial|experiment)\b", t)
+        and re.search(r"\b(?:as of|as at|score|scoring|scored)\b", t)
+    ):
+        # a run's date and its trial in one request: the run, with both filled
+        return Navigation(
+            _route("cycle.run", date=d, number=n),
+            "run the cycle, its date and its trial filled -- proposed, for your click",
+        )
+    if (
         re.search(r"\b(?:trial|experiment)\b", t)
         and n
         and not re.search(r"\bcycles?\b.*\btrial\b.*\b(?:run|report)", t)
@@ -234,7 +255,11 @@ def rules(request: str) -> Navigation | None:
         )
     if re.search(r"\bterms?\b", t) and n:
         return Navigation(_route("cycle.terms", number=n), "default payment terms")
-    if d and re.search(r"\b(?:as of|score|scoring|scored)\b", t) and not re.search(r"\brun\b", t):
+    if (
+        d
+        and re.search(r"\b(?:as of|as at|score|scoring|scored)\b", t)
+        and not re.search(r"\brun\b", t)
+    ):
         return Navigation(_route("cycle.as_of", date=d), "the date to score as of")
     if (
         d
@@ -460,11 +485,18 @@ def route_with_claude(
             by="claude",
             sent=sent,
         )
-    args = {
-        k: str(v)
-        for k, v in (calls[0].input or {}).items()
-        if k in BY_ID[name].slots and v not in (None, "")
-    }
+    given = calls[0].input or {}
+    extra = sorted(k for k in given if k not in BY_ID[name].slots)
+    if extra:
+        # a value the action does not take is a call outside the catalogue: refused, not trimmed
+        return Navigation(
+            Route(None),
+            f"Claude gave '{calls[0].name}' {', '.join(extra)}, which it does not take",
+            _nearest(request),
+            by="claude",
+            sent=sent,
+        )
+    args = {k: str(v) for k, v in given.items() if v not in (None, "")}
     return Navigation(
         Route(name, args), "Claude's choice from the catalogue", by="claude", sent=sent
     )

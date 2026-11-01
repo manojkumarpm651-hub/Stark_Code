@@ -78,6 +78,7 @@ BUILDERS = [
     "build_simulation_01",
     "build_assistant_01",
     "build_summary_02",
+    "build_summary_03",
 ]
 
 

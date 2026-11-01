@@ -619,6 +619,30 @@ EVENTS = [
         "outcome": "Places slide, cards rise, rings fill and a running cycle shimmers -- every figure still from its first frame, every animation cancelled when its place is left, and the window still when the system asks. Sixteen tests the design planned for the window and four for the launcher written; the first screenshots found the sidebar's marker drawn 84 pixels above its row, a card's note over its figure, and an animation outliving its card, each fixed before the commit.",
         "evidence": "src/shironeko/gui/app.py, motion.py, launch.py; Shironeko.cmd; tests/library/test_gui_app.py, test_launcher.py, test_motion.py",
     },
+    {
+        "date": "2026-11-01",
+        "kind": "decision",
+        "title": "The owner asked for everything remaining to be completed, and a summary report",
+        "what": "In the owner's words: 'Complete any and all remaining. Then compile a summary report'.",
+        "outcome": "Every step that did not need a partner or the owner's own copy was built: steps 39, 46, 50 and 51. Steps 1 and 7 wait on a partner (gate G3, open until 31 March 2027), and step 17 on the owner's copy of everything.",
+        "evidence": "progress.py; roadmap.json",
+    },
+    {
+        "date": "2026-11-01",
+        "kind": "build",
+        "title": "The chat trained, the navigator read on its sealed set, and the record assistant's three planned fixes made",
+        "what": "Steps 39, 46, 50 and 51: the chat measured on 400 development and 127 sealed questions from nine real ledgers, its router's one setting chosen on development and gated on sealed; the navigator measured once on its sealed requests, its code fingerprinted at the reading; the record assistant's gate deciding once a round, every sealed figure set beside the last run's with the cause of any movement, and the README indexed paragraph by paragraph. Forty planned tests written.",
+        "outcome": "The chat: 83 % fully correct on development, 81 % on the sealed set, nothing sent anywhere; Feasibility 03's fifty questions all right through it. The navigator: every development request right, 57 % of its sealed requests -- the honest measure of how it reads phrasing it was never shown.",
+        "evidence": "assistant/chat.json; assistant/assistant.json gate, gold_copies, movement; tests/library/test_chat.py, test_navigator.py; tests/scripts/test_chat_training.py",
+    },
+    {
+        "date": "2026-11-01",
+        "kind": "finding",
+        "title": "The query tool's templates answered questions they had not understood",
+        "what": "Writing the chat's tests found that a template dropped any qualifier it could not read: 'invoices bigger than a thousand dollars' counted every invoice, 'paid in March' totalled the year, and 'the moodiest payer' ranked payers by their invoices.",
+        "outcome": "A template now declines a question carrying a month, a weekday, a quarter, a comparison or a name filter it did not read, or a ranking by something it does not name; with Claude asked, Claude writes the query that honours it. Fixed before the chat's sealed set was read. The training found two limits left for the next round: an invoice id written as several parts is not recognised in a lookup, and the navigator reads unseen phrasing far less well than its own.",
+        "evidence": "src/shironeko/assistant/query.py unhonoured(); tests/library/test_chat.py; assistant/chat.json by_kind",
+    },
 ]
 
 

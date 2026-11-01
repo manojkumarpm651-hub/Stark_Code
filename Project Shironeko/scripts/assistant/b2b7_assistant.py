@@ -57,11 +57,25 @@ from shironeko.assistant.rag import (  # noqa: E402
     claude_configured,
 )
 from shironeko.assistant.retrieval import DEFAULT, MAX_K, Retriever, Settings  # noqa: E402
-from shironeko.assistant.train import _found, adopt_round_two, judged, train_round_two  # noqa: E402
+from shironeko.assistant.retrieval import DEFAULT as DEFAULT_SETTINGS  # noqa: E402
+from shironeko.assistant.train import (  # noqa: E402
+    _found,
+    adopt_round_two,
+    judged,
+    keep_round_two,
+    movement,
+    train_round_two,
+)
 from shironeko.paths import PROJECT_ROOT, REPORTS  # noqa: E402
 from shironeko.runs import record  # noqa: E402
 
 OUT = REPORTS / "b2b7" / "assistant" / "assistant.json"
+# The gate decides once a round (FL-27). Round two's decision is kept by every later run, which
+# measures the adopted configuration on the record as it stands; a third round would be a new
+# decision on a fresh sealed set.
+ROUND = 2
+# The code a sealed figure moves with, when it moves for the code (FL-17).
+ASSISTANT_CODE = ("retrieval", "answer", "evaluation", "train", "corpus", "index", "rag")
 
 # What round one (step 31, 23 October 2026) found, as its register recorded it. Round two measures
 # by a different definition on different sets, so round one is kept as it was, not re-run.
@@ -100,6 +114,16 @@ def round_one() -> dict[str, Any]:
         ),
         "abstention": f"a threshold of {gate['threshold']}: {gate['why']}",
         "lesson": "its questions were drawn from their answers' own words, and a person's are not",
+    }
+
+
+def _figures(m: dict[str, Any]) -> dict[str, Any]:
+    """The sealed figures a run sets beside the last run's: every number in its two tables."""
+    return {
+        f"{part}.{k}": v
+        for part in ("retrieval", "answers")
+        for k, v in _rows(m[part]).items()
+        if isinstance(v, int | float) and not isinstance(v, bool)
     }
 
 
@@ -371,6 +395,56 @@ def live(a: Assistant) -> dict[str, Any]:
     }
 
 
+def _digest(payload: Any) -> str:
+    import hashlib
+
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
+
+
+def fingerprints(material: Any, copies: str) -> dict[str, str]:
+    """What a sealed figure can move for: the assistant's code, the gold's copies, the record."""
+    import hashlib
+
+    code = hashlib.sha256()
+    for name in ASSISTANT_CODE:
+        code.update(
+            (PROJECT_ROOT / "src" / "shironeko" / "assistant" / f"{name}.py")
+            .read_bytes()
+            .replace(b"\r\n", b"\n")
+        )
+    return {
+        "code": code.hexdigest(),
+        "copies": copies,
+        "record": _digest([material.documents, material.registers]),
+    }
+
+
+def sealed_set() -> str:
+    """The sealed set's fingerprint: a new round reads a fresh one."""
+    return _digest([[g.question, g.field, g.kind] for g in evaluation.SEALED])
+
+
+def recorded_decision(previous: dict[str, Any]) -> dict[str, Any] | None:
+    """The decision this round already took, if it took one. Until FL-27's fix every run decided
+    again; the decision the last of those runs took is this round's, kept from here on."""
+    gate = previous.get("gate")
+    if gate and gate.get("round") == ROUND and gate.get("sealed_set") == sealed_set():
+        return gate
+    training = previous.get("training", {})
+    if training.get("adopted") and training.get("sealed"):
+        return {
+            "round": ROUND,
+            "decided": previous.get("generated"),
+            "record": "taken before the decision was recorded with its record (FL-27)",
+            "sealed_set": sealed_set(),
+            "sealed": training["sealed"],
+            "adopted": training["adopted"],
+        }
+    return None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(
         description="Index the record, train and gate the assistant, and measure it precisely."
@@ -385,8 +459,30 @@ def main() -> None:
     found = sources()
     material = read_material(found)
     built = round(time.time() - t0, 1)
+    previous = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    recorded = recorded_decision(previous)
+    # the gold's copies, listed by the gold value alone, before the sealed set is read (FL-17)
+    listed_with, _ = (
+        Settings.from_dict(recorded["adopted"]["settings"]) if recorded else (DEFAULT_SETTINGS, [])
+    )
+    copies = evaluation.gold_copies(
+        material.passages(
+            facts=listed_with.facts, words=listed_with.words, full_titles=listed_with.full_titles
+        ),
+        evaluation.SEALED,
+    )
+    prints = fingerprints(material, evaluation.copies_digest(copies))
     trained = train_round_two(material)
-    decision = adopt_round_two(trained, material)
+    if recorded is not None:
+        decision = keep_round_two(recorded, material)
+    else:
+        decision = adopt_round_two(trained, material) | {
+            "round": ROUND,
+            "decided": str(date.today()),
+            "record": prints["record"],
+            "code": prints["code"],
+            "sealed_set": sealed_set(),
+        }
     settings, problems = Settings.from_dict(decision["adopted"]["settings"])
     answerer, more = Answerer.from_dict(decision["adopted"]["answer"])
     assert not problems and not more, problems + more
@@ -474,6 +570,20 @@ def main() -> None:
             "what_this_round_shows": lessons(trained, decision, failures(sealed)),
             "round_one": round_one(),
         },
+        "gate": {k: v for k, v in decision.items() if k != "measured"},
+        "gold_copies": {
+            "golds": len(copies),
+            "with_a_copy": sum(bool(v) for v in copies.values()),
+            "copies": sum(len(v) for v in copies.values()),
+            "digest": prints["copies"],
+            "how": "every passage that states a sealed gold's answer, found by the gold value alone -- no retriever, no answer step -- and listed before the sealed set is read",
+        },
+        "movement": movement(previous.get("movement_basis"), _figures(sealed), prints),
+        "movement_basis": {
+            "generated": str(date.today()),
+            "figures": _figures(sealed),
+            "fingerprints": prints,
+        },
         "guardrails": guards,
         "answers_cite_their_sources": citing["all"],
         "citations": {
@@ -522,7 +632,15 @@ def main() -> None:
     print(
         f"round two in {trained['seconds']}s: retrieval selected {trained['retrieval']['selected_label']}; answer model {trained['answer']['selected_model']} (fitted on {q['fitted_on']:,} written questions)"
     )
-    print(f"  sealed gate: {decision['sealed']['verdict']}")
+    print(
+        f"  sealed gate: {decision['sealed']['verdict']} -- round {decision['round']}, decided {decision['decided']}"
+        + ("; this run measured it, and did not decide again" if recorded is not None else "")
+    )
+    moved = doc["movement"]
+    print(
+        f"  sealed movement: {len(moved['moved'])} figures moved"
+        + (f", because {moved['cause']}" if moved["cause"] else "")
+    )
     for k in (
         "evidence_at_k",
         "evidence_mrr",

@@ -251,3 +251,32 @@ def test_an_answer_is_correct_supported_and_faithful_or_it_is_not_fully_correct(
         1.0,
         1.0,
     )
+
+
+def test_gold_copies_are_listed_without_reading_the_assistants_results(monkeypatch):
+    """The gold's copies are listed by the gold value alone: no retriever and no answer step is
+    called, and a passage stating a gold value is listed whether or not it is ever retrieved
+    (FL-17)."""
+    from shironeko.assistant import answer, retrieval
+
+    def refuse(*_a, **_k):
+        raise AssertionError("the listing read the assistant's results")
+
+    monkeypatch.setattr(retrieval.Retriever, "search", refuse)
+    monkeypatch.setattr(retrieval.Retriever, "ranked", refuse)
+    monkeypatch.setattr(answer.Answerer, "answer", refuse, raising=False)
+    gold = next(g for g in ev.SEALED if g.kind == "register")
+    stating = Passage(
+        pid="never#0",
+        source="reports/b2b7/x.json",
+        kind="register",
+        title="never retrieved",
+        text="x",
+        addresses=(gold.field,),
+    )
+    unrelated = Passage(
+        pid="other#0", source="docs/x.docx", kind="document", title="t", text="nothing here"
+    )
+    copies = ev.gold_copies([unrelated, stating], [gold])
+    assert copies == {0: ["never#0"]}
+    assert ev.copies_digest(copies) == ev.copies_digest({0: ["never#0"]})

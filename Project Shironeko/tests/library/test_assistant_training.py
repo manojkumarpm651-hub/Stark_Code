@@ -538,3 +538,99 @@ def test_when_training_selects_the_defaults_the_sealed_set_is_read_once(small, m
     record["selected"]["answer"]["decline_coverage"] = 0.95
     with pytest.raises(ValueError):
         train_mod.adopt_round_two(record, small)
+
+
+# ------------------------------------------------------------------ rounds and movement (step 39)
+def _decision() -> dict:
+    """A recorded decision of the round: the default configuration, as the gate wrote it."""
+    from shironeko.assistant.answer import Answerer
+    from shironeko.assistant.retrieval import DEFAULT
+
+    return {
+        "round": 2,
+        "decided": "2026-10-25",
+        "record": "the record it was taken on",
+        "sealed_set": "the sealed set it read",
+        "sealed": {
+            "questions": 53,
+            "verdict": "training selected the default configuration; it stands",
+        },
+        "adopted": {
+            "settings": DEFAULT.to_dict(),
+            "label": DEFAULT.label(),
+            "answer": Answerer().to_dict(),
+            "is_default": True,
+        },
+    }
+
+
+def test_a_later_run_measures_the_adopted_configuration_and_does_not_decide_again(
+    small, monkeypatch
+):
+    """With a decision recorded, a run on a grown record re-measures the recorded configuration and
+    leaves the decision, its round and its date as they were (FL-27)."""
+    recorded = _decision()
+    monkeypatch.setattr(
+        train_mod, "adopt_round_two", lambda *a, **k: pytest.fail("the gate decided again")
+    )
+    grown = Material(
+        [
+            *small.documents,
+            (
+                "Syn-09",
+                "docs/syn/Syn-09-Grown.docx",
+                [("heading grown", ["a page added since the decision."])],
+            ),
+        ],
+        small.registers,
+    )
+    kept = train_mod.keep_round_two(recorded, grown)
+    for key in ("round", "decided", "record", "sealed_set", "sealed", "adopted"):
+        assert kept[key] == recorded[key], key
+    m = kept["measured"]
+    assert "evidence_at_k" in m["retrieval"] and "correct_results" in m["answers"]
+
+
+def test_sealed_movement_is_reported_with_its_cause():
+    """A record grown by passages holding no gold value moves the figures under 'the record grew',
+    and a code change under 'the code changed' (FL-17)."""
+    gold = next(g for g in evaluation.DEVELOPMENT if g.kind == "register")
+    states = Passage(
+        pid="r#0",
+        source="reports/b2b7/x.json",
+        kind="register",
+        title="x",
+        text="x",
+        addresses=(gold.field,),
+    )
+    others = [
+        Passage(
+            pid=f"d#{i}",
+            source="docs/x.docx",
+            kind="document",
+            title="t",
+            text=f"nothing of the answer {i}",
+        )
+        for i in range(3)
+    ]
+    before = evaluation.copies_digest(evaluation.gold_copies([states], [gold]))
+    after = evaluation.copies_digest(evaluation.gold_copies([states, *others], [gold]))
+    assert before == after, "passages holding no gold value leave the gold's copies as they were"
+    basis = {
+        "generated": "2026-10-30",
+        "figures": {"answers.correct_results": 0.5},
+        "fingerprints": {"code": "c1", "copies": before, "record": "r1"},
+    }
+    grew = train_mod.movement(
+        basis, {"answers.correct_results": 0.45}, {"code": "c1", "copies": after, "record": "r2"}
+    )
+    assert grew["cause"] == "the record grew while the code did not"
+    assert grew["moved"] == {"answers.correct_results": {"before": 0.5, "now": 0.45}}
+    coded = train_mod.movement(
+        basis, {"answers.correct_results": 0.45}, {"code": "c2", "copies": after, "record": "r2"}
+    )
+    assert coded["cause"] == "the code changed"
+    still = train_mod.movement(
+        basis, {"answers.correct_results": 0.5}, {"code": "c1", "copies": after, "record": "r2"}
+    )
+    assert still["moved"] == {} and still["cause"] is None

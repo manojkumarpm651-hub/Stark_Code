@@ -871,6 +871,22 @@ def carries(p, g: Gold) -> bool:
     return False
 
 
+def gold_copies(passages: list[Any], golds: list[Gold]) -> dict[int, list[str]]:
+    """Every passage that states each gold's answer, by the gold value alone (FL-17): a gold's
+    copies are what the record holds, listed without asking the retriever or the answer step, so
+    a passage that states it is listed whether or not it is ever retrieved. Keyed by the gold's
+    place in its list -- never by its question, which no register may carry."""
+    return {i: sorted(p.pid for p in passages if carries(p, g)) for i, g in enumerate(golds)}
+
+
+def copies_digest(copies: dict[int, list[str]]) -> str:
+    """A fingerprint of a listing: it moves only when a gold's copies do."""
+    import hashlib
+    import json
+
+    return hashlib.sha256(json.dumps(copies, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 # ---------------------------------------------------------------------- judging an answer
 _WORDS = [
     "zero",

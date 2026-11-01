@@ -492,15 +492,13 @@
         "Build what phase D2 specified"
       ],
       "work_days": 5,
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
-      "unmet_steps": [
-        39
-      ],
+      "unmet_steps": [],
       "closes": [],
-      "remaining_work_days": 5,
-      "start": "2026-11-02",
-      "end": "2026-11-06"
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     },
     {
       "phase": "D3",
@@ -542,15 +540,13 @@
         "Build the chat and the friendlier window"
       ],
       "work_days": 5,
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
-      "unmet_steps": [
-        46
-      ],
+      "unmet_steps": [],
       "closes": [],
-      "remaining_work_days": 5,
-      "start": "2026-11-09",
-      "end": "2026-11-13"
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     },
     {
       "phase": "D4",
@@ -614,16 +610,13 @@
         "Train the chat on every ledger held, gated by its sealed set"
       ],
       "work_days": 7,
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
-      "unmet_steps": [
-        50,
-        51
-      ],
+      "unmet_steps": [],
       "closes": [],
-      "remaining_work_days": 7,
-      "start": "2026-11-16",
-      "end": "2026-11-24"
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     }
   ],
   "progress": {
@@ -664,26 +657,25 @@
       36,
       37,
       38,
+      39,
       40,
       41,
       42,
       43,
       44,
       45,
+      46,
       47,
       48,
-      49
+      49,
+      50,
+      51
     ],
-    "steps_part_done": [
-      39,
-      46,
-      50
-    ],
+    "steps_part_done": [],
     "steps_not_done": [
       1,
       7,
-      17,
-      51
+      17
     ],
     "phases_done": [
       "A1",
@@ -703,15 +695,15 @@
       "E2",
       "E3",
       "E4",
-      "E5"
+      "E5",
+      "E6",
+      "E7",
+      "E8"
     ],
     "phases_open": [
       "A7",
       "B1",
-      "B2",
-      "E6",
-      "E7",
-      "E8"
+      "B2"
     ],
     "phases_blocked": [
       "B1",
@@ -720,7 +712,7 @@
     "phases_deferred": [
       "A7"
     ],
-    "next_phase": "E6"
+    "next_phase": "A7"
   },
   "gates": [
     {
@@ -816,8 +808,8 @@
   "track_d_work_days_remaining": 0,
   "track_d_finishes": "complete",
   "track_e_work_days": 30,
-  "track_e_work_days_remaining": 17,
-  "track_e_finishes": "2026-11-24",
+  "track_e_work_days_remaining": 0,
+  "track_e_finishes": "complete",
   "steps_total": 51,
   "steps_in_track_a": 18,
   "steps_in_track_b": 3,
@@ -958,7 +950,7 @@
         "E8"
       ],
       "closed": "",
-      "status": "open",
+      "status": "done",
       "clauses": {},
       "unmet": [],
       "documents_built": [

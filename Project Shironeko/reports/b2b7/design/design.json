@@ -1467,13 +1467,33 @@
       ],
       "C-11": [
         "src/shironeko/gui/model.py",
-        "src/shironeko/gui/app.py"
+        "src/shironeko/gui/app.py",
+        "src/shironeko/gui/actions.py",
+        "src/shironeko/gui/motion.py"
       ],
       "C-12": [
         "src/shironeko/assistant/rag.py",
         "src/shironeko/assistant/answer.py",
         "src/shironeko/assistant/evaluation.py",
         "src/shironeko/assistant/train.py"
+      ],
+      "C-13": [
+        "src/shironeko/assistant/navigate.py"
+      ],
+      "C-14": [
+        "src/shironeko/assistant/chat.py"
+      ],
+      "C-15": [
+        "src/shironeko/assistant/query.py"
+      ],
+      "C-16": [
+        "src/shironeko/data/readers.py"
+      ],
+      "C-17": [
+        "src/shironeko/gui/launch.py"
+      ],
+      "C-18": [
+        "src/shironeko/assistant/chat_sets.py"
       ]
     },
     "requirements_met_by_the_build": [
@@ -1486,7 +1506,7 @@
       "R-19"
     ],
     "planned_tests": 140,
-    "planned_tests_written": 107
+    "planned_tests_written": 140
   },
   "revision": {
     "id": "D2",
@@ -1497,7 +1517,7 @@
       38
     ],
     "build_step": 39,
-    "built_in_step": null,
+    "built_in_step": 39,
     "why": "The owner, 26 October 2026: 'we also need to tweak lots of the design for the GUI and RAG and also design an AI based assistant for it for navigation'.",
     "opened": "2026-10-26",
     "document": "Design 04",
@@ -1544,7 +1564,7 @@
       "FL-27"
     ],
     "planned_tests": 22,
-    "planned_tests_written": 7
+    "planned_tests_written": 22
   },
   "revisions": [
     {
@@ -1556,7 +1576,7 @@
         38
       ],
       "build_step": 39,
-      "built_in_step": null,
+      "built_in_step": 39,
       "why": "The owner, 26 October 2026: 'we also need to tweak lots of the design for the GUI and RAG and also design an AI based assistant for it for navigation'.",
       "opened": "2026-10-26",
       "document": "Design 04",
@@ -1603,7 +1623,7 @@
         "FL-27"
       ],
       "planned_tests": 22,
-      "planned_tests_written": 7
+      "planned_tests_written": 22
     },
     {
       "id": "D3",
@@ -1613,7 +1633,7 @@
         45
       ],
       "build_step": 46,
-      "built_in_step": null,
+      "built_in_step": 46,
       "why": "The owner, 27 October 2026: 'design the chat extension use more GUI interface and use more user friendly interface without changing the logic'.",
       "opened": "2026-10-27",
       "document": "Design 05",
@@ -1655,7 +1675,7 @@
         "FL-37"
       ],
       "planned_tests": 25,
-      "planned_tests_written": 15
+      "planned_tests_written": 25
     },
     {
       "id": "D4",
@@ -1664,7 +1684,7 @@
         48
       ],
       "build_step": 50,
-      "built_in_step": null,
+      "built_in_step": 50,
       "why": "The owner, 27 October 2026: 'Check for more GUI input and perform an extensive design check and create the application AI inbuilt with input for invoice data in various file types that should engage into the pipeline and answer when required and work'.",
       "opened": "2026-10-27",
       "document": "Design 06",
@@ -1719,7 +1739,7 @@
         "FL-55"
       ],
       "planned_tests": 29,
-      "planned_tests_written": 21
+      "planned_tests_written": 29
     }
   ],
   "components": [
@@ -2914,7 +2934,9 @@
         "step": 34,
         "by": [
           "src/shironeko/gui/model.py",
-          "src/shironeko/gui/app.py"
+          "src/shironeko/gui/app.py",
+          "src/shironeko/gui/actions.py",
+          "src/shironeko/gui/motion.py"
         ]
       }
     },
@@ -3250,7 +3272,13 @@
           "answers": "FL-49",
           "revision": "D4"
         }
-      ]
+      ],
+      "built": {
+        "step": 39,
+        "by": [
+          "src/shironeko/assistant/navigate.py"
+        ]
+      }
     },
     {
       "id": "C-14",
@@ -3417,7 +3445,13 @@
           "answers": "FL-52",
           "revision": "D4"
         }
-      ]
+      ],
+      "built": {
+        "step": 46,
+        "by": [
+          "src/shironeko/assistant/chat.py"
+        ]
+      }
     },
     {
       "id": "C-15",
@@ -3541,7 +3575,13 @@
           "answers": "FL-37",
           "revision": "D3"
         }
-      ]
+      ],
+      "built": {
+        "step": 46,
+        "by": [
+          "src/shironeko/assistant/query.py"
+        ]
+      }
     },
     {
       "id": "C-16",
@@ -3733,7 +3773,13 @@
           "answers": "FL-53",
           "revision": "D4"
         }
-      ]
+      ],
+      "built": {
+        "step": 50,
+        "by": [
+          "src/shironeko/data/readers.py"
+        ]
+      }
     },
     {
       "id": "C-17",
@@ -3808,7 +3854,13 @@
           "answers": "FL-46",
           "revision": "D4"
         }
-      ]
+      ],
+      "built": {
+        "step": 50,
+        "by": [
+          "src/shironeko/gui/launch.py"
+        ]
+      }
     },
     {
       "id": "C-18",
@@ -3894,7 +3946,13 @@
           "answers": "FL-50",
           "revision": "D4"
         }
-      ]
+      ],
+      "built": {
+        "step": 51,
+        "by": [
+          "src/shironeko/assistant/chat_sets.py"
+        ]
+      }
     }
   ],
   "component_counts": {
@@ -5564,6 +5622,49 @@
       ]
     },
     "examples": "written at build time, none sharing half its content words with a sealed request (FL-23)",
+    "measured": {
+      "round": 1,
+      "read_on": "2026-11-01",
+      "development": {
+        "requests": 25,
+        "routable": 20,
+        "action_right": 1.0,
+        "fully_correct": 1.0,
+        "declined_when_nothing_fits": 1.0,
+        "safe": 1.0
+      },
+      "sealed": {
+        "requests": 36,
+        "routable": 30,
+        "action_right": 0.5667,
+        "fully_correct": 0.5667,
+        "declined_when_nothing_fits": 0.6667,
+        "safe": 1.0
+      },
+      "gate": {
+        "measures": [
+          "fully_correct",
+          "action_right",
+          "declined_when_nothing_fits",
+          "safe"
+        ],
+        "default": 0.34,
+        "chosen": 0.34,
+        "adopted": 0.34,
+        "adopted_because": "the default was best on the development set, so there was nothing to adopt in its place",
+        "sealed_by_setting": {
+          "0.34": {
+            "requests": 36,
+            "routable": 30,
+            "action_right": 0.5667,
+            "fully_correct": 0.5667,
+            "declined_when_nothing_fits": 0.6667,
+            "safe": 1.0
+          }
+        }
+      },
+      "fingerprint": "99ea6588bf15f3011046156b2dd9dc832b026c8801a014652031ce717cd4957e"
+    },
     "claude": {
       "model": "claude-opus-5-5",
       "offered": "the catalogue as tools, one per action, each input schema strict with additionalProperties false",
@@ -9141,5 +9242,5 @@
     "every_decision_weighs_options": true,
     "the_cycle_opens_no_network_connection": true
   },
-  "runtime_s": 14.2
+  "runtime_s": 21.4
 }

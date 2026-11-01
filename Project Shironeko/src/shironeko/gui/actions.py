@@ -67,8 +67,56 @@ CONTROL = {
 }
 
 
+# The actions that open each place: a route to one shows the place and does no more.
+OPENS = {"cycle.open": "run", "store.open": "past", "ask.open": "chat", "project.open": "project"}
+
+# Every button the window offers, by its words, and the catalogue action that does what it does
+# (C-13: every button maps to one action, and every action to something the window has).
+BUTTONS = {
+    "Choose a file...": "cycle.export",
+    "Choose a folder...": "cycle.export",
+    "Paste rows": "cycle.export",
+    "Use a mapping file...": "cycle.mapping",
+    "Confirm this": "cycle.mapping",
+    "Confirm every suggestion": "cycle.mapping",
+    "Save the match as a file...": "cycle.template",
+    "Choose the store...": "cycle.store",
+    "Run the cycle": "cycle.run",
+    "Another cycle": "cycle.open",
+    "Open in Excel": "cycle.workbook",
+    "Open the folder": "cycle.outputs",
+    "Read the full report": "cycle.report",
+    "Log a contact...": "cycle.contact",
+    "Send": "ask.ask",
+    "New conversation": "ask.open",
+    "Use the invoices on Run a cycle": "ask.open",
+    "Look": "store.look",
+    "Open the store folder": "store.folder",
+    "Open its cycle": "store.cycle",
+    "Measure again": "project.measure",
+}
+# The buttons that move within a place, one step of the guided cycle to the next: no catalogue
+# action is a step, because a route opens the step it needs (STEP) rather than stepping to it.
+WITHIN = {
+    "Back": "a step back within Run a cycle",
+    "Next": "a step on within Run a cycle",
+}
+# A suggestion under the chat's box is a question put to the chat: the catalogue's ask.
+SUGGESTION = "ask.ask"
+
+
 def place_of(action: str | None) -> str | None:
     return PLACE.get(action.split(".")[0]) if action else None
 
 
-__all__ = ["CONTROL", "ON_RESULT", "PLACE", "STEP", "place_of"]
+__all__ = [
+    "BUTTONS",
+    "CONTROL",
+    "ON_RESULT",
+    "OPENS",
+    "PLACE",
+    "STEP",
+    "SUGGESTION",
+    "WITHIN",
+    "place_of",
+]

@@ -32,11 +32,11 @@
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "days": 44,
-        "expires": "2026-11-20",
-        "expires_if_set_today": "2026-12-15",
+        "days": 46,
+        "expires": "2026-11-22",
+        "expires_if_set_today": "2026-12-17",
         "lapsed_unset": false,
-        "argument": "44 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "argument": "46 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
@@ -48,7 +48,7 @@
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "The anchors disagree: Track A's 22 working days is about 31 calendar days against the project's 44.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 22 working days is about 31 calendar days against the project's 46.",
     "recommendation": "The date is written into the gate. Which date was a judgement about how much a partner is worth waiting for, and the owner made it, later than any candidate below: the registers can say what waiting costs -- the retention risk, step 17's copy -- and not what a partner is worth.",
     "whose_decision": "the owner's, taken on 2026-10-30: 2027-03-31.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."

@@ -622,9 +622,54 @@ def build(plan: Plan, ledger: Ledger, template: str = "") -> Query:
     return q
 
 
+# Qualifiers no template honours: a month, a weekday, a quarter or a season; a comparison with a
+# figure the parser did not read as a condition; a superlative it does not know. A template that
+# met one would answer a different question -- every invoice counted for 'the ones above a
+# thousand', the year totalled for 'in March' -- and a figure for a different question is worse
+# than none (FL-29). So it declines; with Claude asked, Claude writes the query that honours it,
+# shown with its reading (FL-37).
+_WHEN = re.compile(
+    r"\b(?:january|february|march|april|june|july|august|september|october|november|december|"
+    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekends?|weekdays?|"
+    r"quarters?|q[1-4]|seasons?|fortnights?|(?:this|last|next) (?:year|month|week))\b"
+)
+_COMPARES = re.compile(
+    r"\b(?:bigger|larger|smaller|greater|fewer|higher|lower|above|below|over|under|exceeding|"
+    r"more than|less than|at least|at most)\b"
+)
+# A filter on a name or its letters, which no template reads.
+_FILTERS = re.compile(
+    r"\b(?:begins?|starts?|ends?) with\b|\bcontain(?:s|ing)?\b|\bnamed\b|\blike\b|\bspelled\b"
+)
+_SUPERLATIVE = re.compile(r"\b[a-z]{3,}iest\b")
+# The words a ranking is ordered by. Without one, a ranking would default to counting invoices,
+# whatever the question ranked by.
+_RANKS = re.compile(
+    r"\b(?:most|top|fewest|least|highest|largest|biggest|slowest|longest|greatest|lowest|"
+    r"smallest|quickest|fastest)\b"
+)
+
+
+def unhonoured(question: str, plan: Plan) -> list[str]:
+    """The qualifiers in a question that its plan does not carry out -- none, for a question a
+    template answers as asked."""
+    low = question.lower()
+    found = [m.group(0) for m in _WHEN.finditer(low)] + [
+        m.group(0) for m in _SUPERLATIVE.finditer(low)
+    ]
+    if not plan.where and plan.condition is None:
+        found += [m.group(0) for m in _COMPARES.finditer(low)]
+        found += [m.group(0) for m in _FILTERS.finditer(low)]
+    if plan.agg == "top" and not _RANKS.search(low):
+        found.append("a ranking by something the question does not name")
+    return found
+
+
 def template(question: str, ledger: Ledger) -> Query | None:
     plan = understand(question, ledger)
-    return build(plan, ledger) if plan is not None else None
+    if plan is None or unhonoured(question, plan):
+        return None
+    return build(plan, ledger)
 
 
 # --------------------------------------------------------------------------- the reading (FL-37)

@@ -4893,15 +4893,37 @@ BUILT_COMPONENTS = {
     # not specified to change, and changed anyway: step 27's replay found FL-16 in the merge
     "C-3": ["src/shironeko/features/ledger.py"],
     # built outside the design and brought into it by phase D2 (step 35)
-    "C-11": ["src/shironeko/gui/model.py", "src/shironeko/gui/app.py"],
+    "C-11": [
+        "src/shironeko/gui/model.py",
+        "src/shironeko/gui/app.py",
+        "src/shironeko/gui/actions.py",
+        "src/shironeko/gui/motion.py",
+    ],
     "C-12": [
         "src/shironeko/assistant/rag.py",
         "src/shironeko/assistant/answer.py",
         "src/shironeko/assistant/evaluation.py",
         "src/shironeko/assistant/train.py",
     ],
+    # built by the revisions' own steps: D2's in step 39, D3's in step 46, D4's in steps 50 and 51
+    "C-13": ["src/shironeko/assistant/navigate.py"],
+    "C-14": ["src/shironeko/assistant/chat.py"],
+    "C-15": ["src/shironeko/assistant/query.py"],
+    "C-16": ["src/shironeko/data/readers.py"],
+    "C-17": ["src/shironeko/gui/launch.py"],
+    "C-18": ["src/shironeko/assistant/chat_sets.py"],
 }
-BUILT_STEP_OF = {"C-3": 27, "C-11": 34, "C-12": 28}
+BUILT_STEP_OF = {
+    "C-3": 27,
+    "C-11": 34,
+    "C-12": 28,
+    "C-13": 39,
+    "C-14": 46,
+    "C-15": 46,
+    "C-16": 50,
+    "C-17": 50,
+    "C-18": 51,
+}
 
 # Phase D2 re-opened built components (C-8, C-11, C-12) and added one (C-13); phase D3 re-opened
 # C-11 again and added two (C-14, C-15). A test a revision plans for a built component carries the
@@ -4914,7 +4936,7 @@ REVISIONS = {
         "id": "D2",
         "steps": [35, 36, 37, 38],
         "build_step": 39,
-        "built_in_step": None,
+        "built_in_step": 39,
         "new": ("C-13",),
         "opened": "2026-10-26",
         "document": "Design 04",
@@ -4927,7 +4949,7 @@ REVISIONS = {
         "id": "D3",
         "steps": [43, 44, 45],
         "build_step": 46,
-        "built_in_step": None,
+        "built_in_step": 46,
         "new": ("C-14", "C-15"),
         "opened": "2026-10-27",
         "document": "Design 05",
@@ -4940,7 +4962,7 @@ REVISIONS = {
         "id": "D4",
         "steps": [47, 48],
         "build_step": 50,
-        "built_in_step": None,
+        "built_in_step": 50,
         "new": ("C-16", "C-17", "C-18"),
         "opened": "2026-10-27",
         "document": "Design 06",
@@ -5776,6 +5798,12 @@ def navigator() -> dict:
     which holds the definition the build will be measured by."""
     every = (*nav.DEVELOPMENT, *nav.SEALED)
     best = [max(nav.overlap(r.text, a.describes) for a in nav.CATALOGUE) for r in nav.SEALED]
+    chat_register = REPORTS / "b2b7" / "assistant" / "chat.json"
+    measured = (
+        json.loads(chat_register.read_text(encoding="utf-8")).get("navigator", {})
+        if chat_register.exists()
+        else {}
+    )
     sets: dict[str, Any] = {}
     for name, requests in (("development", nav.DEVELOPMENT), ("sealed", nav.SEALED)):
         sets[name] = len(requests)
@@ -5819,6 +5847,15 @@ def navigator() -> dict:
             ],
         },
         "examples": "written at build time, none sharing half its content words with a sealed request (FL-23)",
+        # measured by the pipeline's chat stage (step 51): once a round on the sealed set, its code
+        # fingerprinted at that reading (FL-49)
+        "measured": {
+            k: measured[k]
+            for k in ("round", "read_on", "development", "sealed", "gate", "fingerprint")
+            if k in measured
+        }
+        if measured.get("measured")
+        else {},
         "claude": {
             "model": at("module: shironeko.assistant.rag.MODEL"),
             "offered": "the catalogue as tools, one per action, each input schema strict with additionalProperties false",

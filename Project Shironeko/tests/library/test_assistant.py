@@ -76,7 +76,9 @@ def test_the_corpus_is_only_the_projects_published_material(corpus):
     used = {p.source for p in corpus}
     assert used, "the corpus is empty"
     for s in used:
-        assert s.startswith(("docs/", "reports/b2b7/")), s
+        # the README is the one published file outside docs/ and reports/: indexed beside the
+        # documents so the assistant can say how to use the tool (FL-25)
+        assert s.startswith(("docs/", "reports/b2b7/")) or s == corpus_mod.README_SOURCE, s
         assert not s.startswith("data/") and is_published(PROJECT_ROOT / s), s
     for ex in EXCLUDED:
         assert f"reports/b2b7/{ex}" not in used, f"{ex} is excluded and was indexed"
@@ -237,3 +239,21 @@ def test_the_command_answers_offline(capsys, monkeypatch):
     assert main(["--retrieval-only", "how", "many", "cycles", "does", "the", "trial", "need"]) == 0
     out = capsys.readouterr().out
     assert "Sources:" in out and "trial" in out
+
+
+def test_the_readme_is_indexed_section_by_section():
+    """Every README heading is a passage titled by its heading, the README is published material,
+    and 'how do I open the window' retrieves 'Using the window' first (FL-25)."""
+    from shironeko.assistant.retrieval import DEFAULT, Retriever
+
+    name, src, sections = corpus_mod.readme_sections()
+    passages = corpus_mod.readme_passages(name, src, sections)
+    titles = {p.title for p in passages}
+    headings = [h for h, paras in sections]
+    assert headings and all(f"README: {h}"[:160] in titles for h in headings)
+    found = corpus_mod.sources()
+    assert found["readme"] == [corpus_mod.README] and corpus_mod.is_published(PROJECT_ROOT / src)
+    material = corpus_mod.read_material(found)
+    r = Retriever(material.passages(), DEFAULT)
+    first = r.search("how do I open the window", 1)[0][0]
+    assert first.title == "README: Using the window", first.title

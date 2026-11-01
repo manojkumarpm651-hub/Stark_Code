@@ -92,6 +92,10 @@ STAGES = [
     # step 33 it chooses its retrieval and its answer step on the development questions and is
     # gated once on the sealed ones, every result judged by the precise definition (a minute).
     HERE / "assistant" / "b2b7_assistant.py",
+    # Step 51 (and step 39's sealed reading): the chat measured on its development and sealed sets
+    # over every ledger held, its router's one setting gated, and the navigator's own sealed set
+    # read once a round. After the assistant, whose record it asks; a few minutes.
+    HERE / "assistant" / "b2b7_chat.py",
     # Step 40: feasibility, growth and disadvantages rechecked against every register above,
     # the assistant's measures included -- so it runs after them, and before the file check.
     HERE / "audits" / "b2b7_audit4.py",
@@ -155,6 +159,7 @@ DOC_STAGES = [
     BUILDERS / "build_simulation_01.py",
     BUILDERS / "build_assistant_01.py",
     BUILDERS / "build_summary_02.py",
+    BUILDERS / "build_summary_03.py",
 ]
 
 

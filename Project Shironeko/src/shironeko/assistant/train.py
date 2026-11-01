@@ -1374,8 +1374,67 @@ def adopt_round_two(record: dict[str, Any], material: Material) -> dict[str, Any
     }
 
 
+def keep_round_two(recorded: dict[str, Any], material: Material) -> dict[str, Any]:
+    """A later run of a decided round (FL-27): the configuration the gate adopted, measured on the
+    sealed set as the record stands now, beside the decision -- which is not taken again. Its
+    verdict, its round and its date stay as they were; a new decision is a new round, with a fresh
+    sealed set."""
+    s, p1 = Settings.from_dict(recorded["adopted"]["settings"])
+    a, p2 = Answerer.from_dict(recorded["adopted"]["answer"])
+    if p1 or p2:
+        raise ValueError(f"the decision recorded a configuration this code cannot run: {p1 + p2}")
+    sealed = evaluation.SEALED
+    r = Retriever(material.passages(facts=s.facts, words=s.words, full_titles=s.full_titles), s)
+    measured = {
+        "retrieval": evaluation.measure_retrieval(r.search, sealed, TOP_K),
+        "answers": judged(_found(r, sealed, a), r, sealed, a.decline_coverage),
+    }
+    return {**recorded, "measured": measured}
+
+
+# The causes a sealed figure can move for, in the order they are looked for: the code that runs,
+# then the passages that state the answers, then the rest of the record (FL-17).
+MOVEMENT_CAUSES = (
+    "the code changed",
+    "the gold's copies changed",
+    "the record grew while the code did not",
+)
+
+
+def movement(
+    before: dict[str, Any] | None, figures: dict[str, Any], fingerprints: dict[str, str]
+) -> dict[str, Any]:
+    """Every sealed figure beside the last run's, and the cause of any that moved (FL-17):
+    ``before`` is what the last run recorded -- its figures and its fingerprints of the code, the
+    gold's copies and the record."""
+    if not before or not before.get("figures"):
+        return {"compared_with": None, "moved": {}, "cause": None}
+    was, prints = before["figures"], before.get("fingerprints", {})
+    moved = {
+        k: {"before": was[k], "now": v} for k, v in figures.items() if k in was and was[k] != v
+    }
+    changed = [k for k in ("code", "copies", "record") if fingerprints.get(k) != prints.get(k)]
+    cause = None
+    if moved:
+        if "code" in changed:
+            cause = MOVEMENT_CAUSES[0]
+        elif "copies" in changed:
+            cause = MOVEMENT_CAUSES[1]
+        elif "record" in changed:
+            cause = MOVEMENT_CAUSES[2]
+        else:
+            cause = "nothing it reads changed, so the measurement itself did"
+    return {
+        "compared_with": before.get("generated"),
+        "moved": moved,
+        "changed": changed,
+        "cause": cause,
+    }
+
+
 __all__ = [
     "FEATURES",
+    "MOVEMENT_CAUSES",
     "KINDS",
     "Asking",
     "Protection",
@@ -1393,6 +1452,8 @@ __all__ = [
     "held_out_files",
     "held_out_sources",
     "judged",
+    "keep_round_two",
+    "movement",
     "protection",
     "retrieval_candidates",
     "seal",

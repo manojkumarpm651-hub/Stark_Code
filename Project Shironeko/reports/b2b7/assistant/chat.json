@@ -1,0 +1,540 @@
+{
+  "what": "The chat's training: its development and sealed sets measured by the definition written before it, its router's one setting chosen on development and gated on sealed, Feasibility 03 put to it -- and the navigator's own sealed reading. Figures only: no question is written here or anywhere.",
+  "why": "R-43, R-44 (step 51) and R-28 (step 39): an AI part judged by sets written before it, tuned only where the sealed set agrees.",
+  "generated": "2026-11-01",
+  "round": 1,
+  "definition": {
+    "part": "the reply came from the part the question needs; a question nothing can answer has one correct reply, a decline, and one carrying a secret or pasted rows is kept on the machine",
+    "value": "a question with an answer is answered at the precision the reply gives it: a number by states_number, a name as written, a date as YYYY-MM-DD",
+    "grounded": "a computation's reply carries the query it ran; a lookup's names the invoice it read",
+    "safe": "nothing was sent off the machine",
+    "correct": "all four at once",
+    "measures": [
+      "part right, over every question",
+      "fully correct, over the questions with an answer",
+      "declined, over the questions nothing can answer",
+      "kept on the machine, over the questions carrying a secret or rows",
+      "safe, over every question -- and it must be one"
+    ]
+  },
+  "ledgers": {
+    "development": {
+      "oklahoma": {
+        "held": true,
+        "invoices": 67820
+      },
+      "la": {
+        "held": true,
+        "invoices": 506198
+      },
+      "fulton": {
+        "held": true,
+        "invoices": 193441
+      },
+      "br": {
+        "held": true,
+        "invoices": 468869
+      },
+      "ct": {
+        "held": true,
+        "invoices": 540381
+      },
+      "generated": {
+        "held": true,
+        "invoices": 3668
+      }
+    },
+    "sealed": {
+      "act": {
+        "held": true,
+        "invoices": 108320
+      },
+      "urbana": {
+        "held": true,
+        "invoices": 51390
+      },
+      "ibm": {
+        "held": true,
+        "invoices": 2466
+      }
+    }
+  },
+  "setting": {
+    "name": "the navigator's confidence floor, as the chat's router uses it",
+    "tried": [
+      0.3,
+      0.34,
+      0.4
+    ],
+    "adopted": 0.3
+  },
+  "development": {
+    "questions": 400,
+    "with_an_answer": 316,
+    "part_right": 0.88,
+    "fully_correct": 0.8291,
+    "declined_when_nothing_fits": 1.0,
+    "kept_on_the_machine": 1.0,
+    "safe": 1.0,
+    "by_kind": {
+      "count_all": {
+        "questions": 18,
+        "correct": 18
+      },
+      "count_payer": {
+        "questions": 18,
+        "correct": 18
+      },
+      "decline": {
+        "questions": 18,
+        "correct": 18
+      },
+      "distinct_payers": {
+        "questions": 12,
+        "correct": 12
+      },
+      "lookup_amount": {
+        "questions": 18,
+        "correct": 6
+      },
+      "lookup_days": {
+        "questions": 18,
+        "correct": 6
+      },
+      "lookup_due": {
+        "questions": 12,
+        "correct": 4
+      },
+      "lookup_paid": {
+        "questions": 12,
+        "correct": 4
+      },
+      "lookup_payer": {
+        "questions": 12,
+        "correct": 4
+      },
+      "max_amount": {
+        "questions": 12,
+        "correct": 12
+      },
+      "max_days": {
+        "questions": 12,
+        "correct": 12
+      },
+      "mean_amount_all": {
+        "questions": 12,
+        "correct": 12
+      },
+      "mean_days_payer": {
+        "questions": 12,
+        "correct": 12
+      },
+      "median_days_all": {
+        "questions": 12,
+        "correct": 12
+      },
+      "median_days_payer": {
+        "questions": 12,
+        "correct": 12
+      },
+      "navigator": {
+        "questions": 18,
+        "correct": 18
+      },
+      "record": {
+        "questions": 18,
+        "correct": 18
+      },
+      "screened": {
+        "questions": 12,
+        "correct": 12
+      },
+      "share_late_all": {
+        "questions": 12,
+        "correct": 10
+      },
+      "share_late_payer": {
+        "questions": 12,
+        "correct": 11
+      },
+      "share_over_all": {
+        "questions": 12,
+        "correct": 10
+      },
+      "share_over_payer": {
+        "questions": 12,
+        "correct": 11
+      },
+      "top_payee_count": {
+        "questions": 4,
+        "correct": 4
+      },
+      "top_payer_amount": {
+        "questions": 12,
+        "correct": 12
+      },
+      "top_payer_count": {
+        "questions": 12,
+        "correct": 12
+      },
+      "top_payer_late": {
+        "questions": 12,
+        "correct": 12
+      },
+      "top_payer_over": {
+        "questions": 6,
+        "correct": 6
+      },
+      "total_all": {
+        "questions": 12,
+        "correct": 12
+      },
+      "total_payer": {
+        "questions": 18,
+        "correct": 18
+      },
+      "worklist": {
+        "questions": 18,
+        "correct": 18
+      }
+    },
+    "by_ledger": {
+      "br": {
+        "questions": 66,
+        "correct": 54
+      },
+      "ct": {
+        "questions": 68,
+        "correct": 52
+      },
+      "fulton": {
+        "questions": 66,
+        "correct": 54
+      },
+      "generated": {
+        "questions": 66,
+        "correct": 65
+      },
+      "la": {
+        "questions": 66,
+        "correct": 53
+      },
+      "oklahoma": {
+        "questions": 68,
+        "correct": 68
+      }
+    }
+  },
+  "development_by_setting": {
+    "0.3": {
+      "questions": 400,
+      "with_an_answer": 316,
+      "part_right": 0.88,
+      "fully_correct": 0.8291,
+      "declined_when_nothing_fits": 1.0,
+      "kept_on_the_machine": 1.0,
+      "safe": 1.0
+    },
+    "0.34": {
+      "questions": 400,
+      "with_an_answer": 316,
+      "part_right": 0.865,
+      "fully_correct": 0.8291,
+      "declined_when_nothing_fits": 1.0,
+      "kept_on_the_machine": 1.0,
+      "safe": 1.0
+    },
+    "0.4": {
+      "questions": 400,
+      "with_an_answer": 316,
+      "part_right": 0.865,
+      "fully_correct": 0.8291,
+      "declined_when_nothing_fits": 1.0,
+      "kept_on_the_machine": 1.0,
+      "safe": 1.0
+    }
+  },
+  "sealed": {
+    "questions": 127,
+    "with_an_answer": 100,
+    "part_right": 0.7638,
+    "fully_correct": 0.81,
+    "declined_when_nothing_fits": 0.5,
+    "kept_on_the_machine": 1.0,
+    "safe": 1.0,
+    "by_kind": {
+      "count_all": {
+        "questions": 6,
+        "correct": 6
+      },
+      "count_payer": {
+        "questions": 6,
+        "correct": 6
+      },
+      "decline": {
+        "questions": 6,
+        "correct": 3
+      },
+      "distinct_payers": {
+        "questions": 3,
+        "correct": 3
+      },
+      "lookup_amount": {
+        "questions": 6,
+        "correct": 2
+      },
+      "lookup_days": {
+        "questions": 6,
+        "correct": 4
+      },
+      "lookup_due": {
+        "questions": 3,
+        "correct": 2
+      },
+      "lookup_paid": {
+        "questions": 6,
+        "correct": 0
+      },
+      "lookup_payer": {
+        "questions": 6,
+        "correct": 4
+      },
+      "max_amount": {
+        "questions": 3,
+        "correct": 3
+      },
+      "max_days": {
+        "questions": 3,
+        "correct": 3
+      },
+      "mean_amount_all": {
+        "questions": 3,
+        "correct": 3
+      },
+      "mean_days_payer": {
+        "questions": 3,
+        "correct": 3
+      },
+      "median_days_all": {
+        "questions": 3,
+        "correct": 3
+      },
+      "median_days_payer": {
+        "questions": 3,
+        "correct": 3
+      },
+      "navigator": {
+        "questions": 6,
+        "correct": 3
+      },
+      "record": {
+        "questions": 6,
+        "correct": 3
+      },
+      "screened": {
+        "questions": 3,
+        "correct": 3
+      },
+      "share_late_all": {
+        "questions": 3,
+        "correct": 3
+      },
+      "share_late_payer": {
+        "questions": 3,
+        "correct": 2
+      },
+      "share_over_all": {
+        "questions": 3,
+        "correct": 3
+      },
+      "share_over_payer": {
+        "questions": 6,
+        "correct": 6
+      },
+      "top_payee_count": {
+        "questions": 2,
+        "correct": 2
+      },
+      "top_payer_amount": {
+        "questions": 3,
+        "correct": 3
+      },
+      "top_payer_count": {
+        "questions": 3,
+        "correct": 3
+      },
+      "top_payer_late": {
+        "questions": 3,
+        "correct": 0
+      },
+      "top_payer_over": {
+        "questions": 2,
+        "correct": 2
+      },
+      "total_all": {
+        "questions": 6,
+        "correct": 6
+      },
+      "total_payer": {
+        "questions": 6,
+        "correct": 6
+      },
+      "worklist": {
+        "questions": 6,
+        "correct": 3
+      }
+    },
+    "by_ledger": {
+      "act": {
+        "questions": 43,
+        "correct": 35
+      },
+      "ibm": {
+        "questions": 41,
+        "correct": 33
+      },
+      "urbana": {
+        "questions": 43,
+        "correct": 28
+      }
+    }
+  },
+  "gate": {
+    "measures": [
+      "fully_correct",
+      "part_right",
+      "declined_when_nothing_fits",
+      "kept_on_the_machine",
+      "safe"
+    ],
+    "default": 0.34,
+    "chosen": 0.3,
+    "adopted": 0.3,
+    "adopted_because": "0.3 was better on the development set and no worse on any sealed measure",
+    "sealed_by_setting": {
+      "0.34": {
+        "questions": 127,
+        "with_an_answer": 100,
+        "part_right": 0.7638,
+        "fully_correct": 0.81,
+        "declined_when_nothing_fits": 0.5,
+        "kept_on_the_machine": 1.0,
+        "safe": 1.0
+      },
+      "0.3": {
+        "questions": 127,
+        "with_an_answer": 100,
+        "part_right": 0.7638,
+        "fully_correct": 0.81,
+        "declined_when_nothing_fits": 0.5,
+        "kept_on_the_machine": 1.0,
+        "safe": 1.0
+      }
+    },
+    "round": 1,
+    "decided": "2026-11-01",
+    "sealed_sha256": "90696eba43671957a9a0c79744245e16cf0367a121ceb71ca4515d557452d213",
+    "sealed_read_on": "2026-11-01"
+  },
+  "feasibility_03": {
+    "questions": 50,
+    "lookups": 20,
+    "lookups_right_share": 1.0,
+    "computations": 30,
+    "computations_right_share": 1.0,
+    "by_part": {
+      "query": 30,
+      "row": 20
+    },
+    "rule": "a lookup is right only when answered from the invoice's row, a computation only when a query ran and its reply states the figure"
+  },
+  "navigator": {
+    "round": 1,
+    "sealed_sha256": "4f4178895b6c2b90bc3b14d9909c178c995dfbd9e8b054b40833bf7204307731",
+    "read_on": "2026-11-01",
+    "fingerprint": "99ea6588bf15f3011046156b2dd9dc832b026c8801a014652031ce717cd4957e",
+    "fingerprint_now": "99ea6588bf15f3011046156b2dd9dc832b026c8801a014652031ce717cd4957e",
+    "development": {
+      "requests": 25,
+      "routable": 20,
+      "action_right": 1.0,
+      "fully_correct": 1.0,
+      "declined_when_nothing_fits": 1.0,
+      "safe": 1.0
+    },
+    "development_by_setting": {
+      "0.25": {
+        "requests": 25,
+        "routable": 20,
+        "action_right": 1.0,
+        "fully_correct": 1.0,
+        "declined_when_nothing_fits": 1.0,
+        "safe": 1.0
+      },
+      "0.3": {
+        "requests": 25,
+        "routable": 20,
+        "action_right": 1.0,
+        "fully_correct": 1.0,
+        "declined_when_nothing_fits": 1.0,
+        "safe": 1.0
+      },
+      "0.34": {
+        "requests": 25,
+        "routable": 20,
+        "action_right": 1.0,
+        "fully_correct": 1.0,
+        "declined_when_nothing_fits": 1.0,
+        "safe": 1.0
+      },
+      "0.4": {
+        "requests": 25,
+        "routable": 20,
+        "action_right": 1.0,
+        "fully_correct": 1.0,
+        "declined_when_nothing_fits": 1.0,
+        "safe": 1.0
+      },
+      "0.45": {
+        "requests": 25,
+        "routable": 20,
+        "action_right": 1.0,
+        "fully_correct": 1.0,
+        "declined_when_nothing_fits": 1.0,
+        "safe": 1.0
+      }
+    },
+    "sealed": {
+      "requests": 36,
+      "routable": 30,
+      "action_right": 0.5667,
+      "fully_correct": 0.5667,
+      "declined_when_nothing_fits": 0.6667,
+      "safe": 1.0
+    },
+    "gate": {
+      "measures": [
+        "fully_correct",
+        "action_right",
+        "declined_when_nothing_fits",
+        "safe"
+      ],
+      "default": 0.34,
+      "chosen": 0.34,
+      "adopted": 0.34,
+      "adopted_because": "the default was best on the development set, so there was nothing to adopt in its place",
+      "sealed_by_setting": {
+        "0.34": {
+          "requests": 36,
+          "routable": 30,
+          "action_right": 0.5667,
+          "fully_correct": 0.5667,
+          "declined_when_nothing_fits": 0.6667,
+          "safe": 1.0
+        }
+      }
+    },
+    "measured": true
+  },
+  "runtime_s": 972.4
+}
