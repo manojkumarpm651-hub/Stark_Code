@@ -699,6 +699,14 @@ EVENTS = [
         "outcome": "The exposure step 13 declared in print is closed: the payer-persistence findings no longer rest on one disk. Reading the copy back was not a formality -- the drive returned cyclic-redundancy-check errors on 4 freshly written files, which writing them again cleared, and every file then read back true. The code and the registers were already on GitHub; the raw data is what git never held.",
         "evidence": "data/raw/b2b7/MANIFEST.json retention.second_copy; BACKUP.json beside the copy",
     },
+    {
+        "date": "2026-11-02",
+        "kind": "finding",
+        "title": "The backup drive is failing: step 17's copy stands, on a disk that cannot be trusted with it alone",
+        "what": "At the owner's request the drive the copy was made to -- a 4.66 TB WD My Passport on USB -- was checked with chkdsk in read-only mode, and its own reliability counters were read beside it.",
+        "outcome": "Chkdsk stopped in its first stage, 'Errors found. CHKDSK cannot continue in read-only mode', with 198 damaged attribute records among 2,328,832 file records -- in file data and in folder indexes. The drive reports 102 read errors it could not correct and none it could, and a slowest read of 201 seconds, after only 357 hours powered on: damage, not age. Nothing was changed. The copy itself was read back in full after it was written and matched, so step 17 stands as measured; but it rests on a failing disk, so it holds only until the data has a home on another drive. The owner was advised to copy anything that lives only on that drive before any repair (chkdsk /f), to run the maker's diagnostic, and to claim a replacement under warranty.",
+        "evidence": "CHKDSK-2026-11-02.txt beside the copy: the scan and the reliability counters as they were read",
+    },
 ]
 
 

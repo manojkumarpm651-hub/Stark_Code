@@ -107,7 +107,7 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "timeline_last_day": "2026-11-02",
-        "timeline_events": 83,
+        "timeline_events": 84,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -1129,7 +1129,7 @@
       "verdict": "CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 83,
+          "timeline events": 84,
           "timeline span": 47,
           "releases": 53,
           "raw files verified": 71,
@@ -1137,8 +1137,6 @@
           "documents": 34
         },
         "counts_the_readme_does_not_state": {
-          "timeline events": 83,
-          "timeline span": 47,
           "releases": 53,
           "raw files verified": 71,
           "documents": 34
@@ -1153,12 +1151,12 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "646 passed, 1 skipped, 1 warning in 194.36s (0:03:14)",
+      "summary": "646 passed, 1 skipped in 187.82s (0:03:07)",
       "counts": {
         "646": "passed",
         "1": "skipped"
       },
-      "seconds": 195.8
+      "seconds": 189.1
     },
     {
       "id": "H-2",
@@ -1209,7 +1207,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 312,
+      "tracked_files": 326,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -1709,5 +1707,5 @@
     "track_a_work_days_remaining": 0
   },
   "done_when_clauses_measured": 172,
-  "runtime_s": 198.8
+  "runtime_s": 191.2
 }

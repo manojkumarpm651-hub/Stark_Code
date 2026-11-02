@@ -5,7 +5,7 @@
   "counts": {
     "tracked_materials": 326,
     "folders": 58,
-    "bytes_tracked": 16207510,
+    "bytes_tracked": 16216689,
     "raw_bytes": 7031337516,
     "days_the_repository_grew": 20,
     "first_day": "2026-09-17",
@@ -15,8 +15,8 @@
       "module": 51,
       "script": 45,
       "report": 36,
-      "document": 34,
       "document generator": 34,
+      "document": 34,
       "figure": 29,
       "evidence": 12,
       "manifest": 10,
@@ -417,7 +417,7 @@
     {
       "folder": ".",
       "tracked_files": 6,
-      "bytes": 75320,
+      "bytes": 75315,
       "first_seen": "2026-09-17",
       "what_it_holds": "the repository root: the README that is the project's front page, the language pin and the tool configuration"
     },
@@ -529,7 +529,7 @@
     {
       "folder": "Project Shironeko/docs/records",
       "tracked_files": 2,
-      "bytes": 117890,
+      "bytes": 118126,
       "first_seen": "2026-10-02",
       "what_it_holds": "what happened when, and what exists"
     },
@@ -599,7 +599,7 @@
     {
       "folder": "Project Shironeko/reports/b2b7/audits",
       "tracked_files": 4,
-      "bytes": 138433,
+      "bytes": 138356,
       "first_seen": "2026-09-20",
       "what_it_holds": "the JSON from scripts/audits"
     },
@@ -627,7 +627,7 @@
     {
       "folder": "Project Shironeko/reports/b2b7/records",
       "tracked_files": 4,
-      "bytes": 563175,
+      "bytes": 570909,
       "first_seen": "2026-10-02",
       "what_it_holds": "the chronology, this register, the file check and the run ledger"
     },
@@ -725,7 +725,7 @@
     {
       "folder": "Project Shironeko/scripts/records",
       "tracked_files": 3,
-      "bytes": 136070,
+      "bytes": 137361,
       "first_seen": "2026-10-02",
       "what_it_holds": "the chronology and this register, both checked against git, and the check that every committable file opens as its kind"
     },
@@ -1097,7 +1097,7 @@
       "path": "README.md",
       "folder": ".",
       "kind": "prose",
-      "bytes": 71220,
+      "bytes": 71215,
       "first_seen": "2026-09-17",
       "last_changed": "2026-11-02",
       "commits": 38
@@ -1943,7 +1943,7 @@
       "path": "Project Shironeko/reports/b2b7/records/timeline.json",
       "folder": "Project Shironeko/reports/b2b7/records",
       "kind": "report",
-      "bytes": 98595,
+      "bytes": 100180,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-02",
       "commits": 30,
@@ -2013,7 +2013,7 @@
       "path": "Project Shironeko/scripts/records/b2b7_timeline.py",
       "folder": "Project Shironeko/scripts/records",
       "kind": "script",
-      "bytes": 94562,
+      "bytes": 95853,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-02",
       "commits": 28
@@ -2148,7 +2148,7 @@
       "path": "Project Shironeko/reports/b2b7/audits/audit3.json",
       "folder": "Project Shironeko/reports/b2b7/audits",
       "kind": "report",
-      "bytes": 66241,
+      "bytes": 66164,
       "first_seen": "2026-10-03",
       "last_changed": "2026-11-02",
       "commits": 30,
@@ -2466,10 +2466,10 @@
       "path": "Project Shironeko/reports/b2b7/records/runs.jsonl",
       "folder": "Project Shironeko/reports/b2b7/records",
       "kind": "report",
-      "bytes": 262181,
+      "bytes": 263406,
       "first_seen": "2026-10-05",
       "last_changed": "2026-11-02",
-      "commits": 37,
+      "commits": 38,
       "produced_by": [
         "Project Shironeko/scripts/records/b2b7_record.py"
       ],
@@ -2790,10 +2790,10 @@
       "path": "Project Shironeko/docs/records/Record-01-Every-Material-in-Date-Order.docx",
       "folder": "Project Shironeko/docs/records",
       "kind": "document",
-      "bytes": 44244,
+      "bytes": 44480,
       "first_seen": "2026-10-17",
       "last_changed": "2026-11-02",
-      "commits": 31
+      "commits": 32
     },
     {
       "path": "Project Shironeko/scripts/documents/build_record_01.py",
@@ -2808,10 +2808,10 @@
       "path": "Project Shironeko/reports/b2b7/records/record.json",
       "folder": "Project Shironeko/reports/b2b7/records",
       "kind": "report",
-      "bytes": 140931,
+      "bytes": 145855,
       "first_seen": "2026-10-17",
       "last_changed": "2026-11-02",
-      "commits": 32,
+      "commits": 33,
       "generated": "2026-11-02",
       "produced_by": [
         "Project Shironeko/scripts/records/b2b7_record.py"
@@ -4380,5 +4380,5 @@
       "commits": 1
     }
   ],
-  "runtime_s": 0.7
+  "runtime_s": 0.8
 }
