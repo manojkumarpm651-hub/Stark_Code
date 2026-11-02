@@ -1389,3 +1389,6 @@
 {"at": "2026-11-02T10:12:48+00:00", "stage": "build_assistant_01", "commit": "33cf405", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
 {"at": "2026-11-02T10:12:50+00:00", "stage": "build_summary_02", "commit": "33cf405", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 2.0}
 {"at": "2026-11-02T10:12:51+00:00", "stage": "build_summary_03", "commit": "33cf405", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.9}
+{"at": "2026-11-02T10:16:51+00:00", "stage": "record", "commit": "e9cace1", "dirty": true, "python": "3.13.9", "metrics": {"materials": 326, "findings": 0}}
+{"at": "2026-11-02T10:16:51+00:00", "stage": "b2b7_record", "commit": "e9cace1", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.8}
+{"at": "2026-11-02T10:16:52+00:00", "stage": "build_record_01", "commit": "e9cace1", "dirty": true, "python": "3.13.9", "metrics": {"ok": true, "returncode": 0}, "seconds": 0.4}
