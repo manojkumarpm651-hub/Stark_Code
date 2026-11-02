@@ -1,7 +1,7 @@
 {
   "what": "Design 01: the solution the analysis stages hand over to -- the requirements it must meet, the operating cycle that meets them, the contracts between its parts, and the decisions that shape it, each resolved from the register that measured it.",
   "why": "The owner closed problem statement, data planning and requirement analysis on 20 October 2026. A stage is closed when the next one can be built on it; this is what is built on them.",
-  "generated": "2026-11-01",
+  "generated": "2026-11-02",
   "baseline": [
     {
       "stage": "problem statement",
@@ -5750,7 +5750,7 @@
       "evidence": [
         {
           "address": "plans/closure.json: the_gate_cannot_close_as_written.whose_decision",
-          "value": "the owner's, taken on 2026-10-30: 2027-03-31."
+          "value": "the owner's, taken on 2026-10-30: 2027-03-31. On 2026-11-02 the owner answered the gate before it: no partner is in prospect, so the no-partner branch is taken."
         }
       ],
       "waits_on": "31 March 2027: a partner by then, or the no-partner branch"
@@ -9092,7 +9092,7 @@
     "complete": true
   },
   "review": {
-    "ran": "2026-11-01",
+    "ran": "2026-11-02",
     "checks": [
       {
         "id": "RV-1",
@@ -9242,5 +9242,5 @@
     "every_decision_weighs_options": true,
     "the_cycle_opens_no_network_connection": true
   },
-  "runtime_s": 21.4
+  "runtime_s": 21.1
 }

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-22",
+  "generated": "2026-11-02",
   "what": "Phase A5: whether the raw data is versioned or only verified -- per file, can the exact bytes the results were computed from be fetched again?",
   "distinction": {
     "verified": "the manifest records a sha256 and the evidence stage re-hashes every file on every run, so a change is detectable. All 35 files pass.",
@@ -12,18 +12,18 @@
     "live export": "the URL serves current data, so the snapshot cannot be re-fetched",
     "unreachable": "no response at all"
   },
-  "files_checked": 12,
+  "files_checked": 21,
   "states": {
-    "retrievable": 6,
+    "retrievable": 15,
     "live export": 1,
     "landing page only": 4,
     "superseded": 1
   },
-  "retrievable_share": 0.5,
+  "retrievable_share": 0.714,
   "bytes_held": {
     "four_datasets": 529706067,
-    "series": 2175223421,
-    "total": 2704929488
+    "series": 6501631449,
+    "total": 7031337516
   },
   "rows": [
     {
@@ -116,6 +116,132 @@
     },
     {
       "dataset": "us_ap_series",
+      "fiscal_year": 2008,
+      "file": "ok-fy2008-01.csv",
+      "recorded_bytes": 101242841,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 101242841,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2009,
+      "file": "ok-fy2009-01.csv",
+      "recorded_bytes": 69742345,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 69742345,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2010,
+      "file": "ok-fy2010-01.csv",
+      "recorded_bytes": 177059323,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 177059323,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2011,
+      "file": "ok-fy2011-01.csv",
+      "recorded_bytes": 168349033,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 168349033,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2012,
+      "file": "ok-fy2012-01.csv",
+      "recorded_bytes": 116100733,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 116100733,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2013,
+      "file": "ok-fy2013-01.csv",
+      "recorded_bytes": 110557516,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 110557516,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2014,
+      "file": "ok-fy2014-01.csv",
+      "recorded_bytes": 114233475,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 114233475,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2015,
+      "file": "ok-fy2015-01.csv",
+      "recorded_bytes": 113135415,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 113135415,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
+      "fiscal_year": 2016,
+      "file": "ok-fy2016-01.csv",
+      "recorded_bytes": 115187118,
+      "url_recorded_at": "file",
+      "state": "retrievable",
+      "why": "the source still serves a file of exactly the recorded size",
+      "probe": {
+        "ok": true,
+        "bytes": 115187118,
+        "how": "Content-Range"
+      }
+    },
+    {
+      "dataset": "us_ap_series",
       "fiscal_year": 2017,
       "file": "ok-fy2017-01.csv",
       "recorded_bytes": 105916293,
@@ -187,8 +313,25 @@
   ],
   "retention": {
     "declared": "2026-10-06",
-    "position": "stated in print rather than mitigated. A second copy off this machine would close it properly, and where the data goes is a decision for whoever owns it -- b2b7_retention.py records either a verified copy or the decision not to make one.",
-    "second_copy": [],
+    "position": "closed. A verified second copy of each file that cannot be re-fetched is recorded in the manifest, made at the owner's chosen destination.",
+    "second_copy": [
+      {
+        "dataset": "uk_ppr",
+        "file": "uk-payment-practices-reports.csv",
+        "copied_to": "E:\\Project Shironeko\\data\\raw\\b2b7\\uk_ppr\\uk-payment-practices-reports.csv",
+        "sha256": "a294f0209db09cc3730071fea700e73c33618dc78d4ce4736ea80e6f5097ef6f",
+        "verified": true,
+        "date": "2026-11-02"
+      },
+      {
+        "dataset": "au_ptrs",
+        "file": "19082026-Payment-Times-Reports-Register.xlsx",
+        "copied_to": "E:\\Project Shironeko\\data\\raw\\b2b7\\au_ptrs\\19082026-Payment-Times-Reports-Register.xlsx",
+        "sha256": "cbe3957ca3527f2d81e2402b4b71695c0423be77061b8d09487cff68fbc46866",
+        "verified": true,
+        "date": "2026-11-02"
+      }
+    ],
     "decision_not_to_copy": null,
     "files_that_cannot_be_refetched": [
       {
@@ -202,7 +345,7 @@
           "the payment-code reform effect -2.41 points (SE 0.53)",
           "every terms, company-size and transparency result in Behaviour 01"
         ],
-        "copies_known_to_exist": 1
+        "copies_known_to_exist": 2
       },
       {
         "dataset": "au_ptrs",
@@ -214,7 +357,7 @@
           "payer persistence 0.872 across consecutive reporting periods",
           "the second-country corroboration that the persistence result is not a UK artefact"
         ],
-        "copies_known_to_exist": 1
+        "copies_known_to_exist": 2
       }
     ],
     "bytes_at_risk": 127545835,
@@ -226,5 +369,5 @@
       "Summary 01, where they are explained in plain terms"
     ]
   },
-  "runtime_s": 24.7
+  "runtime_s": 46.0
 }

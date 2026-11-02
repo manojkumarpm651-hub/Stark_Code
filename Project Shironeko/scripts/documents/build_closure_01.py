@@ -54,7 +54,13 @@ def build() -> None:
                 "The gate could not close. It asked whether a partner arrives within a horizon the "
                 "plan never gave a value, so there was no condition to meet or miss -- while the "
                 "risk register claimed the gate forced the decision by a deadline. The owner set "
-                f"the date on 30 October 2026: {when(GATE['checked']['horizon'])}."
+                f"the date on 30 October 2026: {when(GATE['checked']['horizon'])}"
+                + (
+                    f" -- and answered the gate before it, on {when(GATE['checked']['answered']['on'])}: "
+                    f"{GATE['checked']['answered']['answer']}, so the no-partner branch is taken."
+                    if GATE["checked"].get("answered")
+                    else "."
+                )
                 if GATE["checked"].get("horizon")
                 else "The gate cannot close. It asks whether a partner arrives within a horizon the "
                 "plan never gives a value, so there is no condition to meet or miss -- while "
@@ -283,6 +289,22 @@ def build() -> None:
     doc.p(C["principle"])
     doc.p()
     doc.bullets([(lead, rest) for lead, rest in C["do"]])
+    if C.get("executed"):
+        doc.p()
+        doc.p(
+            f"The owner answered the gate on {when(GATE['checked']['answered']['on'])}, and the branch "
+            "has been carried out since, each action measured from the repository:",
+            bold=True,
+        )
+        doc.table(
+            ["Action", "Done", "Where"],
+            [
+                [e["action"], "yes" if e["done"] else "not yet", e["evidence"]]
+                for e in C["executed"]
+            ],
+            widths_cm=(5.4, 1.4, 10.0),
+            font_pt=8.5,
+        )
 
     doc.save(OUT)
     print(f"wrote {OUT}")

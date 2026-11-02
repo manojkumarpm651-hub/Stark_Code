@@ -210,9 +210,14 @@ def test_re_entry_names_what_expires(c):
     assert "does not delete" in back["what_closure_does_not_do"]
 
 
-def test_the_gate_is_documented_as_open_not_closed(c):
-    """The branch is written against the possibility. Recording it as executed would make the
-    repository claim a decision the owner has not made."""
+def test_the_gate_is_answered_by_the_owner_and_the_branch_taken(c):
+    """Until 2 November 2026 the branch was written against the possibility, and recording it as
+    executed would have claimed a decision the owner had not made. The owner made it then -- no
+    partner in prospect -- so the register says so, in the owner's words, and no longer calls the
+    gate open."""
     status = c["status_of_the_gate"].lower()
-    assert status.startswith("open until 2027-03-31")
-    assert "documented, not executed" in status
+    assert status.startswith("closed on 2026-11-02 by the owner")
+    assert "the no-partner branch is taken" in status and "retired" in status
+    answered = c["the_gate_cannot_close_as_written"]["checked"]["answered"]
+    assert answered["by"] == "the owner" and answered["in_their_words"].strip()
+    assert answered["in_their_words"] in c["status_of_the_gate"]

@@ -4,7 +4,7 @@ Proof of the data this project required and used.
 
 The raw data is **529.7 MB across 7 files** and is deliberately never committed: it is large, it is obtainable from its publishers, and one of the four sources must not be redistributed. What *is* committed is everything needed to verify it without holding it — a checksum per file, a column-level profile of what each one contains after the project's own loader has read it, and a small licensed extract from the three sources whose licence permits one.
 
-All figures below are generated from `verification.json` on 2026-10-23.
+All figures below are generated from `verification.json` on 2026-11-02.
 
 ## Verification
 
@@ -148,7 +148,7 @@ Until Audit 03 (V-4) this section covered A1 alone, and so did the checksums: th
 | Figure | Value | Traced to |
 |---|---|---|
 | rows | `67820` | `tests/fixtures/ok_fy2019_sample.json -> rows` |
-| sha256 | `24d21670c050a86b6070dc1b816a3dc129b4fb46467fbebb2c37fc320bba5ffc` | `tests/fixtures/ok_fy2019_sample.json -> sha256` |
+| sha256 | `92b6356137b8df54518567d3e3f74f7e416c6288bad9f69ec67f1e9081260849` | `tests/fixtures/ok_fy2019_sample.json -> sha256` |
 | late45 rate | `0.127` | `the fixture metadata` |
 | withheld payee share | `0.33` | `the fixture metadata` |
 | anonymisation | `Payee, agency and account identifiers are salted sha256 hashes truncated to 10 characters. No payee name is committed. Dates, amounts and the withheld-payee flag are unchanged, because the label and every rate depend on them.` | `the fixture metadata` |

@@ -1,7 +1,7 @@
 {
   "what": "Design 05's register: the chat and a friendlier window -- principles, style, navigation, screens, the chat's routing, and the contract that the build changes no logic",
   "why": "The owner, 27 October 2026: 'design the chat extension use more GUI interface and use more user friendly interface without changing the logic'.",
-  "generated": "2026-11-01",
+  "generated": "2026-11-02",
   "principles": [
     {
       "name": "Change no logic",
@@ -488,7 +488,8 @@
       "src/shironeko/data/readers.py": "step 50: every supported file type read into a frame for the adapter (C-16)",
       "src/shironeko/gui/motion.py": "step 50: the window's motion -- shapes and colours over time, never a figure (R-45)",
       "src/shironeko/gui/launch.py": "step 50: the launcher's start, its log and its check (C-17)",
-      "src/shironeko/gui/actions.py": "steps 39 and 50: the navigator's catalogue bound to the window's widgets (C-11, FL-48)"
+      "src/shironeko/gui/actions.py": "steps 39 and 50: the navigator's catalogue bound to the window's widgets (C-11, FL-48)",
+      "src/shironeko/data/long_series.py": "step 54: the Oklahoma long series, a year at a time by the frozen loader's own rules -- loaders.py untouched, and a test holds the two equal over the held years"
     },
     "not_logic": {
       "src/shironeko/__init__.py": "package marker",
@@ -872,5 +873,5 @@
     "router": "reports/figures/b2b7/design/ui_router.png",
     "motion": "reports/figures/b2b7/design/ui_motion.png"
   },
-  "runtime_s": 3.0
+  "runtime_s": 2.2
 }

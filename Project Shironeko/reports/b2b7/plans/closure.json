@@ -1,9 +1,9 @@
 {
   "what": "the no-partner branch made specific: what the project becomes if gate G3 closes",
   "why": "The branch was written before the answer was known, which is the right time to write it and the wrong time to leave it as four bullets. Asked on 7 October 2026 with no partner available, this resolves it against the registers.",
-  "generated": "2026-11-01",
+  "generated": "2026-11-02",
   "written": "2026-10-07",
-  "status_of_the_gate": "open until 2027-03-31: no partner is available yet. Without a signed agreement by then, the no-partner branch is taken; until then it is documented, not executed.",
+  "status_of_the_gate": "closed on 2026-11-02 by the owner: no partner is in prospect -- 'i don't think i can get a partner, so we should continue with the public information' -- so the no-partner branch is taken, executed now rather than documented against a possibility. Steps 1 and 7 are retired with the gate.",
   "the_gate_cannot_close_as_written": {
     "problem": "G3 asks whether a partner is available 'within the horizon the project is willing to wait'. From the plan's writing until 30 October 2026 the horizon was never given a value, so the gate had no condition that could be met or missed. The owner set it then: 2027-03-31, 152 days on. The gate can now close -- with a signed agreement by that date, or without one, when the no-partner branch is taken.",
     "checked": {
@@ -15,6 +15,13 @@
       ],
       "where_it_is_given_a_value": "the gate's own horizon field: 2027-03-31, set by the owner on 2026-10-30 -- 'Set the G3 horizon to 31st march 2027'",
       "horizon": "2027-03-31",
+      "answered": {
+        "on": "2026-11-02",
+        "by": "the owner",
+        "in_their_words": "i don't think i can get a partner, so we should continue with the public information",
+        "answer": "no partner is in prospect",
+        "taken": "the no-partner branch"
+      },
       "verdict": "the gate names a horizon and can close",
       "risk_register_corrected": "Until 7 October 2026 the mitigation for 'no partner ever materialises' read that G3 'forces the decision at a date instead of letting it drift'. No date existed. The wording now says so, which was a repair rather than a decision."
     },
@@ -22,35 +29,35 @@
     "candidate_horizons": [
       {
         "horizon": "one Track A again",
-        "working_days": 22,
-        "days": 31,
-        "expires": "2026-11-07",
-        "expires_if_set_today": "2026-12-02",
+        "working_days": 26,
+        "days": 36,
+        "expires": "2026-11-12",
+        "expires_if_set_today": "2026-12-08",
         "lapsed_unset": false,
         "argument": "the time it took to build everything the gate is waiting to use. Symmetrical, and short enough that the answer is still about this project."
       },
       {
         "horizon": "the project's own span so far",
         "working_days": null,
-        "days": 46,
-        "expires": "2026-11-22",
-        "expires_if_set_today": "2026-12-17",
+        "days": 47,
+        "expires": "2026-11-23",
+        "expires_if_set_today": "2026-12-19",
         "lapsed_unset": false,
-        "argument": "46 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
+        "argument": "47 calendar days from first acquisition to Track A complete. Doubling the elapsed project to wait for one input is already generous."
       },
       {
         "horizon": "one quarter",
         "working_days": null,
         "days": 90,
         "expires": "2027-01-05",
-        "expires_if_set_today": "2027-01-30",
+        "expires_if_set_today": "2027-01-31",
         "lapsed_unset": false,
         "argument": "the conventional review cadence, and long enough for an introduction to turn into an agreement. The cost is in the retention risk below, which is the only thing that decays while waiting."
       }
     ],
-    "where_the_anchors_agree": "The anchors disagree: Track A's 22 working days is about 31 calendar days against the project's 46.",
+    "where_the_anchors_agree": "The anchors disagree: Track A's 26 working days is about 36 calendar days against the project's 47.",
     "recommendation": "The date is written into the gate. Which date was a judgement about how much a partner is worth waiting for, and the owner made it, later than any candidate below: the registers can say what waiting costs -- the retention risk, step 17's copy -- and not what a partner is worth.",
-    "whose_decision": "the owner's, taken on 2026-10-30: 2027-03-31.",
+    "whose_decision": "the owner's, taken on 2026-10-30: 2027-03-31. On 2026-11-02 the owner answered the gate before it: no partner is in prospect, so the no-partner branch is taken.",
     "fixed_meanwhile": "The risk register's mitigation no longer claims a date the gate does not set. That much was a false statement about the repository rather than a decision, so it was corrected."
   },
   "claim_register": [
@@ -116,8 +123,8 @@
     },
     {
       "ref": "C-7",
-      "claim": "Ten of twelve acquired files can still be re-obtained from their publishers. Two cannot.",
-      "figure": 0.5,
+      "claim": "15 of the 21 acquired files checked can still be fetched from their publishers and 4 more by hand from a landing page; 2 cannot, and both have had a verified second copy on the owner's drive since 2026-11-02.",
+      "figure": 0.714,
       "source": "data/provenance.json: retrievable_share",
       "evidence": "public",
       "evidence_means": "measured on real public data",
@@ -334,10 +341,10 @@
     "the_only_thing_that_decays": "Not the findings -- they are measurements and they keep. What decays is the ability to re-obtain the inputs.",
     "files_that_cannot_be_refetched": 2,
     "copies_known_to_exist": [
-      1,
-      1
+      2,
+      2
     ],
-    "bytes_held_in_one_place": 2704929488,
+    "bytes_held_in_one_place": 7031337516,
     "what_rests_on_them": [
       "payer persistence 0.859 across consecutive reporting periods",
       "the payment-code reform effect -2.41 points (SE 0.53)",
@@ -345,7 +352,7 @@
       "payer persistence 0.872 across consecutive reporting periods",
       "the second-country corroboration that the persistence result is not a UK artefact"
     ],
-    "position": "stated in print rather than mitigated. A second copy off this machine would close it properly, and where the data goes is a decision for whoever owns it -- b2b7_retention.py records either a verified copy or the decision not to make one.",
+    "position": "closed. A verified second copy of each file that cannot be re-fetched is recorded in the manifest, made at the owner's chosen destination.",
     "the_argument_for_a_date": "An open gate costs nothing per day except the standing risk that the two unretrievable datasets are lost from the one machine holding them, taking the persistence correlations and the reform effect with them. That risk is flat in time, so waiting is cheap and waiting indefinitely is not. It is a reason to set a horizon rather than a reason to make it short."
   },
   "re_entry": {
@@ -391,6 +398,28 @@
       "Leave the intervention question open and labelled. ",
       "Not as a gap to be filled by cleverness, but as the one claim the project does not make. S-7 is the honest boundary of what public data can establish."
     ]
+  ],
+  "executed": [
+    {
+      "action": "publish what is evidenced, and say exactly what is not",
+      "done": true,
+      "evidence": "Feasibility 04, the ranking on every public ledger held, and OKSeries 02, the long series -- each with its limits beside its numbers"
+    },
+    {
+      "action": "make the Oklahoma series the headline",
+      "done": true,
+      "evidence": "README.md, its Headline row"
+    },
+    {
+      "action": "make the work list something a reader can run on their own ledger",
+      "done": true,
+      "evidence": "scripts/solution/b2b7_evaluate_ledger.py over the schema in src/shironeko/data/ledger_schema.py, run as a reader would on every public ledger held (studies/public_ledgers.json)"
+    },
+    {
+      "action": "leave the intervention question open and labelled",
+      "done": true,
+      "evidence": "README.md: whether chasing changes a payment date (S-7) is named as the one claim the project does not make"
+    }
   ],
   "principle": "The temptation at that point is to improve the model on generated data. Audit 02 established why that fails: the synthetic ledger cannot exhibit the one defect real data shows, and two roadmap items were built and deleted after being measured against gaps it had manufactured. More synthetic work would buy nothing and look like progress.",
   "runtime_s": 0.0

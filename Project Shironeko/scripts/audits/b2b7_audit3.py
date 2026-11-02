@@ -811,13 +811,19 @@ def forward_steps() -> dict:
                 "risk_if_skipped": step["risk_if_skipped"],
                 "disposition": step.get("disposition"),
                 "blocked_because": s[sid]["blocked"],
+                "retired_because": s[sid].get("retired", ""),
             }
         )
     nxt = summary()["next_phase"]
     return {
         "progress": summary(),
         "phases": {
-            p: {"status": v["status"], "steps": v["steps"], "blocked": v["blocked"]}
+            p: {
+                "status": v["status"],
+                "steps": v["steps"],
+                "blocked": v["blocked"],
+                "retired": v.get("retired", False),
+            }
             for p, v in ph.items()
         },
         "done": sorted(sid for sid in s if s[sid]["status"] == "done"),

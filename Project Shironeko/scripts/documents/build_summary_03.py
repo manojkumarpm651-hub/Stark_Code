@@ -258,7 +258,8 @@ def build() -> None:
             [
                 str(k),
                 STEPS[k]["phase"],
-                STEPS[k].get("blocked")
+                STEPS[k].get("retired")
+                or STEPS[k].get("blocked")
                 or STEPS[k].get("deferred")
                 or "; ".join(STEPS[k].get("unmet", [])),
             ]

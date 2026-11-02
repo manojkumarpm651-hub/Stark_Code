@@ -218,9 +218,21 @@ def series_files() -> dict:
     (three partial month stubs and one differently generated export). Its files are kept and
     reported as excluded, because the evidence for a disqualification is the file that was
     disqualified.
+
+    FY2008-FY2016 arrived in phase A11 for the long series, which judges each by its own rules
+    (reports/b2b7/studies/long_series.json). 'In the study' still means the five-year study; a year
+    the long series reads says so separately, and a year it left out carries its reason.
     """
     man = json.loads((SERIES / "MANIFEST.json").read_text(encoding="utf-8"))
     comparable = set(man["comparable_years"])
+    long_path = OUT / "studies" / "long_series.json"
+    long_reg = json.loads(long_path.read_text(encoding="utf-8")) if long_path.exists() else {}
+    long_years = set(long_reg.get("series_years", []))
+    long_out = {
+        str(c["fiscal_year"]): c["why_left_out"]
+        for c in long_reg.get("comparability", [])
+        if c.get("why_left_out")
+    }
     years: dict[str, dict] = {}
     rows, all_ok = [], True
     for f in man["files"]:
@@ -231,6 +243,7 @@ def series_files() -> dict:
             "file": f["file"],
             "layout": f["layout"],
             "in_the_study": fy in comparable,
+            "in_the_long_series": fy in long_years,
         }
         if not path.exists():
             rec["state"] = "MISSING"
@@ -249,7 +262,13 @@ def series_files() -> dict:
         rows.append(rec)
         y = years.setdefault(
             str(fy),
-            {"files": 0, "bytes": 0, "in_the_study": fy in comparable, "layout": f["layout"]},
+            {
+                "files": 0,
+                "bytes": 0,
+                "in_the_study": fy in comparable,
+                "in_the_long_series": fy in long_years,
+                "layout": f["layout"],
+            },
         )
         y["files"] += 1
         y["bytes"] += rec.get("actual_bytes", 0)
@@ -265,6 +284,8 @@ def series_files() -> dict:
             {int(f["fiscal_year"]) for f in man["files"]} - comparable
         ),
         "exclusion_reasons": man["fiscal_years_excluded"],
+        "fiscal_years_in_the_long_series": sorted(long_years),
+        "left_out_of_the_long_series": long_out,
         "fy2019_held_elsewhere": man["fiscal_years_already_held"],
         "layouts": man["layouts"],
         "bytes_total": sum(r.get("actual_bytes", 0) for r in rows),

@@ -1,0 +1,1031 @@
+{
+  "what": "The ranking tested on every real public ledger held, by the same steps a reader's own evaluation runs: Oklahoma as the reference, and Los Angeles, Fulton County, Baton Rouge, Connecticut, the ACT Government and Urbana.",
+  "why": "Phase A11: the owner chose on 2 November 2026 to take the no-partner branch and extend the public evidence. A ranking measured on one ledger is a finding about that ledger; held on seven it is a finding about public payment ledgers -- still not about commercial trade credit (F-6 stays open).",
+  "generated": "2026-11-02",
+  "how": {
+    "tool": "scripts/solution/b2b7_evaluate_ledger.py, the steps it runs, unchanged",
+    "customer": "the counterparty paid, as the worked example frames Oklahoma",
+    "terms": "declared at 30 days where a ledger publishes none; Los Angeles's two systems with real due dates run apart on those",
+    "depth": "a fifth of the list, the share a team is assumed to work",
+    "intervals": "500 bootstrap draws over the test invoices; 'ahead' means the 95 % interval excludes zero",
+    "dates": "a ledger whose invoice date is its payment date on 95% or more of invoices publishes no lateness, and is recorded with the share rather than evaluated"
+  },
+  "ledgers": {
+    "oklahoma": {
+      "ledger": "Oklahoma, FY2019 (the reference)",
+      "terms": "declared: 30 days",
+      "rows_loaded": 852604,
+      "same_day_share": 0.0494,
+      "same_day_invoices": 42113,
+      "paid_invoices": 852604,
+      "payment_selection": {
+        "first_settlement": "2018-07-02",
+        "head_rows": 55397,
+        "head_share": 0.065,
+        "head_late_rate": 0.6397,
+        "body_late_rate": 0.2129,
+        "head_odds_ratio": 6.5644,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": true,
+        "verdict": "this looks like a payment extract, not an invoice ledger -- the invoices issued before its first settlement are there because they were paid late, and are removed"
+      },
+      "leakage": "no leakage detected on this ledger",
+      "maturity_days": 96,
+      "split_date": "2019-01-07",
+      "evaluated": true,
+      "n_train": 431308,
+      "n_test": 108213,
+      "base_rate_test": 0.1972,
+      "auc": 0.7578,
+      "ece_calibrated": 0.0731,
+      "at_a_fifth": {
+        "model_expected_late_value": {
+          "auc": 0.6173,
+          "late_invoices_found_at_20pct": 0.2625,
+          "late_value_reached_at_20pct": 0.9612
+        },
+        "model_probability": {
+          "auc": 0.7578,
+          "late_invoices_found_at_20pct": 0.4648,
+          "late_value_reached_at_20pct": 0.4564
+        },
+        "amount_largest_first": {
+          "auc": 0.5252,
+          "late_invoices_found_at_20pct": 0.2122,
+          "late_value_reached_at_20pct": 0.9506
+        },
+        "payer_history_only": {
+          "auc": 0.7233,
+          "late_invoices_found_at_20pct": 0.4475,
+          "late_value_reached_at_20pct": 0.4256
+        },
+        "random": {
+          "auc": 0.5006,
+          "late_invoices_found_at_20pct": 0.1991,
+          "late_value_reached_at_20pct": 0.1911
+        }
+      },
+      "lead_over_size": {
+        "ordering": "model_expected_late_value",
+        "late_invoices_found": {
+          "lead": 0.0503,
+          "interval_95": [
+            0.0475,
+            0.0531
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.0106,
+          "interval_95": [
+            0.0091,
+            0.0123
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_size_by_probability": {
+        "late_invoices_found": {
+          "lead": 0.2526,
+          "interval_95": [
+            0.2453,
+            0.2594
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": -0.4942,
+          "interval_95": [
+            -0.5594,
+            -0.417
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_payer_history": {
+        "ordering": "model_probability against payer_history_only",
+        "late_invoices_found": {
+          "lead": 0.0172,
+          "interval_95": [
+            0.0122,
+            0.0215
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.0308,
+          "interval_95": [
+            0.0013,
+            0.0662
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "by_payer_history": {
+        "min_history": 3,
+        "known_payer": {
+          "n": 61859,
+          "scorable": true,
+          "base_rate": 0.21,
+          "auc": 0.803,
+          "recall_at_20": 0.4997,
+          "basis": "prediction"
+        },
+        "no_payer_history": {
+          "n": 46354,
+          "scorable": true,
+          "base_rate": 0.1801,
+          "auc": 0.6778,
+          "recall_at_20": 0.3711,
+          "basis": "prior (< 3 settled)"
+        },
+        "gap_auc": 0.1252,
+        "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+      },
+      "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (96.1%), and the most late invoices from model_probability (46.5%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+      "seconds": 57.5
+    },
+    "la": {
+      "ledger": "Los Angeles, all three systems",
+      "terms": "declared: 30 days",
+      "rows_loaded": 506199,
+      "same_day_share": 0.0135,
+      "same_day_invoices": 6834,
+      "paid_invoices": 506199,
+      "payment_selection": {
+        "first_settlement": "2022-07-01",
+        "head_rows": 0,
+        "head_share": 0.0,
+        "head_late_rate": 0.0,
+        "body_late_rate": 0.2341,
+        "head_odds_ratio": 0.0,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": false,
+        "verdict": "no payment-date selection detected at the head of the file"
+      },
+      "leakage": "no leakage detected on this ledger",
+      "maturity_days": 180,
+      "split_date": "2024-01-12",
+      "evaluated": true,
+      "n_train": 404384,
+      "n_test": 101815,
+      "base_rate_test": 0.2439,
+      "auc": 0.8271,
+      "ece_calibrated": 0.0261,
+      "at_a_fifth": {
+        "model_expected_late_value": {
+          "auc": 0.6159,
+          "late_invoices_found_at_20pct": 0.2665,
+          "late_value_reached_at_20pct": 0.9459
+        },
+        "model_probability": {
+          "auc": 0.8271,
+          "late_invoices_found_at_20pct": 0.5104,
+          "late_value_reached_at_20pct": 0.4971
+        },
+        "amount_largest_first": {
+          "auc": 0.4829,
+          "late_invoices_found_at_20pct": 0.1862,
+          "late_value_reached_at_20pct": 0.9241
+        },
+        "payer_history_only": {
+          "auc": 0.817,
+          "late_invoices_found_at_20pct": 0.4964,
+          "late_value_reached_at_20pct": 0.458
+        },
+        "random": {
+          "auc": 0.4994,
+          "late_invoices_found_at_20pct": 0.2017,
+          "late_value_reached_at_20pct": 0.2645
+        }
+      },
+      "lead_over_size": {
+        "ordering": "model_expected_late_value",
+        "late_invoices_found": {
+          "lead": 0.0803,
+          "interval_95": [
+            0.0769,
+            0.0839
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.0219,
+          "interval_95": [
+            0.0194,
+            0.0244
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_size_by_probability": {
+        "late_invoices_found": {
+          "lead": 0.3242,
+          "interval_95": [
+            0.3175,
+            0.3296
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": -0.427,
+          "interval_95": [
+            -0.4692,
+            -0.3857
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_payer_history": {
+        "ordering": "model_probability against payer_history_only",
+        "late_invoices_found": {
+          "lead": 0.014,
+          "interval_95": [
+            0.0104,
+            0.0173
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.039,
+          "interval_95": [
+            0.0004,
+            0.0807
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "by_payer_history": {
+        "min_history": 3,
+        "known_payer": {
+          "n": 97852,
+          "scorable": true,
+          "base_rate": 0.2414,
+          "auc": 0.8317,
+          "recall_at_20": 0.5178,
+          "basis": "prediction"
+        },
+        "no_payer_history": {
+          "n": 3963,
+          "scorable": true,
+          "base_rate": 0.3053,
+          "auc": 0.6808,
+          "recall_at_20": 0.3355,
+          "basis": "prior (< 3 settled)"
+        },
+        "gap_auc": 0.1509,
+        "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+      },
+      "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (94.6%), and the most late invoices from model_probability (51.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+      "seconds": 109.6
+    },
+    "la_real_terms": {
+      "ledger": "Los Angeles, its two systems with real due dates",
+      "terms": "agreed: the ledger's own due dates",
+      "rows_loaded": 160110,
+      "same_day_share": 0.0026,
+      "same_day_invoices": 421,
+      "paid_invoices": 160110,
+      "payment_selection": {
+        "first_settlement": "2022-07-06",
+        "head_rows": 513,
+        "head_share": 0.0032,
+        "head_late_rate": 0.0936,
+        "body_late_rate": 0.0753,
+        "head_odds_ratio": 1.2674,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": false,
+        "verdict": "no payment-date selection detected at the head of the file"
+      },
+      "leakage": "no leakage detected on this ledger",
+      "maturity_days": 180,
+      "split_date": "2024-02-21",
+      "evaluated": true,
+      "n_train": 127730,
+      "n_test": 32380,
+      "base_rate_test": 0.0668,
+      "auc": 0.7854,
+      "ece_calibrated": 0.0085,
+      "at_a_fifth": {
+        "model_expected_late_value": {
+          "auc": 0.5985,
+          "late_invoices_found_at_20pct": 0.3164,
+          "late_value_reached_at_20pct": 0.9019
+        },
+        "model_probability": {
+          "auc": 0.7854,
+          "late_invoices_found_at_20pct": 0.5629,
+          "late_value_reached_at_20pct": 0.4247
+        },
+        "amount_largest_first": {
+          "auc": 0.4584,
+          "late_invoices_found_at_20pct": 0.142,
+          "late_value_reached_at_20pct": 0.8364
+        },
+        "payer_history_only": {
+          "auc": 0.7535,
+          "late_invoices_found_at_20pct": 0.5106,
+          "late_value_reached_at_20pct": 0.3856
+        },
+        "random": {
+          "auc": 0.4967,
+          "late_invoices_found_at_20pct": 0.191,
+          "late_value_reached_at_20pct": 0.1631
+        }
+      },
+      "lead_over_size": {
+        "ordering": "model_expected_late_value",
+        "late_invoices_found": {
+          "lead": 0.1744,
+          "interval_95": [
+            0.157,
+            0.1885
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.0655,
+          "interval_95": [
+            0.0449,
+            0.0965
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_size_by_probability": {
+        "late_invoices_found": {
+          "lead": 0.4209,
+          "interval_95": [
+            0.3962,
+            0.4443
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": -0.4117,
+          "interval_95": [
+            -0.5807,
+            -0.2233
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_payer_history": {
+        "ordering": "model_probability against payer_history_only",
+        "late_invoices_found": {
+          "lead": 0.0523,
+          "interval_95": [
+            0.0333,
+            0.0693
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.039,
+          "interval_95": [
+            -0.0193,
+            0.1001
+          ],
+          "excludes_zero": false
+        },
+        "draws": 500
+      },
+      "by_payer_history": {
+        "min_history": 3,
+        "known_payer": {
+          "n": 31630,
+          "scorable": true,
+          "base_rate": 0.0653,
+          "auc": 0.7853,
+          "recall_at_20": 0.5639,
+          "basis": "prediction"
+        },
+        "no_payer_history": {
+          "n": 750,
+          "scorable": true,
+          "base_rate": 0.128,
+          "auc": 0.7382,
+          "recall_at_20": 0.4792,
+          "basis": "prior (< 3 settled)"
+        },
+        "gap_auc": 0.0471,
+        "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+      },
+      "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (90.2%), and the most late invoices from model_probability (56.3%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+      "seconds": 44.9,
+      "same_ledger_as": "la"
+    },
+    "fulton": {
+      "ledger": "Fulton County, Georgia",
+      "terms": "declared: 30 days",
+      "rows_loaded": 193441,
+      "same_day_share": 0.0003,
+      "same_day_invoices": 56,
+      "paid_invoices": 193441,
+      "payment_selection": {
+        "first_settlement": "2022-01-07",
+        "head_rows": 4576,
+        "head_share": 0.0237,
+        "head_late_rate": 0.9117,
+        "body_late_rate": 0.5809,
+        "head_odds_ratio": 7.449,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": true,
+        "verdict": "this looks like a payment extract, not an invoice ledger -- the invoices issued before its first settlement are there because they were paid late, and are removed"
+      },
+      "leakage": "no leakage detected on this ledger",
+      "maturity_days": 163,
+      "split_date": "2025-06-06",
+      "evaluated": true,
+      "n_train": 141435,
+      "n_test": 35429,
+      "base_rate_test": 0.534,
+      "auc": 0.899,
+      "ece_calibrated": 0.0247,
+      "at_a_fifth": {
+        "model_expected_late_value": {
+          "auc": 0.5557,
+          "late_invoices_found_at_20pct": 0.1815,
+          "late_value_reached_at_20pct": 0.9602
+        },
+        "model_probability": {
+          "auc": 0.899,
+          "late_invoices_found_at_20pct": 0.3695,
+          "late_value_reached_at_20pct": 0.0142
+        },
+        "amount_largest_first": {
+          "auc": 0.367,
+          "late_invoices_found_at_20pct": 0.1344,
+          "late_value_reached_at_20pct": 0.9531
+        },
+        "payer_history_only": {
+          "auc": 0.8747,
+          "late_invoices_found_at_20pct": 0.3602,
+          "late_value_reached_at_20pct": 0.0393
+        },
+        "random": {
+          "auc": 0.5024,
+          "late_invoices_found_at_20pct": 0.2041,
+          "late_value_reached_at_20pct": 0.2409
+        }
+      },
+      "lead_over_size": {
+        "ordering": "model_expected_late_value",
+        "late_invoices_found": {
+          "lead": 0.047,
+          "interval_95": [
+            0.0435,
+            0.0501
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.0071,
+          "interval_95": [
+            0.0058,
+            0.0085
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_size_by_probability": {
+        "late_invoices_found": {
+          "lead": 0.2351,
+          "interval_95": [
+            0.23,
+            0.2409
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": -0.9389,
+          "interval_95": [
+            -0.9465,
+            -0.9295
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_payer_history": {
+        "ordering": "model_probability against payer_history_only",
+        "late_invoices_found": {
+          "lead": 0.0093,
+          "interval_95": [
+            0.0083,
+            0.0117
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": -0.0251,
+          "interval_95": [
+            -0.0421,
+            -0.0148
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "by_payer_history": {
+        "min_history": 3,
+        "known_payer": {
+          "n": 33874,
+          "scorable": true,
+          "base_rate": 0.5386,
+          "auc": 0.9063,
+          "recall_at_20": 0.3661,
+          "basis": "prediction"
+        },
+        "no_payer_history": {
+          "n": 1555,
+          "scorable": true,
+          "base_rate": 0.4347,
+          "auc": 0.5945,
+          "recall_at_20": 0.2278,
+          "basis": "prior (< 3 settled)"
+        },
+        "gap_auc": 0.3118,
+        "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+      },
+      "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (96.0%), and the most late invoices from model_probability (37.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+      "seconds": 49.9
+    },
+    "br": {
+      "ledger": "Baton Rouge, Louisiana",
+      "terms": "declared: 30 days",
+      "rows_loaded": 468869,
+      "same_day_share": 0.091,
+      "same_day_invoices": 42675,
+      "paid_invoices": 468869,
+      "payment_selection": {
+        "first_settlement": "2019-01-03",
+        "head_rows": 412,
+        "head_share": 0.0009,
+        "head_late_rate": 0.5728,
+        "body_late_rate": 0.1957,
+        "head_odds_ratio": 5.5126,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": false,
+        "verdict": "no payment-date selection detected at the head of the file"
+      },
+      "leakage": "no leakage detected on this ledger",
+      "maturity_days": 166,
+      "split_date": "2024-04-02",
+      "evaluated": true,
+      "n_train": 374900,
+      "n_test": 93969,
+      "base_rate_test": 0.178,
+      "auc": 0.8061,
+      "ece_calibrated": 0.0082,
+      "at_a_fifth": {
+        "model_expected_late_value": {
+          "auc": 0.6817,
+          "late_invoices_found_at_20pct": 0.3066,
+          "late_value_reached_at_20pct": 0.9753
+        },
+        "model_probability": {
+          "auc": 0.8061,
+          "late_invoices_found_at_20pct": 0.5071,
+          "late_value_reached_at_20pct": 0.6581
+        },
+        "amount_largest_first": {
+          "auc": 0.5838,
+          "late_invoices_found_at_20pct": 0.2491,
+          "late_value_reached_at_20pct": 0.9697
+        },
+        "payer_history_only": {
+          "auc": 0.7825,
+          "late_invoices_found_at_20pct": 0.48,
+          "late_value_reached_at_20pct": 0.4591
+        },
+        "random": {
+          "auc": 0.501,
+          "late_invoices_found_at_20pct": 0.2024,
+          "late_value_reached_at_20pct": 0.1786
+        }
+      },
+      "lead_over_size": {
+        "ordering": "model_expected_late_value",
+        "late_invoices_found": {
+          "lead": 0.0575,
+          "interval_95": [
+            0.0527,
+            0.0605
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.0057,
+          "interval_95": [
+            0.0046,
+            0.0066
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_size_by_probability": {
+        "late_invoices_found": {
+          "lead": 0.258,
+          "interval_95": [
+            0.2484,
+            0.2636
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": -0.3116,
+          "interval_95": [
+            -0.3724,
+            -0.2561
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_payer_history": {
+        "ordering": "model_probability against payer_history_only",
+        "late_invoices_found": {
+          "lead": 0.027,
+          "interval_95": [
+            0.0194,
+            0.0311
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.199,
+          "interval_95": [
+            0.1146,
+            0.2811
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "by_payer_history": {
+        "min_history": 3,
+        "known_payer": {
+          "n": 91569,
+          "scorable": true,
+          "base_rate": 0.1772,
+          "auc": 0.8116,
+          "recall_at_20": 0.5176,
+          "basis": "prediction"
+        },
+        "no_payer_history": {
+          "n": 2400,
+          "scorable": true,
+          "base_rate": 0.2083,
+          "auc": 0.6751,
+          "recall_at_20": 0.37,
+          "basis": "prior (< 3 settled)"
+        },
+        "gap_auc": 0.1365,
+        "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+      },
+      "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (97.5%), and the most late invoices from model_probability (50.7%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+      "seconds": 192.6
+    },
+    "ct": {
+      "ledger": "State of Connecticut",
+      "terms": "declared: 30 days",
+      "rows_loaded": 540381,
+      "same_day_share": 1.0,
+      "same_day_invoices": 540379,
+      "paid_invoices": 540381,
+      "evaluated": false,
+      "refused": "its invoice date is its payment date on 540,379 of the 540,381 paid invoices the adapter keeps: the ledger publishes no lateness to rank",
+      "source_check": {
+        "checked": "2026-11-02",
+        "endpoint": "https://data.ct.gov/resource/ajdm-rvz7.json",
+        "where": "invoice_date >= '2024-07-01' AND invoice_date < '2025-07-01'",
+        "lines": 881646,
+        "lines_whose_invoice_date_differs_from_the_payment_date": 0,
+        "reading": "the publication's invoice date is its payment date: the extract copied what was published"
+      },
+      "extract_check": {
+        "invoices": 571048,
+        "dates_differ": 48,
+        "of_which_paid_in_several_lines": 48,
+        "paid_more_than_30_days_after_the_invoice_date": 5
+      }
+    },
+    "act": {
+      "ledger": "ACT Government, Australia",
+      "terms": "declared: 30 days",
+      "rows_loaded": 108319,
+      "same_day_share": 0.0255,
+      "same_day_invoices": 2764,
+      "paid_invoices": 108319,
+      "payment_selection": {
+        "first_settlement": "2017-06-01",
+        "head_rows": 421,
+        "head_share": 0.0039,
+        "head_late_rate": 0.2589,
+        "body_late_rate": 0.0544,
+        "head_odds_ratio": 6.0767,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": false,
+        "verdict": "no payment-date selection detected at the head of the file"
+      },
+      "leakage": "no leakage detected on this ledger",
+      "maturity_days": 75,
+      "split_date": "2024-11-12",
+      "evaluated": true,
+      "n_train": 83843,
+      "n_test": 21062,
+      "base_rate_test": 0.054,
+      "auc": 0.7185,
+      "ece_calibrated": 0.0109,
+      "at_a_fifth": {
+        "model_expected_late_value": {
+          "auc": 0.6692,
+          "late_invoices_found_at_20pct": 0.3676,
+          "late_value_reached_at_20pct": 0.8227
+        },
+        "model_probability": {
+          "auc": 0.7185,
+          "late_invoices_found_at_20pct": 0.46,
+          "late_value_reached_at_20pct": 0.4712
+        },
+        "amount_largest_first": {
+          "auc": 0.5549,
+          "late_invoices_found_at_20pct": 0.2621,
+          "late_value_reached_at_20pct": 0.779
+        },
+        "payer_history_only": {
+          "auc": 0.6768,
+          "late_invoices_found_at_20pct": 0.4345,
+          "late_value_reached_at_20pct": 0.5304
+        },
+        "random": {
+          "auc": 0.5023,
+          "late_invoices_found_at_20pct": 0.1953,
+          "late_value_reached_at_20pct": 0.2022
+        }
+      },
+      "lead_over_size": {
+        "ordering": "model_expected_late_value",
+        "late_invoices_found": {
+          "lead": 0.1055,
+          "interval_95": [
+            0.0849,
+            0.125
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.0437,
+          "interval_95": [
+            0.0292,
+            0.0597
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_size_by_probability": {
+        "late_invoices_found": {
+          "lead": 0.1979,
+          "interval_95": [
+            0.1569,
+            0.2306
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": -0.3078,
+          "interval_95": [
+            -0.388,
+            -0.2307
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_payer_history": {
+        "ordering": "model_probability against payer_history_only",
+        "late_invoices_found": {
+          "lead": 0.0255,
+          "interval_95": [
+            -0.0085,
+            0.0547
+          ],
+          "excludes_zero": false
+        },
+        "late_value_reached": {
+          "lead": -0.0592,
+          "interval_95": [
+            -0.1344,
+            0.0086
+          ],
+          "excludes_zero": false
+        },
+        "draws": 500
+      },
+      "by_payer_history": {
+        "min_history": 3,
+        "known_payer": {
+          "n": 19884,
+          "scorable": true,
+          "base_rate": 0.053,
+          "auc": 0.725,
+          "recall_at_20": 0.4805,
+          "basis": "prediction"
+        },
+        "no_payer_history": {
+          "n": 1178,
+          "scorable": true,
+          "base_rate": 0.0713,
+          "auc": 0.6173,
+          "recall_at_20": 0.3095,
+          "basis": "prior (< 3 settled)"
+        },
+        "gap_auc": 0.1077,
+        "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+      },
+      "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (82.3%), and the most late invoices from model_probability (46.0%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+      "seconds": 49.6
+    },
+    "urbana": {
+      "ledger": "City of Urbana, Illinois",
+      "terms": "declared: 30 days",
+      "rows_loaded": 51389,
+      "same_day_share": 0.0335,
+      "same_day_invoices": 1721,
+      "paid_invoices": 51389,
+      "payment_selection": {
+        "first_settlement": "2018-01-31",
+        "head_rows": 252,
+        "head_share": 0.0049,
+        "head_late_rate": 0.5119,
+        "body_late_rate": 0.1682,
+        "head_odds_ratio": 5.1882,
+        "rule": "head at least 0.5% of rows, late rate at least 50% and odds of lateness at least 3 times the rest's",
+        "dropped": false,
+        "verdict": "no payment-date selection detected at the head of the file"
+      },
+      "leakage": "no leakage detected on this ledger",
+      "maturity_days": 114,
+      "split_date": "2024-04-05",
+      "evaluated": true,
+      "n_train": 39076,
+      "n_test": 9771,
+      "base_rate_test": 0.1335,
+      "auc": 0.6729,
+      "ece_calibrated": 0.0238,
+      "at_a_fifth": {
+        "model_expected_late_value": {
+          "auc": 0.582,
+          "late_invoices_found_at_20pct": 0.2807,
+          "late_value_reached_at_20pct": 0.9668
+        },
+        "model_probability": {
+          "auc": 0.6729,
+          "late_invoices_found_at_20pct": 0.3727,
+          "late_value_reached_at_20pct": 0.5323
+        },
+        "amount_largest_first": {
+          "auc": 0.5241,
+          "late_invoices_found_at_20pct": 0.2393,
+          "late_value_reached_at_20pct": 0.9606
+        },
+        "payer_history_only": {
+          "auc": 0.6511,
+          "late_invoices_found_at_20pct": 0.3512,
+          "late_value_reached_at_20pct": 0.2952
+        },
+        "random": {
+          "auc": 0.4959,
+          "late_invoices_found_at_20pct": 0.1956,
+          "late_value_reached_at_20pct": 0.2076
+        }
+      },
+      "lead_over_size": {
+        "ordering": "model_expected_late_value",
+        "late_invoices_found": {
+          "lead": 0.0414,
+          "interval_95": [
+            0.0324,
+            0.0554
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": 0.0062,
+          "interval_95": [
+            0.0036,
+            0.0125
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_size_by_probability": {
+        "late_invoices_found": {
+          "lead": 0.1334,
+          "interval_95": [
+            0.1069,
+            0.1603
+          ],
+          "excludes_zero": true
+        },
+        "late_value_reached": {
+          "lead": -0.4284,
+          "interval_95": [
+            -0.5954,
+            -0.2665
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "lead_over_payer_history": {
+        "ordering": "model_probability against payer_history_only",
+        "late_invoices_found": {
+          "lead": 0.0215,
+          "interval_95": [
+            -0.0079,
+            0.0463
+          ],
+          "excludes_zero": false
+        },
+        "late_value_reached": {
+          "lead": 0.237,
+          "interval_95": [
+            0.1313,
+            0.3423
+          ],
+          "excludes_zero": true
+        },
+        "draws": 500
+      },
+      "by_payer_history": {
+        "min_history": 3,
+        "known_payer": {
+          "n": 9130,
+          "scorable": true,
+          "base_rate": 0.1262,
+          "auc": 0.6685,
+          "recall_at_20": 0.3759,
+          "basis": "prediction"
+        },
+        "no_payer_history": {
+          "n": 641,
+          "scorable": true,
+          "base_rate": 0.2371,
+          "auc": 0.6048,
+          "recall_at_20": 0.2566,
+          "basis": "prior (< 3 settled)"
+        },
+        "gap_auc": 0.0637,
+        "reading": "the model works better on payers it has seen, which is expected and is the number to watch when onboarding new customers"
+      },
+      "verdict": "on this book the most late value at a fifth of the list comes from model_expected_late_value (96.7%), and the most late invoices from model_probability (37.3%). Whether the margin over sorting by size is worth a collector's time depends on the book's volume -- Costcase 01 breaks even around 293,500 invoices a year.",
+      "seconds": 39.6
+    }
+  },
+  "counts": {
+    "late_invoices_found": {
+      "ledgers": 7,
+      "model_ahead_interval_clear": 7,
+      "size_ahead_interval_clear": 0
+    },
+    "late_value_reached": {
+      "ledgers": 7,
+      "model_ahead_interval_clear": 7,
+      "size_ahead_interval_clear": 0
+    }
+  },
+  "against_payer_history": {
+    "late_invoices_found": {
+      "ledgers": 7,
+      "model_ahead_interval_clear": 5,
+      "history_ahead_interval_clear": 0
+    },
+    "late_value_reached": {
+      "ledgers": 7,
+      "model_ahead_interval_clear": 4,
+      "history_ahead_interval_clear": 1
+    }
+  },
+  "held": 7,
+  "evaluations": 8,
+  "not_evaluated": {
+    "ct": "its invoice date is its payment date on 540,379 of the 540,381 paid invoices the adapter keeps: the ledger publishes no lateness to rank"
+  },
+  "in_one_line": "At a fifth of the list the model reaches more late value than sorting by size in 7 of 7 evaluations (sorting by size ahead in 0), and finds more late invoices in 7 (size ahead in 0), every interval clear of zero. The evaluations are 6 public ledgers and Los Angeles again, on its own due dates -- every one a public payer, so what holds is a finding about public ledgers, not commercial trade credit. 1 of the 7 ledgers held could not be evaluated: State of Connecticut, its invoice date is its payment date on 540,379 of the 540,381 paid invoices the adapter keeps: the ledger publishes no lateness to rank.",
+  "what_this_does_not_answer": "whether contacting an invoice changes when it is paid (S-7), and how a commercial book behaves (F-6): every ledger here is a public body paying its suppliers.",
+  "runtime_s": 558.2
+}

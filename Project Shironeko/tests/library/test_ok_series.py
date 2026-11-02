@@ -38,9 +38,15 @@ def manifest():
 
 def test_manifest_records_what_was_excluded_and_why(manifest):
     """A span chosen by the data has to say what it left out, or it is just a span."""
-    assert manifest["fiscal_years_downloaded"] == [2017, 2018, 2020, 2021, 2022]
+    assert {2017, 2018, 2020, 2021, 2022} <= set(manifest["fiscal_years_downloaded"])
     assert "2019" in manifest["fiscal_years_already_held"]
     assert manifest["comparable_years"] == [2017, 2018, 2019, 2020, 2021]
+    # Phase A11 fetched FY2008-FY2016 for the long series. They are held and none joins the
+    # comparable span: the long series judges them by its own rules, and the manifest says where.
+    older = set(range(2008, 2017))
+    assert older <= set(manifest["fiscal_years_downloaded"])
+    assert not older & set(manifest["comparable_years"])
+    assert "long_series.json" in manifest["long_series"]
     for fy in ("2022", "2023", "2024", "2025", "2026", "2027"):
         assert manifest["fiscal_years_excluded"][fy], f"FY{fy} excluded with no reason"
     assert "licence" in manifest["fiscal_years_excluded"]["2025"]

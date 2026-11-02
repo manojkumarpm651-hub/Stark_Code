@@ -775,6 +775,7 @@ NEW_FILES = {
     "src/shironeko/gui/motion.py": "step 50: the window's motion -- shapes and colours over time, never a figure (R-45)",
     "src/shironeko/gui/launch.py": "step 50: the launcher's start, its log and its check (C-17)",
     "src/shironeko/gui/actions.py": "steps 39 and 50: the navigator's catalogue bound to the window's widgets (C-11, FL-48)",
+    "src/shironeko/data/long_series.py": "step 54: the Oklahoma long series, a year at a time by the frozen loader's own rules -- loaders.py untouched, and a test holds the two equal over the held years",
 }
 
 

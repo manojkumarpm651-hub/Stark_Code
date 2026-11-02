@@ -58,6 +58,10 @@ DAYS = {
     # Phase D4: the design check a day, the application's design a day. A10 a day of searching and
     # fetching. E8 builds the readers, the animated window and the launcher, and trains the chat.
     47: 1, 48: 1, 49: 1, 50: 5, 51: 2,
+    # Phase A11: the close-out a day of registers and documents; the public ledgers a day -- the
+    # reader's own evaluation, run seven times; the long series two -- 4.3 GB fetched, every year
+    # judged by rules fixed first, and a study of its own.
+    52: 1, 53: 1, 54: 2,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -278,6 +282,15 @@ PHASES = [
         "exit": "Every test D4 planned written and passing; the launcher opens the window from its own folder and logs; the chat measured on development and sealed sets by the definition written first, adopting nothing the sealed set says is worse.",
         "why_first": "Last, because it builds what D4 designed on what E6 and E7 build.",
     },
+    {
+        "phase": "A11",
+        "track": "A",
+        "name": "Close out on the no-partner branch, and extend the public evidence",
+        "steps": [52, 53, 54],
+        "entry": "The owner's answer to gate G3 on 2 November 2026 -- 'i don't think i can get a partner, so we should continue with the public information' -- and their choice to close out on that branch, then extend the evidence.",
+        "exit": "The gate recorded as answered and steps 1 and 7 retired; the registers and the README reading the branch taken; the ranking tested on every public ledger held, with intervals; the Oklahoma years back to FY2008 held, each judged by rules fixed before it was read, and the long series studied apart from the five-year one; Feasibility 04 and OKSeries 02 published.",
+        "why_first": "It needs nothing the project does not hold or cannot fetch under an open licence, and it is the evidence the no-partner branch says to strengthen.",
+    },
 ]
 
 GATES = [
@@ -307,6 +320,15 @@ GATES = [
             "on": "2026-10-30",
             "by": "the owner",
             "in_their_words": "Set the G3 horizon to 31st march 2027",
+        },
+        # Answered by the owner on 2 November 2026, before the horizon: no partner is in prospect,
+        # which is the branch's own trigger. Steps 1 and 7 are retired with it (progress.RETIRED).
+        "answered": {
+            "on": "2026-11-02",
+            "by": "the owner",
+            "in_their_words": "i don't think i can get a partner, so we should continue with the public information",
+            "answer": "no partner is in prospect",
+            "taken": "the no-partner branch",
         },
         "evidence": "A signed data-sharing agreement by 31 March 2027, or its absence on that date.",
         "if_yes": "Track B proceeds.",
@@ -447,6 +469,10 @@ def main() -> None:
             row["start"] = str(cursor)
             row["end"] = str(add_working_days(cursor, left - 1))
             cursors[p["track"]] = add_working_days(cursor, left)
+        elif m.get("retired"):
+            # Track B after the owner answered G3: nothing will open it, so it is not scheduled
+            row["start"] = "retired"
+            row["end"] = "retired by the owner on 2026-11-02: no partner"
         else:
             row["start"] = "on the partner gate (G3)"
             row["end"] = f"+{left} working days from the gate"
@@ -466,6 +492,7 @@ def main() -> None:
         "track_a_work_days": sum(p["work_days"] for p in track_a),
         "track_a_work_days_remaining": sum(p["remaining_work_days"] for p in track_a),
         "track_b_work_days": sum(p["work_days"] for p in track_b),
+        "track_b_retired": bool(track_b) and all(p["start"] == "retired" for p in track_b),
         "track_a_finishes": track_a[-1]["end"],
         "track_d_work_days": sum(p["work_days"] for p in track_d),
         "track_d_work_days_remaining": sum(p["remaining_work_days"] for p in track_d),
@@ -496,7 +523,7 @@ def main() -> None:
     )
     print(
         f"Track B: {doc['steps_in_track_b']} steps, {doc['track_b_work_days']} working days, "
-        "gated on a partner"
+        + ("retired by the owner: no partner" if doc["track_b_retired"] else "gated on a partner")
     )
     print(
         f"Track D: {doc['steps_in_track_d']} steps, {doc['track_d_work_days_remaining']} of "

@@ -114,6 +114,21 @@ CLASSES = {
 
 def claim_register() -> list[dict[str, Any]]:
     """Every headline claim, what it rests on, and whether it outlives the gate."""
+    # C-7's words are the provenance register's counts, like its figure: typed, they said 'ten of
+    # twelve' while the figure beside them said a half, and both went stale as files were added.
+    states = at("data/provenance.json: states")
+    cannot = at("data/provenance.json: retention.files_that_cannot_be_refetched")
+    copies = at("data/provenance.json: retention").get("second_copy") or []
+    c7 = (
+        f"{states.get('retrievable', 0)} of the {at('data/provenance.json: files_checked')} acquired files "
+        f"checked can still be fetched from their publishers and {states.get('landing page only', 0)} more "
+        f"by hand from a landing page; {len(cannot)} cannot"
+        + (
+            f", and both have had a verified second copy on the owner's drive since {copies[0]['date']}."
+            if copies and len(copies) >= len(cannot)
+            else "."
+        )
+    )
     rows = [
         # ---------------------------------------------------------------- survives
         (
@@ -171,8 +186,7 @@ def claim_register() -> list[dict[str, Any]]:
         ),
         (
             "C-7",
-            "Ten of twelve acquired files can still be re-obtained from their publishers. Two "
-            "cannot.",
+            c7,
             "data/provenance.json: retrievable_share",
             "public",
             "A fact about the sources, and the most time-sensitive item in this file. It gets "
@@ -335,6 +349,7 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
     track_a_days = at("plans/plan.json: track_a_work_days")
     horizon = gate.get("horizon")
     set_by = gate.get("horizon_set") or {}
+    answered = gate.get("answered") or {}
     if horizon:
         set_on = date.fromisoformat(set_by.get("on", str(TODAY)))
         days = (date.fromisoformat(horizon) - set_on).days
@@ -365,6 +380,7 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
                 else "nowhere. The condition is invoked and never set."
             ),
             "horizon": horizon,
+            "answered": answered or None,
             "verdict": "the gate has no closeable condition"
             if not gate_can_close
             else "the gate names a horizon and can close",
@@ -426,6 +442,12 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
         ),
         "whose_decision": (
             f"the owner's, taken on {set_by.get('on')}: {horizon}."
+            + (
+                f" On {answered['on']} the owner answered the gate before it: {answered['answer']}, "
+                f"so {answered['taken']} is taken."
+                if answered
+                else ""
+            )
             if horizon
             else "the owner's. This file states the defect and the options, and does not pick one."
         ),
@@ -435,6 +457,11 @@ def the_gate_cannot_close_as_written() -> dict[str, Any]:
             "corrected."
         ),
     }
+
+
+def _gate_answered() -> dict | None:
+    gate = next(g for g in at("plans/plan.json: gates") if g["gate"] == "G3")
+    return gate.get("answered")
 
 
 def _gate_horizon() -> str | None:
@@ -653,6 +680,47 @@ def re_entry() -> dict[str, Any]:
     }
 
 
+def executed() -> list[dict[str, Any]]:
+    """Each of the branch's four actions, and whether the repository shows it carried out.
+
+    Once the owner answered the gate the branch stopped being a plan, and a plan said to be
+    executed has to say where -- so each action is measured, the way a step's definition of done
+    is, rather than declared."""
+    from shironeko.paths import PROJECT_ROOT
+
+    readme_path = PROJECT_ROOT.parent / "README.md"
+    readme = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
+    headline = next((ln for ln in readme.splitlines() if ln.startswith("| **Headline** |")), "")
+
+    def built(stem: str) -> bool:
+        return any((PROJECT_ROOT / "docs").rglob(f"{stem}-*.docx"))
+
+    return [
+        {
+            "action": "publish what is evidenced, and say exactly what is not",
+            "done": built("Feasibility-04") and built("OKSeries-02"),
+            "evidence": "Feasibility 04, the ranking on every public ledger held, and OKSeries 02, the long series -- each with its limits beside its numbers",
+        },
+        {
+            "action": "make the Oklahoma series the headline",
+            "done": "Oklahoma" in headline,
+            "evidence": "README.md, its Headline row",
+        },
+        {
+            "action": "make the work list something a reader can run on their own ledger",
+            "done": (PROJECT_ROOT / "scripts" / "solution" / "b2b7_evaluate_ledger.py").exists()
+            and (PROJECT_ROOT / "src" / "shironeko" / "data" / "ledger_schema.py").exists()
+            and (OUT / "studies" / "public_ledgers.json").exists(),
+            "evidence": "scripts/solution/b2b7_evaluate_ledger.py over the schema in src/shironeko/data/ledger_schema.py, run as a reader would on every public ledger held (studies/public_ledgers.json)",
+        },
+        {
+            "action": "leave the intervention question open and labelled",
+            "done": "the one claim the project does not make" in readme,
+            "evidence": "README.md: whether chasing changes a payment date (S-7) is named as the one claim the project does not make",
+        },
+    ]
+
+
 def main() -> None:
     t0 = time.time()
     claims = claim_register()
@@ -667,7 +735,11 @@ def main() -> None:
         "generated": str(TODAY),
         "written": str(WRITTEN),
         "status_of_the_gate": (
-            f"open until {_gate_horizon()}: no partner is available yet. Without a signed agreement "
+            f"closed on {_gate_answered()['on']} by the owner: {_gate_answered()['answer']} -- "
+            f"'{_gate_answered()['in_their_words']}' -- so the no-partner branch is taken, executed "
+            "now rather than documented against a possibility. Steps 1 and 7 are retired with the gate."
+            if _gate_answered()
+            else f"open until {_gate_horizon()}: no partner is available yet. Without a signed agreement "
             "by then, the no-partner branch is taken; until then it is documented, not executed."
             if _gate_horizon()
             else "open and unanswered, not closed. No partner is available yet; the branch is "
@@ -692,6 +764,7 @@ def main() -> None:
         "cost_of_waiting": cost_of_waiting(),
         "re_entry": re_entry(),
         "do": at("plans/plan.json: no_partner_branch.do"),
+        "executed": executed() if _gate_answered() else [],
         "principle": at("plans/plan.json: no_partner_branch.principle"),
         "runtime_s": round(time.time() - t0, 1),
     }

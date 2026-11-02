@@ -1,7 +1,7 @@
 {
   "what": "Audit 04: the project's feasibility, its room to grow and its disadvantages, rechecked against the registers with the design built",
   "why": "The owner, 27 October 2026: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
-  "generated": "2026-11-01",
+  "generated": "2026-11-02",
   "then": {
     "feasibility_01": "feasible with conditions",
     "audit_02": {
@@ -116,12 +116,12 @@
       "evidence": [
         {
           "address": "data/provenance.json: files_checked",
-          "value": 12
+          "value": 21
         },
         {
           "address": "data/provenance.json: states",
           "value": {
-            "retrievable": 6,
+            "retrievable": 15,
             "live export": 1,
             "landing page only": 4,
             "superseded": 1
@@ -129,11 +129,11 @@
         },
         {
           "address": "data/provenance.json: retention.second_copy",
-          "value": []
+          "value": "<list of 2>"
         }
       ],
-      "verdict": "does not hold",
-      "reading": "Of 12 files checked, 6 are served again from a direct link and 4 from a landing page; 2 cannot be fetched again -- the UK register's live export and the Australian file its publisher replaced -- and no second copy exists (none made). Step 17 is the copy."
+      "verdict": "holds",
+      "reading": "Of 21 files checked, 15 are served again from a direct link and 4 from a landing page; 2 cannot be fetched again -- the UK register's live export and the Australian file its publisher replaced -- and no second copy exists (made). Step 17 is the copy."
     },
     {
       "id": "F-6",
@@ -317,7 +317,7 @@
       "evidence": [
         {
           "address": "plans/closure.json: status_of_the_gate",
-          "value": "open until 2027-03-31: no partner is available yet. Without a signed agreement by then, the no-partner branch is taken; until then it is documented, not executed."
+          "value": "closed on 2026-11-02 by the owner: no partner is in prospect -- 'i don't think i can get a partner, so we should continue with the public information' -- so the no-partner branch is taken, executed now rather than documented against a possibility. Steps 1 and 7 are retired with the gate."
         },
         {
           "address": "plans/closure.json: the_gate_cannot_close_as_written.checked.gate_has_a_field_holding_a_horizon",
@@ -329,7 +329,7 @@
         }
       ],
       "verdict": "holds",
-      "reading": "No partner yet, and gate G3 now holds a horizon -- 2027-03-31, set by the owner on 30 October 2026 -- so waiting has an end: a signed agreement by then, or the no-partner branch."
+      "reading": "No partner, by the owner's decision of 2 November 2026: gate G3 is answered, the no-partner branch taken and steps 1 and 7 retired, so the project waits on nobody."
     },
     {
       "id": "F-14",
@@ -367,11 +367,11 @@
         },
         {
           "address": "assistant/assistant.json: measured.sealed.answers.declined_when_unanswerable",
-          "value": 0.7143
+          "value": 0.7857
         }
       ],
       "verdict": "does not hold",
-      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 74% of sealed questions. As an authority, no: 23% of its own answers are fully correct, and it declines 71% of the questions the record does not answer."
+      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 74% of sealed questions. As an authority, no: 23% of its own answers are fully correct, and it declines 79% of the questions the record does not answer."
     },
     {
       "id": "F-16",
@@ -398,9 +398,9 @@
     }
   ],
   "feasibility_counts": {
-    "holds": 4,
+    "holds": 5,
     "holds, with conditions": 7,
-    "does not hold": 4,
+    "does not hold": 3,
     "unmeasured": 1
   },
   "by_dimension": {
@@ -411,7 +411,7 @@
     ],
     "data": [
       "does not hold",
-      "does not hold",
+      "holds",
       "holds, with conditions"
     ],
     "economic": [
@@ -787,7 +787,7 @@
         {
           "address": "data/provenance.json: states",
           "value": {
-            "retrievable": 6,
+            "retrievable": 15,
             "live export": 1,
             "landing page only": 4,
             "superseded": 1
@@ -795,12 +795,12 @@
         },
         {
           "address": "data/provenance.json: retention.second_copy",
-          "value": []
+          "value": "<list of 2>"
         }
       ],
       "consequence": "lose this disk and the payer-persistence correlations and the reform effect go with it",
-      "mitigation": "step 17, the second copy",
-      "status": "open: deferred by the owner"
+      "mitigation": "step 17, the second copy -- made on the owner's drive and verified there",
+      "status": "resolved: a verified second copy was made on 2026-11-02 (step 17)"
     },
     {
       "id": "W-11",
@@ -863,7 +863,7 @@
         },
         {
           "address": "assistant/assistant.json: measured.sealed.answers.declined_when_unanswerable",
-          "value": 0.7143
+          "value": 0.7857
         }
       ],
       "consequence": "most of its own answers are not fully correct, and it answers some questions the record does not answer; read as an authority it would mislead",
@@ -935,8 +935,8 @@
         }
       ],
       "consequence": "until 30 October 2026 gate G3 had no horizon, so waiting for a partner had no end",
-      "mitigation": "the owner set the horizon on 30 October 2026: 31 March 2027",
-      "status": "mitigated: the owner set the horizon"
+      "mitigation": "the owner set the horizon on 30 October 2026 -- 31 March 2027 -- and answered the gate before it, on 2 November 2026: no partner, so the no-partner branch is taken",
+      "status": "resolved: the owner answered the gate"
     },
     {
       "id": "W-19",
@@ -966,8 +966,9 @@
     },
     "by_status": {
       "accepted": 7,
-      "mitigated": 3,
-      "open": 8,
+      "mitigated": 2,
+      "open": 7,
+      "resolved": 2,
       "unmeasured": 1
     }
   },
@@ -981,9 +982,9 @@
       "the cost of owning the model measured on a live book: the threshold is assumed"
     ],
     "steps": {
-      "done": 48,
-      "of": 51
+      "done": 52,
+      "of": 54
     }
   },
-  "runtime_s": 1.1
+  "runtime_s": 0.7
 }

@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-01",
+  "generated": "2026-11-02",
   "first_day": "2026-09-17",
-  "last_day": "2026-11-01",
-  "span_days": 46,
-  "active_days": 22,
+  "last_day": "2026-11-02",
+  "span_days": 47,
+  "active_days": 23,
   "events": [
     {
       "date": "2026-09-17",
@@ -612,14 +612,70 @@
       "what": "Writing the chat's tests found that a template dropped any qualifier it could not read: 'invoices bigger than a thousand dollars' counted every invoice, 'paid in March' totalled the year, and 'the moodiest payer' ranked payers by their invoices.",
       "outcome": "A template now declines a question carrying a month, a weekday, a quarter, a comparison or a name filter it did not read, or a ranking by something it does not name; with Claude asked, Claude writes the query that honours it. Fixed before the chat's sealed set was read. The training found two limits left for the next round: an invoice id written as several parts is not recognised in a lookup, and the navigator reads unseen phrasing far less well than its own.",
       "evidence": "src/shironeko/assistant/query.py unhonoured(); tests/library/test_chat.py; assistant/chat.json by_kind"
+    },
+    {
+      "date": "2026-11-02",
+      "kind": "decision",
+      "title": "The owner answered gate G3: no partner, so the no-partner branch is taken, and the public evidence is to be extended",
+      "what": "In the owner's words: 'i don't think i can get a partner, so we should continue with the public information'; asked how far, the owner chose to close out on the no-partner branch and then extend the public evidence -- the Oklahoma years not yet held, and the ranking tested on the six other public ledgers already held.",
+      "outcome": "Gate G3 closed before its horizon, on the branch's own trigger -- no partner in prospect. Steps 1 and 7 were retired rather than left waiting, and the partner stage reads retired. What the project keeps and loses is the register Closure 01 wrote in advance: the findings stay, the commercial claim goes, and whether chasing changes a payment date stays the one claim it does not make.",
+      "evidence": "plans/plan.json gates.G3.answered; plans/closure.json status_of_the_gate; progress.py RETIRED"
+    },
+    {
+      "date": "2026-11-02",
+      "kind": "correction",
+      "title": "Connecticut publishes no lateness: phase A10 had passed it on its columns",
+      "what": "Run through the reader's own evaluation, Connecticut was refused for too little on one side of the split -- true, and no explanation. Its invoice date is its payment date on 540,379 of the 540,381 paid invoices the adapter keeps; the publisher's own API, asked for every FY2025 line whose two dates differ, returned none of 881,646; and the 48 extracted invoices with two dates are all invoices paid in several lines on different days.",
+      "outcome": "Phase A10's count of new ledgers that pass the rules is two, not three: the rules asked whether both dates are published, never whether they are two dates. The study now asks every ledger first how often its dates are one date, and records a ledger that publishes no lateness with that share rather than evaluating it. The extract stays in the chat's training, where counts and totals over it are still right.",
+      "evidence": "studies/public_ledgers.json ledgers.ct; scripts/data/a10_acquire.py docstring; tests/scripts/test_public_ledgers.py"
+    },
+    {
+      "date": "2026-11-02",
+      "kind": "data",
+      "title": "The Oklahoma years back to FY2008 fetched, and each judged by rules fixed before it was read",
+      "what": "All 9 older years -- 36 files, 4.3 GB, the licence the held years carry, in the 29-column layout FY2017 to FY2019 use -- fetched with a checksum on every file, and judged by six rules written before any was read: licence, layout read from each header column for column, every month carrying payments, no export cap, the population the cleaning keeps, and the year being its own.",
+      "outcome": "3 join (FY2013, FY2014, FY2015) and 6 are out on the publisher's own files: FY2008 and FY2009 cut at an export cap of 311,073 or 207,382 rows a file, FY2009 with three months missing; FY2010 and FY2011 a third of their lines in a fund style the held years barely use; FY2012 with a file whose first column is named 'Z'; FY2016 with no payments in April to June and two to three times a normal month's lines in January to March. The cap rule knew only round caps and let FY2008 through; it was amended after reading, recorded as such, and the amendment can only take a year out.",
+      "evidence": "studies/long_series.json rules, amendments, comparability; src/shironeko/data/long_series.py; us_ap_series/MANIFEST.json"
+    },
+    {
+      "date": "2026-11-02",
+      "kind": "build",
+      "title": "A second loader for the long series, held equal to the frozen one",
+      "what": "The five-year loader and the history builder are frozen by the window's design, and the five-year loader holds every year's payment lines in memory at once. The long series is loaded a year at a time by the frozen loader's own rules, and the history built by attach_history's own steps.",
+      "outcome": "The first attempt at eight years' history committed 31 GB on a 15.7 GB machine: the payee grid held every withheld payee -- a key per invoice -- against every month. Those keys can never carry history, so the payee grid was built over named payees alone, and judging the years, loading the series and building its history then took about two minutes. Tests hold the long loader equal to the frozen one row for row over the five held years, and the history equal to attach_history's; no frozen module changed.",
+      "evidence": "tests/library/test_long_series.py; scripts/design/b2b7_ui.py NEW_FILES"
+    },
+    {
+      "date": "2026-11-02",
+      "kind": "finding",
+      "title": "The ranking holds on every public ledger that publishes lateness, and its edge is in invoices, not value",
+      "what": "Feasibility 04. The evaluation a reader runs on their own export, run on every public ledger held: 6 evaluated, and Los Angeles again on its own due dates, each lead with a 95 % bootstrap interval.",
+      "outcome": "At a fifth of the list the model reaches more late value than sorting by size in 7 of 7 evaluations and finds more late invoices in 7. The value edge is 0.6 to 6.6 points and the invoice edge 4.1 to 17.4: sorting by size already reaches the money. Against the payer's own history alone the model finds more late invoices in 5 of 7, history in 0.",
+      "evidence": "studies/public_ledgers.json; docs/studies/Feasibility-04"
+    },
+    {
+      "date": "2026-11-02",
+      "kind": "finding",
+      "title": "Over eight years a model ages slowly after its first, and the five-year recommendations hold",
+      "what": "OKSeries 02. The drift study's questions, by its own method, over FY2013-FY2021 without FY2016: models up to 8 years old, where five years allowed four.",
+      "outcome": "A model loses 12.9 AUC points in its first year -- 0.698 a year on, as over five -- and 0.66 a year after that, to 0.651 at 8 years. Agency history loses 0.197 a year on and payee history 0.045, against 0.195 and 0.054. The alert threshold and yearly retraining hold; so does the reading that calibration binds before ranking, once its miss is read by size (0.014 in a model's own year, 0.044 a year on). The drift study's signed average says it does not: over more pairs it cancels, because the sign of a year's miss follows the way the base rate moved.",
+      "evidence": "studies/long_series.json ageing, what_decays, recommendations; docs/studies/OKSeries-02"
+    },
+    {
+      "date": "2026-11-02",
+      "kind": "data",
+      "title": "Step 17 done: the raw data copied to a drive the owner chose, and read back there",
+      "what": "On the owner's choice -- a folder they made on their own drive, and everything held locally -- the raw data was mirrored there, 84 files and 7.24 GB, each file hashed at the source and read back from the drive; and b2b7_retention.py --copy-to copied, verified and recorded the 2 files no publisher will serve again.",
+      "outcome": "The exposure step 13 declared in print is closed: the payer-persistence findings no longer rest on one disk. Reading the copy back was not a formality -- the drive returned cyclic-redundancy-check errors on 4 freshly written files, which writing them again cleared, and every file then read back true. The code and the registers were already on GitHub; the raw data is what git never held.",
+      "evidence": "data/raw/b2b7/MANIFEST.json retention.second_copy; BACKUP.json beside the copy"
     }
   ],
   "counts_by_kind": {
-    "decision": 17,
-    "build": 20,
-    "finding": 21,
-    "data": 5,
-    "correction": 13
+    "decision": 18,
+    "build": 21,
+    "finding": 23,
+    "data": 7,
+    "correction": 14
   },
   "commits_by_date": {
     "2026-09-17": [
@@ -862,6 +918,14 @@
       {
         "commit": "7463792",
         "subject": "Step 50, in part: the window rebuilt as five places that move, and a launcher"
+      },
+      {
+        "commit": "0a6fa31",
+        "subject": "Steps 39, 46, 50 and 51: the build completed, the chat trained, and Summary 03"
+      },
+      {
+        "commit": "33cf405",
+        "subject": "Record 01 re-measured after the build's completion: 10 of 10"
       }
     ]
   },
@@ -930,11 +994,13 @@
     "2026-10-26": 149,
     "2026-10-27": 202,
     "2026-10-30": 175,
-    "2026-11-01": 130
+    "2026-11-01": 176,
+    "2026-11-02": 58
   },
   "event_dates_anchored_by_runs_alone": [
     "2026-10-22",
-    "2026-10-23"
+    "2026-10-23",
+    "2026-11-02"
   ],
   "unanchored_event_dates": []
 }

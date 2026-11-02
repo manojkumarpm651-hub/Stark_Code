@@ -17,6 +17,7 @@ from shironeko.progress import (
     DEFERRED,
     OWN_STAGE_PHASES,
     PHASE_OF_STEP,
+    RETIRED,
     STAGES,
     carried_forward,
     clauses,
@@ -82,6 +83,19 @@ def test_a_blocked_step_says_why_and_is_not_merely_deferred():
     assert not (set(BLOCKED) & set(DEFERRED)), "a step cannot be both"
 
 
+def test_a_retired_step_is_the_owners_decision_and_nothing_else():
+    """Retired means the owner decided it will not be done: not blocked, because nothing is
+    awaited, and not deferred, because nothing will pick it up. Steps 1 and 7 were retired on
+    2 November 2026, when the owner answered gate G3 with no partner in prospect."""
+    steps = step_status()
+    assert set(RETIRED) <= set(clauses())
+    assert not (set(RETIRED) & (set(BLOCKED) | set(DEFERRED))), "a retired step is neither"
+    for sid, why in RETIRED.items():
+        assert steps[sid]["retired"] == why and "by the owner" in why, sid
+    s = summary()
+    assert s["next_phase"] not in s.get("phases_retired", []), "a retired phase is never next"
+
+
 def test_a_deferred_phase_is_still_offered_as_next():
     """A5 is a decision, not a blockage, so it must still be reachable as the next phase."""
     s = summary()
@@ -95,9 +109,9 @@ def test_summary_names_a_next_phase_that_is_not_blocked():
     if nxt is None:
         # Track A finishing is exactly this case: phases remain, and every one of them is waiting
         # on a partner. "No next phase" must mean "nothing startable", not "nothing left".
-        assert all(p in s["phases_blocked"] for p in s["phases_open"]), (
-            "no next phase was named but something open is not blocked"
-        )
+        assert all(
+            p in s["phases_blocked"] or p in s.get("phases_retired", []) for p in s["phases_open"]
+        ), "no next phase was named but something open is not blocked"
         return
     assert nxt in s["phases_open"]
     assert not phase_status()[nxt]["blocked"], "the next phase must not be one that is gated"
@@ -111,6 +125,7 @@ STAGE_STATES = {
     "done",
     "open",
     "waits on a partner",
+    "retired: no partner",
     "not started",
 }
 
@@ -142,6 +157,10 @@ def test_the_next_phase_is_not_one_left_only_with_work_put_off_by_choice():
     """Once the owner deferred step 17, phase A7 kept reading as next while design was under way."""
     phases = phase_status()
     nxt = summary()["next_phase"]
-    startable = [p for p, v in phases.items() if v["status"] != "done" and not v["blocked"]]
+    startable = [
+        p
+        for p, v in phases.items()
+        if v["status"] != "done" and not v["blocked"] and not v.get("retired")
+    ]
     if nxt and any(not phases[p]["deferred"] for p in startable):
         assert not phases[nxt]["deferred"], f"{nxt} offered next with only deferred work left"

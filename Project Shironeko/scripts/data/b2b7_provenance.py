@@ -410,7 +410,7 @@ def main() -> None:
     ret = doc["retention"]
     print(
         f"retention: {len(ret['files_that_cannot_be_refetched'])} files cannot be re-fetched "
-        f"({ret['bytes_at_risk'] / 1e6:.1f} MB), declared rather than mitigated"
+        f"({ret['bytes_at_risk'] / 1e6:.1f} MB); position: {ret['position'].split('.')[0]}"
     )
     print(f"wrote {OUT / 'data' / 'provenance.json'} in {doc['runtime_s']}s")
 

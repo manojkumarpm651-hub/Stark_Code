@@ -34,6 +34,7 @@ Project Shironeko/data/raw/b2b7/*
 Project Shironeko/data/raw/b2b7/us_ap_series/*
 !Project Shironeko/data/raw/b2b7/us_ap_series/MANIFEST.json
 !Project Shironeko/data/raw/b2b7/us_ap_series/DISCOVERY.json
+!Project Shironeko/data/raw/b2b7/us_ap_series/DISCOVERY_OLDER.json
 # Municipal checkbooks (Feasibility 02): extracts ignored, manifest tracked
 !Project Shironeko/data/raw/b2b7/municipal/
 Project Shironeko/data/raw/b2b7/municipal/*

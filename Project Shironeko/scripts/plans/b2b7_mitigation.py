@@ -106,6 +106,7 @@ def cycle_compute() -> dict:
 
 
 def methods(cash: dict, trial: dict, compute: dict, a4: dict) -> dict[str, list[dict]]:
+    copies = j("data/provenance.json").get("retention", {}).get("second_copy") or []
     be = a4["growth"]["the_threshold_is_an_assumption"]["breakeven"]
     sim = j("solution/simulation.json")["replay"]
     rk = j("studies/ranking.json")
@@ -123,7 +124,7 @@ def methods(cash: dict, trial: dict, compute: dict, a4: dict) -> dict[str, list[
                 "needs": "have",
                 "startable_now": True,
                 "effort": "minutes",
-                "effect": "already in place: the owner set it on 30 October 2026 -- 31 March 2027 -- so 'a partner some day' is a decision with an end",
+                "effect": "already in place, and answered: the owner set it on 30 October 2026 -- 31 March 2027 -- and on 2 November judged no partner in prospect, so the methods here that need one will not happen",
             },
             {
                 "method": "build contact logging into the window (step 39)",
@@ -250,10 +251,14 @@ def methods(cash: dict, trial: dict, compute: dict, a4: dict) -> dict[str, list[
         "W-10": [
             {
                 "method": "make the second copy (step 17)",
-                "needs": "the owner",
+                "needs": "have" if copies else "the owner",
                 "startable_now": True,
-                "effort": "an hour",
-                "effect": "closes the exposure: two files that cannot be fetched again get a verified second home",
+                "effort": "done" if copies else "an hour",
+                "effect": (
+                    f"already in place: the {len(copies)} files that cannot be fetched again were copied to the owner's drive on {copies[0]['date']} and verified there"
+                    if copies
+                    else "closes the exposure: two files that cannot be fetched again get a verified second home"
+                ),
             },
         ],
         "W-11": [
@@ -367,7 +372,12 @@ def methods(cash: dict, trial: dict, compute: dict, a4: dict) -> dict[str, list[
                 "needs": "have",
                 "startable_now": True,
                 "effort": "minutes",
-                "effect": "already in place: 31 March 2027, set by the owner on 30 October 2026; the second copy is to be made of everything at once, when the work is done",
+                "effect": "already in place: 31 March 2027, set by the owner on 30 October 2026"
+                + (
+                    f"; the second copy was made on {copies[0]['date']}"
+                    if copies
+                    else "; the second copy is to be made of everything at once, when the work is done"
+                ),
             },
         ],
         "W-19": [
@@ -443,12 +453,20 @@ def main() -> None:
                 if any(m["needs"] == n for m in waiting)
             },
             "every_disadvantage_has_a_method": all(r["methods"] for r in rows),
+            # the owner answered gate G3 on 2 November 2026: no partner, so these will not happen
+            "needing_a_partner_that_will_not_come": sum(m["needs"] == "a partner" for m in waiting),
         },
         "in_one_line": (
-            f"Of {len(rows)} disadvantages, every one has a method; {len(today)} methods can start today -- "
-            "two of them the owner's in minutes -- and the four high ones split: the cash case can be made where it holds, "
+            f"Of {len(rows)} disadvantages, every one has a method; {len(today)} methods can start today"
+            + (
+                f" -- {sum(m['needs'] == 'the owner' for m in today)} of them the owner's in minutes --"
+                if any(m["needs"] == "the owner" for m in today)
+                else ", none of them waiting on the owner,"
+            )
+            + " and the four high ones split: the cash case can be made where it holds, "
             "on the large invoices, and the volume threshold falls with what owning the model costs, while whether chasing works "
-            "and how a commercial book behaves still wait on a partner."
+            "and how a commercial book behaves needed a partner -- and on 2 November 2026 the owner judged none in prospect, so "
+            "those two stay open and labelled, and the methods that needed one will not happen."
         ),
         "runtime_s": round(time.time() - t0, 1),
     }

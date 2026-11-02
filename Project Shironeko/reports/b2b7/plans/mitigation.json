@@ -1,7 +1,7 @@
 {
   "what": "Mitigation 01: the methods that could reduce each of Audit 04's disadvantages, what each needs, and the order to take them in",
   "why": "The owner, 27 October 2026: 'check for methods to mitigate the disadvantages'.",
-  "generated": "2026-11-01",
+  "generated": "2026-11-02",
   "sizes": {
     "cash_on_large_invoices": {
       "breakeven_invoice_gbp": 6387.5,
@@ -49,7 +49,7 @@
           "needs": "have",
           "startable_now": true,
           "effort": "minutes",
-          "effect": "already in place: the owner set it on 30 October 2026 -- 31 March 2027 -- so 'a partner some day' is a decision with an end"
+          "effect": "already in place, and answered: the owner set it on 30 October 2026 -- 31 March 2027 -- and on 2 November judged no partner in prospect, so the methods here that need one will not happen"
         },
         {
           "method": "build contact logging into the window (step 39)",
@@ -226,14 +226,14 @@
       "id": "W-10",
       "title": "Two findings rest on files that cannot be fetched again",
       "severity": "medium",
-      "status": "open: deferred by the owner",
+      "status": "resolved: a verified second copy was made on 2026-11-02 (step 17)",
       "methods": [
         {
           "method": "make the second copy (step 17)",
-          "needs": "the owner",
+          "needs": "have",
           "startable_now": true,
-          "effort": "an hour",
-          "effect": "closes the exposure: two files that cannot be fetched again get a verified second home"
+          "effort": "done",
+          "effect": "already in place: the 2 files that cannot be fetched again were copied to the owner's drive on 2026-11-02 and verified there"
         }
       ]
     },
@@ -388,14 +388,14 @@
       "id": "W-18",
       "title": "Nothing forces a decision about a partner",
       "severity": "medium",
-      "status": "mitigated: the owner set the horizon",
+      "status": "resolved: the owner answered the gate",
       "methods": [
         {
           "method": "set gate G3's horizon",
           "needs": "have",
           "startable_now": true,
           "effort": "minutes",
-          "effect": "already in place: 31 March 2027, set by the owner on 30 October 2026; the second copy is to be made of everything at once, when the work is done"
+          "effect": "already in place: 31 March 2027, set by the owner on 30 October 2026; the second copy was made on 2026-11-02"
         }
       ]
     },
@@ -443,15 +443,6 @@
         "startable_now": true,
         "effort": "a day",
         "effect": "one chase pays through earlier cash above about GBP 6,388; on the Oklahoma sample that is 9.1% of invoices, holding 91% of invoiced value and 87% of late value. The cash case holds there -- but there, sorting by size already does the work and needs no model; the model earns its place on the other 91% of invoices, in collector time. Said that way, the pitch is true on both halves"
-      },
-      {
-        "disadvantage": "W-10",
-        "severity": "medium",
-        "method": "make the second copy (step 17)",
-        "needs": "the owner",
-        "startable_now": true,
-        "effort": "an hour",
-        "effect": "closes the exposure: two files that cannot be fetched again get a verified second home"
       },
       {
         "disadvantage": "W-11",
@@ -640,14 +631,15 @@
   "counts": {
     "disadvantages": 19,
     "methods": 33,
-    "startable_today": 14,
-    "already_in_place": 9,
+    "startable_today": 13,
+    "already_in_place": 10,
     "waiting": {
       "a partner": 9,
       "a key": 1
     },
-    "every_disadvantage_has_a_method": true
+    "every_disadvantage_has_a_method": true,
+    "needing_a_partner_that_will_not_come": 9
   },
-  "in_one_line": "Of 19 disadvantages, every one has a method; 14 methods can start today -- two of them the owner's in minutes -- and the four high ones split: the cash case can be made where it holds, on the large invoices, and the volume threshold falls with what owning the model costs, while whether chasing works and how a commercial book behaves still wait on a partner.",
-  "runtime_s": 0.2
+  "in_one_line": "Of 19 disadvantages, every one has a method; 13 methods can start today, none of them waiting on the owner, and the four high ones split: the cash case can be made where it holds, on the large invoices, and the volume threshold falls with what owning the model costs, while whether chasing works and how a commercial book behaves needed a partner -- and on 2 November 2026 the owner judged none in prospect, so those two stay open and labelled, and the methods that needed one will not happen.",
+  "runtime_s": 0.1
 }

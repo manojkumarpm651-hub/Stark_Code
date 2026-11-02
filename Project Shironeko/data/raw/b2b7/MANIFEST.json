@@ -98,5 +98,25 @@
         }
       ]
     }
+  },
+  "retention": {
+    "second_copy": [
+      {
+        "dataset": "uk_ppr",
+        "file": "uk-payment-practices-reports.csv",
+        "copied_to": "E:\\Project Shironeko\\data\\raw\\b2b7\\uk_ppr\\uk-payment-practices-reports.csv",
+        "sha256": "a294f0209db09cc3730071fea700e73c33618dc78d4ce4736ea80e6f5097ef6f",
+        "verified": true,
+        "date": "2026-11-02"
+      },
+      {
+        "dataset": "au_ptrs",
+        "file": "19082026-Payment-Times-Reports-Register.xlsx",
+        "copied_to": "E:\\Project Shironeko\\data\\raw\\b2b7\\au_ptrs\\19082026-Payment-Times-Reports-Register.xlsx",
+        "sha256": "cbe3957ca3527f2d81e2402b4b71695c0423be77061b8d09487cff68fbc46866",
+        "verified": true,
+        "date": "2026-11-02"
+      }
+    ]
   }
 }

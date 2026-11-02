@@ -1,0 +1,1244 @@
+{
+  "rules": {
+    "licence": "an open licence is stated on the package",
+    "layout": "every file's header equals a held file's of one layout, column for column, and every date has that layout's shape",
+    "complete": "all twelve months carry payments, and none carries less than a quarter of the year's median month",
+    "not_capped": "no file holds a round export cap of rows: a multiple of 100,000, or a spreadsheet's row limit",
+    "same_population": "non-regular vouchers -- which the cleaning drops -- are at most 10 % of the year's lines, five times the held years' highest",
+    "the_year_is_the_year": "at least 95 % of the payment lines that carry a payment date are dated within the fiscal year's own twelve months"
+  },
+  "amendments": {
+    "not_capped": {
+      "on": "2026-11-02",
+      "after_reading": true,
+      "now_reads": "no file holds a round export cap of rows, nor a count of rows another file in the series holds exactly",
+      "why": "all eight FY2008 and FY2009 files hold exactly 311,073 or 207,382 rows -- 207,382 times one and a half is 311,073 -- and in FY2008 the third month of every quarter stops short: 44,073 lines in September against 152,240 in August, 33,314 in March against 139,272 in February. Two quarters holding one count to the row is not a coincidence; it is where the publisher's export stopped. The rule as fixed knew round caps only, and FY2008 passed it.",
+      "changes": "FY2008 fails, which it passed as fixed; FY2009 failed already, on a month with no payments in it"
+    }
+  },
+  "comparability": [
+    {
+      "fiscal_year": 2008,
+      "passes": false,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": false,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [
+        "not_capped"
+      ],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1140601,
+        "invoices_kept": 884793,
+        "smallest_month_share_of_median": 0.298,
+        "non_regular_share": 0.0089,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2861,
+        "cancelled_share": 0.0092,
+        "files": 4,
+        "largest_file_rows": 311073,
+        "row_counts_shared_with_another_file": [
+          207382,
+          311073
+        ]
+      },
+      "why_left_out_by_rule": {
+        "not_capped": "its files stop at a row count another file holds exactly (207,382, 311,073): an export cap"
+      },
+      "why_left_out": "its files stop at a row count another file holds exactly (207,382, 311,073): an export cap"
+    },
+    {
+      "fiscal_year": 2009,
+      "passes": false,
+      "passes_as_fixed": false,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": false,
+        "not_capped": false,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [
+        "complete",
+        "not_capped"
+      ],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 933219,
+        "invoices_kept": 725636,
+        "smallest_month_share_of_median": 0.0,
+        "non_regular_share": 0.0067,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2757,
+        "cancelled_share": 0.009,
+        "files": 4,
+        "largest_file_rows": 311073,
+        "row_counts_shared_with_another_file": [
+          207382,
+          311073
+        ]
+      },
+      "why_left_out_by_rule": {
+        "not_capped": "its files stop at a row count another file holds exactly (207,382, 311,073): an export cap",
+        "complete": "no payments at all in August and December 2008, June 2009"
+      },
+      "why_left_out": "its files stop at a row count another file holds exactly (207,382, 311,073): an export cap; no payments at all in August and December 2008, June 2009"
+    },
+    {
+      "fiscal_year": 2010,
+      "passes": false,
+      "passes_as_fixed": false,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": false,
+        "the_year_is_the_year": true
+      },
+      "failed": [
+        "same_population"
+      ],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 2160472,
+        "invoices_kept": 1142012,
+        "smallest_month_share_of_median": 0.853,
+        "non_regular_share": 0.3249,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2061,
+        "cancelled_share": 0.0077,
+        "files": 4,
+        "largest_file_rows": 550285,
+        "row_counts_shared_with_another_file": []
+      },
+      "why_left_out_by_rule": {
+        "same_population": "32% of its lines are not regular vouchers -- mostly style '340', 680,835 lines -- against at most 2 % in the held years"
+      },
+      "why_left_out": "32% of its lines are not regular vouchers -- mostly style '340', 680,835 lines -- against at most 2 % in the held years"
+    },
+    {
+      "fiscal_year": 2011,
+      "passes": false,
+      "passes_as_fixed": false,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": false,
+        "the_year_is_the_year": true
+      },
+      "failed": [
+        "same_population"
+      ],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1858317,
+        "invoices_kept": 1013564,
+        "smallest_month_share_of_median": 0.326,
+        "non_regular_share": 0.3005,
+        "own_year_share": 0.9999,
+        "withheld_share": 0.2192,
+        "cancelled_share": 0.0078,
+        "files": 4,
+        "largest_file_rows": 545684,
+        "row_counts_shared_with_another_file": []
+      },
+      "why_left_out_by_rule": {
+        "same_population": "30% of its lines are not regular vouchers -- mostly style '340', 538,457 lines -- against at most 2 % in the held years"
+      },
+      "why_left_out": "30% of its lines are not regular vouchers -- mostly style '340', 538,457 lines -- against at most 2 % in the held years"
+    },
+    {
+      "fiscal_year": 2012,
+      "passes": false,
+      "passes_as_fixed": false,
+      "checks": {
+        "licence": true,
+        "layout": false,
+        "complete": null,
+        "not_capped": null,
+        "same_population": null,
+        "the_year_is_the_year": null
+      },
+      "failed": [
+        "layout"
+      ],
+      "not_measured": [
+        "complete",
+        "not_capped",
+        "same_population",
+        "the_year_is_the_year"
+      ],
+      "unread_files": [
+        "ok-fy2012-04.csv"
+      ],
+      "measured": {},
+      "header_differences": {
+        "ok-fy2012-04.csv": {
+          "closest_layout": "quarterly_29col",
+          "column": 1,
+          "found": "Z",
+          "expected": "BUSINESS_UNIT",
+          "columns_found": 29,
+          "columns_expected": 29
+        }
+      },
+      "why_left_out_by_rule": {
+        "layout": "not read past its headers: ok-fy2012-04.csv names column 1 'Z' where quarterly_29col has 'BUSINESS_UNIT'"
+      },
+      "why_left_out": "not read past its headers: ok-fy2012-04.csv names column 1 'Z' where quarterly_29col has 'BUSINESS_UNIT'"
+    },
+    {
+      "fiscal_year": 2013,
+      "passes": true,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1316504,
+        "invoices_kept": 987917,
+        "smallest_month_share_of_median": 0.905,
+        "non_regular_share": 0.0148,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2949,
+        "cancelled_share": 0.0097,
+        "files": 4,
+        "largest_file_rows": 338641,
+        "row_counts_shared_with_another_file": []
+      }
+    },
+    {
+      "fiscal_year": 2014,
+      "passes": true,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1327733,
+        "invoices_kept": 992693,
+        "smallest_month_share_of_median": 0.912,
+        "non_regular_share": 0.0146,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2972,
+        "cancelled_share": 0.0096,
+        "files": 4,
+        "largest_file_rows": 346347,
+        "row_counts_shared_with_another_file": []
+      }
+    },
+    {
+      "fiscal_year": 2015,
+      "passes": true,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1358058,
+        "invoices_kept": 969407,
+        "smallest_month_share_of_median": 0.878,
+        "non_regular_share": 0.0482,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2835,
+        "cancelled_share": 0.0086,
+        "files": 4,
+        "largest_file_rows": 367051,
+        "row_counts_shared_with_another_file": []
+      }
+    },
+    {
+      "fiscal_year": 2016,
+      "passes": false,
+      "passes_as_fixed": false,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": false,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [
+        "complete"
+      ],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1517895,
+        "invoices_kept": 957153,
+        "smallest_month_share_of_median": 0.0,
+        "non_regular_share": 0.0343,
+        "own_year_share": 1.0,
+        "withheld_share": 0.4555,
+        "cancelled_share": 0.0078,
+        "files": 4,
+        "largest_file_rows": 540326,
+        "row_counts_shared_with_another_file": []
+      },
+      "why_left_out_by_rule": {
+        "complete": "no payments at all in April, May and June 2016, while January, February and March 2016 carry more than twice a median month's lines"
+      },
+      "why_left_out": "no payments at all in April, May and June 2016, while January, February and March 2016 carry more than twice a median month's lines"
+    },
+    {
+      "fiscal_year": 2017,
+      "passes": true,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1239279,
+        "invoices_kept": 915914,
+        "smallest_month_share_of_median": 0.836,
+        "non_regular_share": 0.0177,
+        "own_year_share": 1.0,
+        "withheld_share": 0.3466,
+        "cancelled_share": 0.0088,
+        "files": 4,
+        "largest_file_rows": 317357,
+        "row_counts_shared_with_another_file": []
+      }
+    },
+    {
+      "fiscal_year": 2018,
+      "passes": true,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1205366,
+        "invoices_kept": 889295,
+        "smallest_month_share_of_median": 0.83,
+        "non_regular_share": 0.0196,
+        "own_year_share": 1.0,
+        "withheld_share": 0.3417,
+        "cancelled_share": 0.009,
+        "files": 4,
+        "largest_file_rows": 314591,
+        "row_counts_shared_with_another_file": []
+      }
+    },
+    {
+      "fiscal_year": 2019,
+      "passes": true,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1172092,
+        "invoices_kept": 852604,
+        "smallest_month_share_of_median": 0.877,
+        "non_regular_share": 0.0166,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2674,
+        "cancelled_share": 0.0171,
+        "files": 4,
+        "largest_file_rows": 305653,
+        "row_counts_shared_with_another_file": []
+      }
+    },
+    {
+      "fiscal_year": 2020,
+      "passes": true,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 1081702,
+        "invoices_kept": 801991,
+        "smallest_month_share_of_median": 0.665,
+        "non_regular_share": 0.0162,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2611,
+        "cancelled_share": 0.0036,
+        "files": 4,
+        "largest_file_rows": 300955,
+        "row_counts_shared_with_another_file": []
+      }
+    },
+    {
+      "fiscal_year": 2021,
+      "passes": true,
+      "passes_as_fixed": true,
+      "checks": {
+        "licence": true,
+        "layout": true,
+        "complete": true,
+        "not_capped": true,
+        "same_population": true,
+        "the_year_is_the_year": true
+      },
+      "failed": [],
+      "not_measured": [],
+      "measured": {
+        "payment_lines": 908303,
+        "invoices_kept": 730988,
+        "smallest_month_share_of_median": 0.595,
+        "non_regular_share": 0.0132,
+        "own_year_share": 1.0,
+        "withheld_share": 0.2735,
+        "cancelled_share": 0.0035,
+        "files": 4,
+        "largest_file_rows": 233506,
+        "row_counts_shared_with_another_file": []
+      }
+    }
+  ],
+  "series_years": [
+    2013,
+    2014,
+    2015,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+  ],
+  "series_years_by_the_rules_as_fixed": [
+    2008,
+    2013,
+    2014,
+    2015,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+  ],
+  "per_year": [
+    {
+      "fiscal_year": 2008,
+      "in_series": false,
+      "invoices": 884793,
+      "payees": 80749,
+      "agencies": 169,
+      "withheld_payee_share": 0.3262,
+      "late45_rate": 0.1217,
+      "late30_rate": 0.2482,
+      "days_median": 16.0,
+      "days_p90": 50.0,
+      "amt_median": 269.98,
+      "value_total": 4267427693.0
+    },
+    {
+      "fiscal_year": 2009,
+      "in_series": false,
+      "invoices": 725636,
+      "payees": 71293,
+      "agencies": 168,
+      "withheld_payee_share": 0.3143,
+      "late45_rate": 0.1083,
+      "late30_rate": 0.2162,
+      "days_median": 15.0,
+      "days_p90": 48.0,
+      "amt_median": 280.0,
+      "value_total": 3639675121.0
+    },
+    {
+      "fiscal_year": 2010,
+      "in_series": false,
+      "invoices": 1142012,
+      "payees": 86783,
+      "agencies": 168,
+      "withheld_payee_share": 0.3434,
+      "late45_rate": 0.1028,
+      "late30_rate": 0.2113,
+      "days_median": 15.0,
+      "days_p90": 46.0,
+      "amt_median": 235.41,
+      "value_total": 6066619328.0
+    },
+    {
+      "fiscal_year": 2011,
+      "in_series": false,
+      "invoices": 1013564,
+      "payees": 78483,
+      "agencies": 169,
+      "withheld_payee_share": 0.3485,
+      "late45_rate": 0.1064,
+      "late30_rate": 0.2195,
+      "days_median": 15.0,
+      "days_p90": 47.0,
+      "amt_median": 245.0,
+      "value_total": 6153034954.0
+    },
+    {
+      "fiscal_year": 2013,
+      "in_series": true,
+      "invoices": 987917,
+      "payees": 90024,
+      "agencies": 169,
+      "withheld_payee_share": 0.3292,
+      "late45_rate": 0.1233,
+      "late30_rate": 0.2407,
+      "days_median": 16.0,
+      "days_p90": 51.0,
+      "amt_median": 256.39,
+      "value_total": 6417014302.0
+    },
+    {
+      "fiscal_year": 2014,
+      "in_series": true,
+      "invoices": 992693,
+      "payees": 87859,
+      "agencies": 169,
+      "withheld_payee_share": 0.3312,
+      "late45_rate": 0.1219,
+      "late30_rate": 0.2356,
+      "days_median": 15.0,
+      "days_p90": 51.0,
+      "amt_median": 260.0,
+      "value_total": 6832146749.0
+    },
+    {
+      "fiscal_year": 2015,
+      "in_series": true,
+      "invoices": 969407,
+      "payees": 90298,
+      "agencies": 167,
+      "withheld_payee_share": 0.3248,
+      "late45_rate": 0.1214,
+      "late30_rate": 0.2368,
+      "days_median": 16.0,
+      "days_p90": 50.0,
+      "amt_median": 271.04,
+      "value_total": 6673083802.0
+    },
+    {
+      "fiscal_year": 2016,
+      "in_series": false,
+      "invoices": 957153,
+      "payees": 69122,
+      "agencies": 167,
+      "withheld_payee_share": 0.491,
+      "late45_rate": 0.1021,
+      "late30_rate": 0.1965,
+      "days_median": 11.0,
+      "days_p90": 46.0,
+      "amt_median": 430.4,
+      "value_total": 6570145464.0
+    },
+    {
+      "fiscal_year": 2017,
+      "in_series": true,
+      "invoices": 915914,
+      "payees": 74671,
+      "agencies": 165,
+      "withheld_payee_share": 0.3741,
+      "late45_rate": 0.1195,
+      "late30_rate": 0.2197,
+      "days_median": 14.0,
+      "days_p90": 50.0,
+      "amt_median": 283.22,
+      "value_total": 7922848869.0
+    },
+    {
+      "fiscal_year": 2018,
+      "in_series": true,
+      "invoices": 889295,
+      "payees": 74352,
+      "agencies": 163,
+      "withheld_payee_share": 0.3687,
+      "late45_rate": 0.1184,
+      "late30_rate": 0.2268,
+      "days_median": 14.0,
+      "days_p90": 50.0,
+      "amt_median": 282.69,
+      "value_total": 7732755548.0
+    },
+    {
+      "fiscal_year": 2019,
+      "in_series": true,
+      "invoices": 852604,
+      "payees": 61257,
+      "agencies": 162,
+      "withheld_payee_share": 0.3133,
+      "late45_rate": 0.1291,
+      "late30_rate": 0.2406,
+      "days_median": 14.0,
+      "days_p90": 53.0,
+      "amt_median": 289.8,
+      "value_total": 7799241714.0
+    },
+    {
+      "fiscal_year": 2020,
+      "in_series": true,
+      "invoices": 801991,
+      "payees": 57946,
+      "agencies": 162,
+      "withheld_payee_share": 0.3157,
+      "late45_rate": 0.1461,
+      "late30_rate": 0.2567,
+      "days_median": 14.0,
+      "days_p90": 58.0,
+      "amt_median": 303.65,
+      "value_total": 8291032587.0
+    },
+    {
+      "fiscal_year": 2021,
+      "in_series": true,
+      "invoices": 730988,
+      "payees": 44737,
+      "agencies": 162,
+      "withheld_payee_share": 0.3157,
+      "late45_rate": 0.1439,
+      "late30_rate": 0.2412,
+      "days_median": 13.0,
+      "days_p90": 59.0,
+      "amt_median": 344.89,
+      "value_total": 11417044791.0
+    }
+  ],
+  "held_years_match_the_five_year_study": true,
+  "drift": {
+    "transitions": [
+      "FY2013->FY2014",
+      "FY2014->FY2015",
+      "FY2017->FY2018",
+      "FY2018->FY2019",
+      "FY2019->FY2020",
+      "FY2020->FY2021"
+    ],
+    "late45_min": 0.1184,
+    "late45_max": 0.1461,
+    "late45_range_pts": 2.77,
+    "yoy_abs_change_pts": [
+      -0.14,
+      -0.05,
+      -0.11,
+      1.07,
+      1.7,
+      -0.22
+    ],
+    "yoy_relative_change": [
+      -0.011,
+      -0.004,
+      -0.009,
+      0.09,
+      0.132,
+      -0.015
+    ],
+    "mean_abs_yoy_pts": 0.55,
+    "max_abs_yoy_pts": 1.7,
+    "monotone": false,
+    "five_year": {
+      "late45_range_pts": 2.77,
+      "mean_abs_yoy_pts": 0.78,
+      "max_abs_yoy_pts": 1.7
+    }
+  },
+  "splice": {
+    "between": "FY2015->FY2017",
+    "what": "the years acquired meet the years held across FY2016, which the rules left out: the two-year move over the gap, against every other two-year move",
+    "change_pts": 0.19,
+    "largest_other_pts": 2.77,
+    "mean_other_pts": 1.35,
+    "rank_among_moves": 5,
+    "moves": 5,
+    "is_the_largest": false,
+    "two_year_moves_pts": {
+      "FY2013->FY2015": 0.19,
+      "FY2015->FY2017": 0.19,
+      "FY2017->FY2019": 0.96,
+      "FY2018->FY2020": 2.77,
+      "FY2019->FY2021": 1.48
+    }
+  },
+  "layout_boundary": {
+    "between": "FY2019->FY2020",
+    "what": "the publication's layout changes",
+    "change_pts": 1.7,
+    "largest_other_pts": 1.07,
+    "mean_other_pts": 0.32,
+    "rank_among_moves": 1,
+    "moves": 6,
+    "is_the_largest": "True",
+    "five_year_reading": "the change across the layout boundary is larger than every other year-on-year move, so it cannot be separated from the publication change and must be reported as such"
+  },
+  "auc_matrix": [
+    {
+      "trained_on": 2013,
+      "2013": 0.809,
+      "2014": 0.699,
+      "2015": 0.687,
+      "2017": 0.666,
+      "2018": 0.658,
+      "2019": 0.68,
+      "2020": 0.668,
+      "2021": 0.651
+    },
+    {
+      "trained_on": 2014,
+      "2013": 0.648,
+      "2014": 0.824,
+      "2015": 0.693,
+      "2017": 0.658,
+      "2018": 0.655,
+      "2019": 0.668,
+      "2020": 0.685,
+      "2021": 0.634
+    },
+    {
+      "trained_on": 2015,
+      "2013": 0.557,
+      "2014": 0.668,
+      "2015": 0.812,
+      "2017": 0.654,
+      "2018": 0.679,
+      "2019": 0.677,
+      "2020": 0.693,
+      "2021": 0.67
+    },
+    {
+      "trained_on": 2017,
+      "2013": 0.679,
+      "2014": 0.705,
+      "2015": 0.671,
+      "2017": 0.819,
+      "2018": 0.699,
+      "2019": 0.72,
+      "2020": 0.71,
+      "2021": 0.679
+    },
+    {
+      "trained_on": 2018,
+      "2013": 0.489,
+      "2014": 0.703,
+      "2015": 0.685,
+      "2017": 0.672,
+      "2018": 0.821,
+      "2019": 0.694,
+      "2020": 0.705,
+      "2021": 0.692
+    },
+    {
+      "trained_on": 2019,
+      "2013": 0.518,
+      "2014": 0.699,
+      "2015": 0.687,
+      "2017": 0.713,
+      "2018": 0.642,
+      "2019": 0.828,
+      "2020": 0.709,
+      "2021": 0.695
+    },
+    {
+      "trained_on": 2020,
+      "2013": 0.539,
+      "2014": 0.71,
+      "2015": 0.711,
+      "2017": 0.705,
+      "2018": 0.676,
+      "2019": 0.657,
+      "2020": 0.834,
+      "2021": 0.693
+    },
+    {
+      "trained_on": 2021,
+      "2013": 0.538,
+      "2014": 0.703,
+      "2015": 0.702,
+      "2017": 0.698,
+      "2018": 0.694,
+      "2019": 0.668,
+      "2020": 0.654,
+      "2021": 0.866
+    }
+  ],
+  "top_decile_gap_matrix": [
+    {
+      "trained_on": 2013,
+      "2013": 0.02,
+      "2014": -0.084,
+      "2015": -0.099,
+      "2017": -0.1,
+      "2018": -0.092,
+      "2019": -0.126,
+      "2020": -0.134,
+      "2021": -0.098
+    },
+    {
+      "trained_on": 2014,
+      "2013": 0.707,
+      "2014": -0.002,
+      "2015": 0.022,
+      "2017": 0.077,
+      "2018": 0.036,
+      "2019": 0.062,
+      "2020": 0.118,
+      "2021": 0.225
+    },
+    {
+      "trained_on": 2015,
+      "2013": 0.491,
+      "2014": 0.746,
+      "2015": 0.002,
+      "2017": 0.094,
+      "2018": 0.116,
+      "2019": 0.104,
+      "2020": 0.083,
+      "2021": 0.08
+    },
+    {
+      "trained_on": 2017,
+      "2013": 0.329,
+      "2014": 0.382,
+      "2015": 0.559,
+      "2017": -0.006,
+      "2018": 0.009,
+      "2019": -0.057,
+      "2020": -0.037,
+      "2021": -0.01
+    },
+    {
+      "trained_on": 2018,
+      "2013": 0.369,
+      "2014": 0.479,
+      "2015": 0.569,
+      "2017": 0.718,
+      "2018": -0.012,
+      "2019": -0.021,
+      "2020": 0.042,
+      "2021": 0.069
+    },
+    {
+      "trained_on": 2019,
+      "2013": 0.287,
+      "2014": 0.366,
+      "2015": 0.355,
+      "2017": 0.316,
+      "2018": 0.759,
+      "2019": -0.012,
+      "2020": 0.054,
+      "2021": 0.091
+    },
+    {
+      "trained_on": 2020,
+      "2013": 0.24,
+      "2014": 0.291,
+      "2015": 0.26,
+      "2017": 0.41,
+      "2018": 0.457,
+      "2019": 0.744,
+      "2020": -0.02,
+      "2021": 0.073
+    },
+    {
+      "trained_on": 2021,
+      "2013": 0.182,
+      "2014": 0.245,
+      "2015": 0.319,
+      "2017": 0.303,
+      "2018": 0.399,
+      "2019": 0.493,
+      "2020": 0.732,
+      "2021": -0.039
+    }
+  ],
+  "decay_by_model_age_years": {
+    "auc": {
+      "0": {
+        "n": 8,
+        "mean_auc": 0.827
+      },
+      "1": {
+        "n": 6,
+        "mean_auc": 0.698
+      },
+      "2": {
+        "n": 5,
+        "mean_auc": 0.692
+      },
+      "3": {
+        "n": 4,
+        "mean_auc": 0.685
+      },
+      "4": {
+        "n": 4,
+        "mean_auc": 0.669
+      },
+      "5": {
+        "n": 3,
+        "mean_auc": 0.673
+      },
+      "6": {
+        "n": 3,
+        "mean_auc": 0.678
+      },
+      "7": {
+        "n": 2,
+        "mean_auc": 0.651
+      },
+      "8": {
+        "n": 1,
+        "mean_auc": 0.651
+      }
+    },
+    "top_decile_gap": {
+      "0": {
+        "n": 8,
+        "mean_gap": -0.009
+      },
+      "1": {
+        "n": 6,
+        "mean_gap": 0.009
+      },
+      "2": {
+        "n": 5,
+        "mean_gap": 0.014
+      },
+      "3": {
+        "n": 4,
+        "mean_gap": 0.056
+      },
+      "4": {
+        "n": 4,
+        "mean_gap": 0.007
+      },
+      "5": {
+        "n": 3,
+        "mean_gap": 0.018
+      },
+      "6": {
+        "n": 3,
+        "mean_gap": 0.024
+      },
+      "7": {
+        "n": 2,
+        "mean_gap": 0.045
+      },
+      "8": {
+        "n": 1,
+        "mean_gap": -0.098
+      }
+    },
+    "top_decile_gap_absolute": {
+      "0": {
+        "n": 8,
+        "mean_abs_gap": 0.014
+      },
+      "1": {
+        "n": 6,
+        "mean_abs_gap": 0.044
+      },
+      "2": {
+        "n": 5,
+        "mean_abs_gap": 0.077
+      },
+      "3": {
+        "n": 4,
+        "mean_abs_gap": 0.075
+      },
+      "4": {
+        "n": 4,
+        "mean_abs_gap": 0.062
+      },
+      "5": {
+        "n": 3,
+        "mean_abs_gap": 0.079
+      },
+      "6": {
+        "n": 3,
+        "mean_abs_gap": 0.108
+      },
+      "7": {
+        "n": 2,
+        "mean_abs_gap": 0.179
+      },
+      "8": {
+        "n": 1,
+        "mean_abs_gap": 0.098
+      }
+    }
+  },
+  "decay_backwards_in_time": {
+    "auc": {
+      "0": {
+        "n": 8,
+        "mean_auc": 0.827
+      },
+      "1": {
+        "n": 6,
+        "mean_auc": 0.657
+      },
+      "2": {
+        "n": 5,
+        "mean_auc": 0.657
+      },
+      "3": {
+        "n": 4,
+        "mean_auc": 0.697
+      },
+      "4": {
+        "n": 4,
+        "mean_auc": 0.692
+      },
+      "5": {
+        "n": 3,
+        "mean_auc": 0.633
+      },
+      "6": {
+        "n": 3,
+        "mean_auc": 0.643
+      },
+      "7": {
+        "n": 2,
+        "mean_auc": 0.621
+      },
+      "8": {
+        "n": 1,
+        "mean_auc": 0.538
+      }
+    }
+  },
+  "five_year_top_decile_gap_absolute_by_age": {
+    "0": 0.018,
+    "1": 0.069,
+    "2": 0.096,
+    "3": 0.12,
+    "4": 0.044
+  },
+  "ageing": {
+    "oldest_model_years": 8,
+    "five_year_oldest_model_years": 4,
+    "auc_in_year": 0.827,
+    "auc_one_year_later": 0.698,
+    "auc_oldest": 0.651,
+    "auc_change_per_further_year_after_the_first": -0.0066,
+    "five_year_auc_in_year": 0.833,
+    "five_year_auc_one_year_later": 0.698,
+    "gap_in_year": -0.009,
+    "gap_one_year_later": 0.009,
+    "gap_oldest": -0.098,
+    "five_year_gap_in_year": -0.012,
+    "five_year_gap_one_year_later": 0.047,
+    "abs_gap_in_year": 0.014,
+    "abs_gap_one_year_later": 0.044,
+    "abs_gap_oldest": 0.098,
+    "five_year_abs_gap_in_year": 0.018,
+    "five_year_abs_gap_one_year_later": 0.069
+  },
+  "payer_turnover": [
+    {
+      "fiscal_year": 2013,
+      "payees": 90024,
+      "new_payees": 90024,
+      "new_payee_share_of_payees": 1.0,
+      "invoice_share_from_new_payees": 1.0,
+      "late45_rate_new_payees": 0.1389,
+      "late45_rate_returning": null
+    },
+    {
+      "fiscal_year": 2014,
+      "payees": 87859,
+      "new_payees": 44577,
+      "new_payee_share_of_payees": 0.507,
+      "invoice_share_from_new_payees": 0.147,
+      "late45_rate_new_payees": 0.1217,
+      "late45_rate_returning": 0.1393
+    },
+    {
+      "fiscal_year": 2015,
+      "payees": 90298,
+      "new_payees": 42060,
+      "new_payee_share_of_payees": 0.466,
+      "invoice_share_from_new_payees": 0.118,
+      "late45_rate_new_payees": 0.1241,
+      "late45_rate_returning": 0.136
+    },
+    {
+      "fiscal_year": 2017,
+      "payees": 74671,
+      "new_payees": 37547,
+      "new_payee_share_of_payees": 0.503,
+      "invoice_share_from_new_payees": 0.174,
+      "late45_rate_new_payees": 0.146,
+      "late45_rate_returning": 0.1334
+    },
+    {
+      "fiscal_year": 2018,
+      "payees": 74352,
+      "new_payees": 34107,
+      "new_payee_share_of_payees": 0.459,
+      "invoice_share_from_new_payees": 0.106,
+      "late45_rate_new_payees": 0.1252,
+      "late45_rate_returning": 0.1361
+    },
+    {
+      "fiscal_year": 2019,
+      "payees": 61257,
+      "new_payees": 22097,
+      "new_payee_share_of_payees": 0.361,
+      "invoice_share_from_new_payees": 0.105,
+      "late45_rate_new_payees": 0.1811,
+      "late45_rate_returning": 0.1466
+    },
+    {
+      "fiscal_year": 2020,
+      "payees": 57946,
+      "new_payees": 18669,
+      "new_payee_share_of_payees": 0.322,
+      "invoice_share_from_new_payees": 0.09,
+      "late45_rate_new_payees": 0.1903,
+      "late45_rate_returning": 0.1722
+    },
+    {
+      "fiscal_year": 2021,
+      "payees": 44737,
+      "new_payees": 16468,
+      "new_payee_share_of_payees": 0.368,
+      "invoice_share_from_new_payees": 0.079,
+      "late45_rate_new_payees": 0.1601,
+      "late45_rate_returning": 0.1744
+    }
+  ],
+  "gaps": {
+    "years": [
+      2016
+    ],
+    "what_they_do": "a year left out contributes no invoices and no history: a payee or agency seen only in it is new the year after, and its payments are missing from every later year's history features"
+  },
+  "turnover_summary": {
+    "first_years_skipped": 3,
+    "why": "every payee is new in the first year of any series, and most still are in its second and third, so 'new' means new only once the series has a few years of memory",
+    "mean_invoice_share_from_new_payees": 0.111,
+    "range": [
+      0.079,
+      0.174
+    ]
+  },
+  "what_decays": {
+    "by_feature_set": {
+      "exogenous_only": {
+        "in_year_auc": 0.592,
+        "one_year_later_auc": 0.55,
+        "auc_lost": 0.042,
+        "pairs": 6
+      },
+      "exogenous_plus_agency": {
+        "in_year_auc": 0.777,
+        "one_year_later_auc": 0.58,
+        "auc_lost": 0.197,
+        "pairs": 6
+      },
+      "exogenous_plus_payee": {
+        "in_year_auc": 0.741,
+        "one_year_later_auc": 0.696,
+        "auc_lost": 0.045,
+        "pairs": 6
+      },
+      "everything": {
+        "in_year_auc": 0.827,
+        "one_year_later_auc": 0.698,
+        "auc_lost": 0.129,
+        "pairs": 6
+      }
+    },
+    "agency_history_lost": 0.197,
+    "payee_history_lost": 0.045,
+    "five_year_agency_history_lost": 0.195,
+    "five_year_payee_history_lost": 0.054,
+    "the_five_year_reading_holds": true
+  },
+  "recommendations": {
+    "base_rate_alert_relative": 0.111,
+    "base_rate_alert_basis": "the 90th percentile of observed year-on-year relative change over 6 transitions, floored at 10 %",
+    "five_year_base_rate_alert_relative": 0.119,
+    "retrain_interval_years": 1,
+    "five_year_retrain_interval_years": 1,
+    "calibration_is_the_binding_constraint": false,
+    "five_year_calibration_is_the_binding_constraint": true,
+    "calibration_binds_by_the_size_of_the_miss": true,
+    "five_year_calibration_binds_by_the_size_of_the_miss": true,
+    "hold_when_calibration_is_read_by_the_size_of_the_miss": true,
+    "the_five_year_recommendations_hold": false
+  },
+  "in_one_line": "Of the nine older years, 3 join the series and 6 are left out by rules fixed before they were read, so the long series is FY2013-FY2021 without FY2016: 8 years, 6 year-on-year moves and models up to 8 years old, against five, four and four. A model loses 12.9 AUC points in its first year and 0.7 a year after that; the late rate moves 0.55 points a year on average, and the five-year recommendations hold once calibration is read by the size of its miss: its signed gaps cancel over years that move the base rate opposite ways, and by size the miss grows from 0.014 to 0.044 in a model's first year, as it did over five.",
+  "what": "The Oklahoma vendor-payment series extended back from FY2017 to FY2008, each older year judged by rules fixed before it was read, and the drift study's questions asked again over the years that pass.",
+  "why": "Phase A11, step 54: with no partner, the owner chose to extend the public evidence, and the longest public record the project holds was four year-on-year moves long.",
+  "generated": "2026-11-02",
+  "method": {
+    "label": "paid more than 45 days after the invoice date (late45), as in the drift study",
+    "features": [
+      "log_amt",
+      "n_lines",
+      "month",
+      "dow",
+      "ag_n",
+      "ag_mean_days",
+      "ag_late_rate",
+      "ve_n",
+      "ve_mean_days",
+      "ve_late_rate"
+    ],
+    "rows_per_year": 120000,
+    "seed": 42,
+    "fit_and_score": "each year split in two; a model is fitted on one year's first half and scored on every year's second half, its own included",
+    "history": "expanding, from the first year of the series -- so the held years' features here know the older years, and their in-year AUC need not equal the five-year study's. Built by shironeko.data.long_series.attach_long_history: attach_history's own steps, the payee grid over named payees only, held equal to attach_history by test",
+    "loader": "shironeko.data.long_series, held equal to the frozen five-year loader over the held years by tests/library/test_long_series.py"
+  },
+  "runtime_s": 478.0
+}

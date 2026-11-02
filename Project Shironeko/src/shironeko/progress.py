@@ -19,8 +19,8 @@ honest if changing the measurement changes the number.
 
 Some steps are not answerable this way and say so. Steps 1 and 7 need a partner's ledger, so their
 predicate is the absence of partner data, which is a gate question rather than a defect; step 21
-waits on a decision that is the owner's. Step 17 is deferred by the owner, and a deferred step
-measured as not done is agreement, not a finding.
+waits on a decision that is the owner's. A step the owner defers -- step 17 was, until the copy
+was made on 2 November 2026 -- measured as not done is agreement, not a finding.
 
 The same measurement runs one level up. ``stage_status`` reads the lifecycle in the owner's terms
 -- problem statement, data planning, requirement analysis, design, build, validation, operation --
@@ -129,6 +129,11 @@ PHASE_OF_STEP = {
     49: "A10",
     50: "E8",
     51: "E8",
+    # A11 is the owner's answer to gate G3 on 2 November 2026 -- no partner, so continue with the
+    # public information -- and their choice to close out on that branch, then extend the evidence.
+    52: "A11",
+    53: "A11",
+    54: "A11",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -318,6 +323,29 @@ CHAT_TRAINING_TESTS = [
         "test_no_question_is_written_to_a_register_or_a_document",
     ),
 ]
+# Step 53's: the ranking on every public ledger held, and the refusal a ledger without lateness
+# earns. Step 54's: the long series held to the frozen loader, and its rules able to fail a year.
+PUBLIC_LEDGER_TESTS = [
+    (
+        "tests/scripts/test_public_ledgers.py",
+        "test_every_public_ledger_held_is_evaluated_or_says_why",
+    ),
+    (
+        "tests/scripts/test_public_ledgers.py",
+        "test_a_ledger_whose_two_dates_are_one_date_is_refused_for_that_reason",
+    ),
+]
+LONG_SERIES_TESTS = [
+    (
+        "tests/library/test_long_series.py",
+        "test_the_long_loader_gives_the_frozen_loaders_rows_for_the_held_years",
+    ),
+    (
+        "tests/library/test_long_series.py",
+        "test_comparability_fails_a_stub_month_a_capped_file_and_another_population",
+    ),
+    ("tests/library/test_long_series.py", "test_the_long_history_is_attach_historys_own"),
+]
 # Step 39's: the two fixes a trial run from the window cannot do without.
 TRIAL_WINDOW_TESTS = [
     ("tests/library/test_gui_model.py", "test_a_trials_held_invoices_are_shown_as_held"),
@@ -463,6 +491,17 @@ def clauses() -> dict[int, dict[str, bool]]:
     open_ledgers = _json(PROJECT_ROOT / "data" / "raw" / "b2b7" / "open_ledgers" / "MANIFEST.json")
     ui = _json(B / "design" / "ui.json")
     chat = _json(B / "assistant" / "chat.json")
+    plan_gates = {g.get("gate"): g for g in _json(B / "plans" / "plan.json").get("gates", [])}
+    closure = _json(B / "plans" / "closure.json")
+    public = _json(B / "studies" / "public_ledgers.json")
+    long_series = _json(B / "studies" / "long_series.json")
+    municipal = _json(PROJECT_ROOT / "data" / "raw" / "b2b7" / "municipal" / "MANIFEST.json")
+    # every public invoice ledger held: Oklahoma, Feasibility 02's three and phase A10's three
+    held_ledgers = (
+        {"oklahoma"} | set(municipal.get("datasets", {})) | set(open_ledgers.get("datasets", {}))
+    )
+    older_files = [f for f in series.get("files", []) if 2008 <= int(f["fiscal_year"]) <= 2016]
+    readme = _read(REPO_ROOT / "README.md")
     review = design.get("review", {})
     reviewed_clean = (
         review.get("findings") == 0
@@ -1175,6 +1214,59 @@ def clauses() -> dict[int, dict[str, bool]]:
             and written(CHAT_TRAINING_TESTS[1:2]),
             "no question is written to a register or a document": written(CHAT_TRAINING_TESTS[2:]),
         },
+        52: {
+            "gate G3 is recorded as answered by the owner": plan_gates.get("G3", {})
+            .get("answered", {})
+            .get("by")
+            == "the owner",
+            "steps 1 and 7 are retired, not left waiting": {1, 7} <= set(RETIRED)
+            and not ({1, 7} & set(BLOCKED)),
+            "the registers read the gate closed": closure.get("status_of_the_gate", "").startswith(
+                "closed"
+            ),
+            "the README leads with the Oklahoma series, with whether chasing changes a payment date named as the one claim not made": "| **Headline** |"
+            in readme
+            and "the one claim the project does not make" in readme,
+        },
+        53: {
+            "every public invoice ledger held is run through the reader's own evaluation": bool(
+                public.get("ledgers")
+            )
+            and held_ledgers <= set(public.get("ledgers", {})),
+            "each with its lead over sorting by size and a 95 % interval, and a ledger that cannot be evaluated says why": bool(
+                public.get("ledgers")
+            )
+            and all(
+                (
+                    v.get("evaluated")
+                    and v["lead_over_size"]["late_value_reached"].get("interval_95")
+                    and v["lead_over_size"]["late_invoices_found"].get("interval_95")
+                )
+                or (not v.get("evaluated") and bool(v.get("refused")))
+                for v in public.get("ledgers", {}).values()
+            ),
+            "tests hold the study": written(PUBLIC_LEDGER_TESTS),
+            "Feasibility 04 is built": _built("Feasibility-04"),
+        },
+        54: {
+            "FY2008 to FY2016 are held with a checksum on every file": {
+                int(f["fiscal_year"]) for f in older_files
+            }
+            == set(range(2008, 2017))
+            and all(f.get("sha256") for f in older_files),
+            "each year's comparability is decided by rules fixed before it was read": bool(
+                long_series.get("rules")
+            )
+            and {c["fiscal_year"] for c in long_series.get("comparability", [])}
+            == set(range(2008, 2022))
+            and not any(f.get("layout") == "unread" for f in series.get("files", [])),
+            "the long series is studied apart from the five-year one, which is unchanged": bool(
+                long_series.get("decay_by_model_age_years")
+            )
+            and series.get("comparable_years") == [2017, 2018, 2019, 2020, 2021],
+            "tests hold it": written(LONG_SERIES_TESTS),
+            "OKSeries 02 is built": _built("OKSeries-02"),
+        },
     }
 
 
@@ -1182,11 +1274,12 @@ def clauses() -> dict[int, dict[str, bool]]:
 # the two answer different questions and conflating them made the register report no next phase
 # at all once phase A4 closed: A5 is a choice, not a blockage.
 BLOCKED = {
-    1: "needs a partner ledger (gate G3), so the predicate is the absence of partner data",
+    # 1 and 7 are not here any more: they waited on a partner until 2 November 2026, when the owner
+    # judged that none was in prospect and answered gate G3. Nothing is awaited now, so they are
+    # retired below rather than blocked.
     # 6 is not here any more: its done_when is a protocol document -- a rate primary endpoint, a
     # capped value secondary, within-payer randomisation, three cycles -- and that can be written
     # and reviewed before a partner exists. Only running it needs one, which is step 7.
-    7: "needs the partner to record contact events (gate G3)",
     # Step 15 is no longer here. On 18 October its last clause -- a second *real* invoice-level
     # ledger -- was recorded as waiting on the partner, because IBM's sample is demonstration
     # data and nothing else was held. On 19 October Feasibility 02 found three real municipal
@@ -1198,9 +1291,21 @@ BLOCKED = {
 # Startable today, and deliberately not started.
 DEFERRED = {
     10: "deferred by Audit 02 (S-5): hygiene, ranked below the items that carry risk",
-    # Recorded here on 20 October. The decision was made on 19 October and lived only in the
-    # README and a timeline event, so the register still offered step 17 as the next thing to do.
-    17: "deferred by the owner on 19 October 2026, and again on 30 October -- 'I will make the copy of everything at once when it's done': the whole project is to be copied to an external drive once the work is done, where b2b7_retention.py --copy-to records and verifies the copy",
+    # 17 is not here any more. Deferred by the owner on 19 October 2026 and again on 30 October --
+    # 'I will make the copy of everything at once when it's done' -- it was carried out on
+    # 2 November, once the work was done: the owner made a folder on their own drive, the raw data
+    # was copied there, and b2b7_retention.py --copy-to verified and recorded the two files no
+    # publisher will serve again. Its clause reads that record, so it measures done.
+}
+
+
+# Steps that will not be done, by the owner's decision: not blocked, because nothing is awaited,
+# and not deferred, because nothing will pick them up. On 2 November 2026 the owner judged a
+# partner out of reach and took the no-partner branch Closure 01 had written in advance, so the
+# two steps only a partner could do were retired with the gate.
+RETIRED = {
+    1: "retired by the owner on 2 November 2026 -- 'i don't think i can get a partner, so we should continue with the public information': no partner ledger will come, so gate G3 is answered and the no-partner branch taken (Closure 01)",
+    7: "retired by the owner on 2 November 2026, with step 1: without a partner nobody records contact events, so whether chasing changes a payment date (S-7) stays the one claim the project does not make",
 }
 
 
@@ -1218,6 +1323,7 @@ def step_status() -> dict[int, dict]:
             "phase": PHASE_OF_STEP.get(sid),
             "blocked": BLOCKED.get(sid, ""),
             "deferred": DEFERRED.get(sid, ""),
+            "retired": RETIRED.get(sid, ""),
         }
     return out
 
@@ -1252,6 +1358,7 @@ def phase_status() -> dict[str, dict]:
         rec["remaining"] = sorted(remaining)
         rec["blocked"] = bool(remaining) and all(BLOCKED.get(s) for s in remaining)
         rec["deferred"] = bool(remaining) and all(DEFERRED.get(s) for s in remaining)
+        rec["retired"] = bool(remaining) and all(RETIRED.get(s) for s in remaining)
     return dict(sorted(phases.items()))
 
 
@@ -1265,6 +1372,10 @@ def summary() -> dict:
         "phases_done": [p for p, v in phases.items() if v["status"] == "done"],
         "phases_open": [p for p, v in phases.items() if v["status"] != "done"],
         "phases_blocked": [p for p, v in phases.items() if v["blocked"]],
+        "steps_retired": sorted(
+            s for s, v in steps.items() if v["retired"] and v["status"] != "done"
+        ),
+        "phases_retired": [p for p, v in phases.items() if v["retired"]],
         "phases_deferred": [
             p for p, v in phases.items() if v.get("deferred") and v["status"] != "done"
         ],
@@ -1276,7 +1387,7 @@ def summary() -> dict:
             (
                 p
                 for p, v in sorted(phases.items(), key=lambda kv: bool(kv[1].get("deferred")))
-                if v["status"] != "done" and not v["blocked"]
+                if v["status"] != "done" and not v["blocked"] and not v["retired"]
             ),
             None,
         ),
@@ -1355,6 +1466,24 @@ STAGES = [
         "documents": ["Trial-01"],
         "phases": ["B1", "B2"],
         "closed": "",
+        # Not closed -- its questions were never answered -- but retired: the owner judged a
+        # partner out of reach and took the no-partner branch. A partner after this is a re-entry,
+        # with the rules Closure 01 wrote for it.
+        "retired": "2026-11-02, by the owner",
+        "retired_in_their_words": "i don't think i can get a partner, so we should continue with the public information",
+    },
+    {
+        # What the owner chose in the partner stage's place: the evidence that needs nobody's
+        # agreement -- every public ledger held, and fourteen years of the one with the longest
+        # record. It answers less than a partner would have: nothing here is a commercial book,
+        # and nothing here contacts anyone.
+        "stage": "validation on public evidence",
+        "answers": "whether the ranking holds on every public ledger held, and how a model ages over fourteen years of one",
+        "documents": ["Closure-01", "Feasibility-04", "OKSeries-02"],
+        "phases": ["A11"],
+        "closed": "",
+        "opened": "2026-11-02, by the owner",
+        "opened_in_their_words": "we should continue with the public information",
     },
     {
         "stage": "operation",
@@ -1446,7 +1575,10 @@ def stage_clauses() -> dict[str, dict[str, bool]]:
 # work, not something an earlier stage handed on. Read from the stages rather than listed: listed,
 # it stopped at E3 when phase E4 was opened, and nothing noticed because E4's steps were done.
 OWN_STAGE_PHASES = {
-    p for s in STAGES if s["stage"] in ("design", "build") for p in s.get("phases", [])
+    p
+    for s in STAGES
+    if s["stage"] in ("design", "build", "validation on public evidence")
+    for p in s.get("phases", [])
 }
 
 
@@ -1457,7 +1589,7 @@ def carried_forward() -> list[dict]:
             "step": sid,
             "phase": s["phase"],
             "status": s["status"],
-            "why": s["blocked"] or s["deferred"] or "open",
+            "why": s["retired"] or s["blocked"] or s["deferred"] or "open",
         }
         for sid, s in sorted(step_status().items())
         if s["status"] != "done" and s["phase"] not in OWN_STAGE_PHASES
@@ -1480,6 +1612,8 @@ def stage_status() -> list[dict]:
             )
         elif ph and all(p["status"] == "done" for p in ph):
             status = "done"
+        elif st.get("retired") and ph and all(p["retired"] for p in ph if p["status"] != "done"):
+            status = "retired: no partner"
         elif ph and all(p["blocked"] for p in ph if p["status"] != "done"):
             status = "waits on a partner"
         elif ph and any(p["status"] != "not done" for p in ph):
@@ -1509,6 +1643,7 @@ __all__ = [
     "STAGES",
     "BLOCKED",
     "DEFERRED",
+    "RETIRED",
     "DEFINITION_TESTS",
     "EQUIVALENCE_TESTS",
     "PHASE_OF_STEP",

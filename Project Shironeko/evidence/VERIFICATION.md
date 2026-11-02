@@ -1,6 +1,6 @@
 # Verification log
 
-Generated 2026-10-23. 35/35 files verified, 2.70 GB total — 529.7 MB across the four datasets and 2.18 GB in the fiscal-year series. Machine-readable form, including every series checksum: `verification.json`.
+Generated 2026-11-02. 71/71 files verified, 7.03 GB total — 529.7 MB across the four datasets and 6.50 GB in the fiscal-year series. Machine-readable form, including every series checksum: `verification.json`.
 
 ## Checksums
 
@@ -69,10 +69,19 @@ Generated 2026-10-23. 35/35 files verified, 2.70 GB total — 529.7 MB across th
 
 ## The fiscal-year series
 
-28 files acquired for phase A2 under Creative Commons Attribution. Attribute: State of Oklahoma vendor payments, Office of Management and Enterprise Services. Checksums for each are in `verification.json` rather than listed here; what matters at this level is which years are in the study and which are not.
+64 files acquired for phase A2 under Creative Commons Attribution. Attribute: State of Oklahoma vendor payments, Office of Management and Enterprise Services. Checksums for each are in `verification.json` rather than listed here; what matters at this level is which years are in the study and which are not.
 
 | Fiscal year | Files | Bytes | Layout | In the study |
 |---|---:|---:|---|---|
+| FY2008 | 4 | 375,850,187 | `quarterly_29col` | **no** |
+| FY2009 | 4 | 314,439,456 | `quarterly_29col` | **no** |
+| FY2010 | 4 | 695,113,116 | `quarterly_29col` | **no** |
+| FY2011 | 4 | 606,904,912 | `quarterly_29col` | **no** |
+| FY2012 | 4 | 463,458,246 | `quarterly_29col` | **no** |
+| FY2013 | 4 | 453,019,057 | `quarterly_29col` | **no** |
+| FY2014 | 4 | 455,664,907 | `quarterly_29col` | **no** |
+| FY2015 | 4 | 461,231,092 | `quarterly_29col` | **no** |
+| FY2016 | 4 | 500,727,055 | `quarterly_29col` | **no** |
 | FY2017 | 4 | 422,352,308 | `quarterly_29col` | yes |
 | FY2018 | 4 | 411,034,521 | `quarterly_29col` | yes |
 | FY2020 | 4 | 561,044,654 | `wide_51col` | yes |
@@ -92,7 +101,7 @@ Generated 2026-10-23. 35/35 files verified, 2.70 GB total — 529.7 MB across th
 
 **FY2027 was never downloaded.** No licence stated on the package
 
-The years disqualified on inspection are kept on disk rather than deleted, because the evidence for a disqualification is the file that was disqualified. The years ruled out at discovery were never fetched, so there is nothing to keep. Of the 2.18 GB, 1.86 GB is in the study.
+The years disqualified on inspection are kept on disk rather than deleted, because the evidence for a disqualification is the file that was disqualified. The years ruled out at discovery were never fetched, so there is nothing to keep. Of the 6.50 GB, 1.86 GB is in the study.
 
 ## What loading them produces
 

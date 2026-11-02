@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-01",
+  "generated": "2026-11-02",
   "phases": [
     {
       "phase": "A1",
@@ -180,19 +180,17 @@
         "Close or formally accept the data-retention exposure"
       ],
       "work_days": 3,
-      "status": "part done",
+      "status": "done",
       "status_is": "measured from the repository by shironeko.progress",
-      "unmet_steps": [
-        17
-      ],
+      "unmet_steps": [],
       "closes": [
         "C-8 by replacing it",
         "the 16 October transfer finding",
         "the retention exposure declared by step 13"
       ],
-      "remaining_work_days": 1,
-      "start": "2026-11-02",
-      "end": "2026-11-02"
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     },
     {
       "phase": "A8",
@@ -264,8 +262,8 @@
         "F-6"
       ],
       "remaining_work_days": 3,
-      "start": "on the partner gate (G3)",
-      "end": "+3 working days from the gate"
+      "start": "retired",
+      "end": "retired by the owner on 2026-11-02: no partner"
     },
     {
       "phase": "B2",
@@ -293,8 +291,8 @@
         "S-7"
       ],
       "remaining_work_days": 4,
-      "start": "on the partner gate (G3)",
-      "end": "+4 working days from the gate"
+      "start": "retired",
+      "end": "retired by the owner on 2026-11-02: no partner"
     },
     {
       "phase": "D1",
@@ -617,10 +615,36 @@
       "remaining_work_days": 0,
       "start": "complete",
       "end": "complete"
+    },
+    {
+      "phase": "A11",
+      "track": "A",
+      "name": "Close out on the no-partner branch, and extend the public evidence",
+      "steps": [
+        52,
+        53,
+        54
+      ],
+      "entry": "The owner's answer to gate G3 on 2 November 2026 -- 'i don't think i can get a partner, so we should continue with the public information' -- and their choice to close out on that branch, then extend the evidence.",
+      "exit": "The gate recorded as answered and steps 1 and 7 retired; the registers and the README reading the branch taken; the ranking tested on every public ledger held, with intervals; the Oklahoma years back to FY2008 held, each judged by rules fixed before it was read, and the long series studied apart from the five-year one; Feasibility 04 and OKSeries 02 published.",
+      "why_first": "It needs nothing the project does not hold or cannot fetch under an open licence, and it is the evidence the no-partner branch says to strengthen.",
+      "step_titles": [
+        "Take the no-partner branch Closure 01 wrote",
+        "Test the ranking on every public invoice ledger held",
+        "Acquire the Oklahoma years before FY2017, and study the long series"
+      ],
+      "work_days": 4,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     }
   ],
   "progress": {
-    "measured": "2026-11-01",
+    "measured": "2026-11-02",
     "steps_done": [
       2,
       3,
@@ -636,6 +660,7 @@
       14,
       15,
       16,
+      17,
       18,
       19,
       20,
@@ -669,22 +694,26 @@
       48,
       49,
       50,
-      51
+      51,
+      52,
+      53,
+      54
     ],
     "steps_part_done": [],
     "steps_not_done": [
       1,
-      7,
-      17
+      7
     ],
     "phases_done": [
       "A1",
       "A10",
+      "A11",
       "A2",
       "A3",
       "A4",
       "A5",
       "A6",
+      "A7",
       "A8",
       "A9",
       "D1",
@@ -701,18 +730,20 @@
       "E8"
     ],
     "phases_open": [
-      "A7",
       "B1",
       "B2"
     ],
-    "phases_blocked": [
+    "phases_blocked": [],
+    "steps_retired": [
+      1,
+      7
+    ],
+    "phases_retired": [
       "B1",
       "B2"
     ],
-    "phases_deferred": [
-      "A7"
-    ],
-    "next_phase": "A7"
+    "phases_deferred": [],
+    "next_phase": null
   },
   "gates": [
     {
@@ -740,6 +771,13 @@
         "on": "2026-10-30",
         "by": "the owner",
         "in_their_words": "Set the G3 horizon to 31st march 2027"
+      },
+      "answered": {
+        "on": "2026-11-02",
+        "by": "the owner",
+        "in_their_words": "i don't think i can get a partner, so we should continue with the public information",
+        "answer": "no partner is in prospect",
+        "taken": "the no-partner branch"
       },
       "evidence": "A signed data-sharing agreement by 31 March 2027, or its absence on that date.",
       "if_yes": "Track B proceeds.",
@@ -800,9 +838,10 @@
       "mitigation": "This plan reads its steps from roadmap.json rather than restating them, and refuses to build if any step is unscheduled or any dependency is violated. Building it this way found a wrong dependency in Roadmap 01 on the first run."
     }
   ],
-  "track_a_work_days": 22,
-  "track_a_work_days_remaining": 1,
+  "track_a_work_days": 26,
+  "track_a_work_days_remaining": 0,
   "track_b_work_days": 9,
+  "track_b_retired": true,
   "track_a_finishes": "complete",
   "track_d_work_days": 19,
   "track_d_work_days_remaining": 0,
@@ -810,8 +849,8 @@
   "track_e_work_days": 30,
   "track_e_work_days_remaining": 0,
   "track_e_finishes": "complete",
-  "steps_total": 51,
-  "steps_in_track_a": 18,
+  "steps_total": 54,
+  "steps_in_track_a": 21,
   "steps_in_track_b": 3,
   "steps_in_track_d": 17,
   "steps_in_track_e": 13,
@@ -969,11 +1008,36 @@
         "B2"
       ],
       "closed": "",
-      "status": "waits on a partner",
+      "retired": "2026-11-02, by the owner",
+      "retired_in_their_words": "i don't think i can get a partner, so we should continue with the public information",
+      "status": "retired: no partner",
       "clauses": {},
       "unmet": [],
       "documents_built": [
         "Trial-01"
+      ]
+    },
+    {
+      "stage": "validation on public evidence",
+      "answers": "whether the ranking holds on every public ledger held, and how a model ages over fourteen years of one",
+      "documents": [
+        "Closure-01",
+        "Feasibility-04",
+        "OKSeries-02"
+      ],
+      "phases": [
+        "A11"
+      ],
+      "closed": "",
+      "opened": "2026-11-02, by the owner",
+      "opened_in_their_words": "we should continue with the public information",
+      "status": "done",
+      "clauses": {},
+      "unmet": [],
+      "documents_built": [
+        "Closure-01",
+        "Feasibility-04",
+        "OKSeries-02"
       ]
     },
     {
@@ -996,19 +1060,13 @@
       "step": 1,
       "phase": "B1",
       "status": "not done",
-      "why": "needs a partner ledger (gate G3), so the predicate is the absence of partner data"
+      "why": "retired by the owner on 2 November 2026 -- 'i don't think i can get a partner, so we should continue with the public information': no partner ledger will come, so gate G3 is answered and the no-partner branch taken (Closure 01)"
     },
     {
       "step": 7,
       "phase": "B2",
       "status": "not done",
-      "why": "needs the partner to record contact events (gate G3)"
-    },
-    {
-      "step": 17,
-      "phase": "A7",
-      "status": "not done",
-      "why": "deferred by the owner on 19 October 2026, and again on 30 October -- 'I will make the copy of everything at once when it's done': the whole project is to be copied to an external drive once the work is done, where b2b7_retention.py --copy-to records and verifies the copy"
+      "why": "retired by the owner on 2 November 2026, with step 1: without a partner nobody records contact events, so whether chasing changes a payment date (S-7) stays the one claim the project does not make"
     }
   ],
   "checks_passed": [

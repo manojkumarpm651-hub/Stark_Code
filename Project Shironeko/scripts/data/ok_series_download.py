@@ -15,6 +15,14 @@ Roadmap 02 phase A2. The span is an output of the discovery step, not an assumpt
 That leaves FY2017, FY2018, FY2020, FY2021 and FY2022 to fetch: 28 files, about 2.18 GB.
 FY2022 was then excluded on inspection -- see EXCLUDED below -- so the comparable span is
 FY2017-FY2021, five complete fiscal years across both layouts.
+Phase A11 (2 November 2026, on the owner's choice to extend the public evidence) adds FY2008-FY2016,
+found by ok_series_discover_older.py: 36 quarterly files, 4.3 GB, the same licence. Their layout is
+read from each file's header, column for column against a held file's (shironeko.data.long_series
+.layout_of), not assumed from the year -- one FY2012 file names its first column 'Z' and is
+recorded 'unmatched'. They do not join the comparable span: the five-year series and every figure
+on it are unchanged, and the long series decides each older year by its own rules
+(reports/b2b7/studies/long_series.json).
+
 Resumable -- a file already present at the expected size is skipped -- and every file is
 hashed as it is written, into us_ap_series/MANIFEST.json.
 
@@ -29,12 +37,14 @@ import urllib.request
 from datetime import date
 
 from ok_series_discover import resolve
+from shironeko.data.long_series import layout_of
 from shironeko.paths import RAW_DATA
 
 SERIES = RAW_DATA / "b2b7" / "us_ap_series"
 UA = {"User-Agent": "Mozilla/5.0 (Shironeko research; CC-BY data)"}
 
-WANTED = ["2017", "2018", "2020", "2021", "2022"]
+OLDER = [str(y) for y in range(2008, 2017)]  # phase A11
+WANTED = [*OLDER, "2017", "2018", "2020", "2021", "2022"]
 ALREADY_HELD = {"2019": "data/raw/b2b7/us_ap/ -- acquired 18 September 2026, in the main manifest"}
 # Fiscal years whose files are held but which are NOT part of the comparable span. FY2022 was
 # downloaded before its months were counted, and the count disqualified it.
@@ -91,6 +101,9 @@ def download(url: str, dest) -> tuple[int, str]:
 
 def main() -> None:
     disc = json.loads((SERIES / "DISCOVERY.json").read_text(encoding="utf-8"))
+    older = SERIES / "DISCOVERY_OLDER.json"
+    if older.exists():
+        disc["years"] |= json.loads(older.read_text(encoding="utf-8"))["years"]
     SERIES.mkdir(parents=True, exist_ok=True)
     planned = [(fy, f) for fy in WANTED for f in disc["years"][fy]["files"]]
     total = sum(f["bytes"] or 0 for _, f in planned)
@@ -123,7 +136,9 @@ def main() -> None:
                 "bytes": size,
                 "expected_bytes": f["bytes"],
                 "sha256": digest,
-                "layout": next(k for k, v in LAYOUTS.items() if fy in v["years"]),
+                "layout": (layout_of(dest) or "unmatched")
+                if fy in OLDER
+                else next((k for k, v in LAYOUTS.items() if fy in v["years"]), "unread"),
                 "state": state,
             }
         )
@@ -143,6 +158,11 @@ def main() -> None:
         "fiscal_years_excluded": EXCLUDED,
         "comparable_span": "FY2017-FY2021, five fiscal years",
         "comparable_years": COMPARABLE_YEARS,
+        "long_series": (
+            "FY2008-FY2016 are held for the long series (phase A11, step 54), which decides each "
+            "year by rules fixed before it was read: reports/b2b7/studies/long_series.json. Their "
+            "layouts are read from their headers. The comparable span above is unchanged."
+        ),
         "layouts": LAYOUTS,
         "bytes": sum(f["bytes"] for f in files),
         "files": files,

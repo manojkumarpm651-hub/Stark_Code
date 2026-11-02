@@ -464,7 +464,9 @@ FEASIBILITY: list[dict[str, Any]] = [
         "rule": "holds if a partner is engaged, or the gate holds a horizon that forces the decision",
         "judge": lambda e: "holds" if e[1] or not str(e[0]).startswith("open") else "does not hold",
         "reading": lambda e: (
-            f"No partner yet, and gate G3 now holds a horizon -- {e[2]}, set by the owner on 30 October 2026 -- so waiting has an end: a signed agreement by then, or the no-partner branch."
+            "No partner, by the owner's decision of 2 November 2026: gate G3 is answered, the no-partner branch taken and steps 1 and 7 retired, so the project waits on nobody."
+            if str(e[0]).startswith("closed")
+            else f"No partner yet, and gate G3 now holds a horizon -- {e[2]}, set by the owner on 30 October 2026 -- so waiting has an end: a signed agreement by then, or the no-partner branch."
             if e[1]
             else "No partner, and gate G3 still holds no horizon: the steps that need one (1 and 7) can wait for ever, which is the drift the gate was written to prevent."
         ),
@@ -842,8 +844,8 @@ DISADVANTAGES: list[dict[str, Any]] = [
             "plans/closure.json: the_gate_cannot_close_as_written.checked.gate_has_a_field_holding_a_horizon"
         ],
         "consequence": "until 30 October 2026 gate G3 had no horizon, so waiting for a partner had no end",
-        "mitigation": "the owner set the horizon on 30 October 2026: 31 March 2027",
-        "status": "mitigated: the owner set the horizon",
+        "mitigation": "the owner set the horizon on 30 October 2026 -- 31 March 2027 -- and answered the gate before it, on 2 November 2026: no partner, so the no-partner branch is taken",
+        "status": "resolved: the owner answered the gate",
     },
     {
         "id": "W-19",
@@ -886,6 +888,17 @@ def main() -> None:
         {**w, "evidence": [{"address": a, "value": brief(at(a))} for a in w["evidence"]]}
         for w in DISADVANTAGES
     ]
+    # W-10's status is the retention record's, not a word typed here: once the second copy is
+    # recorded -- verified at its destination -- the exposure is closed.
+    copies = at("data/provenance.json: retention").get("second_copy") or []
+    for w in weak:
+        if w["id"] == "W-10" and copies:
+            w["mitigation"] = (
+                "step 17, the second copy -- made on the owner's drive and verified there"
+            )
+            w["status"] = (
+                f"resolved: a verified second copy was made on {copies[0]['date']} (step 17)"
+            )
     counts = {v: sum(f["verdict"] == v for f in feas) for v in VERDICTS}
     by_dimension: dict[str, list[str]] = {}
     for f in feas:

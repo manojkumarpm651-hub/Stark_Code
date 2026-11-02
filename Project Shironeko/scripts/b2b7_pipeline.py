@@ -39,6 +39,8 @@ its own script and can be run alone once its inputs exist. In order:
   13b. assistant/b2b7_assistant     assistant.json (its own answer, chosen and gated precisely)
   13d. records/b2b7_files           files.json (every committable file opened; compression measured)
   13c. solution/b2b7_simulate       simulation.json + simulation*.png (OPT-IN: --simulate, ~25 min)
+  13e. studies/b2b7_public_ledgers  public_ledgers.json (OPT-IN: --public, ~6 min)
+  13f. studies/b2b7_long_series     long_series.json + long1*.png (OPT-IN: --public, ~10 min)
   14. documents/build_*             the .docx documents, into docs/<kind>/ (only with --docs)
 """
 
@@ -125,6 +127,14 @@ OPT_IN = {
     # end-to-end trial, and forty-three months of Oklahoma replayed. Opt-in for the same reason:
     # it re-derives its findings by fitting dozens of models, and they change only with the code.
     "--simulate": [HERE / "solution" / "b2b7_simulate.py"],
+    # Steps 53 and 54, phase A11: the reader's own evaluation run on every public ledger held, and
+    # the Oklahoma long series. Opt-in for the same reason as the others -- each re-derives its
+    # findings by fitting models over data that does not change -- and the registers that read
+    # them (the roadmap, the plan, the record) read the copies the last run committed.
+    "--public": [
+        HERE / "studies" / "b2b7_public_ledgers.py",
+        HERE / "studies" / "b2b7_long_series.py",
+    ],
 }
 
 DOC_STAGES = [
@@ -150,6 +160,8 @@ DOC_STAGES = [
     BUILDERS / "build_okseries_01.py",
     BUILDERS / "build_feasibility_02.py",
     BUILDERS / "build_feasibility_03.py",
+    BUILDERS / "build_feasibility_04.py",
+    BUILDERS / "build_okseries_02.py",
     BUILDERS / "build_design_01.py",
     BUILDERS / "build_design_02.py",
     BUILDERS / "build_design_03.py",

@@ -87,7 +87,7 @@ def _waits_on(sid: int) -> str:
         return (
             "the owner's decision -- a verified second copy, or a recorded reason not to make one"
         )
-    return s["blocked"] or "work that can start now"
+    return s.get("retired") or s["blocked"] or "work that can start now"
 
 
 def build() -> None:
@@ -221,6 +221,12 @@ def build() -> None:
         f"{DRIFT['drift']['late45_max']:.3f} across five years, not monotone. The monitor's thresholds are set from it.",
         "G2": g2,
         "G3": (
+            f"Answered: {g3['checked']['answered']['answer']}. The owner closed the gate on "
+            f"{when(g3['checked']['answered']['on'])}, before its horizon of {when(g3['checked']['horizon'])}, "
+            "and the no-partner branch is taken: steps 1 and 7 are retired."
+        )
+        if g3.get("checked", {}).get("answered")
+        else (
             f"Open until {when(g3['checked']['horizon'])}, the horizon the owner set on 30 October 2026. "
             + "A signed agreement by then and Track B proceeds; none, and the no-partner branch is taken."
         )
@@ -252,7 +258,13 @@ def build() -> None:
                 ", ".join(str(s) for s in p["steps"]),
                 "done"
                 if p["phase"] in PROG["phases_done"]
-                else ("waiting on a partner" if p["phase"] in PROG["phases_blocked"] else "open"),
+                else (
+                    "retired: no partner"
+                    if p["phase"] in PROG.get("phases_retired", [])
+                    else (
+                        "waiting on a partner" if p["phase"] in PROG["phases_blocked"] else "open"
+                    )
+                ),
             ]
             for p in PLAN.get("phases", [])
         ],
@@ -314,14 +326,26 @@ def build() -> None:
     )
     doc.p()
     ret = PROV.get("retention", {})
+    copies = ret.get("second_copy") or []
+    at_risk = ", ".join(f["dataset"] for f in ret.get("files_that_cannot_be_refetched", []))
     doc.callout(
-        f"Two files cannot be re-obtained from their publishers -- {', '.join(f['dataset'] for f in ret.get('files_that_cannot_be_refetched', []))} -- "
-        f"and they hold the persistence correlations the project rests on. Current position: "
-        f"{ret.get('position', '')} The owner intends to copy the project to an external drive; "
-        "running b2b7_retention.py --copy-to on that drive afterwards verifies the copy against the "
-        "recorded checksums and closes step 17. A copy on another partition of the same disk would "
-        "not, because there is only one physical disk.",
-        label="Step 17, deferred by the owner",
+        (
+            f"Two files cannot be re-obtained from their publishers -- {at_risk} -- and they hold the "
+            "persistence correlations the project rests on. On "
+            f"{when(copies[0]['date'])} they were copied to a folder the owner made on their own drive, "
+            "each checksum read back there before the copy was recorded, and the rest of the raw data was "
+            "copied beside them. Step 17 is done."
+        )
+        if copies
+        else (
+            f"Two files cannot be re-obtained from their publishers -- {at_risk} -- "
+            f"and they hold the persistence correlations the project rests on. Current position: "
+            f"{ret.get('position', '')} The owner intends to copy the project to an external drive; "
+            "running b2b7_retention.py --copy-to on that drive afterwards verifies the copy against the "
+            "recorded checksums and closes step 17. A copy on another partition of the same disk would "
+            "not, because there is only one physical disk."
+        ),
+        label="Step 17, done" if copies else "Step 17, deferred by the owner",
     )
 
     # ---------------------------------------------------------------- 7

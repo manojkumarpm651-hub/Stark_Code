@@ -43,6 +43,8 @@ HAVE_REPORTS = all(
         "audits/audit4.json",
         "plans/mitigation.json",
         "studies/chatbot.json",
+        "studies/public_ledgers.json",
+        "studies/long_series.json",
     )
 )
 
@@ -69,6 +71,8 @@ BUILDERS = [
     "build_okseries_01",
     "build_feasibility_02",
     "build_feasibility_03",
+    "build_feasibility_04",
+    "build_okseries_02",
     "build_design_01",
     "build_design_02",
     "build_design_03",

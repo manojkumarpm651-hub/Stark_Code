@@ -323,9 +323,10 @@ STEPS = [
         "needs_data": "have",
         "effort": "minutes once a destination is chosen",
         "risk_if_skipped": "the evidence under the project's premise is one disk failure from being unreproducible, and the claims would have to be withdrawn rather than re-measured.",
-        # The owner chose the destination on 19 October -- an external drive, later -- which is
-        # a decision to defer, not to decline, and the disposition is the typed half of a step.
-        "disposition": "deferred by the owner",
+        # The owner chose the destination on 19 October -- an external drive, later -- which was
+        # a decision to defer, not to decline. Carried out on 2 November 2026, to a folder the owner
+        # made on their own drive, so the step is active again and measures done.
+        "disposition": "active",
     },
     # The design stage, opened on 20 October 2026 when the owner closed problem statement, data
     # planning and requirement analysis. Design 01 is steps 18 to 20.
@@ -760,6 +761,45 @@ STEPS = [
         "risk_if_skipped": "a chat whose understanding is only what its builder thought to write.",
         "disposition": "active",
     },
+    # 2 November 2026: the owner answered gate G3 -- 'i don't think i can get a partner, so we
+    # should continue with the public information' -- and chose to close out on the no-partner
+    # branch, then extend the public evidence.
+    {
+        "id": 52,
+        "title": "Take the no-partner branch Closure 01 wrote",
+        "why": "The owner answered gate G3 before its horizon: no partner is in prospect. Closure 01 resolved in advance what the branch keeps and what it loses; it is now executed rather than documented against a possibility.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "Gate G3 is recorded as answered by the owner; steps 1 and 7 are retired, not left waiting; the registers read the gate closed; and the README leads with the Oklahoma series, with whether chasing changes a payment date named as the one claim not made.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "a project that reads as waiting on a partner nobody is looking for, its headline still the commercial case it can no longer make.",
+        "disposition": "active",
+    },
+    {
+        "id": 53,
+        "title": "Test the ranking on every public invoice ledger held",
+        "why": "Without a partner, the public ledgers are the only books the ranking can be checked on. It was measured on Oklahoma, and on three municipal ledgers in Feasibility 02 under another design; six are held, and the evaluation a reader runs on their own export had been run on one.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "Every public invoice ledger held is run through the reader's own evaluation, each with its lead over sorting by size and a 95 % interval, and a ledger that cannot be evaluated says why; tests hold the study; and Feasibility 04 is built.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "a headline measured on one state's ledger, offered to every reader as if it held on theirs.",
+        "disposition": "active",
+    },
+    {
+        "id": 54,
+        "title": "Acquire the Oklahoma years before FY2017, and study the long series",
+        "why": "Gate G1 measured drift over five years, and every cross-year finding -- agency history decays, payee history transfers, calibration drifts where ranking holds -- rests on four year-on-year moves. The data audit verified the series back to FY2008, under the same licence.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "FY2008 to FY2016 are held with a checksum on every file; each year's comparability is decided by rules fixed before it was read; the long series is studied apart from the five-year one, which is unchanged; tests hold it; and OKSeries 02 is built.",
+        "needs_data": "fetch",
+        "effort": "two days",
+        "risk_if_skipped": "a retraining interval and an alert threshold set from four year-on-year moves, when the same publisher had published more.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [
@@ -1028,6 +1068,7 @@ def measured_steps() -> list[dict]:
                 "unmet": m["unmet"],
                 "phase": m["phase"],
                 "blocked_because": m["blocked"],
+                "retired_because": m.get("retired", ""),
             }
         )
     return out

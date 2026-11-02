@@ -10,6 +10,15 @@ sources pass the rules Feasibility 02 used, fixed before anything was fetched: b
 per invoice or per line, a payer identifiable on every row, a stated open licence, and enough
 invoices to train on. Every other find, and why it was left, is in the manifest's "not_acquired".
 
+Corrected on 2 November 2026 (phase A11, step 53): two of the three, not three. Connecticut passes
+these rules on its columns and fails them on their content -- its published invoice date is its
+payment date: the publisher's own API holds no FY2025 line where the two differ. Of the 571,048
+invoices this script extracted, 48 have two dates, and every one is an invoice paid in several lines
+on different days, to which the grouping below gave the earliest line's date and the latest payment. The rules asked whether both dates are published, never
+whether they are two dates. The extract stays held and listed for the chat's training, where counts
+and totals over it are still right; the ranking study records it as publishing no lateness
+(scripts/studies/b2b7_public_ledgers.py).
+
   ct      State of Connecticut -- Open Expenditures, Ledger Current  data.ct.gov            ajdm-rvz7  Public Domain
   act     ACT Government (Australia) -- Notifiable Invoices Register www.data.act.gov.au    kzmf-7uhp  CC BY 4.0
   urbana  City of Urbana, Illinois -- Open Expenditures              illinois-edp.data.socrata.com  p34w-i7rn  Public Domain
