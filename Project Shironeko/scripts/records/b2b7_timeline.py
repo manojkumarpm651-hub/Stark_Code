@@ -747,6 +747,14 @@ EVENTS = [
         "outcome": "One helper now starts Tk for all of them: no display at all, as on CI's Linux runner, still skips, saying so; any other failure to start is tried again after a pause, and a Tk that never starts fails the test with Tk's own words. A test of the helper, needing no display, holds all three.",
         "evidence": "tests/library/tkstart.py, test_tkstart.py; test_gui_app.py, test_charts.py, test_launcher.py, test_navigator.py",
     },
+    {
+        "date": "2026-11-06",
+        "kind": "decision",
+        "title": "The owner asked for everything pending to be completed, committed and pushed",
+        "what": "In the owner's words: 'Complete anything pending, then commit and push'.",
+        "outcome": "Phases D5 and E9 -- the window's charts, designed on 3 November and built on 3 and 4 November -- and the window tests' Tk start were committed as 16304a4 and pushed. Their fifteen new files are dated by that commit, which is why this day has its event. Nothing else was pending that is the project's to do: two decisions stay with the owner, whether to unfreeze the run report for the three charts that would need it and a dark theme, and the design stage, re-opened for phase D5, closes when they say.",
+        "evidence": "git log 16304a4; design/viz.json for_the_owner",
+    },
 ]
 
 

@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-04",
+  "generated": "2026-11-06",
   "first_day": "2026-09-17",
-  "last_day": "2026-11-04",
-  "span_days": 49,
-  "active_days": 25,
+  "last_day": "2026-11-06",
+  "span_days": 51,
+  "active_days": 26,
   "events": [
     {
       "date": "2026-09-17",
@@ -716,10 +716,18 @@
       "what": "Every test that opens a window treated any Tk error as 'no display' and skipped. On this project's Windows machine Tcl has now and then failed to read its own library -- 'Can't find a usable init.tcl', about a file that is there -- while the next start in the same run succeeded -- so a window test that had not run was reported as one with nothing to run on.",
       "outcome": "One helper now starts Tk for all of them: no display at all, as on CI's Linux runner, still skips, saying so; any other failure to start is tried again after a pause, and a Tk that never starts fails the test with Tk's own words. A test of the helper, needing no display, holds all three.",
       "evidence": "tests/library/tkstart.py, test_tkstart.py; test_gui_app.py, test_charts.py, test_launcher.py, test_navigator.py"
+    },
+    {
+      "date": "2026-11-06",
+      "kind": "decision",
+      "title": "The owner asked for everything pending to be completed, committed and pushed",
+      "what": "In the owner's words: 'Complete anything pending, then commit and push'.",
+      "outcome": "Phases D5 and E9 -- the window's charts, designed on 3 November and built on 3 and 4 November -- and the window tests' Tk start were committed as 16304a4 and pushed. Their fifteen new files are dated by that commit, which is why this day has its event. Nothing else was pending that is the project's to do: two decisions stay with the owner, whether to unfreeze the run report for the three charts that would need it and a dark theme, and the design stage, re-opened for phase D5, closes when they say.",
+      "evidence": "git log 16304a4; design/viz.json for_the_owner"
     }
   ],
   "counts_by_kind": {
-    "decision": 20,
+    "decision": 21,
     "build": 22,
     "finding": 25,
     "data": 7,
@@ -989,6 +997,12 @@
         "commit": "179d652",
         "subject": "The backup drive's condition recorded: step 17's copy stands, on a failing disk"
       }
+    ],
+    "2026-11-06": [
+      {
+        "commit": "16304a4",
+        "subject": "Phases D5 and E9, steps 55 to 57: the window's charts designed and built"
+      }
     ]
   },
   "acquisitions_by_date": {
@@ -1059,7 +1073,8 @@
     "2026-11-01": 176,
     "2026-11-02": 161,
     "2026-11-03": 136,
-    "2026-11-04": 64
+    "2026-11-04": 105,
+    "2026-11-06": 3
   },
   "event_dates_anchored_by_runs_alone": [
     "2026-10-22",
