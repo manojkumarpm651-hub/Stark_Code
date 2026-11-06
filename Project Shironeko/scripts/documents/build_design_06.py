@@ -136,9 +136,16 @@ def build() -> None:
             ),
             (
                 "The design stage",
-                f"{stage['status']} -- closed {design_stage['closed']}: '{design_stage.get('closed_in_their_words', '')}'. "
+                f"Closed {design_stage.get('second_closed') or design_stage['closed']}: "
+                f"'{design_stage.get('second_closed_in_their_words') or design_stage.get('closed_in_their_words', '')}'. "
                 f"First closed {design_stage['first_closed']}; re-opened {design_stage['reopened']}; "
-                f"extended {design_stage['extended']}.",
+                f"extended {design_stage['extended']}"
+                + (
+                    f"; re-opened again {design_stage['reopened_again']}"
+                    if design_stage.get("reopened_again")
+                    else ""
+                )
+                + f". Today it reads '{stage['status']}'.",
             ),
             (
                 "Reproduce",
@@ -424,7 +431,7 @@ def build() -> None:
         font_pt=8,
     )
     doc.p(
-        f"The owner closed the design stage on 30 October 2026: '{design_stage.get('closed_in_their_words', '')}'. "
+        f"The owner closed the design stage on 30 October 2026: '{design_stage.get('second_closed_in_their_words') or design_stage.get('closed_in_their_words', '')}'. "
         f"Its exit clauses are measured every time, as every closed stage's are; today it reads "
         f"'{stage['status']}'. What it designed is built in phases E6 to E8.",
         bold=True,

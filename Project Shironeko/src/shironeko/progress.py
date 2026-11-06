@@ -134,6 +134,12 @@ PHASE_OF_STEP = {
     52: "A11",
     53: "A11",
     54: "A11",
+    # D5 is the owner's instruction of 3 November 2026: design more attractive visualisations for
+    # the application. It re-opens the design stage the owner closed on 30 October; E9 builds what
+    # it specifies.
+    55: "D5",
+    56: "D5",
+    57: "E9",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -346,6 +352,13 @@ LONG_SERIES_TESTS = [
     ),
     ("tests/library/test_long_series.py", "test_the_long_history_is_attach_historys_own"),
 ]
+# Step 56's: the visual register held to what the window holds, its palette to its measurement,
+# and its rules measured over the catalogue rather than typed.
+VIZ_TESTS = [
+    ("tests/scripts/test_viz.py", "test_every_chart_draws_only_figures_the_window_holds"),
+    ("tests/scripts/test_viz.py", "test_the_palette_is_the_one_measured"),
+    ("tests/scripts/test_viz.py", "test_every_rule_the_catalogue_keeps_is_measured_and_holds"),
+]
 # Step 39's: the two fixes a trial run from the window cannot do without.
 TRIAL_WINDOW_TESTS = [
     ("tests/library/test_gui_model.py", "test_a_trials_held_invoices_are_shown_as_held"),
@@ -488,8 +501,13 @@ def clauses() -> dict[int, dict[str, bool]]:
     revision = design.get("revision", {})
     d3 = next((r for r in design.get("revisions", []) if r.get("id") == "D3"), {})
     d4 = next((r for r in design.get("revisions", []) if r.get("id") == "D4"), {})
+    d5 = next((r for r in design.get("revisions", []) if r.get("id") == "D5"), {})
     open_ledgers = _json(PROJECT_ROOT / "data" / "raw" / "b2b7" / "open_ledgers" / "MANIFEST.json")
     ui = _json(B / "design" / "ui.json")
+    viz = _json(B / "design" / "viz.json")
+    viz_check = viz.get("check", {})
+    # the cycles the wireframes were drawn from, by count: the sample itself is kept out of git
+    viz_cycles = [c for c in viz.get("drawn_from", {}).get("cycles", []) if isinstance(c, dict)]
     chat = _json(B / "assistant" / "chat.json")
     plan_gates = {g.get("gate"): g for g in _json(B / "plans" / "plan.json").get("gates", [])}
     closure = _json(B / "plans" / "closure.json")
@@ -1267,6 +1285,59 @@ def clauses() -> dict[int, dict[str, bool]]:
             "tests hold it": written(LONG_SERIES_TESTS),
             "OKSeries 02 is built": _built("OKSeries-02"),
         },
+        55: {
+            "every place is recorded with what it is asked, what it shows, and what it holds and does not show": len(
+                viz_check.get("places", [])
+            )
+            == 5
+            and all(
+                p.get("asked") and p.get("shows_today") and p.get("holds_and_does_not_show")
+                for p in viz_check.get("places", [])
+            ),
+            "the run report's fields the window does not show are read from its own cards": bool(
+                viz_check.get("shown_on_cards_today")
+            )
+            and bool(viz_check.get("not_shown_today"))
+            and set(viz_check.get("not_shown_today", []))
+            <= set(viz_check.get("run_report_fields", [])),
+            "the check is drawn from real cycles, one of them with its edge measured": len(
+                viz_cycles
+            )
+            >= 2
+            and any(c.get("edge_measured") for c in viz_cycles),
+        },
+        56: {
+            "every chart answers one question from figures the window already holds, and every rule the catalogue keeps holds": bool(
+                viz.get("charts")
+            )
+            and bool(viz.get("rules"))
+            and all(v for v in viz.get("rules", {}).values() if isinstance(v, bool))
+            and not viz.get("rules", {}).get("unresolved_addresses")
+            and written(VIZ_TESTS),
+            "the palette is the one measured for colour-blind separation and contrast": viz.get(
+                "palette_is_the_validated_one"
+            )
+            is True
+            and bool(viz.get("validation", {}).get("runs")),
+            "the charts are specified as a part of the design: interface, refusals and tests": any(
+                c.get("id") == "C-19" and c.get("interface") and c.get("refuses") and c.get("tests")
+                for c in comps
+            ),
+            "wireframes are drawn from the real cycles": bool(viz.get("wireframes"))
+            and all((REPORTS / p).exists() for p in viz.get("wireframes", {}).values())
+            and len(viz_cycles) > 0,
+            "the review finds nothing untraced, and every check the design runs passes": reviewed_clean,
+            "Design 07 is built": _built("Design-07"),
+            "the README says what phase D5 designed": "Design 07" in readme,
+        },
+        57: {
+            "every test phase D5 planned is written": d5.get("planned_tests", 0) > 0
+            and d5.get("planned_tests_written") == d5.get("planned_tests"),
+            "the charts are a view module of their own, and no logic module has changed": (
+                SRC / "gui" / "charts.py"
+            ).exists()
+            and bool(ui.get("contract", {}).get("every_frozen_module_is_unchanged")),
+        },
     }
 
 
@@ -1434,8 +1505,16 @@ STAGES = [
     {
         "stage": "design",
         "answers": "the solution the first three hand over to: its requirements, architecture, contracts and decisions",
-        "documents": ["Design-01", "Design-02", "Design-03", "Design-04", "Design-05", "Design-06"],
-        "phases": ["D1", "D2", "D3", "D4"],
+        "documents": [
+            "Design-01",
+            "Design-02",
+            "Design-03",
+            "Design-04",
+            "Design-05",
+            "Design-06",
+            "Design-07",
+        ],
+        "phases": ["D1", "D2", "D3", "D4", "D5"],
         # The owner's instruction of 21 October -- document the design completely, check it for
         # flaws, then build a model and run simulations -- closed it once those two were done. On
         # 26 October the owner re-opened it for phase D2: the window into the register, the design
@@ -1445,19 +1524,24 @@ STAGES = [
         # Closed by the owner on 30 October 2026, once phase D4 -- the extensive design check, the
         # application's inputs, launcher, motion and the chat's training -- was done. Whether its
         # exit clauses still hold is measured every time, like every closed stage's.
-        "closed": "2026-10-30, by the owner",
-        "closed_in_their_words": "complete whatever is left of the design stage and close it",
+        # Re-opened by the owner on 3 November 2026 for phase D5, the window's visualisations, so
+        # it reads open, then done, until the owner closes it again.
+        "closed": "",
+        "second_closed": "2026-10-30, by the owner",
+        "second_closed_in_their_words": "complete whatever is left of the design stage and close it",
         "first_closed": "2026-10-21, by the owner",
         "reopened": "2026-10-26, by the owner, for phase D2",
         # Not closed again after D2: on 27 October the owner's instructions for the chat, a
         # friendlier window and the application added phases D3 and D4 while it was still open.
         "extended": "2026-10-27, by the owner, for phases D3 and D4",
+        "reopened_again": "2026-11-03, by the owner, for phase D5",
+        "reopened_again_in_their_words": "Can you design with even more attractive visualizations for the application",
     },
     {
         "stage": "build",
         "answers": "the product the design specifies, built, simulated and tested -- with an assistant over the project's record, and a window over both",
         "documents": ["Simulation-01", "Assistant-01"],
-        "phases": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"],
+        "phases": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"],
         "closed": "",
     },
     {

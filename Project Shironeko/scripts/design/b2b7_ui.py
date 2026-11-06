@@ -746,8 +746,8 @@ PLANNED_TO_CHANGE = {
     "src/shironeko/assistant/evaluation.py": "step 39: the gold's copies listed (FL-17)",
     "src/shironeko/assistant/corpus.py": "step 39: the README indexed (FL-25)",
     "src/shironeko/assistant/navigation.py": "step 39: the catalogue's examples (FL-23); the two sets and the definition of a correct route stay as written, the sealed set held by its digest",
-    "src/shironeko/gui/model.py": "steps 39, 46 and 50: new functions; existing ones keep calling the same logic, run() passing the readers' choices through and the list keeping the trial's arm",
-    "src/shironeko/gui/app.py": "steps 39, 46 and 50: the views -- five places, the guided cycle, the chat, the motion",
+    "src/shironeko/gui/model.py": "steps 39, 46 and 50: new functions; existing ones keep calling the same logic, run() passing the readers' choices through and the list keeping the trial's arm; step 57: what the charts draw, read and handed on -- the list's rows, every sealed cycle's report, the public evidence's registers, a reply's table, the retired steps' count (C-19)",
+    "src/shironeko/gui/app.py": "steps 39, 46 and 50: the views -- five places, the guided cycle, the chat, the motion; step 57: every place draws its figures through gui/charts.py, each chart on a card with its table a click away (C-19)",
 }
 # The rest of the package holds no logic: package markers, command lines that call the logic, and
 # the project's own plumbing. Every module is in exactly one of these four groups.
@@ -776,6 +776,7 @@ NEW_FILES = {
     "src/shironeko/gui/launch.py": "step 50: the launcher's start, its log and its check (C-17)",
     "src/shironeko/gui/actions.py": "steps 39 and 50: the navigator's catalogue bound to the window's widgets (C-11, FL-48)",
     "src/shironeko/data/long_series.py": "step 54: the Oklahoma long series, a year at a time by the frozen loader's own rules -- loaders.py untouched, and a test holds the two equal over the held years",
+    "src/shironeko/gui/charts.py": "step 57: the window's charts (C-19) -- a view, importing only Tk, the window's motion and the house style; every chart drawn from the figures it is given",
 }
 
 

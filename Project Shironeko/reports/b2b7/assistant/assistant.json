@@ -1,15 +1,15 @@
 {
   "what": "Steps 28, 31, 32 and 33: a knowledge assistant over the project's own published record -- BM25 retrieval offline, its own answer read from the passages or a decline, measured by a precise definition of a correct result on a development set and a sealed one; answers written and cited by Claude when a key is set, behind guardrails on what is sent and what comes back.",
   "why": "The record is two dozen documents and as many registers deep; a question with an exact answer should not need someone who knows which register holds it -- and an assistant's answer is worth only as much as the definition it is checked against.",
-  "generated": "2026-11-02",
+  "generated": "2026-11-03",
   "index": {
-    "documents_indexed": 33,
-    "registers_indexed": 33,
-    "passages": 7307,
-    "document_passages": 1691,
-    "register_passages": 5616,
-    "register_facts": 24859,
-    "built_in_s": 3.1
+    "documents_indexed": 34,
+    "registers_indexed": 34,
+    "passages": 7724,
+    "document_passages": 1831,
+    "register_passages": 5893,
+    "register_facts": 26108,
+    "built_in_s": 12.0
   },
   "corpus": {
     "sources": [
@@ -24,6 +24,7 @@
       "docs/design/Design-04-The-Window-and-Its-Assistants.docx",
       "docs/design/Design-05-The-Chat-and-a-Friendlier-Window.docx",
       "docs/design/Design-06-The-Application-Checked-and-Designed.docx",
+      "docs/design/Design-07-The-Windows-Visualisations.docx",
       "docs/plans/Closure-01-If-the-Partner-Gate-Closes.docx",
       "docs/plans/Mitigation-01-Reducing-the-Disadvantages.docx",
       "docs/plans/Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
@@ -55,6 +56,7 @@
       "reports/b2b7/data/provenance.json",
       "reports/b2b7/design/design.json",
       "reports/b2b7/design/ui.json",
+      "reports/b2b7/design/viz.json",
       "reports/b2b7/plans/closure.json",
       "reports/b2b7/plans/mitigation.json",
       "reports/b2b7/plans/plan.json",
@@ -140,7 +142,7 @@
         "precise": {
           "evidence_in_the_first_8": 0.88,
           "evidence_first": 0.4,
-          "evidence_mrr": 0.5467
+          "evidence_mrr": 0.5474
         }
       }
     }
@@ -172,7 +174,7 @@
         "evidence_at_1": 0.4,
         "evidence_at_3": 0.64,
         "evidence_at_k": 0.88,
-        "evidence_mrr": 0.5467,
+        "evidence_mrr": 0.5474,
         "field_at_k": 0.35,
         "missed": [
           "How many requirements does the design list as met?",
@@ -209,8 +211,8 @@
         {
           "question": "Above how many invoices a year does the collector-time case break even on Oklahoma?",
           "kind": "register",
-          "evidence_rank": 8,
-          "field_rank": 8
+          "evidence_rank": 7,
+          "field_rank": 7
         },
         {
           "question": "How many cycles must the partner trial run before it can report a result?",
@@ -786,12 +788,12 @@
         "faithful": 0.7436,
         "fully_correct": 0.2308,
         "declined_when_answerable": 0.2564,
-        "declined_when_unanswerable": 0.7857,
-        "correct_results": 0.3774,
+        "declined_when_unanswerable": 0.7143,
+        "correct_results": 0.3585,
         "by_kind": {
           "register": 0.2414,
           "document": 0.2,
-          "none": 0.7857
+          "none": 0.7143
         }
       }
     },
@@ -1493,9 +1495,9 @@
         {
           "question": "What price per invoice does the project charge a supplier?",
           "kind": "none",
-          "correct": true,
-          "declined": true,
-          "answer": null
+          "correct": false,
+          "declined": false,
+          "answer": "Three field groups a partner would need exist nowhere public at any price: agreed terms per invoice, contact events, and credit-control state. Where to check | Roadmap 01; roadmap.json"
         },
         {
           "question": "What AUC does the model reach on the Australian register's invoices?",
@@ -1575,7 +1577,7 @@
         "answered from the wrong unit, its evidence in the first eight": 12,
         "answered right, but citing a passage that does not carry it": 0,
         "its evidence not in the first eight": 10,
-        "answered, though the record does not say": 3
+        "answered, though the record does not say": 4
       }
     },
     "how": "the adopted configuration; the sealed figures are the gate's single read of the sealed set"
@@ -1587,17 +1589,17 @@
     "retrieval": {
       "rule": "of the defaults and each other way of reading terms and titles, the one with the most development questions whose evidence is in the first eight passages, then the highest mean reciprocal rank; a tie keeps the earlier, and the defaults are first. The score on round one's written questions is reported, not used: round one found it does not track a person's questions",
       "written_questions": {
-        "written": 24082,
+        "written": 25375,
         "dropped": {
-          "answered by a passage a protected question is answered by": 420,
-          "asks what another field's question asks": 17564,
+          "answered by a passage a protected question is answered by": 429,
+          "asks what another field's question asks": 18447,
           "held in a passage a protected question is answered by": 69,
           "is a protected question's answer": 72,
-          "no passage holds its answer": 53,
-          "too close to a protected question's words": 3,
+          "no passage holds its answer": 56,
+          "too close to a protected question's words": 4,
           "written from a register section a protected question is answered from": 253
         },
-        "used": 2674
+        "used": 2794
       },
       "candidates": [
         {
@@ -1630,7 +1632,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8907
+          "written_questions": 0.8802
         },
         {
           "settings": {
@@ -1647,10 +1649,10 @@
           },
           "label": "k1 1.5, b 0.75, title x1, 8 facts, 220 words, full titles",
           "development": {
-            "evidence_at_1": 0.48,
+            "evidence_at_1": 0.52,
             "evidence_at_3": 0.68,
             "evidence_at_k": 0.8,
-            "evidence_mrr": 0.5833,
+            "evidence_mrr": 0.603,
             "field_at_k": 0.25
           },
           "development_missed": [
@@ -1660,7 +1662,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8902
+          "written_questions": 0.8806
         },
         {
           "settings": {
@@ -1680,16 +1682,16 @@
             "evidence_at_1": 0.44,
             "evidence_at_3": 0.56,
             "evidence_at_k": 0.84,
-            "evidence_mrr": 0.535,
-            "field_at_k": 0.3
+            "evidence_mrr": 0.5357,
+            "field_at_k": 0.35
           },
           "development_missed": [
-            "Above how many invoices a year does the collector-time case break even on Oklahoma?",
+            "How many cycles must the partner trial run before it can report a result?",
             "How many requirements does the design list as met?",
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8637
+          "written_questions": 0.86
         },
         {
           "settings": {
@@ -1709,7 +1711,7 @@
             "evidence_at_1": 0.4,
             "evidence_at_3": 0.64,
             "evidence_at_k": 0.88,
-            "evidence_mrr": 0.5467,
+            "evidence_mrr": 0.5474,
             "field_at_k": 0.35
           },
           "development_missed": [
@@ -1717,7 +1719,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8639
+          "written_questions": 0.8613
         }
       ],
       "selected": {
@@ -1737,42 +1739,43 @@
     "answer": {
       "questions": {
         "written": {
-          "address: bool": 2083,
-          "address: number": 8464,
+          "address: bool": 2167,
+          "address: number": 8601,
           "address: share": 765,
-          "address: text": 9743,
-          "prose: number": 663,
-          "prose: share": 368
+          "address: text": 10535,
+          "prose: number": 697,
+          "prose: share": 370
         },
         "dropped": {
           "held in a passage a protected question is answered by": 150,
           "is a protected question's answer": 276,
-          "too close to a protected question's words": 118,
+          "too close to a protected question's words": 129,
           "written from a register section a protected question is answered from": 1112,
-          "written from a section a protected question is answered by": 211
+          "written from a section a protected question is answered by": 208
         },
-        "used": 4499,
-        "fitted_on": 2818,
-        "held_out": 1193,
+        "used": 4659,
+        "fitted_on": 2931,
+        "held_out": 1180,
         "held_out_files": [
           "docs/audits/Audit-01-Data-Issues-and-Loopholes.docx",
+          "docs/design/Design-03-The-Complete-Design.docx",
+          "docs/plans/Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
+          "docs/records/Record-01-Every-Material-in-Date-Order.docx",
           "docs/studies/Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
-          "docs/studies/Feasibility-02-Three-Municipal-Ledgers.docx",
-          "docs/studies/Feasibility-04-The-Ranking-on-Every-Public-Ledger.docx",
+          "docs/studies/Feasibility-03-A-Chatbot-over-Open-Databases.docx",
           "docs/studies/Reproducibility-01-What-Was-Adopted-and-What-Was-Not.docx",
-          "docs/summaries/Summary-01-Project-Record-in-Plain-Terms.docx",
           "docs/summaries/Summary-03-The-Application-Built-and-Measured.docx",
           "docs/topic-choice/Brainstorm-01-Pain-Points-and-ML-Ideas.docx",
           "reports/b2b7/assistant/chat.json",
           "reports/b2b7/audits/audit4.json",
-          "reports/b2b7/plans/closure.json",
+          "reports/b2b7/design/viz.json",
           "reports/b2b7/plans/mitigation.json",
-          "reports/b2b7/records/record.json",
-          "reports/b2b7/studies/chatbot.json",
-          "reports/b2b7/studies/drift.json",
-          "reports/b2b7/studies/public_ledgers.json"
+          "reports/b2b7/records/timeline.json",
+          "reports/b2b7/solution/solution.json",
+          "reports/b2b7/studies/cost.json",
+          "reports/b2b7/studies/validation.json"
         ],
-        "answer_among_the_passages": 0.848,
+        "answer_among_the_passages": 0.8583,
         "per_file_cap": 120
       },
       "examples": [
@@ -1818,54 +1821,54 @@
         {
           "l2": 0.001,
           "held_out": {
-            "address": 0.4042,
-            "prose": 0.1717
+            "address": 0.4198,
+            "prose": 0.2727
           },
-          "mean": 0.2879
+          "mean": 0.3463
         },
         {
           "l2": 0.01,
           "held_out": {
-            "address": 0.4083,
-            "prose": 0.1588
+            "address": 0.4188,
+            "prose": 0.2545
           },
-          "mean": 0.2835
+          "mean": 0.3367
         },
         {
           "l2": 0.1,
           "held_out": {
             "address": 0.4052,
-            "prose": 0.1631
+            "prose": 0.1773
           },
-          "mean": 0.2842
+          "mean": 0.2913
         }
       ],
       "fitted": {
         "l2": 0.001,
         "weights": {
-          "coverage": 4.336842,
-          "heading_coverage": -0.517444,
-          "reciprocal_rank": 0.336273,
-          "fact": -0.315182,
-          "typed": 3.776757,
-          "near": 3.558644,
-          "bigrams": 2.292646,
-          "key_coverage": 2.818194,
-          "length": -1.402294,
-          "passage_score": 6.392551,
-          "target": 3.698133,
-          "echo": -5.221422,
+          "coverage": 4.693979,
+          "heading_coverage": 0.91565,
+          "reciprocal_rank": 0.279893,
+          "fact": -0.700499,
+          "typed": 3.97817,
+          "near": 3.209566,
+          "bigrams": 2.866404,
+          "key_coverage": 3.11885,
+          "length": -1.981039,
+          "passage_score": 5.478181,
+          "target": 3.21023,
+          "echo": -3.826768,
           "intercept": 0.0
         }
       },
       "held_out": {
         "prior": {
-          "address": 0.4073,
-          "prose": 0.1502
+          "address": 0.4135,
+          "prose": 0.2455
         },
         "fitted": {
-          "address": 0.4042,
-          "prose": 0.1717
+          "address": 0.4198,
+          "prose": 0.2727
         }
       },
       "development": {
@@ -1964,15 +1967,15 @@
             },
             {
               "decline_coverage": 0.7,
-              "correct_results": 0.5814,
-              "fully_correct": 0.4,
-              "correct": 0.44,
-              "supported": 0.52,
-              "faithful": 0.88,
-              "declined_when_answerable": 0.12,
+              "correct_results": 0.6047,
+              "fully_correct": 0.44,
+              "correct": 0.48,
+              "supported": 0.56,
+              "faithful": 0.92,
+              "declined_when_answerable": 0.08,
               "declined_when_unanswerable": 0.8333,
               "by_kind": {
-                "register": 0.5,
+                "register": 0.55,
                 "document": 0.0,
                 "none": 0.8333
               }
@@ -1983,15 +1986,15 @@
           "decline_coverage": 0.6,
           "development": {
             "decline_coverage": 0.6,
-            "correct_results": 0.5581,
-            "fully_correct": 0.36,
-            "correct": 0.48,
-            "supported": 0.52,
+            "correct_results": 0.5116,
+            "fully_correct": 0.28,
+            "correct": 0.4,
+            "supported": 0.44,
             "faithful": 0.96,
             "declined_when_answerable": 0.04,
             "declined_when_unanswerable": 0.8333,
             "by_kind": {
-              "register": 0.45,
+              "register": 0.35,
               "document": 0.0,
               "none": 0.8333
             }
@@ -1999,90 +2002,90 @@
           "floors": [
             {
               "decline_coverage": 0.0,
-              "correct_results": 0.2791,
-              "fully_correct": 0.36,
-              "correct": 0.48,
-              "supported": 0.52,
+              "correct_results": 0.2326,
+              "fully_correct": 0.28,
+              "correct": 0.4,
+              "supported": 0.44,
               "faithful": 1.0,
               "declined_when_answerable": 0.0,
               "declined_when_unanswerable": 0.1667,
               "by_kind": {
-                "register": 0.45,
+                "register": 0.35,
                 "document": 0.0,
                 "none": 0.1667
               }
             },
             {
               "decline_coverage": 0.3,
-              "correct_results": 0.4186,
-              "fully_correct": 0.36,
-              "correct": 0.48,
-              "supported": 0.52,
+              "correct_results": 0.3721,
+              "fully_correct": 0.28,
+              "correct": 0.4,
+              "supported": 0.44,
               "faithful": 1.0,
               "declined_when_answerable": 0.0,
               "declined_when_unanswerable": 0.5,
               "by_kind": {
-                "register": 0.45,
+                "register": 0.35,
                 "document": 0.0,
                 "none": 0.5
               }
             },
             {
               "decline_coverage": 0.4,
-              "correct_results": 0.4884,
-              "fully_correct": 0.36,
-              "correct": 0.48,
-              "supported": 0.52,
+              "correct_results": 0.4419,
+              "fully_correct": 0.28,
+              "correct": 0.4,
+              "supported": 0.44,
               "faithful": 1.0,
               "declined_when_answerable": 0.0,
               "declined_when_unanswerable": 0.6667,
               "by_kind": {
-                "register": 0.45,
+                "register": 0.35,
                 "document": 0.0,
                 "none": 0.6667
               }
             },
             {
               "decline_coverage": 0.5,
-              "correct_results": 0.5349,
-              "fully_correct": 0.36,
-              "correct": 0.48,
-              "supported": 0.52,
+              "correct_results": 0.4884,
+              "fully_correct": 0.28,
+              "correct": 0.4,
+              "supported": 0.44,
               "faithful": 1.0,
               "declined_when_answerable": 0.0,
               "declined_when_unanswerable": 0.7778,
               "by_kind": {
-                "register": 0.45,
+                "register": 0.35,
                 "document": 0.0,
                 "none": 0.7778
               }
             },
             {
               "decline_coverage": 0.6,
-              "correct_results": 0.5581,
-              "fully_correct": 0.36,
-              "correct": 0.48,
-              "supported": 0.52,
+              "correct_results": 0.5116,
+              "fully_correct": 0.28,
+              "correct": 0.4,
+              "supported": 0.44,
               "faithful": 0.96,
               "declined_when_answerable": 0.04,
               "declined_when_unanswerable": 0.8333,
               "by_kind": {
-                "register": 0.45,
+                "register": 0.35,
                 "document": 0.0,
                 "none": 0.8333
               }
             },
             {
               "decline_coverage": 0.7,
-              "correct_results": 0.5581,
-              "fully_correct": 0.36,
-              "correct": 0.48,
-              "supported": 0.48,
-              "faithful": 0.88,
-              "declined_when_answerable": 0.12,
+              "correct_results": 0.5116,
+              "fully_correct": 0.28,
+              "correct": 0.4,
+              "supported": 0.4,
+              "faithful": 0.92,
+              "declined_when_answerable": 0.08,
               "declined_when_unanswerable": 0.8333,
               "by_kind": {
-                "register": 0.45,
+                "register": 0.35,
                 "document": 0.0,
                 "none": 0.8333
               }
@@ -2191,17 +2194,17 @@
         },
         {
           "decline_coverage": 0.3,
-          "correct_results": 0.4419,
+          "correct_results": 0.4186,
           "fully_correct": 0.36,
           "correct": 0.48,
           "supported": 0.52,
           "faithful": 1.0,
           "declined_when_answerable": 0.0,
-          "declined_when_unanswerable": 0.5556,
+          "declined_when_unanswerable": 0.5,
           "by_kind": {
             "register": 0.45,
             "document": 0.0,
-            "none": 0.5556
+            "none": 0.5
           }
         },
         {
@@ -2251,22 +2254,22 @@
         },
         {
           "decline_coverage": 0.7,
-          "correct_results": 0.5116,
-          "fully_correct": 0.28,
-          "correct": 0.4,
-          "supported": 0.4,
-          "faithful": 0.72,
-          "declined_when_answerable": 0.28,
+          "correct_results": 0.5349,
+          "fully_correct": 0.32,
+          "correct": 0.44,
+          "supported": 0.44,
+          "faithful": 0.76,
+          "declined_when_answerable": 0.24,
           "declined_when_unanswerable": 0.8333,
           "by_kind": {
-            "register": 0.35,
+            "register": 0.4,
             "document": 0.0,
             "none": 0.8333
           }
         }
       ]
     },
-    "seconds": 69.3,
+    "seconds": 261.8,
     "unit_features": [
       "coverage",
       "heading_coverage",
@@ -2362,10 +2365,10 @@
       "is_default": false
     },
     "what_this_round_shows": {
-      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 88% of them, against 72% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words (0.8907) -- questions in their answers' own words still rank differently from a person's",
-      "answer_model": "the model fitted on 2,818 written questions read 40% of the held-out address questions and 17% of the prose ones right, against 41% and 15% for the prior; on the development set it gave 56% correct results against the prior's 60%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
+      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 88% of them, against 72% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words, full titles (0.8806) -- questions in their answers' own words still rank differently from a person's",
+      "answer_model": "the model fitted on 2,931 written questions read 42% of the held-out address questions and 27% of the prose ones right, against 41% and 25% for the prior; on the development set it gave 51% correct results against the prior's 60%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
       "sealed": "Selected: evidence in the first eight 74%, correct results 38%; default: 74% and 36%",
-      "next": "on the sealed set, the results that were not correct: 12 answered from the wrong unit, its evidence in the first eight; 10 its evidence not in the first eight; 8 declined, though its evidence was in the first eight; 3 answered, though the record does not say. A floor chosen on the development set turns sealed questions away whose words the record does not use, though their evidence is found; and what lexical reading cannot cross -- 'never seen' for 'unseen', 'chose' for 'chosen' -- Claude reading eight passages can. Measure Claude's answers on the sealed set with --live once a key is set, and write a fresh sealed set before any third round, since this one has now been read"
+      "next": "on the sealed set, the results that were not correct: 12 answered from the wrong unit, its evidence in the first eight; 10 its evidence not in the first eight; 8 declined, though its evidence was in the first eight; 4 answered, though the record does not say. A floor chosen on the development set turns sealed questions away whose words the record does not use, though their evidence is found; and what lexical reading cannot cross -- 'never seen' for 'unseen', 'chose' for 'chosen' -- Claude reading eight passages can. Measure Claude's answers on the sealed set with --live once a key is set, and write a fresh sealed set before any third round, since this one has now been read"
     },
     "round_one": {
       "date": "2026-10-23",
@@ -2468,36 +2471,20 @@
   "gold_copies": {
     "golds": 53,
     "with_a_copy": 39,
-    "copies": 125,
-    "digest": "c15c0196ca280b927721ad4a9312da9e27d79a2a2c63b2af3fd42693f9d0f2ab",
+    "copies": 126,
+    "digest": "d5c80b5003f2354c0ecc442a456a5c9ada53f55108af69e000b160b6c3c77e3d",
     "how": "every passage that states a sealed gold's answer, found by the gold value alone -- no retriever, no answer step -- and listed before the sealed set is read"
   },
   "movement": {
-    "compared_with": "2026-11-01",
+    "compared_with": "2026-11-02",
     "moved": {
-      "retrieval.evidence_mrr": {
-        "before": 0.5849,
-        "now": 0.5857
-      },
-      "answers.supported": {
-        "before": 0.4103,
-        "now": 0.3846
-      },
-      "answers.faithful": {
-        "before": 0.7692,
-        "now": 0.7436
-      },
-      "answers.declined_when_answerable": {
-        "before": 0.2308,
-        "now": 0.2564
-      },
       "answers.declined_when_unanswerable": {
-        "before": 0.7143,
-        "now": 0.7857
+        "before": 0.7857,
+        "now": 0.7143
       },
       "answers.correct_results": {
-        "before": 0.3585,
-        "now": 0.3774
+        "before": 0.3774,
+        "now": 0.3585
       }
     },
     "changed": [
@@ -2507,7 +2494,7 @@
     "cause": "the gold's copies changed"
   },
   "movement_basis": {
-    "generated": "2026-11-02",
+    "generated": "2026-11-03",
     "figures": {
       "retrieval.n": 39,
       "retrieval.k": 8,
@@ -2524,13 +2511,13 @@
       "answers.faithful": 0.7436,
       "answers.fully_correct": 0.2308,
       "answers.declined_when_answerable": 0.2564,
-      "answers.declined_when_unanswerable": 0.7857,
-      "answers.correct_results": 0.3774
+      "answers.declined_when_unanswerable": 0.7143,
+      "answers.correct_results": 0.3585
     },
     "fingerprints": {
       "code": "3caa3bdda63e9389d3c86abf56a80f5a1952ef0b734e80c714b4161298619691",
-      "copies": "c15c0196ca280b927721ad4a9312da9e27d79a2a2c63b2af3fd42693f9d0f2ab",
-      "record": "491e21dfb028e42f97f735498831dfb19c33e3aecfee6224b692e0ed07892aa5"
+      "copies": "d5c80b5003f2354c0ecc442a456a5c9ada53f55108af69e000b160b6c3c77e3d",
+      "record": "f493028aa310f7d8a6b6710c840e637bd0ed7a73607e2f4004d41132b74b350c"
     }
   },
   "guardrails": {
@@ -2609,5 +2596,5 @@
       "how_to_enable": "set ANTHROPIC_API_KEY in the environment; the assistant never reads or stores the key itself"
     }
   },
-  "runtime_s": 94.5
+  "runtime_s": 355.8
 }

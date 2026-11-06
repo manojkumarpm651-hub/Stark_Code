@@ -16,6 +16,8 @@ import pytest
 from shironeko.gui import launch
 from shironeko.paths import PROJECT_ROOT
 
+from .tkstart import start
+
 LAUNCHER = PROJECT_ROOT.parent / "Shironeko.cmd"
 
 
@@ -50,10 +52,7 @@ def test_the_launcher_names_the_projects_own_python_and_quotes_every_path():
 
 def test_the_window_starts_and_logs_its_start(tmp_path):
     tk = pytest.importorskip("tkinter")
-    try:
-        tk.Tk().destroy()
-    except tk.TclError as e:
-        pytest.skip(f"no display to open a window on: {e}")
+    start(tk.Tk).destroy()
     assert launch.main(["--close-after", "0.5"]) == 0
     log = _log(tmp_path)
     assert "start (timed)" in log and "window opened" in log and "window closed" in log

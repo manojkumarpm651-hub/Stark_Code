@@ -20,6 +20,8 @@ from shironeko.assistant import navigate as N
 from shironeko.assistant import navigation as nav
 from shironeko.paths import PROJECT_ROOT, REPORTS
 
+from .tkstart import start
+
 CHAT = REPORTS / "b2b7" / "assistant" / "chat.json"
 
 
@@ -59,17 +61,14 @@ def _stage():
 def test_every_window_action_is_in_the_catalogue(tmp_path, monkeypatch):
     """Every button the window offers maps to one catalogue action, or moves within a place; every
     action reaches a place the window has; and every place has an action that opens it (R-25)."""
-    tk = pytest.importorskip("tkinter")
+    pytest.importorskip("tkinter")
     from tkinter import ttk
 
     from shironeko.gui import actions
     from shironeko.gui.app import App
 
     monkeypatch.setenv("SHIRONEKO_LOG_DIR", str(tmp_path))
-    try:
-        app = App(load=False, reduced_motion=True)
-    except tk.TclError as e:
-        pytest.skip(f"no display to open a window on: {e}")
+    app = start(lambda: App(load=False, reduced_motion=True))
     try:
         app.withdraw()
         ids = {a.id for a in nav.CATALOGUE}

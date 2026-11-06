@@ -62,6 +62,9 @@ DAYS = {
     # reader's own evaluation, run seven times; the long series two -- 4.3 GB fetched, every year
     # judged by rules fixed first, and a study of its own.
     52: 1, 53: 1, 54: 2,
+    # Phase D5: the check a day -- three real cycles run for it -- and the design a day. E9 draws
+    # thirteen charts on the window's canvases: three days.
+    55: 1, 56: 1, 57: 3,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -290,6 +293,24 @@ PHASES = [
         "entry": "The owner's answer to gate G3 on 2 November 2026 -- 'i don't think i can get a partner, so we should continue with the public information' -- and their choice to close out on that branch, then extend the evidence.",
         "exit": "The gate recorded as answered and steps 1 and 7 retired; the registers and the README reading the branch taken; the ranking tested on every public ledger held, with intervals; the Oklahoma years back to FY2008 held, each judged by rules fixed before it was read, and the long series studied apart from the five-year one; Feasibility 04 and OKSeries 02 published.",
         "why_first": "It needs nothing the project does not hold or cannot fetch under an open licence, and it is the evidence the no-partner branch says to strengthen.",
+    },
+    {
+        "phase": "D5",
+        "track": "D",
+        "name": "Design the window's visualisations",
+        "steps": [55, 56],
+        "entry": "The owner's instruction of 3 November 2026: 'Can you design with even more attractive visualizations for the application'.",
+        "exit": "Each place recorded with what it is asked, what it shows and what it holds; a chart for each question, drawn only from figures already held; the palette measured for colour-blind separation and contrast; the charts specified with interface, refusals and tests, every flaw answered; wireframes drawn from real cycles; the review clean; and Design 07 published.",
+        "why_first": "Before anything is drawn, because a chart is the easiest place to say what the report does not: a figure summed in the window, a second y-scale, a trend scaled to exaggerate, a status in colour alone.",
+    },
+    {
+        "phase": "E9",
+        "track": "E",
+        "name": "Build the window's visualisations",
+        "steps": [57],
+        "entry": "Phase D5 done, Design 07 read by the owner, and the owner's go-ahead.",
+        "exit": "Every test D5 planned written and passing; the charts a view module of their own; and no logic module changed.",
+        "why_first": "Last, because it draws what D5 designed on the window E8 built.",
     },
 ]
 

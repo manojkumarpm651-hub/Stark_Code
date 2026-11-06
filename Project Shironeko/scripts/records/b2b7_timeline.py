@@ -707,6 +707,46 @@ EVENTS = [
         "outcome": "Chkdsk stopped in its first stage, 'Errors found. CHKDSK cannot continue in read-only mode', with 198 damaged attribute records among 2,328,832 file records -- in file data and in folder indexes. The drive reports 102 read errors it could not correct and none it could, and a slowest read of 201 seconds, after only 357 hours powered on: damage, not age. Nothing was changed. The copy itself was read back in full after it was written and matched, so step 17 stands as measured; but it rests on a failing disk, so it holds only until the data has a home on another drive. The owner was advised to copy anything that lives only on that drive before any repair (chkdsk /f), to run the maker's diagnostic, and to claim a replacement under warranty.",
         "evidence": "CHKDSK-2026-11-02.txt beside the copy: the scan and the reliability counters as they were read",
     },
+    {
+        "date": "2026-11-03",
+        "kind": "decision",
+        "title": "The owner asked for more attractive visualisations, and the design stage re-opened for phase D5",
+        "what": "In the owner's words: 'Can you design with even more attractive visualizations for the application'.",
+        "outcome": "Phase D5: step 55 checks what each place of the window holds against what it shows, step 56 designs a chart for each question, and step 57 builds them on the owner's go-ahead. The design stage, closed on 30 October, reads open until the owner closes it again.",
+        "evidence": "progress.py STAGES; roadmap.json steps 55 to 57; plan.json phases D5 and E9",
+    },
+    {
+        "date": "2026-11-03",
+        "kind": "finding",
+        "title": "The window holds more than it shows, and two charts drawn from real cycles would have misled",
+        "what": "Steps 55 and 56. The result place shows seven of the run report's fields and one ring, and never shows three it holds: the health checks, their thresholds, and what became of earlier lists. Thirteen charts were designed over five places, each drawing only figures the window already holds, and drawn as wireframes from three real cycles on the public Oklahoma example.",
+        "outcome": "The wireframes found what a sketch would not: a trend scaled to its own range made a 0.9-point fall look like a collapse, and Home's headline showed only the edge the list wins (+18.9 points in late invoices found) and not the one it loses (-46.1 points in late value). Both are designed out, with seven more flaws; the window's own navy, measured as a data colour, failed, so the charts use a palette measured for colour-blind separation and contrast. Three charts need a figure no report holds, and are left for the owner rather than computed in the window.",
+        "evidence": "design/viz.json; design.json R-46 to R-50, C-19, D-26 to D-28, FL-56 to FL-64; Design 07",
+    },
+    {
+        "date": "2026-11-03",
+        "kind": "decision",
+        "title": "The owner approved the build of the window's charts",
+        "what": "In the owner's words: 'go ahead and build it'.",
+        "outcome": "Step 57, phase E9, began the same day. The two other decisions Design 07 left open stay open, and their defaults stand: the run report stays frozen, so the three charts that would need a figure no report holds are not built, and the window stays light.",
+        "evidence": "design/viz.json answered_by_the_owner, for_the_owner",
+    },
+    {
+        "date": "2026-11-04",
+        "kind": "build",
+        "title": "The window draws what it holds: thirteen charts on its own canvases",
+        "what": "Step 57: gui/charts.py, a view importing only Tk, the window's motion and the house style, and every place drawing through it -- the result at a glance, the home screen's headline and its trend, Past cycles' small multiples, the project's ribbon and its public evidence, and a computed answer's bars -- each chart on a card with its table a click away. The window's model gained read-only accessors for what the charts draw. Twenty-one planned tests written.",
+        "outcome": "No logic changed: the 21 frozen modules' fingerprints hold. Looking at the window found what no test had yet: a progress meter animated below its own canvas, because its motion read a position the code had since moved; an invoice column squeezed to an ellipsis; and white counts on the blue at 4.42 to 1, under the window's 4.5 -- each fixed before the tests that now hold it. Two deliberate breaks, a bar moved off its zero and a count printed from the list, each failed the test that guards it.",
+        "evidence": "src/shironeko/gui/charts.py; tests/library/test_charts.py, test_gui_app.py, test_gui_model.py; design.json revisions D5",
+    },
+    {
+        "date": "2026-11-04",
+        "kind": "correction",
+        "title": "A window test that never ran could pass as a skip for want of a display",
+        "what": "Every test that opens a window treated any Tk error as 'no display' and skipped. On this project's Windows machine Tcl has now and then failed to read its own library -- 'Can't find a usable init.tcl', about a file that is there -- while the next start in the same run succeeded -- so a window test that had not run was reported as one with nothing to run on.",
+        "outcome": "One helper now starts Tk for all of them: no display at all, as on CI's Linux runner, still skips, saying so; any other failure to start is tried again after a pause, and a Tk that never starts fails the test with Tk's own words. A test of the helper, needing no display, holds all three.",
+        "evidence": "tests/library/tkstart.py, test_tkstart.py; test_gui_app.py, test_charts.py, test_launcher.py, test_navigator.py",
+    },
 ]
 
 

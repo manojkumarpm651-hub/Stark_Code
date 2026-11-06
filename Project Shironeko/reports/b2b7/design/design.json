@@ -1,7 +1,7 @@
 {
   "what": "Design 01: the solution the analysis stages hand over to -- the requirements it must meet, the operating cycle that meets them, the contracts between its parts, and the decisions that shape it, each resolved from the register that measured it.",
   "why": "The owner closed problem statement, data planning and requirement analysis on 20 October 2026. A stage is closed when the next one can be built on it; this is what is built on them.",
-  "generated": "2026-11-02",
+  "generated": "2026-11-04",
   "baseline": [
     {
       "stage": "problem statement",
@@ -1424,16 +1424,152 @@
       "served_by": [
         "C-11"
       ]
+    },
+    {
+      "id": "R-46",
+      "kind": "usability",
+      "need": "Draw what a cycle's result holds and the window only says: its edge over sorting by size as two rows on one scale, in late invoices found and in late value; each health check against its own threshold; the largest invoices by amount beside their chance of being late; where the list's work lies; the trial's split and what became of earlier lists -- every mark a figure the run report or the list's own rows hold, and none the window computes.",
+      "why": "The owner, 3 November 2026, asked for more attractive visualisations. Step 55 found the result shows seven of the run report's fields as cards and one ring, never shows three it holds -- the health checks, the thresholds and what became of earlier lists -- and leaves the edge in late value and the largest invoices past the first unshown.",
+      "evidence": [
+        {
+          "address": "design/viz.json: check.not_shown_today",
+          "value": [
+            "monitor",
+            "outcomes",
+            "thresholds"
+          ]
+        },
+        {
+          "address": "design/viz.json: rules.every_chart_draws_only_held_figures",
+          "value": true
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-11",
+        "C-19"
+      ]
+    },
+    {
+      "id": "R-47",
+      "kind": "usability",
+      "need": "Show how the book has moved across cycles: Past cycles as small multiples on one time axis -- each list's size, its edge in invoices and in value, its health -- and Home as the last cycle's headline -- the late invoices it finds and the late value it reaches, each beside sorting by size's -- with the edge's trend beside it; every cycle that trained or recalibrated named where it falls, and every trend with zero in view, so a small change looks small.",
+      "why": "Past cycles holds every sealed cycle's own report and shows them as a table. Designing it (step 56) found that a trend scaled to its own range made a fall of 0.9 points look like a collapse.",
+      "evidence": [
+        {
+          "address": "design/viz.json: check.places.2.holds_and_does_not_show",
+          "value": "every cycle's own report: the trend of its size, its edge and its health"
+        },
+        {
+          "address": "design/viz.json: rules.every_trend_keeps_zero_in_view",
+          "value": true
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-11",
+        "C-19"
+      ]
+    },
+    {
+      "id": "R-48",
+      "kind": "accessibility",
+      "need": "Colour every chart by the job its colour does, from one palette measured for colour-blind separation and for contrast on the surface it is drawn on: at most two series told apart by colour, a third story told by emphasis against grey; every status an icon and a word beside its colour; and every chart with a table of the figures it draws, and a still form.",
+      "why": "FL-33 holds the window's text to 4.5:1 and never lets colour carry meaning alone. Measured on 3 November 2026, the window's own navy fails as a data colour -- too dark, and too grey -- two of its steps cannot be told apart even with full colour vision, and the warning amber is 1.83:1 on white.",
+      "evidence": [
+        {
+          "address": "design/viz.json: palette_is_the_validated_one",
+          "value": true
+        },
+        {
+          "address": "design/viz.json: validation.runs.4.readings.normal_vision_worst",
+          "value": 7.0
+        },
+        {
+          "address": "design/viz.json: rules.status_always_has_an_icon_and_a_word",
+          "value": true
+        },
+        {
+          "address": "design/viz.json: rules.every_chart_has_a_table_twin",
+          "value": true
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-11",
+        "C-19"
+      ]
+    },
+    {
+      "id": "R-49",
+      "kind": "honesty",
+      "need": "Draw every figure at its true size: one y-scale per chart, bars from zero, a log scale said on its axis, a trend's floor the value that means nothing -- zero, or 0.5 for a ranking's AUC -- and, where there is nothing to draw, a sentence saying why instead of an empty axis.",
+      "why": "A second y-scale invents a relationship where two scales cross; a bar that starts above zero makes a small difference large; an empty axis reads as a zero. Each lets a correct number be read wrongly.",
+      "evidence": [
+        {
+          "address": "design/viz.json: rules.no_chart_has_two_y_scales",
+          "value": true
+        },
+        {
+          "address": "design/viz.json: rules.every_chart_states_its_scale",
+          "value": true
+        },
+        {
+          "address": "design/viz.json: rules.every_chart_has_an_empty_state",
+          "value": true
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-11",
+        "C-19"
+      ]
+    },
+    {
+      "id": "R-50",
+      "kind": "usability",
+      "need": "Show the project's own findings in the place that says where it stands -- the lifecycle as a ribbon of its stages with the steps done, the list's edge on every public ledger with its interval, how a model's ranking ages year on year -- each read from the register that measured it; and in the chat, a computed answer's table as bars beside the answer.",
+      "why": "The Project place shows each stage as a bar and lists the documents; what the project found on public ledgers (Feasibility 04, OKSeries 02) is held in its registers and not shown. A chat reply already carries the table it computed, and the window's model does not pass it on.",
+      "evidence": [
+        {
+          "address": "design/viz.json: check.places.4.holds_and_does_not_show",
+          "value": "the public evidence: the ranking on every public ledger (Feasibility 04), how a model ages (OKSeries 02)"
+        },
+        {
+          "address": "design/viz.json: check.places.3.holds_and_does_not_show",
+          "value": "the table a computed answer comes from (the reply carries it; the window's model does not pass it on)"
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-11",
+        "C-19"
+      ]
     }
   ],
   "requirement_counts": {
     "met": 23,
-    "to design": 21,
+    "to design": 26,
     "waits on a partner": 1
   },
   "requirement_counts_at_design": {
     "met": 16,
-    "to design": 28,
+    "to design": 33,
     "waits on a partner": 1
   },
   "build": {
@@ -1494,6 +1630,9 @@
       ],
       "C-18": [
         "src/shironeko/assistant/chat_sets.py"
+      ],
+      "C-19": [
+        "src/shironeko/gui/charts.py"
       ]
     },
     "requirements_met_by_the_build": [
@@ -1505,8 +1644,8 @@
       "R-17",
       "R-19"
     ],
-    "planned_tests": 140,
-    "planned_tests_written": 140
+    "planned_tests": 161,
+    "planned_tests_written": 161
   },
   "revision": {
     "id": "D2",
@@ -1740,6 +1879,51 @@
       ],
       "planned_tests": 29,
       "planned_tests_written": 29
+    },
+    {
+      "id": "D5",
+      "steps": [
+        55,
+        56
+      ],
+      "build_step": 57,
+      "built_in_step": 57,
+      "why": "The owner, 3 November 2026: 'Can you design with even more attractive visualizations for the application'.",
+      "opened": "2026-11-03",
+      "document": "Design 07",
+      "checked": "what each place of the window holds against what it shows",
+      "new": [
+        "C-19"
+      ],
+      "components": [
+        "C-11",
+        "C-19"
+      ],
+      "requirements": [
+        "R-46",
+        "R-47",
+        "R-48",
+        "R-49",
+        "R-50"
+      ],
+      "decisions": [
+        "D-26",
+        "D-27",
+        "D-28"
+      ],
+      "flaws": [
+        "FL-56",
+        "FL-57",
+        "FL-58",
+        "FL-59",
+        "FL-60",
+        "FL-61",
+        "FL-62",
+        "FL-63",
+        "FL-64"
+      ],
+      "planned_tests": 21,
+      "planned_tests_written": 21
     }
   ],
   "components": [
@@ -2659,7 +2843,12 @@
         "R-36",
         "R-37",
         "R-38",
-        "R-45"
+        "R-45",
+        "R-46",
+        "R-47",
+        "R-48",
+        "R-49",
+        "R-50"
       ],
       "module": "src/shironeko/gui/model.py and app.py (built in step 34); src/shironeko/gui/actions.py (new: the navigator's catalogue bound to the window's widgets)",
       "interface": [
@@ -2827,6 +3016,35 @@
             "R-37"
           ],
           "revision": "D3"
+        },
+        {
+          "name": "test_a_chat_reply_carries_its_computed_table_to_the_view",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "the model's chat returns a computed answer's table with its words -- the rows the query tool returned, unchanged",
+          "proves": [
+            "R-50"
+          ],
+          "revision": "D5"
+        },
+        {
+          "name": "test_every_place_draws_its_figures_through_the_charts_module",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "the result, Past cycles, Home, Chat and Project draw every data mark through gui.charts, and each chart's table is one click away",
+          "proves": [
+            "R-46",
+            "R-47"
+          ],
+          "revision": "D5"
+        },
+        {
+          "name": "test_with_reduced_motion_every_chart_is_drawn_still",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "with reduced motion every chart a place draws shows its last frame at once, and at no frame does a printed figure differ from the report's",
+          "proves": [
+            "R-48",
+            "R-45"
+          ],
+          "revision": "D5"
         },
         {
           "name": "test_the_windows_sizes_follow_its_font",
@@ -3953,13 +4171,268 @@
           "src/shironeko/assistant/chat_sets.py"
         ]
       }
+    },
+    {
+      "id": "C-19",
+      "name": "Charts",
+      "does": "Draw the figures a place holds as charts on the window's canvases -- two rows on one scale, tiles with bullet bars, aligned bars, a scatter of the list's rows, small multiples, a ribbon -- in the measured palette, each with its table, its still form and its empty state; and compute none of them.",
+      "inputs": "what a place already holds: a run report, the sealed cycles' reports, the list's rows, the project's registers, a chat reply's table",
+      "outputs": "charts drawn on a canvas, and each chart's table; never a figure",
+      "implemented_by": [],
+      "state": "new",
+      "serves": [
+        "R-46",
+        "R-47",
+        "R-48",
+        "R-49",
+        "R-50"
+      ],
+      "module": "src/shironeko/gui/charts.py, new in step 57: a view the window's places draw through, importing only Tk, the window's motion and the house style. The window's model hands on what the charts draw, read and never computed -- the list's rows, every sealed cycle's report, the public evidence's registers, a reply's table, the retired steps' count; its existing functions are unchanged",
+      "interface": [
+        {
+          "signature": "PALETTE; palette_digest() -> str",
+          "does": "the measured palette's roles -- two series, the context grey, the track, grid and baseline, three statuses each with its icon and word -- and its fingerprint, which equals the one design/viz.json records"
+        },
+        {
+          "signature": "Chart(id, question, scale, table, empty)",
+          "does": "one chart of Design 07's catalogue as drawn: the question it answers, its scale in words, the rows of its table, and its sentence when it has nothing to draw"
+        },
+        {
+          "signature": "edge(canvas, report) -> Chart",
+          "does": "V-1: the list and sorting by size as two dots on one 0-100 % scale, in late invoices found and in late value, each gap labelled in points"
+        },
+        {
+          "signature": "health(canvas, checks) -> Chart",
+          "does": "V-2: a tile per health check -- icon, word, name, the report's reading -- with a bullet bar from zero and its threshold a tick"
+        },
+        {
+          "signature": "largest(canvas, rows) -> Chart; risk_map(canvas, rows, on_list) -> Chart",
+          "does": "V-3 and V-4: the largest invoices as two aligned columns, amount and chance, each on its own scale; the list's rows as one dot each, amount on a log axis that says so"
+        },
+        {
+          "signature": "decision(canvas, report) -> Chart",
+          "does": "V-5: an icon and a word for what the cycle decided, its reasons beneath, and each threshold in force as a chip; their sources in the table"
+        },
+        {
+          "signature": "trial(canvas, report) -> Chart | None; outcomes(canvas, report) -> Chart",
+          "does": "V-6 and V-7: the trial's split, None without a trial; and what became of earlier lists -- each one bar from zero, every count the report's"
+        },
+        {
+          "signature": "thin(rows) -> list",
+          "does": "the risk map's rows: every one of the first fifty by rank and an even spread of the rest, at most two thousand -- chosen, never summed"
+        },
+        {
+          "signature": "cycles(canvas, reports) -> Chart; headline(canvas, report, reports) -> Chart",
+          "does": "V-8 and V-9: small multiples on one time axis, and Home's headline -- the edge the list wins and the one it loses -- with its sparkline; every trend with zero in view, every retrain and recalibration named"
+        },
+        {
+          "signature": "answer_bars(canvas, table) -> Chart | None",
+          "does": "V-10: a two-column table of two to fifteen rows as bars, longest first, every value printed; None for any other answer"
+        },
+        {
+          "signature": "lifecycle(canvas, status) -> Chart; public_edge(canvas, register) -> Chart; ageing(canvas, long_series, five_years) -> Chart",
+          "does": "V-11 to V-13: the stages as a ribbon with the steps meter; the public ledgers' edge with its interval and zero drawn; AUC by year from 0.5"
+        }
+      ],
+      "behaviour": [
+        "A chart draws only the figures it is given and computes none (FL-35): the list's rows are one mark each, never summed or counted.",
+        "One y-scale per chart; bars from zero; a log scale says so on its axis; a trend keeps the value that means nothing in view.",
+        "Two series at most are told apart by colour; anything more is emphasis, a label or another panel.",
+        "Every chart is drawn on a white card, with a table of the figures it draws, a still form, and a sentence for when it has nothing to draw.",
+        "Motion is the window's (R-45): shapes grow and fade with its constants, figures stand still from the first frame, and reduced motion draws the still form.",
+        "(FL-56) A chart draws only the figures it is given; the list's rows are drawn one mark each and never summed or counted. A chart that needs a figure no report holds is listed for the owner instead of drawn.",
+        "(FL-57) Two measures on two scales are two aligned columns or two panels, never one plot with two y-axes.",
+        "(FL-58) Data is drawn only in the measured palette; the window's navy and orange stay its chrome's. The palette's digest is recorded, and a changed colour fails a test until it is measured again.",
+        "(FL-59) A trend keeps the value that means nothing in view -- zero for an edge or a count, 0.5 for a ranking's AUC -- so a small change looks small.",
+        "(FL-60) Every status is drawn with its icon and its word -- OK, Watch, Alarm -- and the amber is a stripe or a fill behind dark text, never text itself.",
+        "(FL-61) A chart with nothing to draw draws no axis: it says why in a sentence -- 'Not measured: a first cycle trains' -- and its table says the same.",
+        "(FL-62) Past cycles names every cycle that trained or recalibrated, with the word, where it falls on the time axis; its table says what each cycle did, and Home's sparkline says it in its hover.",
+        "(FL-63) The map draws at most 2,000 rows -- the first 50 by rank and an even spread of the rest, one mark per row and nothing summed -- its caption says how many and which, the first ranks are drawn last, on top, and the list view is its table.",
+        "(FL-64) Home's headline names both edges: the share of late invoices the list finds and, as plainly beneath it, the share of the late value it reaches, each beside sorting by size's -- the edge the list loses as visible as the one it wins."
+      ],
+      "refuses": [
+        "to draw a figure the report, the list's rows, a register or the reply does not hold",
+        "to draw two y-scales on one chart, or a status in colour alone",
+        "to draw data in a colour the palette's measurement does not cover"
+      ],
+      "tests": [
+        {
+          "name": "test_every_chart_draws_only_the_figures_it_is_given",
+          "file": "tests/library/test_charts.py",
+          "asserts": "drawn from realistic reports, registers and a reply, every number a chart prints -- its scale aside -- is one its inputs hold, at the precision it is printed to",
+          "proves": [
+            "R-46"
+          ]
+        },
+        {
+          "name": "test_the_edge_is_two_rows_on_one_scale_with_the_gap_in_points",
+          "file": "tests/library/test_charts.py",
+          "asserts": "edge() draws invoices found and late value as two rows whose four dots sit on one 0-100 % axis, each gap the report's own figure in points",
+          "proves": [
+            "R-46"
+          ]
+        },
+        {
+          "name": "test_past_cycles_draw_each_cycles_own_report_on_one_time_axis",
+          "file": "tests/library/test_charts.py",
+          "asserts": "cycles() on three reports draws a column per cycle from its rows, the edge lines from the measured cycles only, and each cycle's health, all on the one time axis its dates are written under",
+          "proves": [
+            "R-47"
+          ]
+        },
+        {
+          "name": "test_the_palette_is_the_one_design_07_measured",
+          "file": "tests/library/test_charts.py",
+          "asserts": "palette_digest() equals design/viz.json's palette_digest, which equals the digest recorded when the palette was measured",
+          "proves": [
+            "R-48"
+          ]
+        },
+        {
+          "name": "test_every_chart_has_a_table_with_the_figures_it_draws",
+          "file": "tests/library/test_charts.py",
+          "asserts": "for every chart in the catalogue, every figure it labels is in its table",
+          "proves": [
+            "R-48"
+          ]
+        },
+        {
+          "name": "test_no_chart_draws_two_y_scales_and_every_bar_starts_at_zero",
+          "file": "tests/library/test_charts.py",
+          "asserts": "no chart in the catalogue has a second value axis, and every bar's base sits where its value's zero is",
+          "proves": [
+            "R-49"
+          ]
+        },
+        {
+          "name": "test_the_public_evidence_is_read_from_the_registers_that_measured_it",
+          "file": "tests/library/test_charts.py",
+          "asserts": "public_edge() prints every evaluated ledger's lead as public_ledgers.json holds it and each refusal in words; ageing() prints the long series' first and last AUC",
+          "proves": [
+            "R-50"
+          ]
+        },
+        {
+          "name": "test_the_lifecycle_ribbon_is_the_project_status",
+          "file": "tests/library/test_charts.py",
+          "asserts": "lifecycle() draws one stage per entry of the project's status, in its order and with its measured status, and the steps meter from the same summary",
+          "proves": [
+            "R-50"
+          ]
+        },
+        {
+          "name": "test_a_computed_answer_with_a_table_is_drawn_as_bars",
+          "file": "tests/library/test_charts.py",
+          "asserts": "answer_bars() draws a two-column table of two to fifteen rows as bars, longest first, every value printed, and returns None for a single number",
+          "proves": [
+            "R-50"
+          ]
+        },
+        {
+          "name": "test_a_chart_never_sums_or_counts_the_list",
+          "file": "tests/library/test_charts.py",
+          "asserts": "given the list's rows, no chart prints a total, a count or a share computed from them -- every number it prints is one the rows or the report hold",
+          "proves": [
+            "R-46"
+          ],
+          "answers": "FL-56",
+          "revision": "D5"
+        },
+        {
+          "name": "test_amount_and_chance_are_two_columns_never_two_axes",
+          "file": "tests/library/test_charts.py",
+          "asserts": "the largest invoices are drawn as two columns, each with one scale, and no chart the module draws has a second value axis",
+          "proves": [
+            "R-49"
+          ],
+          "answers": "FL-57",
+          "revision": "D5"
+        },
+        {
+          "name": "test_no_data_mark_is_drawn_in_the_windows_chrome_colours",
+          "file": "tests/library/test_charts.py",
+          "asserts": "no mark any chart in the catalogue draws is filled or outlined in the window's PRIMARY, SIDEBAR_HOVER, ACCENT or ATTENTION",
+          "proves": [
+            "R-48"
+          ],
+          "answers": "FL-58",
+          "revision": "D5"
+        },
+        {
+          "name": "test_a_trend_keeps_zero_in_view_when_its_values_barely_move",
+          "file": "tests/library/test_charts.py",
+          "asserts": "edges of 19.8 and 18.9 points are drawn within a tenth of their panel's height of each other, with zero inside the panel -- on Past cycles' trend and on the home screen's sparkline",
+          "proves": [
+            "R-47"
+          ],
+          "answers": "FL-59",
+          "revision": "D5"
+        },
+        {
+          "name": "test_a_status_is_never_colour_alone_and_amber_is_never_text",
+          "file": "tests/library/test_charts.py",
+          "asserts": "every status a chart draws carries its icon and its word, and no text item is drawn in the warning amber",
+          "proves": [
+            "R-48"
+          ],
+          "answers": "FL-60",
+          "revision": "D5"
+        },
+        {
+          "name": "test_a_chart_with_nothing_to_draw_says_why_and_draws_no_axis",
+          "file": "tests/library/test_charts.py",
+          "asserts": "a first cycle's report, a refused one, a first cycle's health and earlier lists each draw a sentence and no axis, and print no zero; a one-number answer is no chart",
+          "proves": [
+            "R-49"
+          ],
+          "answers": "FL-61",
+          "revision": "D5"
+        },
+        {
+          "name": "test_a_retrain_is_named_where_it_falls_on_past_cycles",
+          "file": "tests/library/test_charts.py",
+          "asserts": "drawn from three cycles, 'trained' and 'recalibrated' are printed under the columns of the cycles that did so, and the table's last column says the same",
+          "proves": [
+            "R-47"
+          ],
+          "answers": "FL-62",
+          "revision": "D5"
+        },
+        {
+          "name": "test_the_risk_map_draws_at_most_two_thousand_rows_and_says_which",
+          "file": "tests/library/test_charts.py",
+          "asserts": "a 35,686-row list draws no more than 2,000 dots, each a row's own, the first 50 ranks among them, and the caption names how many were drawn and which",
+          "proves": [
+            "R-46"
+          ],
+          "answers": "FL-63",
+          "revision": "D5"
+        },
+        {
+          "name": "test_the_headline_shows_the_edge_the_list_loses_as_plainly_as_the_one_it_wins",
+          "file": "tests/library/test_charts.py",
+          "asserts": "headline() on the third sample cycle prints the late value reached by the list and by sorting by size, in the same type size as the line naming the late invoices found",
+          "proves": [
+            "R-47",
+            "R-49"
+          ],
+          "answers": "FL-64",
+          "revision": "D5"
+        }
+      ],
+      "built": {
+        "step": 57,
+        "by": [
+          "src/shironeko/gui/charts.py"
+        ]
+      }
     }
   ],
   "component_counts": {
     "exists": 3,
     "extends": 5,
     "moves": 1,
-    "new": 9
+    "new": 10
   },
   "flows": [
     {
@@ -4138,6 +4611,16 @@
       "from": "C-18",
       "to": "C-14",
       "carries": "development and sealed questions; the configuration adopted"
+    },
+    {
+      "from": "C-11",
+      "to": "C-19",
+      "carries": "the figures a place holds, to be drawn"
+    },
+    {
+      "from": "C-19",
+      "to": "C-11",
+      "carries": "charts and their tables, on the place's canvas"
     }
   ],
   "figure": "reports/figures/b2b7/design/design1_architecture.png",
@@ -5289,6 +5772,130 @@
       "owner": false,
       "added_by": "step 48",
       "governs": [
+        "C-11"
+      ]
+    },
+    {
+      "id": "D-26",
+      "question": "What may a chart draw?",
+      "options": [
+        {
+          "option": "whatever reads best, computed in the window from the list -- totals by segment, late value by age",
+          "for": "the richest pictures of what the window holds",
+          "against": "a second answer to questions the run report could answer, computed by code no test of the cycle covers (FL-35) -- and two figures for one thing, the day they differ"
+        },
+        {
+          "option": "only figures a report, a register, the list's rows or a reply already hold -- one mark per row, nothing summed",
+          "for": "every mark is a figure the cycle's own tests already hold; nothing to reconcile",
+          "against": "three charts worth drawing wait for the owner's decision instead (needs_a_logic_change)"
+        },
+        {
+          "option": "add the missing figures to the run report now, and draw them",
+          "for": "the three charts become possible",
+          "against": "the run report is frozen logic: changing it is the owner's decision, not a design's"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "design/viz.json: rules.every_chart_draws_only_held_figures",
+          "value": true
+        },
+        {
+          "address": "design/viz.json: needs_a_logic_change",
+          "value": "<list of 3>"
+        }
+      ],
+      "decided": "Only figures already held: a run report's fields, a register's, the list's rows one mark each, a reply's table. The three charts that need a figure no report holds are listed for the owner, not drawn.",
+      "reverse_if": "the owner unfreezes the run report for one of them -- then the cycle computes the figure, a test holds it, and the chart draws it like any other",
+      "owner": false,
+      "added_by": "step 56",
+      "governs": [
+        "C-19",
+        "C-11"
+      ]
+    },
+    {
+      "id": "D-27",
+      "question": "Which colours draw the data?",
+      "options": [
+        {
+          "option": "the window's own: its navy and its orange",
+          "for": "one look across the window",
+          "against": "measured on 3 November 2026: the navy is too dark and too grey for a data colour, and two of its steps cannot be told apart even with full colour vision"
+        },
+        {
+          "option": "a palette measured for the job: two series, a context grey, three statuses each with an icon and a word",
+          "for": "measured for colour-blind separation and for contrast on white; the navy stays the chrome's",
+          "against": "two blues in one window -- the chrome's and the data's"
+        },
+        {
+          "option": "a categorical palette of eight hues",
+          "for": "a colour for everything",
+          "against": "the third hue already falls under 3:1 on white; a chart that needs eight colours needs a table or small multiples instead"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "design/viz.json: validation.runs.0.verdict",
+          "value": "PASS"
+        },
+        {
+          "address": "design/viz.json: validation.runs.3.verdict",
+          "value": "FAIL"
+        },
+        {
+          "address": "design/viz.json: validation.runs.4.readings.normal_vision_worst",
+          "value": 7.0
+        },
+        {
+          "address": "design/viz.json: palette_is_the_validated_one",
+          "value": true
+        }
+      ],
+      "decided": "The measured palette: blue and orange for at most two series, grey for context, a lighter blue for a track, and green, amber and red for status, each status with its icon and its word. Charts are drawn on white cards, where every series colour is at least 3:1, and the palette's digest is recorded, so changing a colour means measuring it again.",
+      "reverse_if": "a colour of the window's own measured to pass the same checks -- then the window and its charts may share it",
+      "owner": false,
+      "added_by": "step 56",
+      "governs": [
+        "C-19"
+      ]
+    },
+    {
+      "id": "D-28",
+      "question": "How are the charts drawn in the window?",
+      "options": [
+        {
+          "option": "matplotlib figures embedded in Tk",
+          "for": "every chart form, from a package already installed",
+          "against": "a second renderer with its own fonts in each card, redrawn whole on a resize, and motion that is not the window's (R-45)"
+        },
+        {
+          "option": "a web view with a charting library",
+          "for": "the richest charts",
+          "against": "a browser engine and a new package -- the second product D-1 and D-20 set aside"
+        },
+        {
+          "option": "Tk canvases, drawn by a view module of the window's own",
+          "for": "no new package; the window's fonts, timer and still forms; every item drawn is one a test can read back",
+          "against": "every form is code of its own -- thirteen charts drawn by hand"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "design/ui.json: motion.longest_ms",
+          "value": 420
+        },
+        {
+          "address": "design/viz.json: rules.every_motion_is_named_by_the_windows_constants",
+          "value": true
+        }
+      ],
+      "decided": "Tk canvases, through a view module of the window's own (gui/charts.py) that imports no logic: each chart drawn from the figures it is given, moving with the window's motion, and still when the window is.",
+      "reverse_if": "a chart form the canvas cannot draw legibly -- then that chart alone is a rendered image, its table unchanged",
+      "owner": false,
+      "added_by": "step 56",
+      "governs": [
+        "C-19",
         "C-11"
       ]
     }
@@ -7625,18 +8232,359 @@
           ]
         }
       ]
+    },
+    {
+      "id": "FL-56",
+      "title": "A chart could show a figure no report holds",
+      "category": "honesty",
+      "severity": "medium",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 55",
+      "revision": "D5",
+      "what_goes_wrong": "The quickest way to show where a list's work lies is to sum it in the window -- late value by segment, by age. That is a second answer to a question the run report could answer, computed by code no test of the cycle covers, and the day the two differ nobody can tell which is right (FL-35).",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: needs_a_logic_change",
+          "value": "<list of 3>"
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "A chart draws only the figures it is given; the list's rows are drawn one mark each and never summed or counted. A chart that needs a figure no report holds is listed for the owner instead of drawn."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_a_chart_never_sums_or_counts_the_list",
+          "file": "tests/library/test_charts.py",
+          "asserts": "given the list's rows, no chart prints a total, a count or a share computed from them -- every number it prints is one the rows or the report hold",
+          "proves": [
+            "R-46"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-57",
+      "title": "Amount and chance on one chart invite a second y-scale",
+      "category": "honesty",
+      "severity": "medium",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 56",
+      "revision": "D5",
+      "what_goes_wrong": "The largest invoices have an amount and a chance of being late. Plotted together with two y-axes, where the two lines cross depends only on how each axis was scaled, and it reads as a relationship.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: rules.no_chart_has_two_y_scales",
+          "value": true
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "Two measures on two scales are two aligned columns or two panels, never one plot with two y-axes."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_amount_and_chance_are_two_columns_never_two_axes",
+          "file": "tests/library/test_charts.py",
+          "asserts": "the largest invoices are drawn as two columns, each with one scale, and no chart the module draws has a second value axis",
+          "proves": [
+            "R-49"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-58",
+      "title": "The window's own colours fail as data colours",
+      "category": "accessibility",
+      "severity": "medium",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 56",
+      "revision": "D5",
+      "what_goes_wrong": "The window's navy and orange were chosen for text and buttons. Measured as data colours, the navy is too dark and too grey for the band a mark has to sit in, and two of its steps differ by 7.0 in OKLab (x100) -- under the floor of 15 even for full colour vision -- so a chart drawn in them would carry two series nobody can tell apart.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: validation.runs.3.verdict",
+          "value": "FAIL"
+        },
+        {
+          "address": "design/viz.json: validation.runs.4.readings.normal_vision_worst",
+          "value": 7.0
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "Data is drawn only in the measured palette; the window's navy and orange stay its chrome's. The palette's digest is recorded, and a changed colour fails a test until it is measured again."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_no_data_mark_is_drawn_in_the_windows_chrome_colours",
+          "file": "tests/library/test_charts.py",
+          "asserts": "no mark any chart in the catalogue draws is filled or outlined in the window's PRIMARY, SIDEBAR_HOVER, ACCENT or ATTENTION",
+          "proves": [
+            "R-48"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-59",
+      "title": "A trend scaled to its own range makes a small move look large",
+      "category": "honesty",
+      "severity": "medium",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 56, by looking at the first Home wireframe",
+      "revision": "D5",
+      "what_goes_wrong": "The first Home wireframe scaled the edge's sparkline to its own range: a fall from 19.8 to 18.9 points filled the whole height and looked like a collapse.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: rules.every_trend_keeps_zero_in_view",
+          "value": true
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "A trend keeps the value that means nothing in view -- zero for an edge or a count, 0.5 for a ranking's AUC -- so a small change looks small."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_a_trend_keeps_zero_in_view_when_its_values_barely_move",
+          "file": "tests/library/test_charts.py",
+          "asserts": "edges of 19.8 and 18.9 points are drawn within a tenth of their panel's height of each other, with zero inside the panel -- on Past cycles' trend and on the home screen's sparkline",
+          "proves": [
+            "R-47"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-60",
+      "title": "A status told by colour alone",
+      "category": "accessibility",
+      "severity": "medium",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 56",
+      "revision": "D5",
+      "what_goes_wrong": "Green, amber and red read alike to a reader with red-green colour blindness and on a grey print, and the warning amber is 1.83:1 on white -- too faint to be read as text.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: validation.contrast_on_white.#fab219",
+          "value": 1.83
+        },
+        {
+          "address": "design/viz.json: rules.status_always_has_an_icon_and_a_word",
+          "value": true
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "Every status is drawn with its icon and its word -- OK, Watch, Alarm -- and the amber is a stripe or a fill behind dark text, never text itself."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_a_status_is_never_colour_alone_and_amber_is_never_text",
+          "file": "tests/library/test_charts.py",
+          "asserts": "every status a chart draws carries its icon and its word, and no text item is drawn in the warning amber",
+          "proves": [
+            "R-48"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-61",
+      "title": "A chart with nothing to draw reads as a zero",
+      "category": "honesty",
+      "severity": "low",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 56, drawing the first sample cycle",
+      "revision": "D5",
+      "what_goes_wrong": "A first cycle trains and measures no edge; a refused cycle has no list; an answer that is one number has no table. An empty axis drawn for any of them reads as a zero.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: drawn_from.cycles.0.edge_measured",
+          "value": false
+        },
+        {
+          "address": "design/viz.json: rules.every_chart_has_an_empty_state",
+          "value": true
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "A chart with nothing to draw draws no axis: it says why in a sentence -- 'Not measured: a first cycle trains' -- and its table says the same."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_a_chart_with_nothing_to_draw_says_why_and_draws_no_axis",
+          "file": "tests/library/test_charts.py",
+          "asserts": "a first cycle's report, a refused one, a first cycle's health and earlier lists each draw a sentence and no axis, and print no zero; a one-number answer is no chart",
+          "proves": [
+            "R-49"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-62",
+      "title": "A trend across a retrain reads as one model moving",
+      "category": "honesty",
+      "severity": "low",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 56",
+      "revision": "D5",
+      "what_goes_wrong": "A cycle that retrains starts a new model, and one that recalibrates resets its numbers. A line through the cycles either side reads as one model's figures moving.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: charts.7.labels",
+          "value": "the newest value at each line's end; a legend for the two lines; a cycle that trained or recalibrated marked under the axis with its word"
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "Past cycles names every cycle that trained or recalibrated, with the word, where it falls on the time axis; its table says what each cycle did, and Home's sparkline says it in its hover."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_a_retrain_is_named_where_it_falls_on_past_cycles",
+          "file": "tests/library/test_charts.py",
+          "asserts": "drawn from three cycles, 'trained' and 'recalibrated' are printed under the columns of the cycles that did so, and the table's last column says the same",
+          "proves": [
+            "R-47"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-63",
+      "title": "A map of every row is slow to draw and hides the rows that matter",
+      "category": "responsiveness",
+      "severity": "medium",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 56",
+      "revision": "D5",
+      "what_goes_wrong": "A list holds tens of thousands of rows -- 35,686 in the third sample cycle. A canvas item for each is slow to draw and to redraw on a resize, and the dots pile up where amounts are small, over the few large, likely ones a collector works first.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: drawn_from.cycles.2.rows",
+          "value": 35686
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "The map draws at most 2,000 rows -- the first 50 by rank and an even spread of the rest, one mark per row and nothing summed -- its caption says how many and which, the first ranks are drawn last, on top, and the list view is its table."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_the_risk_map_draws_at_most_two_thousand_rows_and_says_which",
+          "file": "tests/library/test_charts.py",
+          "asserts": "a 35,686-row list draws no more than 2,000 dots, each a row's own, the first 50 ranks among them, and the caption names how many were drawn and which",
+          "proves": [
+            "R-46"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "FL-64",
+      "title": "Home's headline could show only the edge the list wins",
+      "category": "honesty",
+      "severity": "medium",
+      "where": [
+        "C-19"
+      ],
+      "found": "step 56, reading the Home wireframe",
+      "revision": "D5",
+      "what_goes_wrong": "The list finds more of the late invoices than sorting by size -- 18.9 points more in the third sample cycle -- and reaches less of the late value: 46.1 points less. A home screen that leads with the first alone tells a reader the list is better, when it is better at one thing and worse at the other.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "design/viz.json: drawn_from.cycles.2.edge_late_found",
+          "value": 0.1888
+        },
+        {
+          "address": "design/viz.json: drawn_from.cycles.2.edge_late_value",
+          "value": -0.4614
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-19",
+          "rule": "Home's headline names both edges: the share of late invoices the list finds and, as plainly beneath it, the share of the late value it reaches, each beside sorting by size's -- the edge the list loses as visible as the one it wins."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-19",
+          "name": "test_the_headline_shows_the_edge_the_list_loses_as_plainly_as_the_one_it_wins",
+          "file": "tests/library/test_charts.py",
+          "asserts": "headline() on the third sample cycle prints the late value reached by the list and by sorting by size, in the same type size as the line naming the late invoices found",
+          "proves": [
+            "R-47",
+            "R-49"
+          ]
+        }
+      ]
     }
   ],
   "flaw_counts": {
     "by_answer": {
-      "fixed": 49,
+      "fixed": 58,
       "mitigated": 4,
       "accepted": 2
     },
     "by_severity": {
       "high": 16,
-      "medium": 32,
-      "low": 7
+      "medium": 39,
+      "low": 9
     }
   },
   "users": [
@@ -9084,7 +10032,81 @@
         "tests_written": [],
         "tests_planned": [
           "test_an_animation_never_delays_a_click_and_stops_when_its_screen_is_left",
-          "test_with_reduced_motion_every_animation_shows_its_end_state_at_once"
+          "test_with_reduced_motion_every_animation_shows_its_end_state_at_once",
+          "test_with_reduced_motion_every_chart_is_drawn_still"
+        ]
+      },
+      {
+        "requirement": "R-46",
+        "components": [
+          "C-11",
+          "C-19"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_chart_never_sums_or_counts_the_list",
+          "test_every_chart_draws_only_the_figures_it_is_given",
+          "test_every_place_draws_its_figures_through_the_charts_module",
+          "test_the_edge_is_two_rows_on_one_scale_with_the_gap_in_points",
+          "test_the_risk_map_draws_at_most_two_thousand_rows_and_says_which"
+        ]
+      },
+      {
+        "requirement": "R-47",
+        "components": [
+          "C-11",
+          "C-19"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_retrain_is_named_where_it_falls_on_past_cycles",
+          "test_a_trend_keeps_zero_in_view_when_its_values_barely_move",
+          "test_every_place_draws_its_figures_through_the_charts_module",
+          "test_past_cycles_draw_each_cycles_own_report_on_one_time_axis",
+          "test_the_headline_shows_the_edge_the_list_loses_as_plainly_as_the_one_it_wins"
+        ]
+      },
+      {
+        "requirement": "R-48",
+        "components": [
+          "C-11",
+          "C-19"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_status_is_never_colour_alone_and_amber_is_never_text",
+          "test_every_chart_has_a_table_with_the_figures_it_draws",
+          "test_no_data_mark_is_drawn_in_the_windows_chrome_colours",
+          "test_the_palette_is_the_one_design_07_measured",
+          "test_with_reduced_motion_every_chart_is_drawn_still"
+        ]
+      },
+      {
+        "requirement": "R-49",
+        "components": [
+          "C-11",
+          "C-19"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_chart_with_nothing_to_draw_says_why_and_draws_no_axis",
+          "test_amount_and_chance_are_two_columns_never_two_axes",
+          "test_no_chart_draws_two_y_scales_and_every_bar_starts_at_zero",
+          "test_the_headline_shows_the_edge_the_list_loses_as_plainly_as_the_one_it_wins"
+        ]
+      },
+      {
+        "requirement": "R-50",
+        "components": [
+          "C-11",
+          "C-19"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_chat_reply_carries_its_computed_table_to_the_view",
+          "test_a_computed_answer_with_a_table_is_drawn_as_bars",
+          "test_the_lifecycle_ribbon_is_the_project_status",
+          "test_the_public_evidence_is_read_from_the_registers_that_measured_it"
         ]
       }
     ],
@@ -9092,7 +10114,7 @@
     "complete": true
   },
   "review": {
-    "ran": "2026-11-02",
+    "ran": "2026-11-04",
     "checks": [
       {
         "id": "RV-1",
@@ -9193,7 +10215,9 @@
         "D-14",
         "D-17",
         "D-20",
-        "D-25"
+        "D-25",
+        "D-26",
+        "D-28"
       ],
       "C-12": [
         "D-15"
@@ -9219,6 +10243,11 @@
       ],
       "C-18": [
         "D-23"
+      ],
+      "C-19": [
+        "D-26",
+        "D-27",
+        "D-28"
       ]
     }
   },
@@ -9227,6 +10256,8 @@
     "every_owner_decision_records_the_owners_words": true,
     "the_navigators_sealed_requests_are_the_ones_written": true,
     "the_chats_sealed_phrasings_are_the_ones_written": true,
+    "the_charts_palette_is_the_one_measured": true,
+    "every_rule_the_charts_keep_holds": true,
     "every_flaw_is_answered": true,
     "every_changed_component_is_specified": true,
     "every_planned_test_proves_a_requirement_its_component_serves": true,
@@ -9242,5 +10273,5 @@
     "every_decision_weighs_options": true,
     "the_cycle_opens_no_network_connection": true
   },
-  "runtime_s": 21.1
+  "runtime_s": 24.9
 }

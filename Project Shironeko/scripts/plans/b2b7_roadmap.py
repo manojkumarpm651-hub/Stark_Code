@@ -800,6 +800,44 @@ STEPS = [
         "risk_if_skipped": "a retraining interval and an alert threshold set from four year-on-year moves, when the same publisher had published more.",
         "disposition": "active",
     },
+    # 3 November 2026: the owner asked for more attractive visualisations in the application --
+    # 'Can you design with even more attractive visualizations for the application'.
+    {
+        "id": 55,
+        "title": "Check what each place of the window holds against what it shows",
+        "why": "A chart is worth drawing only for a question a reader brings to a place, and only from figures the window already holds. The window says most of what it holds in words, and some of it not at all.",
+        "closes": [],
+        "unblocks": [56],
+        "done_when": "Every place is recorded with what it is asked, what it shows, and what it holds and does not show; the run report's fields the window does not show are read from its own cards; and the check is drawn from real cycles, one of them with its edge measured.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "charts chosen for how they look rather than for what a reader asks, and drawn from figures the window would have to invent.",
+        "disposition": "active",
+    },
+    {
+        "id": 56,
+        "title": "Design the window's visualisations",
+        "why": "What the check found the window holds and does not show has to be designed before it is drawn: a form for each question, the figure every mark draws, colours measured rather than chosen, and the rules every chart keeps.",
+        "closes": [],
+        "unblocks": [57],
+        "done_when": "Every chart answers one question from figures the window already holds, and every rule the catalogue keeps holds; the palette is the one measured for colour-blind separation and contrast; the charts are specified as a part of the design: interface, refusals and tests; wireframes are drawn from the real cycles; the review finds nothing untraced, and every check the design runs passes; Design 07 is built; and the README says what phase D5 designed.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "charts that look attractive and say what the report does not: a figure summed in the window, a second y-scale, a trend scaled to exaggerate, a status in colour alone.",
+        "disposition": "active",
+    },
+    {
+        "id": 57,
+        "title": "Build the window's visualisations",
+        "why": "D5 designs; this draws it -- a view module of the window's own, on the window step 50 built, changing no logic.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "Every test phase D5 planned is written; and the charts are a view module of their own, and no logic module has changed.",
+        "needs_data": "have",
+        "effort": "three days",
+        "risk_if_skipped": "a design for charts, and a window that still says in words what it could show.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [

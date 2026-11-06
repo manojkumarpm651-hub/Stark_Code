@@ -61,7 +61,10 @@ def build() -> None:
     left = sorted(k for k, v in STEPS.items() if v["status"] != "done")
     g3 = next((g for g in PLAN.get("gates", []) if g["gate"] == "G3"), {})
     health = {h["id"]: h for h in A3.get("health", [])}
-    revisions = {r["id"]: r for r in DESIGN.get("revisions", [])}
+    # the revisions the build covered -- D2 to D4; a revision designed since is not this build's
+    revisions = {
+        r["id"]: r for r in DESIGN.get("revisions", []) if r.get("build_step") in BUILD_STEPS
+    }
     planned = sum(r["planned_tests"] for r in revisions.values())
     written = sum(r["planned_tests_written"] for r in revisions.values())
 

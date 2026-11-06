@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-02",
+  "generated": "2026-11-04",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-11-02",
-        "timeline_events": 84,
+        "timeline_last_day": "2026-11-04",
+        "timeline_events": 89,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -830,12 +830,54 @@
               "OKSeries 02 is built": true
             },
             "agrees": true
+          },
+          {
+            "id": 55,
+            "title": "Check what each place of the window holds against what it shows",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "every place is recorded with what it is asked, what it shows, and what it holds and does not show": true,
+              "the run report's fields the window does not show are read from its own cards": true,
+              "the check is drawn from real cycles, one of them with its edge measured": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 56,
+            "title": "Design the window's visualisations",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "every chart answers one question from figures the window already holds, and every rule the catalogue keeps holds": true,
+              "the palette is the one measured for colour-blind separation and contrast": true,
+              "the charts are specified as a part of the design: interface, refusals and tests": true,
+              "wireframes are drawn from the real cycles": true,
+              "the review finds nothing untraced, and every check the design runs passes": true,
+              "Design 07 is built": true,
+              "the README says what phase D5 designed": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 57,
+            "title": "Build the window's visualisations",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "every test phase D5 planned is written": true,
+              "the charts are a view module of their own, and no logic module has changed": true
+            },
+            "agrees": true
           }
         ],
         "disagreeing_step_ids": [],
         "steps_still_carrying_a_typed_status": 0,
         "status_source": "shironeko.progress, measured from the repository",
-        "n_steps": 54
+        "n_steps": 57
       }
     },
     {
@@ -861,7 +903,7 @@
           "why_first",
           "work_days"
         ],
-        "phases_with_a_status": 25,
+        "phases_with_a_status": 27,
         "phases_measured_done": [
           "A1",
           "A2",
@@ -885,7 +927,9 @@
           "D4",
           "A10",
           "E8",
-          "A11"
+          "A11",
+          "D5",
+          "E9"
         ],
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 26,
@@ -940,7 +984,7 @@
           "build_audit_03.py",
           "build_okseries_01.py"
         ],
-        "figures_total": 29,
+        "figures_total": 34,
         "figures_no_document_shows": [
           "audit4_breakeven.png",
           "design1_architecture.png",
@@ -954,7 +998,12 @@
           "ui_home.png",
           "ui_motion.png",
           "ui_results.png",
-          "ui_router.png"
+          "ui_router.png",
+          "viz_chat.png",
+          "viz_home.png",
+          "viz_past.png",
+          "viz_project.png",
+          "viz_result.png"
         ]
       }
     },
@@ -963,7 +1012,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 38,
+        "stages": 39,
         "reports": [
           "assistant.json",
           "au.json",
@@ -999,13 +1048,15 @@
           "transfer.json",
           "trial.json",
           "ui.json",
-          "validation.json"
+          "validation.json",
+          "viz.json"
         ],
         "reports_no_stage_produces": [],
         "scripts_outside_the_pipeline": [
           "a10_acquire.py",
           "b2b7_pipeline.py",
           "b2b7_retention.py",
+          "b2b7_viz_sample.py",
           "fs2_acquire.py",
           "ok_series_discover.py",
           "ok_series_discover_older.py",
@@ -1129,20 +1180,20 @@
       "verdict": "CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 84,
-          "timeline span": 47,
-          "releases": 53,
+          "timeline events": 89,
+          "timeline span": 49,
+          "releases": 56,
           "raw files verified": 71,
           "raw bytes": 7.03,
-          "documents": 34
+          "documents": 35
         },
         "counts_the_readme_does_not_state": {
-          "releases": 53,
+          "releases": 56,
           "raw files verified": 71,
-          "documents": 34
+          "documents": 35
         },
         "status_line": "2 November 2026",
-        "newest_report_generated": "2026-11-02"
+        "newest_report_generated": "2026-11-04"
       }
     }
   ],
@@ -1151,12 +1202,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "646 passed, 1 skipped in 187.82s (0:03:07)",
+      "summary": "675 passed, 3 warnings in 580.05s (0:09:40)",
       "counts": {
-        "646": "passed",
-        "1": "skipped"
+        "675": "passed"
       },
-      "seconds": 189.1
+      "seconds": 583.1
     },
     {
       "id": "H-2",
@@ -1166,7 +1216,7 @@
         "All checks passed!"
       ],
       "format": [
-        "191 files already formatted"
+        "199 files already formatted"
       ]
     },
     {
@@ -1181,15 +1231,15 @@
       "id": "H-4",
       "states": "every figure a document or script names exists on disk",
       "verdict": "PASS",
-      "figures_on_disk": 29,
-      "referenced": 29,
+      "figures_on_disk": 34,
+      "referenced": 34,
       "named_but_missing": []
     },
     {
       "id": "H-5",
       "states": "no source module is unreachable from a script, test or document",
       "verdict": "PASS",
-      "modules": 44,
+      "modules": 45,
       "orphans": []
     },
     {
@@ -1216,8 +1266,8 @@
       "states": "the registers and the repository give one answer, not two",
       "verdict": "PASS",
       "disagreements": [],
-      "steps_measured": 54,
-      "phases_measured": 25
+      "steps_measured": 57,
+      "phases_measured": 27
     }
   ],
   "counts": {
@@ -1234,7 +1284,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-11-02",
+      "measured": "2026-11-04",
       "steps_done": [
         2,
         3,
@@ -1287,7 +1337,10 @@
         51,
         52,
         53,
-        54
+        54,
+        55,
+        56,
+        57
       ],
       "steps_part_done": [],
       "steps_not_done": [
@@ -1310,6 +1363,7 @@
         "D2",
         "D3",
         "D4",
+        "D5",
         "E1",
         "E2",
         "E3",
@@ -1317,7 +1371,8 @@
         "E5",
         "E6",
         "E7",
-        "E8"
+        "E8",
+        "E9"
       ],
       "phases_open": [
         "B1",
@@ -1496,6 +1551,15 @@
         "blocked": false,
         "retired": false
       },
+      "D5": {
+        "status": "done",
+        "steps": [
+          55,
+          56
+        ],
+        "blocked": false,
+        "retired": false
+      },
       "E1": {
         "status": "done",
         "steps": [
@@ -1564,6 +1628,14 @@
         ],
         "blocked": false,
         "retired": false
+      },
+      "E9": {
+        "status": "done",
+        "steps": [
+          57
+        ],
+        "blocked": false,
+        "retired": false
       }
     },
     "done": [
@@ -1618,7 +1690,10 @@
       51,
       52,
       53,
-      54
+      54,
+      55,
+      56,
+      57
     ],
     "remaining": [
       {
@@ -1706,6 +1781,6 @@
     "track_a_finishes": "complete",
     "track_a_work_days_remaining": 0
   },
-  "done_when_clauses_measured": 172,
-  "runtime_s": 191.2
+  "done_when_clauses_measured": 184,
+  "runtime_s": 588.6
 }

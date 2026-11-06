@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-02",
+  "generated": "2026-11-04",
   "history": [
     {
       "commit": "00d2fae",
@@ -442,6 +442,30 @@
       "files_changed": 7,
       "insertions": 221,
       "deletions": 133
+    },
+    {
+      "commit": "e9cace1",
+      "date": "2026-11-02",
+      "subject": "Phase A11 and step 17: the no-partner branch taken, the public evidence extended, the copy made",
+      "files_changed": 88,
+      "insertions": 8515,
+      "deletions": 715
+    },
+    {
+      "commit": "041aa06",
+      "date": "2026-11-02",
+      "subject": "Record 01 re-measured after the phase A11 commit: 10 of 10",
+      "files_changed": 3,
+      "insertions": 384,
+      "deletions": 221
+    },
+    {
+      "commit": "179d652",
+      "date": "2026-11-02",
+      "subject": "The backup drive's condition recorded: step 17's copy stands, on a failing disk",
+      "files_changed": 12,
+      "insertions": 67,
+      "deletions": 32
     }
   ],
   "corrections": [
@@ -528,6 +552,7 @@
       "gui/__main__.py",
       "gui/actions.py",
       "gui/app.py",
+      "gui/charts.py",
       "gui/launch.py",
       "gui/model.py",
       "gui/motion.py",
@@ -582,6 +607,8 @@
       "b2b7_trial.py",
       "b2b7_ui.py",
       "b2b7_validate.py",
+      "b2b7_viz.py",
+      "b2b7_viz_sample.py",
       "build_ci_fixture.py",
       "fs2_acquire.py",
       "ok_series_discover.py",
@@ -606,6 +633,7 @@
       "build_design_04.py",
       "build_design_05.py",
       "build_design_06.py",
+      "build_design_07.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
       "build_feasibility_03.py",
@@ -642,6 +670,7 @@
       "Design-04-The-Window-and-Its-Assistants.docx",
       "Design-05-The-Chat-and-a-Friendlier-Window.docx",
       "Design-06-The-Application-Checked-and-Designed.docx",
+      "Design-07-The-Windows-Visualisations.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
       "Feasibility-03-A-Chatbot-over-Open-Databases.docx",
@@ -667,6 +696,7 @@
       "test_assistant_evaluation.py": 11,
       "test_assistant_guardrails.py": 16,
       "test_assistant_training.py": 27,
+      "test_charts.py": 18,
       "test_chat.py": 12,
       "test_chat_sets.py": 9,
       "test_ci_fixture.py": 7,
@@ -676,8 +706,8 @@
       "test_docstyle.py": 4,
       "test_economics.py": 13,
       "test_guards.py": 6,
-      "test_gui_app.py": 18,
-      "test_gui_model.py": 21,
+      "test_gui_app.py": 20,
+      "test_gui_model.py": 22,
       "test_launcher.py": 5,
       "test_leakage.py": 5,
       "test_ledger_features.py": 8,
@@ -712,11 +742,12 @@
       "test_retention.py": 4,
       "test_trial.py": 12,
       "test_ui.py": 10,
+      "test_viz.py": 5,
       "test_environment.py": 12
     },
-    "test_functions": 522,
-    "tests_collected": 647,
-    "figures": 29
+    "test_functions": 548,
+    "tests_collected": 674,
+    "figures": 34
   },
   "state": {
     "datasets": {
@@ -2242,6 +2273,82 @@
       },
       "unmet": [],
       "phase": "A11",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 55,
+      "title": "Check what each place of the window holds against what it shows",
+      "why": "A chart is worth drawing only for a question a reader brings to a place, and only from figures the window already holds. The window says most of what it holds in words, and some of it not at all.",
+      "closes": [],
+      "unblocks": [
+        56
+      ],
+      "done_when": "Every place is recorded with what it is asked, what it shows, and what it holds and does not show; the run report's fields the window does not show are read from its own cards; and the check is drawn from real cycles, one of them with its edge measured.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "charts chosen for how they look rather than for what a reader asks, and drawn from figures the window would have to invent.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every place is recorded with what it is asked, what it shows, and what it holds and does not show": true,
+        "the run report's fields the window does not show are read from its own cards": true,
+        "the check is drawn from real cycles, one of them with its edge measured": true
+      },
+      "unmet": [],
+      "phase": "D5",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 56,
+      "title": "Design the window's visualisations",
+      "why": "What the check found the window holds and does not show has to be designed before it is drawn: a form for each question, the figure every mark draws, colours measured rather than chosen, and the rules every chart keeps.",
+      "closes": [],
+      "unblocks": [
+        57
+      ],
+      "done_when": "Every chart answers one question from figures the window already holds, and every rule the catalogue keeps holds; the palette is the one measured for colour-blind separation and contrast; the charts are specified as a part of the design: interface, refusals and tests; wireframes are drawn from the real cycles; the review finds nothing untraced, and every check the design runs passes; Design 07 is built; and the README says what phase D5 designed.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "charts that look attractive and say what the report does not: a figure summed in the window, a second y-scale, a trend scaled to exaggerate, a status in colour alone.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every chart answers one question from figures the window already holds, and every rule the catalogue keeps holds": true,
+        "the palette is the one measured for colour-blind separation and contrast": true,
+        "the charts are specified as a part of the design: interface, refusals and tests": true,
+        "wireframes are drawn from the real cycles": true,
+        "the review finds nothing untraced, and every check the design runs passes": true,
+        "Design 07 is built": true,
+        "the README says what phase D5 designed": true
+      },
+      "unmet": [],
+      "phase": "D5",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 57,
+      "title": "Build the window's visualisations",
+      "why": "D5 designs; this draws it -- a view module of the window's own, on the window step 50 built, changing no logic.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every test phase D5 planned is written; and the charts are a view module of their own, and no logic module has changed.",
+      "needs_data": "have",
+      "effort": "three days",
+      "risk_if_skipped": "a design for charts, and a window that still says in words what it could show.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every test phase D5 planned is written": true,
+        "the charts are a view module of their own, and no logic module has changed": true
+      },
+      "unmet": [],
+      "phase": "E9",
       "blocked_because": "",
       "retired_because": ""
     }

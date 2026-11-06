@@ -254,3 +254,23 @@ def test_last_times_choices_are_kept_beside_the_log_and_name_no_invoice(tmp_path
     kept = {"store": "S", "export": "E.csv", "mapping": "M.json", "options": {"day_first": True}}
     path = model.keep_choices(kept)
     assert path.parent == tmp_path and model.last_choices() == kept
+
+
+def test_a_chat_reply_carries_its_computed_table_to_the_view():
+    """The model's chat hands a computed answer's table on with its words -- the rows the query tool
+    returned, unchanged -- for the chat to draw as bars (V-10, R-50); a reply without one hands on
+    none."""
+    from shironeko.assistant.chat import Reply
+
+    table = [["P-1", 41], ["P-2", 33], ["P-3", 30]]
+    computed = SimpleNamespace(
+        say=lambda message, use_claude=False: Reply(
+            "P-1, with 41 invoices.", "query", table=table, query="SELECT 1"
+        ),
+        source=None,
+    )
+    out = model.chat(computed, "x")
+    assert out["table"] is table and out["table"] == [["P-1", 41], ["P-2", 33], ["P-3", 30]]
+    assert out["text"] == "P-1, with 41 invoices." and out["part"] == "query"
+    said = SimpleNamespace(say=lambda message, use_claude=False: Reply("x", "record"), source=None)
+    assert model.chat(said, "x")["table"] is None

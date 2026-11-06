@@ -13,6 +13,10 @@ file, the adapter's suggestions as suggestions, the mapping the team confirmed, 
 cards, the store's lock, the trial's held invoices and its contact log, the navigator's routes and
 the chat's turns. Each calls the logic and shapes its answer; none decides anything the logic does
 not.
+
+Phase E9 (step 57) hands the charts what they draw: the list's own rows for the map of where its
+work lies, every sealed cycle's report for the trend, the registers that hold the public evidence,
+and a computed answer's table. Each is read as it was written; none is summed or counted here.
 """
 
 from __future__ import annotations
@@ -68,6 +72,7 @@ def project_status() -> dict[str, Any]:
         "measured": progress.summary().get("measured"),
         "steps": len(steps),
         "steps_done": sum(v["status"] == "done" for v in steps.values()),
+        "steps_retired": sum(bool(v.get("retired")) for v in steps.values()),
         "stages": [{"stage": s["stage"], "status": s["status"]} for s in progress.stage_status()],
         "open": [
             {
@@ -128,6 +133,8 @@ class CycleResult:
     folder: Path
     files: list[Path] = field(default_factory=list)
     report: dict[str, Any] = field(default_factory=dict)  # the run report as written: the cards'
+    # every row on the list, as the map of where its work lies draws them: one mark each (V-4)
+    points: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def workbook(self) -> Path | None:
@@ -178,7 +185,23 @@ def run(
         folder,
         [folder / name for name in report.list_files],
         report.to_dict(),
+        _points(held),
     )
+
+
+# the list's columns the map of its work draws (V-4): a row's place, its amount and its chances
+POINT_COLUMNS = ("rank", "amount", "p_late", "expected_late_value")
+
+
+def _points(worklist: pd.DataFrame | None) -> list[dict[str, Any]]:
+    """Every row of the list as the map draws it -- its own figures, one mark each, none summed."""
+    if worklist is None:
+        return []
+    cols = [c for c in POINT_COLUMNS if c in worklist.columns]
+    return [
+        {c: (None if pd.isna(v) else float(v) if c != "rank" else int(v)) for c, v in r.items()}
+        for r in worklist[cols].to_dict("records")
+    ]
 
 
 def _view(worklist: pd.DataFrame | None) -> pd.DataFrame | None:
@@ -460,6 +483,34 @@ def cycle_report(store_dir: Path | str, cycle_id: str) -> dict[str, Any] | None:
     }
 
 
+def past_reports(store_dir: Path | str) -> list[dict[str, Any]]:
+    """Every sealed cycle's run report, oldest first, each as it was written -- the trend the
+    Past cycles place and the home screen draw. Never makes a store."""
+    summary = store_summary(store_dir) if store_dir else None
+    if not summary:
+        return []
+    out = [cycle_report(store_dir, c["cycle"]) for c in reversed(summary["sealed"])]
+    return [r for r in out if r]
+
+
+def public_evidence() -> dict[str, Any]:
+    """The registers that measured the public evidence, as they were written: the ranking on every
+    public ledger held (Feasibility 04), and how a model ages over the long and five-year Oklahoma
+    series (OKSeries 02, the drift study). A register that is not here is None."""
+    import json
+
+    from shironeko.paths import REPORTS
+
+    folder = REPORTS / "b2b7" / "studies"
+    out: dict[str, Any] = {}
+    for name in ("public_ledgers", "long_series", "drift"):
+        try:
+            out[name] = json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            out[name] = None
+    return out
+
+
 def last_cycle(store_dir: Path | str) -> dict[str, Any] | None:
     """The newest sealed cycle, for the home screen's card: store_summary's own row of it."""
     summary = store_summary(store_dir) if store_dir else None
@@ -645,6 +696,7 @@ def chat(talk: Any, message: str, *, use_claude: bool = False) -> dict[str, Any]
         "part_label": PART_LABELS.get(r.part, r.part),
         "query": r.query,
         "reading": r.reading,
+        "table": r.table,  # a computed answer's own rows, for its chart (V-10)
         "declined": r.declined,
         "sent": r.sent_to_claude,
         "offer": r.offer,
@@ -712,9 +764,11 @@ __all__ = [
     "log_contact",
     "missing_required",
     "open_path",
+    "past_reports",
     "paste_preview",
     "picker_types",
     "project_status",
+    "public_evidence",
     "read_mapping",
     "route",
     "run",

@@ -1,12 +1,19 @@
 # ruff: noqa: E501
 """The window (component C-11): a sidebar of five places over shironeko.gui.model, and nothing else.
 
-    Home          what to do next, and how the last cycle went
+    Home          what to do next, and how the last cycle went -- its headline and its trend
     Run a cycle   four guided steps the first time -- your invoices, the columns, the store, run --
-                  then the result: a status, the run report as cards, and the list
-    Chat          questions in plain words, each answered by the part that can answer it
-    Past cycles   every sealed cycle; select one to see its cards
-    Project       each stage as a bar, the steps still open, every document
+                  then the result: a status, the run report as cards, its charts at a glance, and
+                  the list
+    Chat          questions in plain words, each answered by the part that can answer it; a
+                  computed answer's table drawn as bars
+    Past cycles   the trend across every sealed cycle; select one to see its cards and charts
+    Project       the lifecycle as a ribbon, the steps still open, every document, and what the
+                  project found on public ledgers
+
+Charts (phase E9, C-19): every chart is drawn by shironeko.gui.charts from figures the model gave,
+on a card with the question it answers and its table a click away (Enter, or 'Its table'). A chart
+cut short by leaving its place is redrawn still; a chart whose room changes is redrawn to fit.
 
 Motion (R-45): a place slides in from the side its sidebar entry is on, the sidebar's marker
 slides to it, cards rise in turn and their rings fill, a running cycle shimmers, the chat shows it
@@ -32,6 +39,7 @@ import threading
 import tkinter as tk
 from collections.abc import Callable
 from datetime import date, datetime
+from functools import partial
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter import font as tkfont
@@ -39,7 +47,7 @@ from tkinter.scrolledtext import ScrolledText
 from typing import Any
 
 from shironeko.docstyle import when
-from shironeko.gui import model
+from shironeko.gui import charts, model
 from shironeko.gui.motion import BASE_MS, FAST_MS, FILL_MS, SLOW_MS, STAGGER_MS, Motion, blend
 
 TITLE = "Shironeko"
@@ -221,6 +229,16 @@ def _fill(
 def _wrapping(label: Any) -> Any:
     label.bind("<Configure>", lambda e: label.configure(wraplength=max(e.width - 4, 100)))
     return label
+
+
+def _cards_in(widget: tk.Misc) -> list[ChartCard]:
+    """Every chart card a widget holds, however deep."""
+    out: list[ChartCard] = []
+    for child in widget.winfo_children():
+        if isinstance(child, ChartCard):
+            out.append(child)
+        out.extend(_cards_in(child))
+    return out
 
 
 def _set_text(box: ScrolledText, text: str) -> None:
@@ -569,6 +587,187 @@ class Splash(tk.Toplevel):
 
 
 # ---------------------------------------------------------------------- the window
+class Scroller(tk.Frame):
+    """A part of a place that scrolls when what it holds is taller than its room: its ``inner``
+    frame is as wide as the room, and the wheel scrolls it while the pointer is over it."""
+
+    def __init__(self, master: tk.Misc, app: App) -> None:
+        super().__init__(master, bg=SURFACE)
+        self.canvas = tk.Canvas(self, bg=SURFACE, highlightthickness=0, height=1, width=1)
+        down = ttk.Scrollbar(self, orient="vertical", command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=down.set)
+        down.pack(side="right", fill="y")
+        self.canvas.pack(side="left", fill="both", expand=True)
+        self.inner = tk.Frame(self.canvas, bg=SURFACE)
+        self._window = self.canvas.create_window(0, 0, window=self.inner, anchor="nw")
+        self.inner.bind(
+            "<Configure>",
+            lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")),
+        )
+        self.canvas.bind(
+            "<Configure>", lambda e: self.canvas.itemconfigure(self._window, width=e.width)
+        )
+
+
+class ChartCard(tk.Frame):
+    """One chart of Design 07 on a white card: the question it answers, the chart -- drawn by
+    shironeko.gui.charts from figures the model gave -- and its table a click away (R-48). The
+    chart's canvas takes the focus, and Enter opens the table too (FL-20)."""
+
+    def __init__(
+        self, master: tk.Misc, app: App, place: str, cid: str, *, title: str | None = None
+    ) -> None:
+        super().__init__(master, bg=SURFACE, highlightthickness=1, highlightbackground=LINE)
+        self.app, self.place, self.cid = app, place, cid
+        self.chart: charts.Chart | None = None
+        self.width = 0
+        self.table_window: tk.Toplevel | None = None
+        self._draw: tuple[Callable[..., Any], tuple[Any, ...]] | None = None
+        head = tk.Frame(self, bg=SURFACE)
+        head.pack(fill="x", padx=PAD, pady=(PAD, 0))
+        self.link = tk.Label(
+            head, text="Its table ▸", font=app.small, bg=SURFACE, fg=PRIMARY, cursor="hand2"
+        )
+        self.link.pack(side="right", anchor="n")
+        self.link.bind("<Button-1>", lambda _e: self.open_table())
+        _wrapping(
+            tk.Label(
+                head,
+                text=title or charts.CATALOGUE[cid][0],
+                font=app.strong,
+                bg=SURFACE,
+                fg=INK,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(side="left", fill="x", expand=True)
+        self.canvas = tk.Canvas(
+            self, bg=SURFACE, highlightthickness=0, height=1, width=1, takefocus=1
+        )
+        self.canvas.pack(anchor="w", padx=PAD, pady=PAD)
+        for seq in ("<Return>", "<space>", "<Double-Button-1>"):
+            self.canvas.bind(seq, lambda _e: self.open_table())
+
+    @property
+    def key(self) -> str:
+        """Its motion's keys start with its place's, so leaving the place stops them (FL-54)."""
+        return f"{self.place}.chart.{self.cid}"
+
+    def draw(
+        self, fn: Callable[..., Any], *args: Any, width: int, animate: bool = True
+    ) -> charts.Chart | None:
+        self._draw = (fn, args)
+        self.width = width
+        self.canvas.configure(width=width)
+        self.app.motion.cancel_prefix(self.key + ".")
+        self.chart = fn(
+            self.canvas,
+            *args,
+            look=self.app.look,
+            motion=self.app.motion if animate else None,
+            key=self.key,
+        )
+        return self.chart
+
+    def redraw(self, width: int | None = None) -> None:
+        """Drawn again, still: at a new width, or at its last frame when its motion was cut."""
+        if self._draw is not None:
+            fn, args = self._draw
+            self.draw(fn, *args, width=width or self.width, animate=False)
+
+    def open_table(self) -> tk.Toplevel | None:
+        """The chart's table -- every figure it draws -- in a window of its own."""
+        if self.chart is None or not self.chart.table:
+            return None
+        heads = [str(h) for h in self.chart.table[0]]
+        cols = [(f"c{i}", h) for i, h in enumerate(heads)]
+        top = tk.Toplevel(self)
+        top.title(charts.CATALOGUE[self.cid][0])
+        top.configure(bg=SURFACE)
+        rows = [[str(v) for v in r] + [""] * (len(heads) - len(r)) for r in self.chart.table[1:]]
+        frame, tree = _table(
+            top,
+            self.app,
+            cols,
+            {c: max(8, min(36, len(h) + 4)) for c, h in cols},
+            height=min(20, max(3, len(rows))),
+        )
+        frame.pack(fill="both", expand=True, padx=PAD, pady=PAD)
+        _fill(tree, rows, char=self.app.char)
+        tree.bind("<Return>", lambda _e: top.destroy())
+        tree.focus_set()
+        self.table_window = top
+        return top
+
+
+class ChartGrid(tk.Frame):
+    """Chart cards in columns -- two where there is room, one where there is not -- each redrawn,
+    still, at its new width when the room changes."""
+
+    def __init__(self, master: tk.Misc, app: App, place: str, *, cols: int = 2) -> None:
+        super().__init__(master, bg=SURFACE)
+        self.app, self.place, self.cols = app, place, cols
+        self.cards: list[ChartCard] = []
+        self._after: str | None = None
+        self._last = 0
+        self.bind("<Configure>", lambda _e: self._resized())
+
+    def _room(self) -> int:
+        w = self.winfo_width()
+        if w <= 1:
+            w = self.app.stage.winfo_width()
+        return w if w > 1 else int(self.app.winfo_screenwidth() * 0.6)
+
+    def _columns(self) -> int:
+        return self.cols if self._room() >= 110 * self.app.char else 1
+
+    def width(self) -> int:
+        """The width each card's chart is drawn at: the room, shared by the columns."""
+        cols = self._columns()
+        return max(int(self._room() / cols) - 6 * PAD, 40 * self.app.char)
+
+    def show(
+        self,
+        entries: list[tuple[str, Callable[..., Any], tuple[Any, ...]]],
+        *,
+        animate: bool = True,
+    ) -> list[ChartCard]:
+        """A card for each (chart, function, figures) with something to show; a chart that has
+        nothing at all to show -- no trial, no table -- is no card."""
+        for c in self.cards:
+            c.destroy()
+        self.cards = []
+        w = self._last = self.width()
+        for cid, fn, args in entries:
+            card = ChartCard(self, self.app, self.place, cid)
+            if card.draw(fn, *args, width=w, animate=animate) is None:
+                card.destroy()
+                continue
+            self.cards.append(card)
+        self._layout()
+        return self.cards
+
+    def _layout(self) -> None:
+        cols = self._columns()
+        for i, card in enumerate(self.cards):
+            card.grid(row=i // cols, column=i % cols, padx=PAD, pady=PAD, sticky="nw")
+
+    def _resized(self) -> None:
+        if self._after is not None:
+            self.after_cancel(self._after)
+        self._after = self.after(150, self._refit)
+
+    def _refit(self) -> None:
+        self._after = None
+        w = self.width()
+        if abs(w - self._last) < 2 * self.app.char:
+            return
+        self._last = w
+        self._layout()
+        for c in self.cards:
+            c.redraw(w)
+
+
 class App(tk.Tk):
     """The window. ``load`` fills the places as it opens; tests open it without, and may still its
     motion or choose its font's size. ``splash`` shows the launcher's splash while it builds."""
@@ -607,6 +806,7 @@ class App(tk.Tk):
         self.heading.configure(size=round(size * 1.25), weight="bold")
         self.figure = base.copy()
         self.figure.configure(size=round(size * 1.6), weight="bold")
+        self.look = charts.Look(self.base, self.small, self.strong, self.figure, self.char)
         self.row_height = base.metrics("linespace") + PAD
         style.configure("Treeview", rowheight=self.row_height)
         style.configure("Treeview.Heading", font=self.strong)
@@ -665,6 +865,7 @@ class App(tk.Tk):
             self.bind_all(f"<Control-Key-{i}>", lambda _e, k=key: self.show(k))
         self.bind_all("<Control-f>", lambda _e: self.find_box.focus_set())
         self.bind_all("<Alt-KeyPress>", self._alt)
+        self.bind_all("<MouseWheel>", self._wheel)
         self.protocol("WM_DELETE_WINDOW", self._close)
         self.show("home", animate=False)
         self.after(100, self._poll)
@@ -686,9 +887,13 @@ class App(tk.Tk):
             1 if self.current is None or ORDER.index(key) > ORDER.index(self.current) else -1
         )
         if old is not None:
+            cut = self.motion.running(f"{self.current}.")
             self.motion.cancel_prefix(f"{self.current}.")
             old.on_leave()
             old.place_forget()
+            for card in _cards_in(old):  # a chart cut short is redrawn still, never left half-drawn
+                if any(k.startswith(card.key + ".") for k in cut):
+                    card.redraw()
         new = self.places[key]
         self.current = key
         new.place(x=0, y=0, relwidth=1, relheight=1)
@@ -709,6 +914,17 @@ class App(tk.Tk):
         b = place.keys.get(event.char.lower())
         if b is not None and b.winfo_ismapped() and str(b.cget("state")) != "disabled":
             b.invoke()
+
+    def _wheel(self, event: tk.Event) -> None:
+        """The wheel scrolls the scrolling part the pointer is over, if there is one."""
+        try:
+            w: Any = self.winfo_containing(event.x_root, event.y_root)
+        except (KeyError, tk.TclError):
+            return
+        while w is not None and not isinstance(w, Scroller):
+            w = w.master
+        if w is not None:
+            w.canvas.yview_scroll(-1 if event.delta > 0 else 1, "units")
 
     def find(self) -> None:
         """The navigator: a request in plain words, taken to the place that does it (C-13).
@@ -1069,6 +1285,8 @@ class HomePlace(Place):
         self.last.pack(fill="x")
         self.last_cards: list[Card] = []
         self._empty("Looking for the last cycle...")
+        self.headline = ChartGrid(self, app, "home", cols=1)
+        self.headline.pack(fill="x", pady=(PAD, 0))
 
     def _say_where(self) -> None:
         self.where.set(f"The store: {self.app.store.get()}. {LOCAL}")
@@ -1094,7 +1312,20 @@ class HomePlace(Place):
             c.rise(f"home.card.{i}", delay_ms=i * STAGGER_MS)
 
     def refresh(self) -> None:
-        self.app.work(model.last_cycle, self.shown, self.app.store.get().strip())
+        store = self.app.store.get().strip()
+        self.app.work(model.last_cycle, self.shown, store)
+        self.app.work(model.past_reports, self.charted, store)
+
+    def charted(self, reports: list[dict[str, Any]] | None, error: Exception | None) -> None:
+        """The last cycle's headline -- the edge it won and the one it lost -- and the trend of
+        every cycle held (V-9), drawn by the charts module."""
+        if error is not None or not reports:
+            self.headline.show([])
+            return
+        self.headline.show(
+            [("V-9", charts.headline, (reports[-1], reports))],
+            animate=self.app.current == "home",
+        )
 
     def shown(self, last: dict[str, Any] | None, error: Exception | None) -> None:
         if error is not None or not last:
@@ -1962,7 +2193,24 @@ class RunPlace(Place):
             )
         )
         self.cannot.pack(fill="x")
-        bar = tk.Frame(f, bg=SURFACE)
+        switch = tk.Frame(f, bg=SURFACE)
+        switch.pack(fill="x", pady=(PAD, 0))
+        self.view = tk.StringVar(value="glance")
+        for value, word in (("glance", "At a glance"), ("list", "The list")):
+            ttk.Radiobutton(
+                switch,
+                text=word,
+                value=value,
+                variable=self.view,
+                style="Toolbutton",
+                command=self._switch,
+            ).pack(side="left", padx=(0, 2))
+        # the run report's figures as charts (V-1 to V-7), drawn by the charts module
+        self.glance = Scroller(f, self.app)
+        self.result_grid = ChartGrid(self.glance.inner, self.app, "run")
+        self.result_grid.pack(fill="x")
+        self.list_part = tk.Frame(f, bg=SURFACE)
+        bar = tk.Frame(self.list_part, bg=SURFACE)
         bar.pack(fill="x", pady=PAD)
         self.open_list = self.button(bar, "Open in Excel", self._open_list)
         self.open_list.pack(side="left")
@@ -1972,7 +2220,7 @@ class RunPlace(Place):
         self.report_button.pack(side="left")
         self.contact_button = self.button(bar, "Log a contact...", self._log_contact)
         self.contact_button.pack(side="left", padx=PAD)
-        filters = tk.Frame(f, bg=SURFACE)
+        filters = tk.Frame(self.list_part, bg=SURFACE)
         filters.pack(fill="x")
         tk.Label(filters, text="Search", bg=SURFACE, font=self.app.base).pack(side="left")
         self.search = tk.StringVar()
@@ -1995,7 +2243,7 @@ class RunPlace(Place):
             "reason": 30,
             "arm": 20,
         }
-        frame, self.list_view = _table(f, self.app, self.columns, chars, height=9)
+        frame, self.list_view = _table(self.list_part, self.app, self.columns, chars, height=9)
         frame.pack(fill="both", expand=True, pady=(PAD, 0))
         self.list_view.tag_configure("hold", background=SELECTED)
         for c, _ in self.columns:
@@ -2006,7 +2254,7 @@ class RunPlace(Place):
         )
         _wrapping(
             tk.Label(
-                f,
+                self.list_part,
                 textvariable=self.detail,
                 bg=SURFACE,
                 font=self.app.base,
@@ -2016,7 +2264,30 @@ class RunPlace(Place):
         ).pack(fill="x", pady=(4, 0))
         self.list_view.bind("<<TreeviewSelect>>", lambda _e: self._picked())
         self.list_view.bind("<Return>", lambda _e: self._picked())
+        self._switch()
         return f
+
+    def _switch(self) -> None:
+        """The result at a glance -- its charts -- or the list, one click apart."""
+        glance = self.view.get() == "glance"
+        (self.list_part if glance else self.glance).pack_forget()
+        (self.glance if glance else self.list_part).pack(fill="both", expand=True)
+
+    def _charts(self, result: model.CycleResult) -> list[ChartCard]:
+        """The run report's figures as charts: each the report's own, or the list's own rows."""
+        rep = result.report or {}
+        mon = rep.get("monitor") or {}
+        return self.result_grid.show(
+            [
+                ("V-1", charts.edge, (rep,)),
+                ("V-2", partial(charts.health, scored=mon.get("n_scored")), (mon.get("checks"),)),
+                ("V-3", charts.largest, (rep.get("largest_invoices"),)),
+                ("V-4", charts.risk_map, (result.points, rep.get("rows"))),
+                ("V-5", charts.decision, (rep,)),
+                ("V-7", charts.outcomes, (rep,)),
+                ("V-6", charts.trial, (rep,)),
+            ]
+        )
 
     def show_result(self, result: model.CycleResult) -> None:
         """The status, the run report as cards that rise in turn, what the list cannot answer,
@@ -2057,6 +2328,9 @@ class RunPlace(Place):
         Card.even(self.cards)
         for i, c in enumerate(self.cards):
             c.rise(f"run.card.{i}", delay_ms=i * STAGGER_MS)
+        self.view.set("glance")
+        self._switch()
+        self._charts(result)
         self.cannot.configure(text=f"What this list cannot answer: {result.cannot_answer}")
         self.rows = []
         if result.rows is not None:
@@ -2258,6 +2532,8 @@ class RunPlace(Place):
         if nav.get("on_result") and self.result is not None:
             self.show_result(self.result)
             if s.get("invoice"):
+                self.view.set("list")
+                self._switch()
                 for item, r in zip(self.list_view.get_children(), self.shown_rows, strict=True):
                     if r["invoice_id"] == s["invoice"]:
                         self.list_view.selection_set(item)
@@ -2490,12 +2766,29 @@ class ChatPlace(Place):
                 out["query"] + ("\n" + out["reading"] if out.get("reading") else "") + "\n",
                 ("query", q),
             )
+        if out.get("table"):
+            self.bars(out["table"])
         if out.get("route"):
             self.app.apply_route(out["route"])
         if out.get("offer") == "load_pasted":
             self.app.toast(
                 "Those look like invoice rows: use Paste rows on Run a cycle to load them. Nothing was sent."
             )
+
+    def bars(self, table: list[list[Any]]) -> ChartCard | None:
+        """A computed answer that is a table of labels and values, drawn as bars under it (V-10);
+        any other answer stays as it is."""
+        card = ChartCard(self.text, self.app, "chat", "V-10", title="The answer, as bars")
+        width = min(64 * self.app.char, max(self.text.winfo_width() - 8 * PAD, 40 * self.app.char))
+        if card.draw(charts.answer_bars, table, width=width) is None:
+            card.destroy()
+            return None
+        self.text.configure(state="normal")
+        self.text.window_create("end", window=card, padx=PAD, pady=PAD // 2)
+        self.text.insert("end", "\n")
+        self.text.configure(state="disabled")
+        self.text.see("end")
+        return card
 
     def _chip(self, text: str, command: Callable[[], Any]) -> None:
         self.text.configure(state="normal")
@@ -2556,20 +2849,43 @@ class PastPlace(Place):
                 justify="left",
             )
         ).pack(fill="x", pady=PAD)
+        switch = tk.Frame(self, bg=SURFACE)
+        switch.pack(fill="x")
+        self.view = tk.StringVar(value="cycles")
+        for value, word in (("trend", "The trend"), ("cycles", "The cycles")):
+            ttk.Radiobutton(
+                switch,
+                text=word,
+                value=value,
+                variable=self.view,
+                style="Toolbutton",
+                command=self._switch,
+            ).pack(side="left", padx=(0, 2))
+        # every cycle's own report, on one time axis (V-8)
+        self.trend = Scroller(self, app)
+        self.trend_grid = ChartGrid(self.trend.inner, app, "past", cols=1)
+        self.trend_grid.pack(fill="x")
+        self.cycles_part = tk.Frame(self, bg=SURFACE)
         frame, self.cycles = _table(
-            self,
+            self.cycles_part,
             app,
             self.COLUMNS,
             {"cycle": 24, "as_of": 11, "export": 28, "rows": 10, "decision": 14, "sealed_at": 20},
-            height=10,
+            height=7,
         )
-        frame.pack(fill="both", expand=True)
+        frame.pack(fill="x", pady=(PAD, 0))
         self.cycles.bind("<<TreeviewSelect>>", lambda _e: self._picked())
         self.cycles.bind("<Return>", lambda _e: self._picked())
-        self.card_row = tk.Frame(self, bg=SURFACE)
+        self.card_row = tk.Frame(self.cycles_part, bg=SURFACE)
         self.card_row.pack(fill="x", pady=PAD)
+        # the chosen cycle's charts, as its result showed them
+        self.chosen = Scroller(self.cycles_part, app)
+        self.chosen.pack(fill="both", expand=True)
+        self.chosen_grid = ChartGrid(self.chosen.inner, app, "past")
+        self.chosen_grid.pack(fill="x")
         self.sealed: list[dict[str, Any]] = []
         self.cards: list[Card] = []
+        self._switch()
 
     def refresh(self) -> None:
         store = self.app.store.get().strip()
@@ -2596,6 +2912,24 @@ class PastPlace(Place):
             [[str(c[k]) for k, _ in self.COLUMNS] for c in self.sealed],
             char=self.app.char,
         )
+        if len(self.sealed) >= 2:
+            self.view.set("trend")
+            self._switch()
+        self.app.work(model.past_reports, self.charted, self.app.store.get().strip())
+
+    def charted(self, reports: list[dict[str, Any]] | None, error: Exception | None) -> None:
+        """The trend: every sealed cycle's own report on one time axis (V-8)."""
+        if error is not None:
+            return
+        self.trend_grid.show(
+            [("V-8", charts.cycles, (reports or [],))], animate=self.app.current == "past"
+        )
+
+    def _switch(self) -> None:
+        """The trend across every cycle, or the cycles one by one: one click apart."""
+        trend = self.view.get() == "trend"
+        (self.cycles_part if trend else self.trend).pack_forget()
+        (self.trend if trend else self.cycles_part).pack(fill="both", expand=True)
 
     def _picked(self) -> None:
         sel = self.cycles.selection()
@@ -2622,6 +2956,18 @@ class PastPlace(Place):
         Card.even(self.cards)
         for i, c in enumerate(self.cards):
             c.rise(f"past.card.{i}", delay_ms=i * STAGGER_MS)
+        mon = report.get("monitor") or {}
+        self.chosen_grid.show(
+            [
+                ("V-1", charts.edge, (report,)),
+                ("V-2", partial(charts.health, scored=mon.get("n_scored")), (mon.get("checks"),)),
+                ("V-5", charts.decision, (report,)),
+                ("V-3", charts.largest, (report.get("largest_invoices"),)),
+                ("V-7", charts.outcomes, (report,)),
+            ]
+        )
+        self.view.set("cycles")
+        self._switch()
 
     def open_cycle(self, cycle_id: str) -> None:
         """From the home screen's card: this place, that cycle selected and its cards shown."""
@@ -2655,17 +3001,11 @@ class PastPlace(Place):
 
 # ---------------------------------------------------------------------- the project
 class ProjectPlace(Place):
-    """Where the project stands (S-7): each stage a bar that grows to its status, the steps still
-    open, and every document as a card by folder."""
+    """Where the project stands (S-7): the lifecycle as a ribbon of its stages and the steps done
+    (V-11); then the steps still open and every document as a card by folder -- or what the
+    project found on public ledgers (V-12, V-13)."""
 
     key = "project"
-    FULL = {
-        "closed": 1.0,
-        "done": 1.0,
-        "open": 0.55,
-        "waits on a partner": 0.3,
-        "not started": 0.04,
-    }
 
     def __init__(self, master: tk.Misc, app: App) -> None:
         super().__init__(master, app)
@@ -2681,26 +3021,49 @@ class ProjectPlace(Place):
             self, height=int(app.base.metrics("linespace") * 8.8), bg=SURFACE, highlightthickness=0
         )
         self.bars.pack(fill="x", pady=PAD)
-        self.bars.bind("<Configure>", lambda _e: self.draw_bars(animate=False))
+        self.bars.bind("<Configure>", lambda e: self._bars_resized(e.width))
+        switch = tk.Frame(self, bg=SURFACE)
+        switch.pack(fill="x")
+        self.view = tk.StringVar(value="steps")
+        for value, word in (("steps", "Steps and documents"), ("found", "What it found")):
+            ttk.Radiobutton(
+                switch,
+                text=word,
+                value=value,
+                variable=self.view,
+                style="Toolbutton",
+                command=self._switch,
+            ).pack(side="left", padx=(0, 2))
+        # the public evidence: the ranking on every ledger held, and how a model ages
+        self.found = Scroller(self, app)
+        self.found_grid = ChartGrid(self.found.inner, app, "project")
+        self.found_grid.pack(fill="x")
+        self.steps_part = tk.Frame(self, bg=SURFACE)
         tk.Label(
-            self,
+            self.steps_part,
             text="The steps still open, and what each waits on",
             font=app.strong,
             bg=SURFACE,
             anchor="w",
         ).pack(fill="x")
         self.open_steps = ScrolledText(
-            self, height=5, wrap="word", font=app.base, state="disabled", relief="flat", bg=PANEL
+            self.steps_part,
+            height=5,
+            wrap="word",
+            font=app.base,
+            state="disabled",
+            relief="flat",
+            bg=PANEL,
         )
         self.open_steps.pack(fill="x")
         tk.Label(
-            self,
+            self.steps_part,
             text="The documents -- a click, or Enter, opens one",
             font=app.strong,
             bg=SURFACE,
             anchor="w",
         ).pack(fill="x", pady=(PAD, 0))
-        holder = tk.Frame(self, bg=SURFACE)
+        holder = tk.Frame(self.steps_part, bg=SURFACE)
         holder.pack(fill="both", expand=True)
         self.grid_canvas = tk.Canvas(holder, bg=SURFACE, highlightthickness=0)
         down = ttk.Scrollbar(holder, orient="vertical", command=self.grid_canvas.yview)
@@ -2716,20 +3079,42 @@ class ProjectPlace(Place):
         self.docs: list[dict[str, str]] = []
         self.doc_cards: list[Card] = []
         self.stages: list[dict[str, str]] = []
+        self.status: dict[str, Any] = {}
+        self._bars_width = 0
+        self._switch()
+
+    def _switch(self) -> None:
+        """The steps and the documents, or what the project found: one click apart."""
+        found = self.view.get() == "found"
+        (self.steps_part if found else self.found).pack_forget()
+        (self.found if found else self.steps_part).pack(fill="both", expand=True)
 
     def on_show(self) -> None:
         self.draw_bars()
 
     def refresh(self) -> None:
         self.headline.set("Measuring the project...")
-        self.app.work(lambda: (model.project_status(), model.documents()), self.shown)
+        self.app.work(
+            lambda: (model.project_status(), model.documents(), model.public_evidence()),
+            self.shown,
+        )
 
     def shown(self, out: Any, error: Exception | None) -> None:
         if error is not None or out is None:
             self.headline.set("")
             self.app.error("unmeasured", why=error)
             return
-        status, self.docs = out
+        status, self.docs, *rest = out
+        self.status = status
+        evidence = rest[0] if rest else None
+        if evidence:
+            self.found_grid.show(
+                [
+                    ("V-12", charts.public_edge, (evidence.get("public_ledgers"),)),
+                    ("V-13", charts.ageing, (evidence.get("long_series"), evidence.get("drift"))),
+                ],
+                animate=False,
+            )
         self.headline.set(
             f"{status['steps_done']} of {status['steps']} steps done, measured on {when(status['measured'])}"
         )
@@ -2767,47 +3152,23 @@ class ProjectPlace(Place):
         if self.app.current == "project":
             self.draw_bars()
 
+    def _bars_resized(self, width: int) -> None:
+        if abs(width - self._bars_width) >= 2 * self.app.char:
+            self.draw_bars(animate=False)
+
     def draw_bars(self, *, animate: bool = True) -> None:
-        """Each stage a bar that grows to its status, the status written beside it in words."""
+        """The lifecycle as a ribbon of its stages, each status an icon and a word, and the steps
+        done, the retired ones marked apart -- drawn by the charts module (V-11)."""
         c = self.bars
-        c.delete("all")
-        lh = self.app.base.metrics("linespace")
-        w = max(c.winfo_width(), 60 * self.app.char)
-        label_w = 24 * self.app.char
-        right = w - 24 * self.app.char
-        bars = []
-        for i, s in enumerate(self.stages):
-            y = i * lh * 1.2 + lh * 0.3
-            c.create_text(
-                0, y + lh * 0.45, text=s["stage"], anchor="w", font=self.app.base, fill=INK
-            )
-            c.create_rectangle(label_w, y, right, y + lh * 0.9, fill=PANEL, outline="")
-            colour = PRIMARY if s["status"] in ("closed", "done") else ACCENT
-            bar = c.create_rectangle(label_w, y, label_w, y + lh * 0.9, fill=colour, outline="")
-            c.create_text(
-                right + self.app.char,
-                y + lh * 0.45,
-                text=s["status"],
-                anchor="w",
-                font=self.app.small,
-                fill=INK,
-            )
-            bars.append(
-                (
-                    bar,
-                    y,
-                    label_w + (right - label_w) * self.FULL.get(s["status"].split(",")[0], 0.5),
-                )
-            )
-
-        def step(t: float) -> None:
-            for bar, y, end in bars:
-                c.coords(bar, label_w, y, label_w + (end - label_w) * t, y + lh * 0.9)
-
-        if animate:
-            self.app.motion.run("project.bars", FILL_MS, step)
-        else:
-            step(1.0)
+        self._bars_width = max(c.winfo_width(), 60 * self.app.char)
+        c.configure(width=self._bars_width)
+        charts.lifecycle(
+            c,
+            {**self.status, "stages": self.stages},
+            look=self.app.look,
+            motion=self.app.motion if animate else None,
+            key="project.chart.V-11",
+        )
 
     def take(self, nav: dict[str, Any]) -> None:
         """Measuring again is a move, not a write, so it measures; a document routed here, by its

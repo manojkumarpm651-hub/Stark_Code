@@ -1,7 +1,7 @@
 {
   "what": "Audit 04: the project's feasibility, its room to grow and its disadvantages, rechecked against the registers with the design built",
   "why": "The owner, 27 October 2026: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
-  "generated": "2026-11-02",
+  "generated": "2026-11-04",
   "then": {
     "feasibility_01": "feasible with conditions",
     "audit_02": {
@@ -367,11 +367,11 @@
         },
         {
           "address": "assistant/assistant.json: measured.sealed.answers.declined_when_unanswerable",
-          "value": 0.7857
+          "value": 0.7143
         }
       ],
       "verdict": "does not hold",
-      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 74% of sealed questions. As an authority, no: 23% of its own answers are fully correct, and it declines 79% of the questions the record does not answer."
+      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 74% of sealed questions. As an authority, no: 23% of its own answers are fully correct, and it declines 71% of the questions the record does not answer."
     },
     {
       "id": "F-16",
@@ -863,7 +863,7 @@
         },
         {
           "address": "assistant/assistant.json: measured.sealed.answers.declined_when_unanswerable",
-          "value": 0.7857
+          "value": 0.7143
         }
       ],
       "consequence": "most of its own answers are not fully correct, and it answers some questions the record does not answer; read as an authority it would mislead",
@@ -913,7 +913,7 @@
         {
           "address": "design/design.json: flaw_counts.by_answer",
           "value": {
-            "fixed": 49,
+            "fixed": 58,
             "mitigated": 4,
             "accepted": 2
           }
@@ -982,9 +982,9 @@
       "the cost of owning the model measured on a live book: the threshold is assumed"
     ],
     "steps": {
-      "done": 52,
-      "of": 54
+      "done": 55,
+      "of": 57
     }
   },
-  "runtime_s": 0.7
+  "runtime_s": 1.1
 }

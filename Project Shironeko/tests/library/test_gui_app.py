@@ -22,6 +22,8 @@ import pytest
 tk = pytest.importorskip("tkinter")
 from tkinter import ttk  # noqa: E402
 
+from .tkstart import start  # noqa: E402
+
 ROW = {
     "rank": 1,
     "invoice_id": "0042",
@@ -55,12 +57,11 @@ def _own_folder(tmp_path, monkeypatch):
 
 
 def _open(**kw):
+    """The window, without filling its places. No display skips the test; a Tk that fails to start
+    with one is tried again, and fails the test if it never starts (tkstart)."""
     from shironeko.gui.app import App
 
-    try:
-        window = App(load=False, **kw)
-    except tk.TclError as e:
-        pytest.skip(f"no display to open a window on: {e}")
+    window = start(lambda: App(load=False, **kw))
     window.withdraw()
     return window
 
@@ -429,21 +430,32 @@ def test_every_error_says_what_to_do_next(app):
 
 def test_the_views_import_only_the_window_model_and_the_house_style():
     """The views reach the logic only through the window's model (R-38): of the project's own
-    modules they import the model, their own motion and the house style -- nothing else."""
+    modules they import the model, their own motion and charts, and the house style -- nothing
+    else; and the charts (D-28) import not even the model, only the motion and the house style."""
     from shironeko.gui import app as gui
+    from shironeko.gui import charts
 
-    ours = set()
-    for n in ast.walk(ast.parse(Path(gui.__file__).read_text(encoding="utf-8"))):
-        if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("shironeko"):
-            # 'from shironeko.gui import model' names the module it imports
-            ours |= (
-                {f"{n.module}.{a.name}" for a in n.names}
-                if n.module == "shironeko.gui"
-                else {n.module}
-            )
-        elif isinstance(n, ast.Import):
-            ours |= {a.name for a in n.names if a.name.startswith("shironeko")}
-    assert ours == {"shironeko.gui.model", "shironeko.gui.motion", "shironeko.docstyle"}, ours
+    def ours(module) -> set[str]:
+        found = set()
+        for n in ast.walk(ast.parse(Path(module.__file__).read_text(encoding="utf-8"))):
+            if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("shironeko"):
+                # 'from shironeko.gui import model' names the module it imports
+                found |= (
+                    {f"{n.module}.{a.name}" for a in n.names}
+                    if n.module == "shironeko.gui"
+                    else {n.module}
+                )
+            elif isinstance(n, ast.Import):
+                found |= {a.name for a in n.names if a.name.startswith("shironeko")}
+        return found
+
+    assert ours(gui) == {
+        "shironeko.gui.model",
+        "shironeko.gui.motion",
+        "shironeko.gui.charts",
+        "shironeko.docstyle",
+    }, ours(gui)
+    assert ours(charts) == {"shironeko.gui.motion", "shironeko.docstyle"}, ours(charts)
 
 
 def test_the_windows_sizes_follow_its_font():
@@ -554,3 +566,166 @@ def test_with_reduced_motion_every_animation_shows_its_end_state_at_once(
         assert again.motion.reduced and not again.sidebar.motion_on.get()
     finally:
         again.destroy()
+
+
+# ---------------------------------------------------------------------- the charts (step 57)
+# a run report with every figure the result's charts draw, none of them round
+FULL = {
+    **REPORT,
+    "cycle_id": "c9",
+    "edge_over_size": {
+        "measured": True,
+        "n": 9137,
+        "late_found_model": 0.417,
+        "late_found_size": 0.193,
+        "edge_late_found": 0.224,
+        "late_value_model": 0.381,
+        "late_value_size": 0.902,
+        "edge_late_value": -0.521,
+    },
+    "monitor": {
+        "status": "warn",
+        "n_scored": 9137,
+        "checks": [
+            {
+                "name": "base_rate_vs_calibration",
+                "value": 0.083,
+                "threshold": 0.119,
+                "status": "warn",
+                "reading": "observed 0.31 against 0.29 calibrated (+8.3% relative)",
+            }
+        ],
+    },
+    "thresholds": {"base_rate_relative": {"value": 0.119, "source": "drift.json D1"}},
+    "outcomes": {"rows_on_earlier_lists": 7013, "with_an_outcome": 2111, "late_among_them": 613},
+}
+EVIDENCE = {
+    "public_ledgers": {
+        "ledgers": {
+            "a": {
+                "ledger": "City of Somewhere",
+                "evaluated": True,
+                "lead_over_size": {
+                    "late_invoices_found": {
+                        "lead": 0.05,
+                        "interval_95": [0.04, 0.06],
+                        "excludes_zero": True,
+                    },
+                    "late_value_reached": {
+                        "lead": 0.01,
+                        "interval_95": [-0.01, 0.03],
+                        "excludes_zero": False,
+                    },
+                },
+            }
+        }
+    },
+    "long_series": {
+        "decay_by_model_age_years": {"auc": {"0": {"mean_auc": 0.83}, "1": {"mean_auc": 0.7}}}
+    },
+    "drift": {
+        "decay_by_model_age_years": {"auc": {"0": {"mean_auc": 0.83}, "1": {"mean_auc": 0.69}}}
+    },
+}
+
+
+def _full_result(tmp_path):
+    result = _result(tmp_path, report=FULL)
+    result.points = [
+        {"rank": i, "amount": 13.0 * i, "p_late": i / 97, "expected_late_value": i / 7}
+        for i in range(1, 60)
+    ]
+    return result
+
+
+def test_every_place_draws_its_figures_through_the_charts_module(app, monkeypatch, tmp_path):
+    """C-19: the result at a glance, the home screen's headline, Past cycles' trend and a chosen
+    cycle's charts, the project's ribbon and its public evidence, and a computed answer's bars --
+    each drawn by the charts module, each with its table a click away; and no canvas in the window
+    holds a data mark the charts module did not draw."""
+    from shironeko.gui import model
+    from shironeko.gui.app import ChartCard
+
+    run = app.places["run"]
+    run.show_result(_full_result(tmp_path))
+    assert run.view.get() == "glance"
+    assert [c.cid for c in run.result_grid.cards] == [
+        "V-1",
+        "V-2",
+        "V-3",
+        "V-4",
+        "V-5",
+        "V-7",
+        "V-6",
+    ]
+    for card in run.result_grid.cards:
+        assert card.chart is not None and card.canvas.find_withtag(f"chart.{card.cid}")
+        top = card.open_table()
+        tree = next(w for w in _descendants(top) if isinstance(w, ttk.Treeview))
+        assert len(tree.get_children()) == len(card.chart.table) - 1, card.cid
+        top.destroy()
+    home = app.places["home"]
+    home.charted([FULL], None)
+    assert [c.cid for c in home.headline.cards] == ["V-9"]
+    past = app.places["past"]
+    earlier = {**FULL, "cycle_id": "c8", "as_of": "2031-01-03", "decision": {"action": "train"}}
+    past.charted([earlier, FULL], None)
+    assert [c.cid for c in past.trend_grid.cards] == ["V-8"]
+    monkeypatch.setattr(model, "cycle_report", lambda *_: FULL)
+    past.show_cards("c9")
+    assert [c.cid for c in past.chosen_grid.cards] == ["V-1", "V-2", "V-5", "V-3", "V-7"]
+    project = app.places["project"]
+    status = {
+        "steps": 61,
+        "steps_done": 17,
+        "steps_retired": 2,
+        "measured": "2031-02-03",
+        "stages": [{"stage": "design", "status": "closed"}, {"stage": "build", "status": "open"}],
+        "open": [],
+    }
+    project.shown((status, [], EVIDENCE), None)
+    project.draw_bars(animate=False)
+    assert project.bars.find_withtag("chart.V-11")
+    assert [c.cid for c in project.found_grid.cards] == ["V-12", "V-13"]
+    chat = app.places["chat"]
+    bars = chat.bars([["A", 3], ["B", 1]])
+    assert isinstance(bars, ChartCard) and bars.chart.id == "V-10"
+    assert chat.bars([["invoices", 7531]]) is None
+    for key, place in app.places.items():
+        for w in _descendants(place):
+            if isinstance(w, tk.Canvas) and w.find_withtag("mark"):
+                assert w.find_withtag("chart"), (key, w)
+
+
+def test_with_reduced_motion_every_chart_is_drawn_still(still, tmp_path):
+    """R-48, R-45: with reduced motion every chart a place draws shows its last frame at once --
+    no frame drawn, nothing left running, every item where a still drawing puts it; and with motion,
+    no printed figure differs at any frame from the report's."""
+    from shironeko.gui import charts  # noqa: F401 -- the module the cards draw with
+
+    app = still
+    run = app.places["run"]
+    app.show("run")
+    run.show_result(_full_result(tmp_path))
+    assert app.motion.frames == 0 and not app.motion.running()
+    for card in run.result_grid.cards:
+        scratch = tk.Canvas(app, width=card.width, height=10)
+        fn, args = card._draw
+        fn(scratch, *args, look=app.look)
+        assert [scratch.coords(i) for i in scratch.find_all()] == [
+            card.canvas.coords(i) for i in card.canvas.find_all()
+        ], card.cid
+        scratch.destroy()
+    app.motion.set_reduced(False)
+    app.sidebar.motion_on.set(True)
+    run.show_result(_full_result(tmp_path))
+    edge = next(c for c in run.result_grid.cards if c.cid == "V-1")
+    figures = sorted(edge.canvas.itemcget(i, "text") for i in edge.canvas.find_withtag("figure"))
+    assert app.motion.running("run.chart")
+    for _ in range(5):
+        app.update()
+        time.sleep(0.02)
+        now = sorted(edge.canvas.itemcget(i, "text") for i in edge.canvas.find_withtag("figure"))
+        assert now == figures
+    app.sidebar.switch.invoke()
+    assert app.motion.reduced and not app.motion.running()

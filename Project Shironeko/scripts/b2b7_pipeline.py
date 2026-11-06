@@ -85,6 +85,10 @@ STAGES = [
     # design.json the previous run left, so a change to the design reaches them one run later.
     # The window's register first: the design cites it, and it reads nothing the design writes.
     HERE / "design" / "b2b7_ui.py",
+    # Phase D5's register of the window's charts: the design cites it, and it reads nothing the
+    # design writes. It draws its wireframes from a sample of three real cycles kept out of git,
+    # and makes the sample first on a machine that has none (a few minutes).
+    HERE / "design" / "b2b7_viz.py",
     HERE / "design" / "b2b7_design.py",
     HERE / "data" / "b2b7_evidence.py",
     HERE / "data" / "b2b7_evidence_readme.py",
@@ -168,6 +172,7 @@ DOC_STAGES = [
     BUILDERS / "build_design_04.py",
     BUILDERS / "build_design_05.py",
     BUILDERS / "build_design_06.py",
+    BUILDERS / "build_design_07.py",
     BUILDERS / "build_simulation_01.py",
     BUILDERS / "build_assistant_01.py",
     BUILDERS / "build_summary_02.py",
