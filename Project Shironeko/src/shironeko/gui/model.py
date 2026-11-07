@@ -32,7 +32,7 @@ from typing import Any
 import pandas as pd
 
 from shironeko.docstyle import pct
-from shironeko.gui import actions
+from shironeko.gui import actions, theme
 from shironeko.paths import PROJECT_ROOT
 
 DOCS = PROJECT_ROOT / "docs"
@@ -735,6 +735,37 @@ def last_choices() -> dict[str, Any] | None:
         return None
 
 
+# ---------------------------------------------------------------------- the theme chosen
+def _theme_file() -> Path:
+    from shironeko.gui.launch import log_dir
+
+    return log_dir() / "theme.json"
+
+
+def keep_theme(choice: str) -> Path:
+    """The theme chosen in the window -- Light, Dark or System -- kept beside the launcher's log, in
+    a file of its own, so keeping a cycle's choices never touches it (R-51)."""
+    import json
+
+    if choice not in theme.CHOICES:
+        raise ValueError(f"a theme is one of {', '.join(theme.CHOICES)}, not {choice!r}")
+    out = _theme_file()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"theme": choice}), encoding="utf-8")
+    return out
+
+
+def chosen_theme() -> str:
+    """The theme last chosen; System where none was kept, or what was kept cannot be read."""
+    import json
+
+    try:
+        choice = json.loads(_theme_file().read_text(encoding="utf-8")).get("theme")
+    except (OSError, ValueError, AttributeError):
+        return theme.DEFAULT
+    return choice if choice in theme.CHOICES else theme.DEFAULT
+
+
 __all__ = [
     "ACTION_PLACE",
     "ARM_WORDS",
@@ -757,7 +788,9 @@ __all__ = [
     "export_preview",
     "file_types",
     "find",
+    "chosen_theme",
     "keep_choices",
+    "keep_theme",
     "last_choices",
     "last_cycle",
     "local_time",

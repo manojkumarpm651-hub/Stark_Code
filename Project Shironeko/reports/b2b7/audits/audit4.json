@@ -1,7 +1,7 @@
 {
   "what": "Audit 04: the project's feasibility, its room to grow and its disadvantages, rechecked against the registers with the design built",
   "why": "The owner, 27 October 2026: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
-  "generated": "2026-11-04",
+  "generated": "2026-11-07",
   "then": {
     "feasibility_01": "feasible with conditions",
     "audit_02": {
@@ -913,9 +913,9 @@
         {
           "address": "design/design.json: flaw_counts.by_answer",
           "value": {
-            "fixed": 58,
-            "mitigated": 4,
-            "accepted": 2
+            "fixed": 63,
+            "mitigated": 5,
+            "accepted": 3
           }
         }
       ],
@@ -982,9 +982,9 @@
       "the cost of owning the model measured on a live book: the threshold is assumed"
     ],
     "steps": {
-      "done": 55,
-      "of": 57
+      "done": 59,
+      "of": 61
     }
   },
-  "runtime_s": 1.1
+  "runtime_s": 0.8
 }

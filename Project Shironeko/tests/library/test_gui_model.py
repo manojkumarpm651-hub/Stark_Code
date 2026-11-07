@@ -256,6 +256,27 @@ def test_last_times_choices_are_kept_beside_the_log_and_name_no_invoice(tmp_path
     assert path.parent == tmp_path and model.last_choices() == kept
 
 
+def test_the_theme_choice_is_remembered(tmp_path, monkeypatch):
+    """R-51, C-11: keep_theme('Dark') is read back by chosen_theme(); with nothing kept, or what
+    was kept unreadable or no theme the window knows, it is System; keeping a cycle's choices
+    leaves it as it was; and a choice the window does not offer is refused, not kept."""
+    monkeypatch.setenv("SHIRONEKO_LOG_DIR", str(tmp_path))
+    assert model.chosen_theme() == "System"
+    path = model.keep_theme("Dark")
+    assert path.parent == tmp_path and model.chosen_theme() == "Dark"
+    model.keep_choices({"store": "S", "export": "E.csv"})
+    assert model.chosen_theme() == "Dark"
+    model.keep_theme("Light")
+    assert model.chosen_theme() == "Light"
+    path.write_text("not json", encoding="utf-8")
+    assert model.chosen_theme() == "System"
+    path.write_text(json.dumps({"theme": "Purple"}), encoding="utf-8")
+    assert model.chosen_theme() == "System"
+    with pytest.raises(ValueError):
+        model.keep_theme("Purple")
+    assert json.loads(path.read_text(encoding="utf-8")) == {"theme": "Purple"}, "nothing kept"
+
+
 def test_a_chat_reply_carries_its_computed_table_to_the_view():
     """The model's chat hands a computed answer's table on with its words -- the rows the query tool
     returned, unchanged -- for the chat to draw as bars (V-10, R-50); a reply without one hands on

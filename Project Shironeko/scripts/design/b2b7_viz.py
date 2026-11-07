@@ -14,6 +14,12 @@ ring. This register is the design of what it should draw instead, in the order t
                           its table twin. Then the rules every chart must keep, measured over the
                           catalogue, and wireframes drawn from three real cycles.
 
+Phase D6 (6 November 2026) added to it: the owner asked for a dark theme -- "A dark theme is needed"
+-- and left the other two open decisions to be made for them. So it holds, too, the window's colours
+by role in each theme with every text pair measured in both, a chart palette of its own for the dark
+surface, measured there, and V-14, the edge at every depth of the list, the one of the three
+charts needing a figure no report held that was worth measuring (steps 58 and 59, Design 08).
+
 The rules come from the window's own: a chart prints only figures the window already holds
 (FL-35), shapes move and figures never do (R-45), colour never carries meaning alone (FL-33). The
 method for forms and colours is the data-visualisation method's: one y-scale per chart, bars from
@@ -46,7 +52,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyBboxPatch, Polygon, Rectangle  # noqa: E402
 from shironeko import delivery  # noqa: E402
 from shironeko.assistant.chat import Reply  # noqa: E402
-from shironeko.gui import app, model, motion  # noqa: E402
+from shironeko.gui import app, model, motion, theme  # noqa: E402
 from shironeko.paths import FIGURES, INTERIM_DATA, PROJECT_ROOT, REPORTS  # noqa: E402
 
 B = REPORTS / "b2b7"
@@ -55,6 +61,9 @@ SAMPLE = INTERIM_DATA / "b2b7" / "viz_sample.json"  # ignored by git: it holds l
 FIG = FIGURES / "b2b7" / "design"
 OPENED = "2026-11-03"
 IN_THEIR_WORDS = "Can you design with even more attractive visualizations for the application"
+# the window's light theme: the wireframes and the light palette's text, whatever theme a window
+# in the same process was last drawn in
+LIGHT = theme.THEMES["light"]
 
 # ----------------------------------------------------------------------------------- the palette
 #
@@ -69,8 +78,8 @@ PALETTE = {
     "gridline": "#e1e0d9",
     "baseline": "#c3c2b7",
     "surface": "#FFFFFF",  # every chart is drawn on a white card, never on the panel
-    "ink": app.INK,
-    "muted": app.MUTED,
+    "ink": LIGHT["INK"],
+    "muted": LIGHT["MUTED"],
     "status": {
         "good": {"colour": "#0ca30c", "icon": "✓", "word": "OK"},
         "warning": {"colour": "#fab219", "icon": "!", "word": "Watch"},
@@ -175,6 +184,180 @@ def digest(obj: Any) -> str:
 # The palette as validated: a test compares the palette with this, so changing a colour means
 # validating again and recording it here.
 VALIDATED_DIGEST = "def7438e4a64d23ff1be5a975ad258b483a41de2fdc8e42d69dbdd7f93b40d81"
+
+# Phase D6 (6 November 2026): the dark theme. The chart palette in dark is not the light one
+# flipped: it is the method's own dark steps of the same two hues, measured on the dark surface the
+# charts are drawn on there. Track, gridline and baseline step down; the statuses are fixed, never
+# themed -- each clears 3:1 on the dark surface, and still carries its icon and its word.
+PALETTE_DARK = {
+    "series": ["#3987e5", "#d95926"],
+    "context": "#898781",
+    "track": "#0d366b",  # the blue ramp's darkest step: recessive on the dark surface
+    "gridline": "#2c2c2a",
+    "baseline": "#383835",
+    "surface": "#1a1a19",
+    "ink": "#f0efec",
+    "muted": "#c3c2b7",
+    "status": PALETTE["status"],
+    "status_of": PALETTE["status_of"],
+}
+VALIDATION_DARK = {
+    "measured": "2026-11-06",
+    "tool": VALIDATION["tool"],
+    "runs": [
+        {
+            "palette": "the light series, on the dark surface (#2a78d6, #eb6834)",
+            "surface": "#1a1a19",
+            "pairs": "adjacent",
+            "verdict": "FAIL",
+            "readings": {
+                "lightness_band": "FAIL: #eb6834 at L 0.671, over the dark band's ceiling of 0.67",
+                "chroma_floor": "PASS",
+                "cvd_worst": 24.7,
+                "normal_vision_worst": 33.6,
+                "contrast": "PASS: both >= 3:1",
+            },
+            "consequence": "the light palette is not reused in dark: the dark one takes the same two hues at the steps the dark band holds",
+        },
+        {
+            "palette": "series, dark (#3987e5, #d95926)",
+            "surface": "#1a1a19",
+            "pairs": "adjacent",
+            "verdict": "PASS",
+            "readings": {
+                "lightness_band": "PASS: both inside L 0.48-0.67",
+                "chroma_floor": "PASS",
+                "cvd_worst": 26.8,
+                "normal_vision_worst": 31.8,
+                "contrast": "PASS: both >= 3:1",
+            },
+        },
+        {
+            "palette": "series, dark, with the context grey (#898781)",
+            "surface": "#1a1a19",
+            "pairs": "all",
+            "verdict": "FAIL on the chroma floor only",
+            "readings": {
+                "lightness_band": "PASS: all three inside L 0.48-0.67",
+                "chroma_floor": "FAIL: #898781 at C 0.009 -- it reads as grey, which is what context is for: it carries no identity",
+                "cvd_worst": 11.3,
+                "normal_vision_worst": 16.7,
+                "contrast": "PASS: all three >= 3:1",
+            },
+            "consequence": "the grey stays context in dark as in light: what a chart compares against, never a series",
+        },
+    ],
+    # WCAG contrast of each mark colour on the dark card; the statuses are the light palette's,
+    # fixed, and each clears 3:1 here too
+    "contrast_on_dark": {
+        "#3987e5": 4.79,
+        "#d95926": 4.48,
+        "#898781": 4.85,
+        "#0ca30c": 5.19,
+        "#fab219": 9.49,
+        "#d03b3b": 3.62,
+    },
+    # the light window's colours on the dark surface: why the window's chrome needs roles of its own
+    "light_on_dark": {
+        "#1F3864 (the light window's headings)": 1.5,
+        "#595959 (its muted text)": 2.49,
+    },
+}
+VALIDATED_DARK_DIGEST = "bc1f373ee6c6e87133e5905a365f9072ca03859b73aef65b0a0904c3ab3cb99a"
+
+# The window's chrome, by role, in each theme (designed in step 59, built in step 60 as
+# src/shironeko/gui/theme.py, which a test holds equal to this). PRIMARY is headings and links;
+# SIDEBAR, FILL and ATTENTION_FILL are fills with their own text colour, ON_SIDEBAR and ON_FILL --
+# in light PRIMARY was both a text colour and the sidebar's fill, which no single dark value can be.
+THEMES = {
+    "light": {
+        "PRIMARY": "#1F3864",
+        "ATTENTION": "#7A3B00",
+        "ACCENT": "#B26A00",
+        "INK": "#1A1A1A",
+        "MUTED": "#595959",
+        "SURFACE": "#FFFFFF",
+        "PANEL": "#F4F6FA",
+        "LINE": "#D9D9D9",
+        "SELECTED": "#E3EAF6",
+        "SIDEBAR": "#1F3864",
+        "ON_SIDEBAR": "#FFFFFF",
+        "SIDEBAR_HOVER": "#2B4A80",
+        "FILL": "#1F3864",
+        "ATTENTION_FILL": "#7A3B00",
+        "ON_FILL": "#FFFFFF",
+    },
+    "dark": {
+        "PRIMARY": "#86b6ef",
+        "ATTENTION": "#f2a65a",
+        "ACCENT": "#e0a040",
+        "INK": "#f0efec",
+        "MUTED": "#c3c2b7",
+        "SURFACE": "#1a1a19",
+        "PANEL": "#242422",
+        "LINE": "#383835",
+        "SELECTED": "#22334a",
+        "SIDEBAR": "#111c2e",
+        "ON_SIDEBAR": "#f0efec",
+        "SIDEBAR_HOVER": "#1d3150",
+        "FILL": "#2b4a80",
+        "ATTENTION_FILL": "#7a3b00",
+        "ON_FILL": "#f0efec",
+    },
+}
+# Every pair of text colour and background the window writes in, by role.
+TEXT_PAIRS = [
+    ("INK", "SURFACE"),
+    ("INK", "PANEL"),
+    ("INK", "SELECTED"),
+    ("MUTED", "SURFACE"),
+    ("MUTED", "PANEL"),
+    ("PRIMARY", "SURFACE"),
+    ("PRIMARY", "SELECTED"),
+    ("PRIMARY", "PANEL"),
+    ("ATTENTION", "SURFACE"),
+    ("ATTENTION", "PANEL"),
+    ("SURFACE", "PRIMARY"),  # a step done, its tick on the heading's colour
+    ("ON_SIDEBAR", "SIDEBAR"),
+    ("ON_SIDEBAR", "SIDEBAR_HOVER"),
+    ("ON_FILL", "FILL"),
+    ("ON_FILL", "ATTENTION_FILL"),
+]
+
+
+def contrast(a: str, b: str) -> float:
+    """WCAG 2 contrast of two colours."""
+
+    def lum(h: str) -> float:
+        def ch(v: int) -> float:
+            c = v / 255
+            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+        r, g, bb = (ch(int(h[i : i + 2], 16)) for i in (1, 3, 5))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bb
+
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def themes() -> dict:
+    """Both themes' tokens, and every text pair measured in each."""
+    pairs = [
+        {
+            "text": f,
+            "on": b,
+            **{name: round(contrast(t[f], t[b]), 2) for name, t in THEMES.items()},
+        }
+        for f, b in TEXT_PAIRS
+    ]
+    lowest = {name: min(p[name] for p in pairs) for name in THEMES}
+    return {
+        "tokens": THEMES,
+        "pairs": pairs,
+        "lowest": lowest,
+        "every_pair_passes_in_both": all(v >= 4.5 for v in lowest.values()),
+    }
+
 
 # ---------------------------------------------------------------------------------- the catalogue
 #
@@ -485,9 +668,9 @@ CHARTS = [
         "table": [
             "evaluation",
             "lead in invoices found",
-            "interval",
+            "interval, invoices found",
             "lead in late value",
-            "interval",
+            "interval, late value",
         ],
     },
     {
@@ -512,6 +695,39 @@ CHARTS = [
         "empty": "never empty: the registers are the project's",
         "table": ["model age, years", "long series", "five-year series"],
     },
+    # Phase D6: the one of the three charts the owner left to be decided that was worth it.
+    {
+        "id": "V-14",
+        "phase": "D6",
+        "scale": "the edge in points with zero in view; the depth from 5 to 100 % of the list",
+        "place": "Run a cycle (its result) and Past cycles (the cycle chosen)",
+        "question": "How far down the list does its edge hold?",
+        "form": "two lines across the depth of the list a team works, from 5 % to all of it: the list's edge over sorting by size in late invoices found and in late value, in points, with zero drawn; the depth every other edge is read at, a fifth, marked",
+        "why_this_form": "an edge that changes with depth is a line over depth; the two edges are both points, so one scale and one chart with a legend; the fifth is marked so a reader finds the figures V-1 shows",
+        "data": [
+            "run_report: edge_over_size.by_depth",
+            "run_report: edge_over_size.depth",
+            "run_report: edge_over_size.n",
+        ],
+        "marks": "lines 2 px with 6 px dots at each depth measured; zero a 1 px baseline; the fifth a dashed hairline",
+        "colours": {"edge in late invoices found": "series.0", "edge in late value": "series.1"},
+        "series": 2,
+        "y_scales": 1,
+        "labels": "each line's edge at the marked fifth and at all of the list; a legend",
+        "hover": "a vertical hairline snaps to a depth and reads both edges",
+        "motion": "lines draw left to right (FILL_MS)",
+        "still": "as drawn",
+        "empty": "a report from before the curve: 'Measured at a fifth only: this cycle ran before the edge was measured at every depth'",
+        "table": [
+            "share of the list worked",
+            "late invoices found by this list",
+            "late invoices found by sorting by size",
+            "edge in late invoices found",
+            "late value reached by this list",
+            "late value reached by sorting by size",
+            "edge in late value",
+        ],
+    },
 ]
 
 # Charts considered and not designed, because a figure they need is not in anything the window
@@ -521,14 +737,17 @@ NEEDS_A_LOGIC_CHANGE = [
     {
         "chart": "the edge at every depth of the list -- a gain curve, not only at a fifth",
         "needs": "the late invoices found and the late value reached at each depth, which the cycle measures at a fifth only",
+        "decided": "worth it: designed as V-14. It needs no frozen module -- the cycle measures its edge in cycle.py, which is not frozen, and the report carries the edge as it is given, so the curve rides inside the edge it already reports. It is the one figure that changes what a team does, how far down the list to work, and only the cycle can measure it: it needs matured outcomes",
     },
     {
         "chart": "late value by how overdue it is -- not yet due, 1-30, 31-60, more than 60 days",
         "needs": "a sum over the list the run report does not hold; drawn by the window it would be a second answer to a question the report could answer itself (FL-35)",
+        "decided": "not worth it: it is the ageing report every accounting system already produces, and it would make the run report a reporting tool rather than the record of what the cycle measured",
     },
     {
         "chart": "the list's make-up by segment and action",
         "needs": "counts over the list, for the same reason",
+        "decided": "not worth it: the list already filters by segment, and counts would add little beside it while growing the report's contract",
     },
 ]
 
@@ -655,7 +874,7 @@ def rules(sample_report: dict) -> dict:
         "every_chart_has_a_still_form": all(c["still"] for c in CHARTS),
         "every_chart_states_its_scale": all(c.get("scale") for c in CHARTS),
         "every_trend_keeps_zero_in_view": all(
-            "zero in view" in c["scale"] for c in CHARTS if c["id"] in ("V-8", "V-9")
+            "zero in view" in c["scale"] for c in CHARTS if c["id"] in ("V-8", "V-9", "V-14")
         ),
         "every_chart_has_an_empty_state": all(c["empty"] for c in CHARTS),
         "every_chart_has_a_table_twin": all(c["table"] for c in CHARTS),
@@ -680,14 +899,14 @@ def rules(sample_report: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------------- wireframes
-NAVY = app.PRIMARY
-PANEL = app.PANEL
+NAVY = LIGHT["PRIMARY"]
+PANEL = LIGHT["PANEL"]
 BLUE, ORANGE = PALETTE["series"]
 GREY = PALETTE["context"]
 TRACK = PALETTE["track"]
 GRID = PALETTE["gridline"]
 BASE = PALETTE["baseline"]
-INK, MUTED = app.INK, app.MUTED
+INK, MUTED = LIGHT["INK"], LIGHT["MUTED"]
 FONT = ["Segoe UI", "DejaVu Sans"]
 plt.rcParams["font.family"] = FONT
 # Short names for the health checks where a tile is small; the full name is in the hover and the
@@ -714,8 +933,8 @@ def _screen(title: str, active: str):
     for i, (key, word, glyph, _k) in enumerate(app.PLACES):
         y = 0.84 - i * 0.075
         if key == active:
-            side.add_patch(Rectangle((0, y - 0.03), 1, 0.06, color=app.SIDEBAR_HOVER))
-            side.add_patch(Rectangle((0, y - 0.03), 0.025, 0.06, color=app.ACCENT))
+            side.add_patch(Rectangle((0, y - 0.03), 1, 0.06, color=LIGHT["SIDEBAR_HOVER"]))
+            side.add_patch(Rectangle((0, y - 0.03), 0.025, 0.06, color=LIGHT["ACCENT"]))
         side.text(0.12, y, f"{glyph}   {word}", color="white", fontsize=11, va="center")
     side.text(
         0.12,
@@ -1527,6 +1746,128 @@ def wireframe_chat(sample: dict, path) -> None:
     plt.close(fig)
 
 
+def wireframe_themes(path) -> None:
+    """Phase D6: both themes side by side, every role drawn in its own colours and labelled with the
+    contrast it was measured at. A swatch of the design, drawn from THEMES and the two palettes
+    alone -- no cycle, no ledger, no figure of either."""
+    fig = plt.figure(figsize=(13.0, 6.0), dpi=110)
+    fig.patch.set_facecolor("white")
+    fig.text(
+        0.02,
+        0.965,
+        "Both themes: each colour where the window uses it, with its contrast (text needs 4.5:1, a mark 3:1)",
+        fontsize=10,
+        color="#595959",
+        va="center",
+    )
+    for i, (name, pal) in enumerate((("light", PALETTE), ("dark", PALETTE_DARK))):
+        t = THEMES[name]
+
+        def ratio(a: str, b: str, t=t) -> str:
+            return f"{contrast(t[a], t[b]):.1f}:1"
+
+        ax = fig.add_axes((0.015 + i * 0.495, 0.03, 0.475, 0.9))
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+        ax.axis("off")
+        ax.add_patch(Rectangle((0, 0), 1, 1, color=t["PANEL"]))
+        ax.add_patch(Rectangle((0, 0), 0.25, 1, color=t["SIDEBAR"]))
+        ax.text(0.03, 0.93, "Shironeko", color=t["ON_SIDEBAR"], fontsize=12, fontweight="bold")
+        for k, (_key, word, glyph, _keys) in enumerate(app.PLACES):
+            y = 0.82 - k * 0.075
+            if k == 1:
+                ax.add_patch(Rectangle((0, y - 0.03), 0.25, 0.06, color=t["SIDEBAR_HOVER"]))
+                ax.add_patch(Rectangle((0, y - 0.03), 0.012, 0.06, color=t["ACCENT"]))
+            ax.text(0.03, y, f"{glyph}  {word}", color=t["ON_SIDEBAR"], fontsize=9, va="center")
+        ax.text(
+            0.03,
+            0.06,
+            f"its text {ratio('ON_SIDEBAR', 'SIDEBAR')}",
+            color=t["ON_SIDEBAR"],
+            fontsize=8,
+        )
+        ax.text(0.29, 0.93, name.capitalize(), color=t["PRIMARY"], fontsize=15, fontweight="bold")
+        ax.text(
+            0.29,
+            0.87,
+            f"a heading {ratio('PRIMARY', 'PANEL')} -- muted text on the panel {ratio('MUTED', 'PANEL')}",
+            color=t["MUTED"],
+            fontsize=8.5,
+        )
+        ax.add_patch(
+            FancyBboxPatch(
+                (0.29, 0.26),
+                0.67,
+                0.56,
+                boxstyle="round,pad=0,rounding_size=0.012",
+                fc=t["SURFACE"],
+                ec=t["LINE"],
+                lw=1,
+            )
+        )
+        ax.text(
+            0.32,
+            0.76,
+            f"Ink on the card {ratio('INK', 'SURFACE')}",
+            color=t["INK"],
+            fontsize=10.5,
+            fontweight="bold",
+        )
+        ax.text(0.32, 0.71, f"Muted text {ratio('MUTED', 'SURFACE')}", color=t["MUTED"], fontsize=9)
+        ax.text(
+            0.32,
+            0.665,
+            f"A link or a heading {ratio('PRIMARY', 'SURFACE')}",
+            color=t["PRIMARY"],
+            fontsize=9,
+        )
+        marks = [
+            ("this list", pal["series"][0]),
+            ("a second series", pal["series"][1]),
+            ("context", pal["context"]),
+        ]
+        for k, (label, colour) in enumerate(marks):
+            y = 0.58 - k * 0.055
+            ax.plot([0.32, 0.4], [y, y], color=colour, lw=2.5, solid_capstyle="round")
+            ax.text(
+                0.42,
+                y,
+                f"{label}  {contrast(colour, pal['surface']):.1f}:1",
+                color=t["MUTED"],
+                fontsize=8.5,
+                va="center",
+            )
+        for k, s in enumerate(pal["status"].values()):
+            x = 0.32 + k * 0.2
+            ax.text(x, 0.33, s["icon"], color=s["colour"], fontsize=13, va="center")
+            ax.text(x + 0.035, 0.33, s["word"], color=t["INK"], fontsize=9, va="center")
+        for x, fill, words in (
+            (0.29, "FILL", "Run the cycle"),
+            (0.62, "ATTENTION_FILL", "Needs a look"),
+        ):
+            ax.add_patch(
+                FancyBboxPatch(
+                    (x, 0.1),
+                    0.3,
+                    0.09,
+                    boxstyle="round,pad=0,rounding_size=0.01",
+                    fc=t[fill],
+                    ec=t[fill],
+                )
+            )
+            ax.text(
+                x + 0.15,
+                0.145,
+                f"{words}  {ratio('ON_FILL', fill)}",
+                color=t["ON_FILL"],
+                fontsize=9,
+                ha="center",
+                va="center",
+            )
+    fig.savefig(path, dpi=110, facecolor="white")
+    plt.close(fig)
+
+
 def _sample() -> dict:
     """The three real cycles the wireframes are drawn from. Kept out of git, so a machine that has
     none makes it first: b2b7_viz_sample.py, a few minutes on the Oklahoma raw data."""
@@ -1546,12 +1887,14 @@ def main() -> None:
         "home": FIG / "viz_home.png",
         "project": FIG / "viz_project.png",
         "chat": FIG / "viz_chat.png",
+        "themes": FIG / "viz_themes.png",  # phase D6: drawn from the themes alone
     }
     wireframe_result(sample, paths["result"])
     wireframe_past(sample, paths["past"])
     wireframe_home(sample, paths["home"])
     wireframe_project(paths["project"])
     wireframe_chat(sample, paths["chat"])
+    wireframe_themes(paths["themes"])
     palette_digest = digest(PALETTE)
     doc = {
         "what": "The window's visualisations, designed: what each place is asked and does not yet show, a chart for each question, the palette and its validation, the rules every chart keeps, and wireframes drawn from three real cycles",
@@ -1563,6 +1906,13 @@ def main() -> None:
         "validation": VALIDATION,
         "palette_digest": palette_digest,
         "palette_is_the_validated_one": palette_digest == VALIDATED_DIGEST,
+        # phase D6: the dark theme -- its chart palette measured on the dark surface, and the
+        # window's two themes with every text pair measured in each
+        "palette_dark": PALETTE_DARK,
+        "validation_dark": VALIDATION_DARK,
+        "palette_dark_digest": digest(PALETTE_DARK),
+        "palette_dark_is_the_validated_one": digest(PALETTE_DARK) == VALIDATED_DARK_DIGEST,
+        "window_themes": themes(),
         "charts": CHARTS,
         "rules": rules(report),
         "needs_a_logic_change": NEEDS_A_LOGIC_CHANGE,
@@ -1573,12 +1923,32 @@ def main() -> None:
                 "answer": "build it",
                 "on": "2026-11-03",
                 "in_their_words": "go ahead and build it",
-            }
+            },
+            {
+                "question": "whether the window should have a dark theme designed too",
+                "answer": "yes: a dark theme is needed",
+                "on": "2026-11-06",
+                "in_their_words": "A dark theme is needed",
+            },
         ],
-        "for_the_owner": [
-            "whether any of the three charts that need a figure no report holds is worth unfreezing the cycle's run report for",
-            "whether the window should have a dark theme designed too; it stays light until asked",
+        # what the owner left to be decided, and how it was decided -- by Claude, on their word
+        "delegated_by_the_owner": [
+            {
+                "question": "whether any of the three charts that need a figure no report holds is worth unfreezing the cycle's run report for",
+                "decided": "the edge at every depth, yes, as V-14 -- measured by the cycle inside the edge it already reports, no frozen module changed; the other two, no (needs_a_logic_change says why)",
+                "by": "Claude",
+                "on": "2026-11-06",
+                "in_their_words": "i'll let you decide on the other two",
+            },
+            {
+                "question": "whether to close the design stage, re-opened for phase D5",
+                "decided": "yes, once phase D6 -- the dark theme -- was designed and its review clean",
+                "by": "Claude",
+                "on": "2026-11-06",
+                "in_their_words": "i'll let you decide on the other two",
+            },
         ],
+        "for_the_owner": [],
         "wireframes": {
             k: str(p.relative_to(FIGURES.parent)).replace("\\", "/") for k, p in paths.items()
         },
@@ -1595,6 +1965,12 @@ def main() -> None:
                     "edge_measured": bool((c.get("edge_over_size") or {}).get("measured")),
                     "edge_late_found": (c.get("edge_over_size") or {}).get("edge_late_found"),
                     "edge_late_value": (c.get("edge_over_size") or {}).get("edge_late_value"),
+                    # step 60: the edge at every depth, as the cycle measured it when the three
+                    # cycles were run again with it -- shares and edges, never a row
+                    "edge_by_depth": [
+                        {k: d[k] for k in ("depth", "edge_late_found", "edge_late_value")}
+                        for d in (c.get("edge_over_size") or {}).get("by_depth") or []
+                    ],
                 }
                 for c in sample["cycles"]
             ],
@@ -1610,6 +1986,11 @@ def main() -> None:
     )
     print(
         f"palette digest {palette_digest[:12]} -- validated: {doc['palette_is_the_validated_one']}"
+    )
+    print(
+        f"dark palette digest {doc['palette_dark_digest'][:12]} -- validated: "
+        f"{doc['palette_dark_is_the_validated_one']}; text pairs lowest "
+        f"{doc['window_themes']['lowest']}"
     )
     print(f"wrote {OUT} and {len(paths)} wireframes")
 

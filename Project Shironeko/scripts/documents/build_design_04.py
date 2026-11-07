@@ -207,7 +207,12 @@ def build() -> None:
             (
                 "The design stage",
                 f"{design_stage['status']} -- first closed {design_stage['first_closed']}; re-opened "
-                f"{design_stage['reopened']}. Closing it again is the owner's decision.",
+                f"{design_stage['reopened']}."
+                + (
+                    f" Closed again since: {design_stage['closed']}."
+                    if design_stage.get("closed")
+                    else " Closing it again is the owner's decision."
+                ),
             ),
             (
                 "Reproduce",

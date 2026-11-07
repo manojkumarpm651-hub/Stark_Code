@@ -145,6 +145,11 @@ def build() -> None:
                     if design_stage.get("reopened_again")
                     else ""
                 )
+                + (
+                    f"; closed again {design_stage['closed']}"
+                    if design_stage.get("second_closed") and design_stage.get("closed")
+                    else ""
+                )
                 + f". Today it reads '{stage['status']}'.",
             ),
             (

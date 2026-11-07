@@ -81,6 +81,7 @@ BUILDERS = [
     "build_design_05",
     "build_design_06",
     "build_design_07",
+    "build_design_08",
     "build_simulation_01",
     "build_assistant_01",
     "build_summary_02",

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-04",
+  "generated": "2026-11-07",
   "history": [
     {
       "commit": "00d2fae",
@@ -466,6 +466,22 @@
       "files_changed": 12,
       "insertions": 67,
       "deletions": 32
+    },
+    {
+      "commit": "16304a4",
+      "date": "2026-11-06",
+      "subject": "Phases D5 and E9, steps 55 to 57: the window's charts designed and built",
+      "files_changed": 78,
+      "insertions": 9261,
+      "deletions": 557
+    },
+    {
+      "commit": "ad05cdf",
+      "date": "2026-11-06",
+      "subject": "Record 01 re-measured after the phases D5 and E9 commit: 10 of 10",
+      "files_changed": 7,
+      "insertions": 381,
+      "deletions": 196
     }
   ],
   "corrections": [
@@ -556,6 +572,7 @@
       "gui/launch.py",
       "gui/model.py",
       "gui/motion.py",
+      "gui/theme.py",
       "measure.py",
       "models/late_payment.py",
       "models/worklist.py",
@@ -634,6 +651,7 @@
       "build_design_05.py",
       "build_design_06.py",
       "build_design_07.py",
+      "build_design_08.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
       "build_feasibility_03.py",
@@ -671,6 +689,7 @@
       "Design-05-The-Chat-and-a-Friendlier-Window.docx",
       "Design-06-The-Application-Checked-and-Designed.docx",
       "Design-07-The-Windows-Visualisations.docx",
+      "Design-08-The-Window-In-The-Dark.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
       "Feasibility-03-A-Chatbot-over-Open-Databases.docx",
@@ -696,7 +715,7 @@
       "test_assistant_evaluation.py": 11,
       "test_assistant_guardrails.py": 16,
       "test_assistant_training.py": 27,
-      "test_charts.py": 18,
+      "test_charts.py": 26,
       "test_chat.py": 12,
       "test_chat_sets.py": 9,
       "test_ci_fixture.py": 7,
@@ -705,9 +724,10 @@
       "test_delivery.py": 9,
       "test_docstyle.py": 4,
       "test_economics.py": 13,
+      "test_edge.py": 2,
       "test_guards.py": 6,
-      "test_gui_app.py": 20,
-      "test_gui_model.py": 22,
+      "test_gui_app.py": 24,
+      "test_gui_model.py": 23,
       "test_launcher.py": 5,
       "test_leakage.py": 5,
       "test_ledger_features.py": 8,
@@ -726,6 +746,8 @@
       "test_runs.py": 10,
       "test_schedule.py": 10,
       "test_solution.py": 23,
+      "test_theme.py": 3,
+      "test_tkstart.py": 1,
       "test_tuning.py": 9,
       "test_audit2.py": 7,
       "test_audit4.py": 7,
@@ -742,12 +764,12 @@
       "test_retention.py": 4,
       "test_trial.py": 12,
       "test_ui.py": 10,
-      "test_viz.py": 5,
+      "test_viz.py": 7,
       "test_environment.py": 12
     },
-    "test_functions": 548,
-    "tests_collected": 674,
-    "figures": 34
+    "test_functions": 569,
+    "tests_collected": 700,
+    "figures": 35
   },
   "state": {
     "datasets": {
@@ -2349,6 +2371,104 @@
       },
       "unmet": [],
       "phase": "E9",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 58,
+      "title": "Check every colour the window and its charts draw against a dark surface, and decide what was left open",
+      "why": "The window's colours and its chart palette were chosen and measured on white. A dark theme has to be measured on its own surface, not flipped; and the two decisions D5 left the owner -- three charts that need a figure no report holds, and closing the design stage -- are now to be made for them.",
+      "closes": [],
+      "unblocks": [
+        59
+      ],
+      "done_when": "Both themes' colours are recorded by role, and every pair of text and background passes in each; the charts' dark palette is measured on the dark surface, and the light one measured there and set aside; and the decisions left open after D5 are each made, with why, and none is still the owner's.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a dark window with text it cannot be read in, and charts in colours measured for another surface.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "both themes' colours are recorded by role, and every pair of text and background passes in each": true,
+        "the charts' dark palette is measured on the dark surface, and the light one measured there and set aside": true,
+        "the decisions left open after D5 are each made, with why, and none is still the owner's": true
+      },
+      "unmet": [],
+      "phase": "D6",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 59,
+      "title": "Design the dark theme and the edge at every depth",
+      "why": "What the check decided has to be specified before it is built: how the window takes its colours, how it changes theme without losing what is on the screen, and what the cycle measures for the curve and how the window draws it.",
+      "closes": [],
+      "unblocks": [
+        60
+      ],
+      "done_when": "The dark theme and the curve are specified in the parts that draw them: interface, rules and planned tests; the owner's decision is recorded in their words, and the delegated one with the words that delegated it; the curve is in the catalogue, and every rule the catalogue keeps holds; the review finds nothing untraced, and every check the design runs passes; Design 08 is built; and the README says what phase D6 designed.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a theme switch that loses a cycle's result, light patches left in a dark window, and a curve read as a promise.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the dark theme and the curve are specified in the parts that draw them: interface, rules and planned tests": true,
+        "the owner's decision is recorded in their words, and the delegated one with the words that delegated it": true,
+        "the curve is in the catalogue, and every rule the catalogue keeps holds": true,
+        "the review finds nothing untraced, and every check the design runs passes": true,
+        "Design 08 is built": true,
+        "the README says what phase D6 designed": true
+      },
+      "unmet": [],
+      "phase": "D6",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 60,
+      "title": "Build the dark theme and the edge at every depth",
+      "why": "D6 designs; this builds it -- the window's colours as a view module of their own, the switch, the dark palette, and the cycle measuring its edge at every depth -- changing no frozen module.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every test phase D6 planned is written; and the themes are a view module of their own, and no frozen module has changed.",
+      "needs_data": "have",
+      "effort": "two days",
+      "risk_if_skipped": "a design for a dark theme, and a window still light only.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every test phase D6 planned is written": true,
+        "the themes are a view module of their own, and no frozen module has changed": true
+      },
+      "unmet": [],
+      "phase": "E10",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 61,
+      "title": "Build the read-outs Design 07 gave the charts",
+      "why": "Design 07 gave every chart but one a read-out on hover. Step 57 built the charts without them and nothing noticed: the rule that a read-out never gates checked only that each chart had one in the design (FL-71).",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Every chart Design 07 gave a read-out reads its marks out on hover, each read-out its mark's own row of the chart's table; the flaw that left them out is recorded and answered; and no frozen module has changed.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a design that promises read-outs, and charts that show nothing when a reader points at a mark.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "every chart Design 07 gave a read-out reads its marks out on hover, each read-out its mark's own row of the chart's table": true,
+        "the flaw that left them out is recorded and answered": true,
+        "no frozen module has changed": true
+      },
+      "unmet": [],
+      "phase": "E11",
       "blocked_because": "",
       "retired_because": ""
     }

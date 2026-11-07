@@ -65,6 +65,11 @@ DAYS = {
     # Phase D5: the check a day -- three real cycles run for it -- and the design a day. E9 draws
     # thirteen charts on the window's canvases: three days.
     55: 1, 56: 1, 57: 3,
+    # Phase D6: the check a day -- every colour measured on the dark surface -- and the design a
+    # day. E10 builds the themes, the switch and the curve: two days.
+    58: 1, 59: 1, 60: 2,
+    # Phase E11: the read-outs, a day -- one mechanism, every chart wired to it, three tests.
+    61: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -311,6 +316,33 @@ PHASES = [
         "entry": "Phase D5 done, Design 07 read by the owner, and the owner's go-ahead.",
         "exit": "Every test D5 planned written and passing; the charts a view module of their own; and no logic module changed.",
         "why_first": "Last, because it draws what D5 designed on the window E8 built.",
+    },
+    {
+        "phase": "D6",
+        "track": "D",
+        "name": "Design the dark theme, and decide what D5 left open",
+        "steps": [58, 59],
+        "entry": "The owner's instruction of 6 November 2026: 'A dark theme is needed, i'll let you decide on the other two'.",
+        "exit": "Both themes' colours by role with every text pair passing in each; a dark chart palette measured on the dark surface; the three charts that needed a figure no report held each decided, the one worth it designed; the switch, the colours and the curve specified with tests, every flaw answered; the review clean; and Design 08 published.",
+        "why_first": "Before anything is built, because a dark theme flipped rather than measured puts text where it cannot be read, and a theme switched carelessly loses what is on the screen.",
+    },
+    {
+        "phase": "E10",
+        "track": "E",
+        "name": "Build the dark theme and the edge at every depth",
+        "steps": [60],
+        "entry": "Phase D6 done, and the owner's instruction -- the dark theme was asked for to be had, not only designed.",
+        "exit": "Every test D6 planned written and passing; the themes a view module of their own; the edge at a fifth unchanged; and no frozen module changed.",
+        "why_first": "Last, because it builds what D6 designed on the window E9 drew.",
+    },
+    {
+        "phase": "E11",
+        "track": "E",
+        "name": "Build the charts' read-outs",
+        "steps": [61],
+        "entry": "The owner's instruction of 7 November 2026: 'Do this task here: Build or retire the chart hover read-outs'.",
+        "exit": "Every chart Design 07 gave a read-out reads its marks out on hover, each its mark's own row of the chart's table, in either theme; FL-71 answered; no frozen module changed.",
+        "why_first": "After E10, which found the gap while looking at the window, and on the charts it had just made themeable.",
     },
 ]
 

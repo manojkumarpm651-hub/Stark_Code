@@ -1,6 +1,6 @@
 # ruff: noqa: E501
-"""The window itself (steps 34, 39, 46 and 50): its five places, filled from the model, moved
-through, and held to the design's rules while it moves.
+"""The window itself (steps 34, 39, 46, 50, 57 and 60): its five places, filled from the model,
+moved through, held to the design's rules while it moves, and drawn in either theme.
 
 Skipped where there is no display to open it on -- CI's Linux runner has none. What the window
 shows is the model's, tested headless beside this; here the question is whether the views take
@@ -453,6 +453,7 @@ def test_the_views_import_only_the_window_model_and_the_house_style():
         "shironeko.gui.model",
         "shironeko.gui.motion",
         "shironeko.gui.charts",
+        "shironeko.gui.theme",
         "shironeko.docstyle",
     }, ours(gui)
     assert ours(charts) == {"shironeko.gui.motion", "shironeko.docstyle"}, ours(charts)
@@ -651,6 +652,7 @@ def test_every_place_draws_its_figures_through_the_charts_module(app, monkeypatc
     assert run.view.get() == "glance"
     assert [c.cid for c in run.result_grid.cards] == [
         "V-1",
+        "V-14",
         "V-2",
         "V-3",
         "V-4",
@@ -673,7 +675,7 @@ def test_every_place_draws_its_figures_through_the_charts_module(app, monkeypatc
     assert [c.cid for c in past.trend_grid.cards] == ["V-8"]
     monkeypatch.setattr(model, "cycle_report", lambda *_: FULL)
     past.show_cards("c9")
-    assert [c.cid for c in past.chosen_grid.cards] == ["V-1", "V-2", "V-5", "V-3", "V-7"]
+    assert [c.cid for c in past.chosen_grid.cards] == ["V-1", "V-14", "V-2", "V-5", "V-3", "V-7"]
     project = app.places["project"]
     status = {
         "steps": 61,
@@ -729,3 +731,222 @@ def test_with_reduced_motion_every_chart_is_drawn_still(still, tmp_path):
         assert now == figures
     app.sidebar.switch.invoke()
     assert app.motion.reduced and not app.motion.running()
+
+
+# ---------------------------------------------------------------------- phase E10: the themes
+# FULL's edge, with a curve whose fifth is FULL's own (V-14)
+CURVED = {
+    **FULL,
+    "edge_over_size": {
+        **FULL["edge_over_size"],
+        "depth": 0.2,
+        "basis": "out of time: the 9,137 invoices matured since training",
+        "by_depth": [
+            {
+                "depth": d,
+                "late_found_model": m,
+                "late_found_size": z,
+                "edge_late_found": round(m - z, 4),
+                "late_value_model": vm,
+                "late_value_size": vz,
+                "edge_late_value": round(vm - vz, 4),
+            }
+            for d, m, z, vm, vz in (
+                (0.1, 0.251, 0.102, 0.233, 0.812),
+                (0.2, 0.417, 0.193, 0.381, 0.902),
+                (0.5, 0.744, 0.551, 0.712, 0.981),
+                (1.0, 1.0, 1.0, 1.0, 1.0),
+            )
+        ],
+    },
+}
+
+
+def test_the_result_and_past_cycles_draw_the_edge_at_every_depth(app, monkeypatch, tmp_path):
+    """R-52, C-11: a cycle's result and a chosen past cycle draw V-14 through gui.charts beside the
+    edge at a fifth -- the card after V-1, the curve on it, its table a click away."""
+    from shironeko.gui import model
+
+    run = app.places["run"]
+    run.show_result(_result(tmp_path, report=CURVED))
+    assert [c.cid for c in run.result_grid.cards][:2] == ["V-1", "V-14"]
+    card = run.result_grid.cards[1]
+    assert card.chart is not None and not card.chart.empty
+    assert card.canvas.find_withtag("chart.V-14")
+    assert len(card.chart.table) == 1 + len(CURVED["edge_over_size"]["by_depth"])
+    top = card.open_table()
+    tree = next(w for w in _descendants(top) if isinstance(w, ttk.Treeview))
+    assert len(tree.get_children()) == len(CURVED["edge_over_size"]["by_depth"])
+    top.destroy()
+    past = app.places["past"]
+    monkeypatch.setattr(model, "cycle_report", lambda *_: CURVED)
+    past.show_cards("c9")
+    assert [c.cid for c in past.chosen_grid.cards][:2] == ["V-1", "V-14"]
+    assert not past.chosen_grid.cards[1].chart.empty
+    # a cycle sealed before the curve says so on the same card
+    monkeypatch.setattr(model, "cycle_report", lambda *_: FULL)
+    past.show_cards("c8")
+    assert past.chosen_grid.cards[1].chart.empty.startswith("Measured at a fifth only")
+
+
+def _backgrounds(window) -> list[tuple[str, str, str]]:
+    """Every Tk widget's background and, where it writes text, its text colour."""
+    out = []
+    for w in [window, *_descendants(window)]:
+        if isinstance(w, ttk.Widget):
+            continue
+        for option in ("background", "foreground"):
+            try:
+                value = str(w.cget(option))
+            except tk.TclError:
+                continue
+            if option == "foreground" and w.winfo_class() not in (
+                "Label",
+                "Text",
+                "Checkbutton",
+                "Radiobutton",
+            ):
+                continue
+            out.append((str(w), option, value.upper()))
+    return out
+
+
+def test_a_dark_window_draws_no_light_surface(tmp_path):
+    """FL-65, C-11: a window opened in dark draws its native widgets with a theme that takes
+    colours, and on every place no widget, style or canvas has white or a light role as its
+    background: every one is a colour of the dark theme's."""
+    from shironeko.gui import app as gui
+    from shironeko.gui import theme
+
+    window = _open(reduced_motion=True, theme="Dark")
+    try:
+        assert gui.THEME == "dark"
+        style = ttk.Style(window)
+        assert style.theme_use() == "clam"
+        window.places["run"].show_result(_full_result(tmp_path))
+        window.places["chat"].answered(
+            {"text": "an answer", "part_label": "the record", "sent": False, "sources": []}, None
+        )
+        for key in gui.ORDER:
+            window.show(key, animate=False)
+        window.update_idletasks()
+        dark = {v.upper() for v in theme.THEMES["dark"].values()}
+        wrong = [x for x in _backgrounds(window) if x[2] not in dark]
+        assert not wrong, wrong[:8]
+        for name, option in (
+            ("TButton", "background"),
+            ("TEntry", "fieldbackground"),
+            ("TCombobox", "fieldbackground"),
+            ("Treeview", "background"),
+            ("Treeview", "fieldbackground"),
+            ("Treeview.Heading", "background"),
+            ("TScrollbar", "troughcolor"),
+            ("TScrollbar", "background"),
+            ("TCheckbutton", "background"),
+            ("TRadiobutton", "background"),
+            ("Toolbutton", "background"),
+            ("TLabel", "background"),
+            ("TFrame", "background"),
+        ):
+            assert str(style.lookup(name, option)).upper() in dark, (name, option)
+        assert (
+            str(style.lookup("TLabel", "foreground")).upper() == theme.THEMES["dark"]["INK"].upper()
+        )
+    finally:
+        window.destroy()
+
+
+def test_no_colour_is_fixed_when_the_window_is_imported():
+    """FL-66, C-11: after a theme is applied, every colour the window module holds -- its roles,
+    its statuses' table, its pairs of text and background -- is that theme's and none is left from
+    the theme before; and no default argument in the module holds a colour, which would be fixed
+    when its function was defined."""
+    import inspect
+
+    from shironeko.gui import app as gui
+    from shironeko.gui import theme
+
+    try:
+        for name, other in (("dark", "light"), ("light", "dark"), ("dark", "light")):
+            gui.apply(name)
+            tokens = theme.THEMES[name]
+            assert name == gui.THEME
+            assert {k: getattr(gui, k) for k in tokens} == tokens
+            assert tuple((tokens[a], tokens[b]) for a, b in theme.TEXT_PAIRS) == gui.TEXT_PAIRS
+            statuses = {colour for _symbol, _word, colour in gui.STATUS.values()}
+            assert statuses <= set(tokens.values())
+            held = {getattr(gui, k) for k in tokens} | statuses
+            held |= {c for pair in gui.TEXT_PAIRS for c in pair}
+            assert not held & (set(theme.THEMES[other].values()) - set(tokens.values()))
+    finally:
+        gui.apply("light")
+    colours = {c.upper() for t in theme.THEMES.values() for c in t.values()}
+    found = []
+    for obj in vars(gui).values():
+        if inspect.isclass(obj) and obj.__module__ == gui.__name__:
+            fns = [f for _n, f in inspect.getmembers(obj, inspect.isfunction)]
+        elif inspect.isfunction(obj) and obj.__module__ == gui.__name__:
+            fns = [obj]
+        else:
+            continue
+        for f in fns:
+            for p in inspect.signature(f).parameters.values():
+                if isinstance(p.default, str) and p.default.upper() in colours:
+                    found.append((f.__qualname__, p.name, p.default))
+    assert not found, found
+
+
+def test_switching_the_theme_keeps_the_place_the_result_and_the_store(tmp_path):
+    """FL-67, C-11: with a result shown, switching to dark and back leaves the same store chosen,
+    the same place shown and the same result drawn -- the choices made on Run a cycle and the
+    chat's conversation with them -- and keeps the choice; while work runs the choice cannot be
+    made, and the sidebar says why."""
+    from shironeko.gui import app as gui
+    from shironeko.gui import model
+
+    window = _open(reduced_motion=True, theme="Light")
+    try:
+        store = str(tmp_path / "store")
+        window.store.set(store)
+        result = _full_result(tmp_path)
+        window.places["run"].show_result(result)
+        window.places["run"].trial.set("25")
+        chat = window.places["chat"]
+        chat.turns.append(("a first message", None))
+        chat._put("a first message\n", "me")
+        chat.answered(
+            {"text": "a first answer", "part_label": "the record", "sent": False, "sources": []},
+            None,
+        )
+        window.show("run", animate=False)
+        old_run = window.places["run"]
+
+        assert window.retheme("Dark") is True
+        assert gui.THEME == "dark" and model.chosen_theme() == "Dark"
+        assert window.theme_choice.get() == "Dark"
+        run = window.places["run"]
+        assert run is not old_run, "made again"
+        assert window.current == "run" and window.store.get() == store
+        assert run.result is result and run.on_result
+        assert [c.cid for c in run.result_grid.cards][:2] == ["V-1", "V-14"]
+        assert run.trial.get() == "25"
+        words = window.places["chat"].text.get("1.0", "end")
+        assert "a first message" in words and "a first answer" in words
+        window.store.set(str(tmp_path / "another"))  # the old places' watches are gone with them
+
+        assert window.retheme("Light") is True and gui.THEME == "light"
+        assert window.places["run"].result is result
+        assert model.chosen_theme() == "Light"
+
+        window._busy = 1
+        window.sidebar.busy(True)
+        assert all(str(b.cget("state")) == "disabled" for b in window.sidebar.theme_buttons)
+        assert window.sidebar.theme_note.get()
+        assert window.retheme("Dark") is False
+        assert gui.THEME == "light" and window.theme_choice.get() == "Light"
+        assert window.errors[-1] == gui.say("theme_busy")
+        window._busy = 0
+        window.sidebar.busy(False)
+        assert all(str(b.cget("state")) == "normal" for b in window.sidebar.theme_buttons)
+    finally:
+        window.destroy()

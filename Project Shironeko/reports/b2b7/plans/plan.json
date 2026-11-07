@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-04",
+  "generated": "2026-11-07",
   "phases": [
     {
       "phase": "A1",
@@ -687,10 +687,78 @@
       "remaining_work_days": 0,
       "start": "complete",
       "end": "complete"
+    },
+    {
+      "phase": "D6",
+      "track": "D",
+      "name": "Design the dark theme, and decide what D5 left open",
+      "steps": [
+        58,
+        59
+      ],
+      "entry": "The owner's instruction of 6 November 2026: 'A dark theme is needed, i'll let you decide on the other two'.",
+      "exit": "Both themes' colours by role with every text pair passing in each; a dark chart palette measured on the dark surface; the three charts that needed a figure no report held each decided, the one worth it designed; the switch, the colours and the curve specified with tests, every flaw answered; the review clean; and Design 08 published.",
+      "why_first": "Before anything is built, because a dark theme flipped rather than measured puts text where it cannot be read, and a theme switched carelessly loses what is on the screen.",
+      "step_titles": [
+        "Check every colour the window and its charts draw against a dark surface, and decide what was left open",
+        "Design the dark theme and the edge at every depth"
+      ],
+      "work_days": 2,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
+      "phase": "E10",
+      "track": "E",
+      "name": "Build the dark theme and the edge at every depth",
+      "steps": [
+        60
+      ],
+      "entry": "Phase D6 done, and the owner's instruction -- the dark theme was asked for to be had, not only designed.",
+      "exit": "Every test D6 planned written and passing; the themes a view module of their own; the edge at a fifth unchanged; and no frozen module changed.",
+      "why_first": "Last, because it builds what D6 designed on the window E9 drew.",
+      "step_titles": [
+        "Build the dark theme and the edge at every depth"
+      ],
+      "work_days": 2,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
+      "phase": "E11",
+      "track": "E",
+      "name": "Build the charts' read-outs",
+      "steps": [
+        61
+      ],
+      "entry": "The owner's instruction of 7 November 2026: 'Do this task here: Build or retire the chart hover read-outs'.",
+      "exit": "Every chart Design 07 gave a read-out reads its marks out on hover, each its mark's own row of the chart's table, in either theme; FL-71 answered; no frozen module changed.",
+      "why_first": "After E10, which found the gap while looking at the window, and on the charts it had just made themeable.",
+      "step_titles": [
+        "Build the read-outs Design 07 gave the charts"
+      ],
+      "work_days": 1,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     }
   ],
   "progress": {
-    "measured": "2026-11-04",
+    "measured": "2026-11-07",
     "steps_done": [
       2,
       3,
@@ -746,7 +814,11 @@
       54,
       55,
       56,
-      57
+      57,
+      58,
+      59,
+      60,
+      61
     ],
     "steps_part_done": [],
     "steps_not_done": [
@@ -770,7 +842,10 @@
       "D3",
       "D4",
       "D5",
+      "D6",
       "E1",
+      "E10",
+      "E11",
       "E2",
       "E3",
       "E4",
@@ -894,17 +969,17 @@
   "track_b_work_days": 9,
   "track_b_retired": true,
   "track_a_finishes": "complete",
-  "track_d_work_days": 21,
+  "track_d_work_days": 23,
   "track_d_work_days_remaining": 0,
   "track_d_finishes": "complete",
-  "track_e_work_days": 33,
+  "track_e_work_days": 36,
   "track_e_work_days_remaining": 0,
   "track_e_finishes": "complete",
-  "steps_total": 57,
+  "steps_total": 61,
   "steps_in_track_a": 21,
   "steps_in_track_b": 3,
-  "steps_in_track_d": 19,
-  "steps_in_track_e": 14,
+  "steps_in_track_d": 21,
+  "steps_in_track_e": 16,
   "lifecycle": [
     {
       "stage": "problem statement",
@@ -995,16 +1070,19 @@
         "Design-04",
         "Design-05",
         "Design-06",
-        "Design-07"
+        "Design-07",
+        "Design-08"
       ],
       "phases": [
         "D1",
         "D2",
         "D3",
         "D4",
-        "D5"
+        "D5",
+        "D6"
       ],
-      "closed": "",
+      "closed": "2026-11-06, by Claude on the owner's word",
+      "closed_in_their_words": "i'll let you decide on the other two",
       "second_closed": "2026-10-30, by the owner",
       "second_closed_in_their_words": "complete whatever is left of the design stage and close it",
       "first_closed": "2026-10-21, by the owner",
@@ -1012,7 +1090,9 @@
       "extended": "2026-10-27, by the owner, for phases D3 and D4",
       "reopened_again": "2026-11-03, by the owner, for phase D5",
       "reopened_again_in_their_words": "Can you design with even more attractive visualizations for the application",
-      "status": "done",
+      "extended_again": "2026-11-06, by the owner, for phase D6",
+      "extended_again_in_their_words": "A dark theme is needed, i'll let you decide on the other two",
+      "status": "closed",
       "clauses": {
         "every step of the design stage is measured done": true,
         "the review finds nothing untraced and every flaw answered": true
@@ -1025,7 +1105,8 @@
         "Design-04",
         "Design-05",
         "Design-06",
-        "Design-07"
+        "Design-07",
+        "Design-08"
       ]
     },
     {
@@ -1044,7 +1125,9 @@
         "E6",
         "E7",
         "E8",
-        "E9"
+        "E9",
+        "E10",
+        "E11"
       ],
       "closed": "",
       "status": "done",

@@ -7,6 +7,11 @@ the run reports' aggregates are those of three real cycles on the public Oklahom
 invoice and payer is invented -- and read back from the canvas: what it printed, where its bars
 start, how many value axes it drew, what colour each mark is. Skipped where there is no display to
 draw on, as the window's own tests are.
+
+Step 61 built the read-outs Design 07 gave every chart (FL-71); phase D6 (step 60) added V-14,
+the edge at every depth -- the third cycle's curve is the one the
+cycle measured when the three cycles were run again with it, on 7 November 2026 -- and the dark
+palette, measured on the dark card.
 """
 
 from __future__ import annotations
@@ -126,6 +131,39 @@ LARGEST = [
         ]
     )
 ]
+# The third cycle's edge at every depth, as the cycle measured it (V-14): the depth, then late
+# invoices found by this list and by size and the edge, then late value the same way.
+CURVE = [
+    (0.05, 0.1364, 0.05, 0.0864, 0.1547, 0.7931, -0.6384),
+    (0.1, 0.2418, 0.1063, 0.1356, 0.2806, 0.8881, -0.6075),
+    (0.15, 0.3322, 0.1623, 0.1699, 0.3994, 0.9289, -0.5295),
+    (0.2, 0.405, 0.2162, 0.1888, 0.4898, 0.9512, -0.4614),
+    (0.25, 0.4592, 0.2717, 0.1875, 0.5385, 0.9657, -0.4271),
+    (0.3, 0.5176, 0.3244, 0.1932, 0.5858, 0.9747, -0.3889),
+    (0.35, 0.5683, 0.379, 0.1893, 0.6359, 0.9812, -0.3453),
+    (0.4, 0.6166, 0.4331, 0.1835, 0.6801, 0.9859, -0.3057),
+    (0.45, 0.6642, 0.4866, 0.1776, 0.7018, 0.9894, -0.2876),
+    (0.5, 0.7114, 0.5391, 0.1724, 0.7364, 0.992, -0.2556),
+    (0.55, 0.7568, 0.5928, 0.1639, 0.7662, 0.9941, -0.228),
+    (0.6, 0.7983, 0.6421, 0.1562, 0.8056, 0.9957, -0.19),
+    (0.65, 0.8412, 0.6918, 0.1494, 0.8714, 0.9969, -0.1255),
+    (0.7, 0.8784, 0.7399, 0.1385, 0.9066, 0.9978, -0.0913),
+    (0.75, 0.9126, 0.7876, 0.125, 0.946, 0.9986, -0.0525),
+    (0.8, 0.9426, 0.8333, 0.1093, 0.9617, 0.9991, -0.0374),
+    (0.85, 0.9686, 0.8763, 0.0922, 0.9797, 0.9995, -0.0198),
+    (0.9, 0.9881, 0.9204, 0.0678, 0.9898, 0.9998, -0.01),
+    (0.95, 0.9989, 0.961, 0.0379, 0.9965, 0.9999, -0.0034),
+    (1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 0.0),
+]
+DEPTH_KEYS = (
+    "depth",
+    "late_found_model",
+    "late_found_size",
+    "edge_late_found",
+    "late_value_model",
+    "late_value_size",
+    "edge_late_value",
+)
 REPORT = {
     "cycle_id": "2019-05-31-c",
     "status": "list written",
@@ -133,13 +171,17 @@ REPORT = {
     "rows": 35686,
     "edge_over_size": {
         "measured": True,
+        "depth": 0.2,
         "n": 319526,
-        "late_found_model": 0.4049,
-        "late_found_size": 0.2158,
-        "edge_late_found": 0.1891,
-        "late_value_model": 0.4899,
-        "late_value_size": 0.9505,
-        "edge_late_value": -0.4606,
+        "late_rate": 0.2504,
+        "late_found_model": 0.405,
+        "late_found_size": 0.2162,
+        "edge_late_found": 0.1888,
+        "late_value_model": 0.4898,
+        "late_value_size": 0.9512,
+        "edge_late_value": -0.4614,
+        "by_depth": [dict(zip(DEPTH_KEYS, row, strict=True)) for row in CURVE],
+        "basis": "out of time: the 319,526 invoices issued since the model's training data ended and matured by 2019-05-31",
     },
     "decision": {
         "action": "score",
@@ -269,8 +311,9 @@ def _canvas(root, width: int = 760) -> tk.Canvas:
     return tk.Canvas(root, width=width, height=10, highlightthickness=0)
 
 
-def _all(root) -> list[tuple[charts.Chart, tk.Canvas, tuple]]:
-    """Every chart in the catalogue, each drawn from what it is given, still: (chart, canvas, given)."""
+def _all(root, look=None) -> list[tuple[charts.Chart, tk.Canvas, tuple]]:
+    """Every chart in the catalogue, each drawn from what it is given, still -- in the look given,
+    else the light one: (chart, canvas, given)."""
     drawn = []
     for fn, given, kw in (
         (charts.edge, (REPORT,), {}),
@@ -286,9 +329,10 @@ def _all(root) -> list[tuple[charts.Chart, tk.Canvas, tuple]]:
         (charts.lifecycle, (STATUS,), {}),
         (charts.public_edge, (PUBLIC,), {}),
         (charts.ageing, (LONG, FIVE), {}),
+        (charts.depth_curve, (REPORT,), {}),
     ):
         c = _canvas(root)
-        chart = fn(c, *given, **kw)
+        chart = fn(c, *given, **kw, look=look)
         assert chart is not None, fn.__name__
         drawn.append((chart, c, given + tuple(kw.values())))
     assert sorted(ch.id for ch, _, _ in drawn) == sorted(charts.CATALOGUE)
@@ -371,12 +415,13 @@ def test_the_edge_is_two_rows_on_one_scale_with_the_gap_in_points(root):
     ticks = {t: c.coords(i)[0] for i, t in _texts(c, "axis")}
     x0, x1 = ticks["0%"], ticks["100%"]
     dots = [c.coords(i) for i in c.find_withtag("mark") if c.type(i) == "oval"]
-    shares = sorted(round(((a + b) / 2 - x0) / (x1 - x0), 2) for a, _, b, _ in dots)
+    shares = sorted(((a + b) / 2 - x0) / (x1 - x0) for a, _, b, _ in dots)
     held = sorted(
-        round(e[k], 2)
-        for k in ("late_found_model", "late_found_size", "late_value_model", "late_value_size")
+        e[k] for k in ("late_found_model", "late_found_size", "late_value_model", "late_value_size")
     )
-    assert shares == held, "all four dots on the one scale"
+    # within a pixel's share of the axis, not rounded to a place: a share of 0.405 sits on the
+    # rounding line, and a dot a hair to its left rounds the other way
+    assert shares == pytest.approx(held, abs=1 / (x1 - x0)), "all four dots on the one scale"
     words = [t for _, t in _texts(c, "figure")]
     assert "+18.9 points" in words and f"{charts.MINUS}46.1 points" in words
     assert [r[0] for r in chart.table[1:]] == ["Late invoices found", "Late value reached"]
@@ -679,3 +724,266 @@ def test_the_headline_shows_the_edge_the_list_loses_as_plainly_as_the_one_it_win
     assert pct(e["late_value_model"], 1) in value and pct(e["late_value_size"], 1) in value
     found = next(t for t in texts if t.startswith("of late invoices found"))
     assert c.itemcget(texts[value], "font") == c.itemcget(texts[found], "font")
+
+
+# ------------------------------------------------------------------ phase D6: the dark palette, V-14
+def _dark(root) -> charts.Look:
+    light = charts.Look.of(root)
+    return charts.Look(
+        light.base, light.small, light.strong, light.figure, light.char, charts.PALETTE_DARK
+    )
+
+
+def _colours(palette: dict) -> set[str]:
+    flat = {*palette["series"], *(s["colour"] for s in palette["status"].values())}
+    flat |= {
+        palette[k] for k in ("context", "track", "gridline", "baseline", "surface", "ink", "muted")
+    }
+    return {c.upper() for c in flat}
+
+
+def test_the_dark_palette_is_the_one_design_08_measured():
+    """R-51, C-19: the dark palette's fingerprint is the one the visual register recorded when it
+    was measured on the dark card -- a changed colour fails here until it is measured again -- and
+    the light palette's is as it was."""
+    viz = REPORTS / "b2b7" / "design" / "viz.json"
+    if not viz.exists():
+        pytest.skip("viz.json has not been generated")
+    v = json.loads(viz.read_text(encoding="utf-8"))
+    source = (PROJECT_ROOT / "scripts" / "design" / "b2b7_viz.py").read_text(encoding="utf-8")
+    dark = re.search(r'VALIDATED_DARK_DIGEST = "([0-9a-f]{64})"', source).group(1)
+    light = re.search(r'VALIDATED_DIGEST = "([0-9a-f]{64})"', source).group(1)
+    assert charts.palette_digest(charts.PALETTE_DARK) == v["palette_dark_digest"] == dark
+    assert v["palette_dark_is_the_validated_one"] is True
+    assert v["palette_dark"] == charts.PALETTE_DARK
+    assert charts.palette_digest() == v["palette_digest"] == light
+    assert charts.PALETTES == {"light": charts.PALETTE, "dark": charts.PALETTE_DARK}
+    assert charts.PALETTE_DARK["status"] == charts.PALETTE["status"], "statuses are never themed"
+
+
+def test_a_dark_chart_draws_only_in_the_dark_palette(root):
+    """FL-66, C-19: every chart drawn with the dark look fills and outlines its items, text
+    included, only in the dark palette's colours -- none of the light palette's own, none of the
+    dark window's chrome -- and drawn with the light look, only in the light palette's."""
+    from shironeko.gui import theme
+
+    allowed = _colours(charts.PALETTE_DARK)
+    light_only = _colours(charts.PALETTE) - allowed
+    chrome = {
+        theme.THEMES["dark"][k].upper()
+        for k in ("PRIMARY", "ACCENT", "ATTENTION", "FILL", "SIDEBAR", "SIDEBAR_HOVER")
+    }
+    seen = 0
+    for chart, c, _ in _all(root, _dark(root)):
+        for i in c.find_withtag("chart"):
+            for option in ("fill", "outline"):
+                try:
+                    colour = str(c.itemcget(i, option)).upper()
+                except tk.TclError:
+                    continue
+                if not colour:
+                    continue
+                seen += 1
+                assert colour in allowed, (chart.id, c.gettags(i), option, colour)
+                assert colour not in light_only | chrome, (chart.id, option, colour)
+    assert seen > 100
+    # and the same charts drawn light are in the light palette alone: the look decides, nothing else
+    for chart, c, _ in _all(root):
+        for i in c.find_withtag("chart"):
+            for option in ("fill", "outline"):
+                try:
+                    colour = str(c.itemcget(i, option)).upper()
+                except tk.TclError:
+                    continue
+                assert not colour or colour in _colours(charts.PALETTE), (chart.id, colour)
+
+
+def _curve_frame(c: tk.Canvas) -> tuple[dict[str, float], dict[str, float]]:
+    """Where the curve's scale puts its marks: each point label's height, each share's place."""
+    ticks: dict[str, float] = {}
+    shares: dict[str, float] = {}
+    for i, t in _texts(c, "axis"):
+        x, y = c.coords(i)
+        if t.endswith("%"):
+            shares[t] = x
+        elif re.fullmatch(r"[+\-−]?\d+(\.\d+)?", t):
+            ticks[t] = y
+    return ticks, shares
+
+
+def test_the_depth_curve_is_the_reports_own_and_marks_the_fifth(root):
+    """R-52, C-19: depth_curve() on a report with its curve draws one dot per depth measured for
+    each edge, at the report's own figure, both on one scale in points with zero drawn; the fifth
+    the list is worked to is marked; and every figure it prints is in its table."""
+    c = _canvas(root, 900)
+    chart = charts.depth_curve(c, REPORT)
+    curve = REPORT["edge_over_size"]["by_depth"]
+    assert not chart.empty and chart.value_axes == 1
+    assert len(chart.table) == 1 + len(curve)
+    assert [row[0] for row in chart.table[1:]] == [f"{d['depth'] * 100:.0f}%" for d in curve]
+    ticks, shares = _curve_frame(c)
+    zero = ticks.pop("0")
+    (t1, y1), (t2, y2) = sorted(((float(t.replace("−", "-")), y) for t, y in ticks.items()))[:2]
+    per_point = (y2 - y1) / (t2 - t1)  # pixels per point of edge, down the scale
+    x20, x100 = shares["20%"], shares["100%"]
+    at = lambda depth: x20 + (x100 - x20) * (depth - 0.2) / 0.8  # noqa: E731
+    dots = sorted(
+        (
+            (c.coords(i)[0] + c.coords(i)[2]) / 2,
+            (c.coords(i)[1] + c.coords(i)[3]) / 2,
+            c.itemcget(i, "fill"),
+        )
+        for i in c.find_withtag("mark")
+        if c.type(i) == "oval"
+    )
+    for colour, key in ((charts.BLUE, "edge_late_found"), (charts.ORANGE, "edge_late_value")):
+        mine = sorted((x, y) for x, y, f in dots if f == colour)
+        assert len(mine) == len(curve), key
+        for (x, y), d in zip(mine, curve, strict=True):
+            assert x == pytest.approx(at(d["depth"]), abs=1.0), (key, d["depth"])
+            assert y == pytest.approx(zero + per_point * 100 * d[key], abs=1.5), (key, d["depth"])
+    axis = [i for i in c.find_withtag("axis") if c.type(i) == "line"]
+    assert any(c.coords(i)[1] == pytest.approx(zero, abs=0.6) for i in axis), "zero is drawn"
+    marker = [c.coords(i) for i in c.find_withtag("marker") if c.type(i) == "line"]
+    assert len(marker) == 1 and marker[0][0] == pytest.approx(at(0.2), abs=1.0)
+    assert any("20%: the depth the list is worked to" in t for _, t in _texts(c, "label"))
+    printed = {t for _, t in _texts(c, "figure")}
+    assert {"+18.9 points", f"{charts.MINUS}46.1 points", "0.0 points"} <= printed
+    cells = {cell for row in chart.table[1:] for cell in row}
+    assert printed <= cells
+
+
+def test_a_report_from_before_the_curve_says_it_was_measured_at_a_fifth_only(root):
+    """FL-69, C-19: a report whose edge holds no curve -- every cycle sealed before step 60 -- draws
+    the sentence that it was measured at a fifth only, and no line; an edge not measured says why."""
+    before = {
+        **REPORT,
+        "edge_over_size": {k: v for k, v in REPORT["edge_over_size"].items() if k != "by_depth"},
+    }
+    c = _canvas(root)
+    chart = charts.depth_curve(c, before)
+    assert chart.empty.startswith("Measured at a fifth only")
+    assert not [i for i in c.find_withtag("chart") if c.type(i) in ("line", "oval")]
+    assert [t for _, t in _texts(c, "empty")] == [chart.empty]
+    c = _canvas(root)
+    chart = charts.depth_curve(c, FIRST)
+    assert chart.empty == "Not measured yet: too little matured history to hold any back"
+    assert charts.depth_curve(_canvas(root), None).empty == "Not measured yet."
+
+
+def test_the_curve_says_what_it_was_measured_on(root):
+    """FL-68, C-19: the curve prints the invoices it was measured on and the report's basis with
+    the chart, and draws its first dot at the first depth the report measured -- on a small book,
+    later than 5 %."""
+    c = _canvas(root, 900)
+    charts.depth_curve(c, REPORT)
+    notes = " ".join(t for _, t in _texts(c, "note"))
+    assert "319,526 matured invoices" in notes
+    assert REPORT["edge_over_size"]["basis"] in notes
+    small = {
+        **REPORT,
+        "edge_over_size": {
+            **REPORT["edge_over_size"],
+            "n": 120,
+            "by_depth": [d for d in REPORT["edge_over_size"]["by_depth"] if d["depth"] >= 0.1],
+        },
+    }
+    c = _canvas(root, 900)
+    charts.depth_curve(c, small)
+    _, shares = _curve_frame(c)
+    x20, x100 = shares["20%"], shares["100%"]
+    first = min(
+        (c.coords(i)[0] + c.coords(i)[2]) / 2 for i in c.find_withtag("mark") if c.type(i) == "oval"
+    )
+    assert first == pytest.approx(x20 + (x100 - x20) * (0.1 - 0.2) / 0.8, abs=1.0)
+
+
+# ------------------------------------------------------------------ step 61: the read-outs (FL-71)
+def _sample(readouts: list, most: int = 40) -> list:
+    """Every read-out of a chart with few marks; an even spread of a chart with many."""
+    return readouts[:: max(1, len(readouts) // most)]
+
+
+def _readout_colours(c: tk.Canvas) -> set[str]:
+    out = set()
+    for i in c.find_withtag("readout"):
+        for option in ("fill", "outline"):
+            try:
+                colour = str(c.itemcget(i, option)).upper()
+            except tk.TclError:
+                continue
+            if colour:
+                out.add(colour)
+    return out
+
+
+def test_every_chart_reads_out_its_marks_on_hover(root):
+    """FL-71, R-46: every chart Design 07 gave a read-out reads its marks out -- over each mark the
+    canvas shows that mark's own row of the chart's table, in a box inside the canvas -- and away
+    from every mark it shows nothing; the pointer leaving takes it away. V-10 prints every figure
+    already, and a chart with nothing to draw has nothing to read out."""
+    for chart, c, _ in _all(root):
+        if chart.id == "V-10" or chart.empty:
+            assert not chart.readouts, chart.id
+            continue
+        assert chart.readouts, chart.id
+        for r in _sample(chart.readouts):
+            words = charts.readout_at(c, r.cx, r.cy)
+            assert words and words == charts.readout_text(chart, r.row), (chart.id, r)
+            assert c.find_withtag("readout.box") and c.find_withtag("readout.text")
+            x0, y0, x1, y1 = c.coords(c.find_withtag("readout.box")[0])
+            assert x0 >= 0 and y0 >= 0, (chart.id, "the box is inside the canvas")
+        assert charts.readout_at(c, -50, -50) is None
+        assert not c.find_withtag("readout")
+        assert {"<Motion>", "<Leave>"} <= set(c.bind()), (chart.id, "the canvas reads the pointer")
+        r = chart.readouts[0]
+        charts.readout_at(c, r.cx, r.cy)
+        charts.readout_clear(c)  # what the canvas does when the pointer leaves it
+        assert not c.find_withtag("readout"), (chart.id, "the pointer leaving takes it away")
+    # every row a chart's marks stand for has its read-out: the eight largest of V-3, every dot of V-4
+    for chart, _c, _ in _all(root):
+        if chart.id in ("V-1", "V-2", "V-5", "V-6", "V-11", "V-12", "V-13", "V-14"):
+            assert {r.row for r in chart.readouts} == set(range(len(chart.table) - 1)), chart.id
+
+
+def test_a_readout_holds_only_its_tables_figures(root):
+    """FL-71, FL-35, R-48: a read-out is its mark's own row of the chart's table -- every figure in
+    it is in the table and held by the chart's inputs, so hovering shows nothing the table a click
+    away does not -- and its box, its text and its hairline are drawn in the palette of the theme
+    the chart is drawn in."""
+    for look, palette in ((None, charts.PALETTE), (_dark(root), charts.PALETTE_DARK)):
+        allowed = _colours(palette)
+        for chart, c, given in _all(root, look):
+            raw = _held(*given)
+            cells = {n for row in chart.table[1:] for cell in row for n, _ in _numbers(str(cell))}
+            for r in _sample(chart.readouts, 20):
+                words = charts.readout_at(c, r.cx, r.cy)
+                for n, dec in _numbers(words):
+                    assert any(abs(n - m) <= 0.5 * 10**-dec + 1e-9 for m in cells), (
+                        chart.id,
+                        words,
+                    )
+                    assert _is_held(n, dec, raw), (chart.id, words, n)
+                assert _readout_colours(c) <= allowed, (chart.id, _readout_colours(c))
+
+
+def test_a_hairline_snaps_to_the_nearest_point_and_reads_every_series(root):
+    """FL-71, R-47: on a chart read along its time, its age or its depth, the pointer anywhere in
+    the plot snaps a hairline to the nearest point -- short of halfway to the next, that point; past
+    it, the next -- and the read-out holds that point's whole row: every series at it. No other
+    chart draws a hairline."""
+    for chart, c, _ in _all(root):
+        lines = sorted((r for r in chart.readouts if r.line), key=lambda r: r.cx)
+        if chart.id not in ("V-8", "V-9", "V-13", "V-14"):
+            assert not lines, chart.id
+            continue
+        assert len(lines) >= 2, chart.id
+        for a, b in zip(lines, lines[1:], strict=False):
+            y = (a.y0 + a.y1) / 2
+            for x, nearest in ((a.cx + (b.cx - a.cx) * 0.4, a), (a.cx + (b.cx - a.cx) * 0.6, b)):
+                words = charts.readout_at(c, x, y)
+                hairline = c.coords(c.find_withtag("readout.line")[0])
+                assert hairline[0] == pytest.approx(nearest.cx), (chart.id, x)
+                assert words == charts.readout_text(chart, nearest.row), (chart.id, x)
+                row = chart.table[1 + nearest.row]
+                assert all(str(v) in words for v in row if str(v).strip()), (chart.id, row)

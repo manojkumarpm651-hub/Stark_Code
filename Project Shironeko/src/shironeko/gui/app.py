@@ -22,6 +22,12 @@ window's own timer, through shironeko.gui.motion. No figure moves: every number 
 its first frame. No animation holds a click. With the system's reduced-motion setting, or the
 window's Motion switch, every animation is drawn at its end at once.
 
+Themes (phase E10, R-51): Light, Dark or System, chosen in the sidebar beside Motion and kept.
+Every colour is a role of shironeko.gui.theme, applied before a widget is made; in dark the
+system's own look, which ignores colours, gives way to Tk's clam, coloured from the dark roles. A
+switch makes the chrome and the places again from what the window holds -- the store, the place
+shown, each place's own work -- and is not offered while work runs (D-31, FL-67).
+
 Slow work runs on a worker thread and comes back through a queue the window reads ten times a
 second, because Tk may only be touched from the thread that made it. Every size comes from the
 font and the screen, never a count of pixels. Every button has an underlined key (Alt and the
@@ -32,9 +38,11 @@ letter), every table opens its selection on Enter, and Ctrl+1 to Ctrl+5 go to th
 
 from __future__ import annotations
 
+import contextlib
 import math
 import queue
 import re
+import sys
 import threading
 import tkinter as tk
 from collections.abc import Callable
@@ -48,36 +56,20 @@ from typing import Any
 
 from shironeko.docstyle import when
 from shironeko.gui import charts, model
+from shironeko.gui import theme as themes
 from shironeko.gui.motion import BASE_MS, FAST_MS, FILL_MS, SLOW_MS, STAGGER_MS, Motion, blend
 
 TITLE = "Shironeko"
 PAD = 8
 LOCAL = "Nothing leaves this machine unless you ask Claude."
-# the design's tokens (design/ui.json)
-PRIMARY, ATTENTION, ACCENT = "#1F3864", "#7A3B00", "#B26A00"
-INK, MUTED, SURFACE, PANEL, LINE, SELECTED = (
-    "#1A1A1A",
-    "#595959",
-    "#FFFFFF",
-    "#F4F6FA",
-    "#D9D9D9",
-    "#E3EAF6",
-)
-SIDEBAR_HOVER = "#2B4A80"
+# The design's tokens, by role (gui/theme.py; design/viz.json window_themes): the theme in force,
+# set by apply() below. Every widget reads them when it is made, so nothing holds a colour fixed
+# when this module is imported (FL-66).
+PRIMARY = ATTENTION = ACCENT = INK = MUTED = SURFACE = PANEL = LINE = SELECTED = ""
+SIDEBAR = ON_SIDEBAR = SIDEBAR_HOVER = FILL = ATTENTION_FILL = ON_FILL = ""
+THEME = ""
 # Every pair of text colour and background the window writes in: each passes 4.5 to 1 (FL-33).
-TEXT_PAIRS = (
-    (INK, SURFACE),
-    (INK, PANEL),
-    (INK, SELECTED),
-    (MUTED, SURFACE),
-    (MUTED, PANEL),
-    (PRIMARY, SURFACE),
-    (PRIMARY, SELECTED),
-    (ATTENTION, SURFACE),
-    (SURFACE, PRIMARY),
-    (SURFACE, SIDEBAR_HOVER),
-    (SURFACE, ATTENTION),
-)
+TEXT_PAIRS: tuple[tuple[str, str], ...] = ()
 PLACES = (
     ("home", "Home", "⌂", "Ctrl+1"),
     ("run", "Run a cycle", "▶", "Ctrl+2"),
@@ -87,12 +79,26 @@ PLACES = (
 )
 ORDER = [p[0] for p in PLACES]
 # Each status with its word and its symbol: colour never carries a meaning alone (FL-33).
-STATUS = {
-    "list written": ("✓", "List written", PRIMARY),
-    "already run": ("↺", "Already run", PRIMARY),
-    "refused": ("✕", "Refused", ATTENTION),
-    "cannot train yet": ("⏸", "Cannot train yet", ATTENTION),
-}
+STATUS: dict[str, tuple[str, str, str]] = {}
+
+
+def apply(name: str) -> None:
+    """Make ``name`` the theme in force: every role's colour, the pairs of text and background the
+    window writes in, and the statuses' colours. A widget made after this is made in its colours."""
+    global THEME, TEXT_PAIRS, STATUS
+    tokens = themes.THEMES[name]
+    globals().update(tokens)
+    THEME = name
+    TEXT_PAIRS = tuple((tokens[a], tokens[b]) for a, b in themes.TEXT_PAIRS)
+    STATUS = {
+        "list written": ("✓", "List written", tokens["PRIMARY"]),
+        "already run": ("↺", "Already run", tokens["PRIMARY"]),
+        "refused": ("✕", "Refused", tokens["ATTENTION"]),
+        "cannot train yet": ("⏸", "Cannot train yet", tokens["ATTENTION"]),
+    }
+
+
+apply("light")
 # The stages a cycle reports, ticked together when it returns: it reports once, at its end.
 CYCLE_STAGES = ("read", "guard", "decide", "score", "write", "seal")
 # What the window says when something cannot be done: what happened, and what to do next (R-37).
@@ -164,6 +170,10 @@ MESSAGES = {
     "no_mapping": (
         "That mapping file could not be used: {why}",
         "Choose a mapping the command wrote, or match the columns here.",
+    ),
+    "theme_busy": (
+        "The theme cannot change while work is running.",
+        "Wait for it to finish, then choose the theme again.",
     ),
 }
 
@@ -239,6 +249,59 @@ def _cards_in(widget: tk.Misc) -> list[ChartCard]:
             out.append(child)
         out.extend(_cards_in(child))
     return out
+
+
+def _title_bar(window: tk.Misc) -> None:
+    """On Windows a window's title bar is the system's to draw, so the system is asked to draw it in
+    the theme in force (DWMWA_USE_IMMERSIVE_DARK_MODE): under a dark window a white bar is the one
+    light surface left. Where it cannot be asked -- another system, an older Windows, a window
+    already gone -- nothing changes."""
+    if sys.platform != "win32":
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    try:
+        hwnd = ctypes.windll.user32.GetAncestor(wintypes.HWND(window.winfo_id()), 2)  # its frame
+        on = ctypes.c_int(1 if THEME == "dark" else 0)
+        for attribute in (20, 19):  # Windows 10 20H1 and later; the builds just before them
+            done = ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                hwnd, attribute, ctypes.byref(on), ctypes.sizeof(on)
+            )
+            if done == 0:
+                break
+        # the frame drawn again, so a window already open takes the change
+        ctypes.windll.user32.SetWindowPos(
+            hwnd, 0, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0004 | 0x0010 | 0x0020
+        )
+    except (AttributeError, OSError, tk.TclError):
+        return
+
+
+def _follow_theme(window: tk.Misc) -> None:
+    """Ask for the window's title bar in the theme in force each time the window is shown: asked
+    before it is first shown, Windows ignores the request (found on 7 November 2026)."""
+    window.bind("<Map>", lambda e: _title_bar(window) if e.widget is window else None, add="+")
+
+
+class Scrolled(ScrolledText):
+    """A text area whose scroll bar is the window's own: Tk's is the system's on Windows, and keeps
+    the system's colours whatever the theme (FL-65). Its text and surfaces are the theme's."""
+
+    def __init__(self, master: tk.Misc, **kw: Any) -> None:
+        kw.setdefault("bg", SURFACE)
+        kw.setdefault("fg", INK)
+        kw.setdefault("insertbackground", INK)
+        kw.setdefault("selectbackground", SELECTED)
+        kw.setdefault("selectforeground", INK)
+        kw.setdefault("highlightthickness", 0)
+        super().__init__(master, **kw)
+        self.frame.configure(bg=SURFACE)
+        self.vbar.destroy()
+        self.vbar = ttk.Scrollbar(self.frame, orient="vertical", command=self.yview)  # type: ignore[assignment]
+        # before the text itself: ScrolledText answers str() with its frame's name, not its own
+        self.vbar.pack(side="right", fill="y", before=self._w)
+        self.configure(yscrollcommand=self.vbar.set)
 
 
 def _set_text(box: ScrolledText, text: str) -> None:
@@ -325,7 +388,7 @@ class Card(tk.Canvas):
             self.create_text(
                 x, int(lh * 0.6), text=glyph, anchor="nw", font=app.heading, fill=PRIMARY
             )
-        self.create_text(
+        said = self.create_text(
             x + (3 * app.char if glyph else 0),
             int(lh * 0.6),
             text=label,
@@ -335,7 +398,9 @@ class Card(tk.Canvas):
             width=w - 2 * x,
         )
         ring = int(lh * 2.2) if share is not None else 0
-        top = int(lh * 1.7)
+        # beneath the label, however many lines it wraps to: a fixed place drew a two-line label's
+        # second line under the figure (found on 7 November 2026, looking at the window)
+        top = max(int(lh * 1.7), self.bbox(said)[3] + lh // 8)
         self.figure = self.create_text(
             x,
             top,
@@ -553,18 +618,20 @@ class Splash(tk.Toplevel):
     def __init__(self, app: App) -> None:
         super().__init__(app)
         self.overrideredirect(True)
-        self.configure(bg=PRIMARY)
+        self.configure(bg=SIDEBAR)
         self.app = app
         w, h = 40 * app.char, 9 * app.base.metrics("linespace")
         sw, sh = app.winfo_screenwidth(), app.winfo_screenheight()
         self.geometry(f"{w}x{h}+{(sw - w) // 2}+{(sh - h) // 3}")
-        tk.Label(self, text="Shironeko", font=app.heading, bg=PRIMARY, fg=SURFACE).pack(
+        tk.Label(self, text="Shironeko", font=app.heading, bg=SIDEBAR, fg=ON_SIDEBAR).pack(
             pady=(3 * PAD, 0)
         )
         tk.Label(
-            self, text="the collections work list", font=app.small, bg=PRIMARY, fg=SURFACE
+            self, text="the collections work list", font=app.small, bg=SIDEBAR, fg=ON_SIDEBAR
         ).pack()
-        tk.Label(self, text="opening", font=app.small, bg=PRIMARY, fg=SURFACE).pack(pady=(PAD, 0))
+        tk.Label(self, text="opening", font=app.small, bg=SIDEBAR, fg=ON_SIDEBAR).pack(
+            pady=(PAD, 0)
+        )
         self.bar = tk.Canvas(
             self,
             width=w - 8 * PAD,
@@ -684,6 +751,7 @@ class ChartCard(tk.Frame):
         top = tk.Toplevel(self)
         top.title(charts.CATALOGUE[self.cid][0])
         top.configure(bg=SURFACE)
+        _follow_theme(top)
         rows = [[str(v) for v in r] + [""] * (len(heads) - len(r)) for r in self.chart.table[1:]]
         frame, tree = _table(
             top,
@@ -779,6 +847,7 @@ class App(tk.Tk):
         reduced_motion: bool | None = None,
         splash: bool = False,
         font_size: int | None = None,
+        theme: str | None = None,
     ) -> None:
         super().__init__()
         self.title(TITLE + " -- the collections work list")
@@ -786,12 +855,12 @@ class App(tk.Tk):
         w, h = int(sw * 0.86), int(sh * 0.86)
         self.geometry(f"{w}x{h}+{(sw - w) // 2}+{(sh - h) // 3}")
         self.minsize(int(sw * 0.5), int(sh * 0.5))
+        # the theme: the one asked for, else the one kept, else System (R-51)
+        choice = theme if theme in themes.CHOICES else model.chosen_theme()
+        self.theme_choice = tk.StringVar(master=self, value=choice)
+        self._chosen = choice
+        apply(themes.resolve(choice))
         self.configure(bg=SURFACE)
-        style = ttk.Style(self)
-        for theme in ("vista", "clam"):
-            if theme in style.theme_names():
-                style.theme_use(theme)
-                break
         base = tkfont.nametofont("TkDefaultFont")
         if font_size:
             base.configure(size=font_size)
@@ -806,61 +875,21 @@ class App(tk.Tk):
         self.heading.configure(size=round(size * 1.25), weight="bold")
         self.figure = base.copy()
         self.figure.configure(size=round(size * 1.6), weight="bold")
-        self.look = charts.Look(self.base, self.small, self.strong, self.figure, self.char)
         self.row_height = base.metrics("linespace") + PAD
-        style.configure("Treeview", rowheight=self.row_height)
-        style.configure("Treeview.Heading", font=self.strong)
-        for name in (
-            "TFrame",
-            "TLabel",
-            "TCheckbutton",
-            "TRadiobutton",
-            "TLabelframe",
-            "TLabelframe.Label",
-        ):
-            style.configure(name, background=SURFACE)
-        style.configure("Proposed.TButton", foreground=PRIMARY, font=self.strong)
         self.motion = Motion(self, reduced=reduced_motion)
         self.store = tk.StringVar(value=str(model.DEFAULT_STORE))
+        self.find_text = tk.StringVar()
+        self.status = tk.StringVar(value=LOCAL)
         self._jobs: queue.Queue = queue.Queue()
         self._busy = 0
+        self.loaded = load
         self.current: str | None = None
         self.errors: list[str] = []  # every error the window said, newest last
         sp = Splash(self) if splash else None
         if sp is not None:
             self.withdraw()
-
-        self.sidebar = Sidebar(self, self)
-        self.sidebar.pack(side="left", fill="y")
-        main = tk.Frame(self, bg=SURFACE)
-        main.pack(side="left", fill="both", expand=True)
-        header = tk.Frame(main, bg=SURFACE)
-        header.pack(fill="x", padx=2 * PAD, pady=(PAD, 0))
-        tk.Label(header, text="Find", font=self.strong, bg=SURFACE, fg=PRIMARY).pack(side="left")
-        self.find_text = tk.StringVar()
-        self.find_box = ttk.Entry(header, textvariable=self.find_text)
-        self.find_box.pack(side="left", fill="x", expand=True, padx=PAD)
-        self.find_box.bind("<Return>", lambda _e: self.find())
-        tk.Label(
-            header,
-            text="Ctrl+F: say what you want to do, in your own words",
-            font=self.small,
-            bg=SURFACE,
-            fg=MUTED,
-        ).pack(side="left")
-        self.stage = tk.Frame(main, bg=SURFACE)
-        self.stage.pack(fill="both", expand=True, padx=2 * PAD, pady=PAD)
-        self.status = tk.StringVar(value=LOCAL)
-        tk.Label(
-            main, textvariable=self.status, anchor="w", bg=SURFACE, fg=MUTED, font=self.small
-        ).pack(fill="x", padx=2 * PAD, pady=(0, PAD))
-
-        self.places: dict[str, Place] = {}
-        for i, cls in enumerate((HomePlace, RunPlace, ChatPlace, PastPlace, ProjectPlace)):
-            place = cls(self.stage, self)
-            self.places[place.key] = place
-            if sp is not None:
-                sp.advance((i + 1) / 5)
+        self._build(sp)
+        _follow_theme(self)
         for i, key in enumerate(ORDER, start=1):
             self.bind_all(f"<Control-Key-{i}>", lambda _e, k=key: self.show(k))
         self.bind_all("<Control-f>", lambda _e: self.find_box.focus_set())
@@ -875,6 +904,199 @@ class App(tk.Tk):
         if load:
             for place in self.places.values():
                 place.refresh()
+
+    # ---------------------------------------------------------------- built, styled, re-themed
+    def _build(self, sp: Splash | None = None) -> None:
+        """The window's chrome and its five places, in the theme in force (D-31)."""
+        self._style()
+        self.look = charts.Look(
+            self.base, self.small, self.strong, self.figure, self.char, charts.PALETTES[THEME]
+        )
+        self.sidebar = Sidebar(self, self)
+        self.sidebar.pack(side="left", fill="y")
+        self.main = main = tk.Frame(self, bg=SURFACE)
+        main.pack(side="left", fill="both", expand=True)
+        header = tk.Frame(main, bg=SURFACE)
+        header.pack(fill="x", padx=2 * PAD, pady=(PAD, 0))
+        tk.Label(header, text="Find", font=self.strong, bg=SURFACE, fg=PRIMARY).pack(side="left")
+        self.find_box = ttk.Entry(header, textvariable=self.find_text)
+        self.find_box.pack(side="left", fill="x", expand=True, padx=PAD)
+        self.find_box.bind("<Return>", lambda _e: self.find())
+        tk.Label(
+            header,
+            text="Ctrl+F: say what you want to do, in your own words",
+            font=self.small,
+            bg=SURFACE,
+            fg=MUTED,
+        ).pack(side="left")
+        self.stage = tk.Frame(main, bg=SURFACE)
+        self.stage.pack(fill="both", expand=True, padx=2 * PAD, pady=PAD)
+        tk.Label(
+            main, textvariable=self.status, anchor="w", bg=SURFACE, fg=MUTED, font=self.small
+        ).pack(fill="x", padx=2 * PAD, pady=(0, PAD))
+        self.places: dict[str, Place] = {}
+        for i, cls in enumerate((HomePlace, RunPlace, ChatPlace, PastPlace, ProjectPlace)):
+            place = cls(self.stage, self)
+            self.places[place.key] = place
+            if sp is not None:
+                sp.advance((i + 1) / 5)
+
+    def _style(self) -> None:
+        """The system's own look in light. In dark, Tk's clam, which takes colours, coloured from
+        the dark roles: the system's look paints its buttons, fields and scroll bars from images
+        and ignores the colours set on them (FL-65). And the option database, so a widget made
+        without a colour of its own takes the theme's text and surfaces, never the system's."""
+        style = ttk.Style(self)
+        names = style.theme_names()
+        style.theme_use("clam" if THEME == "dark" or "vista" not in names else "vista")
+        dim = blend(MUTED, SURFACE, 0.45)  # a control that cannot be used, said by being dimmer
+        for pattern, value in (
+            ("*Background", SURFACE),
+            ("*Foreground", INK),
+            ("*selectBackground", SELECTED),
+            ("*selectForeground", INK),
+            ("*insertBackground", INK),
+            ("*highlightBackground", SURFACE),
+            ("*highlightColor", PRIMARY),
+            ("*activeBackground", SELECTED),
+            ("*activeForeground", INK),
+            ("*disabledForeground", dim),
+            ("*troughColor", PANEL),
+            ("*TCombobox*Listbox.background", SURFACE),
+            ("*TCombobox*Listbox.foreground", INK),
+            ("*TCombobox*Listbox.selectBackground", SELECTED),
+            ("*TCombobox*Listbox.selectForeground", INK),
+        ):
+            self.option_add(pattern, value)
+        if THEME == "dark":
+            style.configure(
+                ".",
+                background=SURFACE,
+                foreground=INK,
+                fieldbackground=PANEL,
+                bordercolor=LINE,
+                lightcolor=PANEL,
+                darkcolor=SURFACE,
+                troughcolor=PANEL,
+                selectbackground=SELECTED,
+                selectforeground=INK,
+                insertcolor=INK,
+                arrowcolor=MUTED,
+                focuscolor=PRIMARY,
+            )
+            style.map(".", background=[("disabled", SURFACE)], foreground=[("disabled", dim)])
+            style.configure("TButton", background=PANEL, foreground=INK, bordercolor=LINE)
+            style.map(
+                "TButton",
+                background=[
+                    ("disabled", SURFACE),
+                    ("pressed", SIDEBAR_HOVER),
+                    ("active", SELECTED),
+                ],
+                foreground=[("disabled", dim)],
+            )
+            style.configure("Toolbutton", background=SURFACE, foreground=INK)
+            style.map(
+                "Toolbutton",
+                background=[("selected", SELECTED), ("active", PANEL)],
+                foreground=[("selected", PRIMARY), ("disabled", dim)],
+            )
+            style.configure("TEntry", fieldbackground=PANEL, foreground=INK, insertcolor=INK)
+            style.map("TEntry", fieldbackground=[("disabled", SURFACE), ("readonly", SURFACE)])
+            style.configure(
+                "TCombobox", fieldbackground=PANEL, background=PANEL, foreground=INK, arrowcolor=INK
+            )
+            style.map(
+                "TCombobox",
+                fieldbackground=[("readonly", PANEL), ("disabled", SURFACE)],
+                foreground=[("readonly", INK), ("disabled", dim)],
+                selectbackground=[("readonly", PANEL)],
+                selectforeground=[("readonly", INK)],
+                background=[("active", SELECTED)],
+            )
+            style.configure("Treeview", background=SURFACE, fieldbackground=SURFACE, foreground=INK)
+            style.map(
+                "Treeview", background=[("selected", FILL)], foreground=[("selected", ON_FILL)]
+            )
+            style.configure("Treeview.Heading", background=PANEL, foreground=INK, bordercolor=LINE)
+            style.map("Treeview.Heading", background=[("active", SELECTED)])
+            style.configure(
+                "TScrollbar",
+                background=PANEL,
+                troughcolor=SURFACE,
+                bordercolor=LINE,
+                arrowcolor=MUTED,
+                lightcolor=PANEL,
+                darkcolor=PANEL,
+            )
+            style.map("TScrollbar", background=[("active", SELECTED), ("disabled", SURFACE)])
+            for name in ("TCheckbutton", "TRadiobutton"):
+                style.configure(
+                    name,
+                    background=SURFACE,
+                    foreground=INK,
+                    indicatorbackground=PANEL,
+                    indicatorforeground=INK,
+                )
+                style.map(
+                    name,
+                    background=[("active", SURFACE)],
+                    indicatorbackground=[("disabled", SURFACE), ("pressed", SELECTED)],
+                    foreground=[("disabled", dim)],
+                )
+            style.configure("TNotebook", background=SURFACE, bordercolor=LINE)
+            style.configure("TNotebook.Tab", background=PANEL, foreground=INK)
+            style.map("TNotebook.Tab", background=[("selected", SURFACE)])
+            style.configure("TProgressbar", background=PRIMARY, troughcolor=PANEL)
+            style.configure("TSeparator", background=LINE)
+        style.configure("Treeview", rowheight=self.row_height)
+        style.configure("Treeview.Heading", font=self.strong)
+        for name in (
+            "TFrame",
+            "TLabel",
+            "TCheckbutton",
+            "TRadiobutton",
+            "TLabelframe",
+            "TLabelframe.Label",
+        ):
+            style.configure(name, background=SURFACE)
+        style.configure("TLabel", foreground=INK)
+        style.configure("TLabelframe.Label", foreground=INK)
+        style.configure("Proposed.TButton", foreground=PRIMARY, font=self.strong)
+
+    def retheme(self, choice: str) -> bool:
+        """The window in another theme (D-31): its chrome and places made again in the theme the
+        choice means here, from what the window holds -- the store, the place shown, each place's
+        own work, a cycle's result -- and the choice kept. Not while work runs: its answer would
+        come back to widgets that are gone (FL-67)."""
+        if choice not in themes.CHOICES:
+            return False
+        if self._busy:
+            self.theme_choice.set(self._chosen)
+            self.error("theme_busy")
+            return False
+        self._chosen = choice
+        self.theme_choice.set(choice)
+        model.keep_theme(choice)
+        name = themes.resolve(choice)
+        if name == THEME:
+            return True
+        kept = {key: place.keep() for key, place in self.places.items()}
+        shown = self.current or "home"
+        if self.current in self.places:
+            self.places[self.current].on_leave()
+        self.motion.cancel_prefix("")
+        for w in self.winfo_children():  # the chrome, the places and any message in the corner
+            w.destroy()
+        apply(name)
+        self.configure(bg=SURFACE)
+        self.current = None
+        self._build()
+        _title_bar(self)  # shown already: asked now
+        for key, place in self.places.items():
+            place.restore(kept.get(key, {}))
+        self.show(shown, animate=False)
+        return True
 
     # ---------------------------------------------------------------- places
     def show(self, key: str, *, animate: bool = True) -> None:
@@ -959,6 +1181,7 @@ class App(tk.Tk):
     ) -> None:
         """Run ``fn`` on a worker thread; call ``done(result, error)`` back on the window's."""
         self._busy += 1
+        self.sidebar.busy(True)
 
         def run() -> None:
             try:
@@ -976,17 +1199,19 @@ class App(tk.Tk):
                 break
             self._busy -= 1
             done(result, error)
+            if not self._busy:
+                self.sidebar.busy(False)
         self.after(100, self._poll)
 
     def toast(self, text: str, *, seconds: float = 4.0, error: bool = False) -> tk.Frame:
         """A short message that slides in at the bottom right, stays, and slides away (R-45)."""
-        bg = ATTENTION if error else PRIMARY
+        bg = ATTENTION_FILL if error else FILL
         box = tk.Frame(self, bg=bg, padx=2 * PAD, pady=PAD)
         tk.Label(
             box,
             text=text,
             bg=bg,
-            fg=SURFACE,
+            fg=ON_FILL,
             justify="left",
             wraplength=44 * self.char,
             font=self.base,
@@ -1035,41 +1260,41 @@ class Sidebar(tk.Frame):
     """Five places, each a glyph, a word and its key; a marker slides to the one chosen."""
 
     def __init__(self, master: tk.Misc, app: App) -> None:
-        super().__init__(master, bg=PRIMARY, width=26 * app.char)
+        super().__init__(master, bg=SIDEBAR, width=26 * app.char)
         self.app = app
         self.pack_propagate(False)
-        tk.Label(self, text="Shironeko", font=app.heading, bg=PRIMARY, fg=SURFACE, anchor="w").pack(
-            fill="x", padx=2 * PAD, pady=(2 * PAD, 0)
-        )
+        tk.Label(
+            self, text="Shironeko", font=app.heading, bg=SIDEBAR, fg=ON_SIDEBAR, anchor="w"
+        ).pack(fill="x", padx=2 * PAD, pady=(2 * PAD, 0))
         tk.Label(
             self,
             text="the collections work list",
             font=app.small,
-            bg=PRIMARY,
-            fg=SURFACE,
+            bg=SIDEBAR,
+            fg=ON_SIDEBAR,
             anchor="w",
         ).pack(fill="x", padx=2 * PAD, pady=(0, 2 * PAD))
-        body = tk.Frame(self, bg=PRIMARY)
+        body = tk.Frame(self, bg=SIDEBAR)
         body.pack(fill="x")
         # no height of its own: a canvas asks for 7 cm, which would centre the rows lower down
         self.marker_canvas = tk.Canvas(
-            body, width=max(4, app.char // 2), height=1, bg=PRIMARY, highlightthickness=0
+            body, width=max(4, app.char // 2), height=1, bg=SIDEBAR, highlightthickness=0
         )
         self.marker_canvas.pack(side="left", fill="y")
         self.marker = self.marker_canvas.create_rectangle(0, 0, 0, 0, fill=ACCENT, outline="")
         self.marker_canvas.bind("<Configure>", lambda _e: self._place_marker())
-        rows = tk.Frame(body, bg=PRIMARY)
+        rows = tk.Frame(body, bg=SIDEBAR)
         rows.pack(side="left", fill="x", expand=True)
         self.rows: dict[str, tk.Frame] = {}
         lh = app.base.metrics("linespace")
         for key, word, glyph, keys in PLACES:
-            row = tk.Frame(rows, bg=PRIMARY, height=lh * 2 + PAD, takefocus=True)
+            row = tk.Frame(rows, bg=SIDEBAR, height=lh * 2 + PAD, takefocus=True)
             row.pack(fill="x")
             row.pack_propagate(False)
             parts = (
-                tk.Label(row, text=glyph, font=app.strong, bg=PRIMARY, fg=SURFACE, width=2),
-                tk.Label(row, text=word, font=app.base, bg=PRIMARY, fg=SURFACE, anchor="w"),
-                tk.Label(row, text=keys, font=app.small, bg=PRIMARY, fg=SURFACE),
+                tk.Label(row, text=glyph, font=app.strong, bg=SIDEBAR, fg=ON_SIDEBAR, width=2),
+                tk.Label(row, text=word, font=app.base, bg=SIDEBAR, fg=ON_SIDEBAR, anchor="w"),
+                tk.Label(row, text=keys, font=app.small, bg=SIDEBAR, fg=ON_SIDEBAR),
             )
             parts[0].pack(side="left", padx=(PAD, 0))
             parts[1].pack(side="left", fill="x", expand=True)
@@ -1082,33 +1307,76 @@ class Sidebar(tk.Frame):
             row.bind("<Configure>", lambda _e, kk=key: kk == app.current and self._place_marker())
             row.bind("<space>", lambda _e, kk=key: app.show(kk))
             self.rows[key] = row
-        tk.Frame(self, bg=PRIMARY).pack(fill="both", expand=True)
+        tk.Frame(self, bg=SIDEBAR).pack(fill="both", expand=True)
         self.motion_on = tk.BooleanVar(value=not app.motion.reduced)
         self.switch = tk.Checkbutton(
             self,
             text="Motion",
             variable=self.motion_on,
             command=lambda: app.motion.set_reduced(not self.motion_on.get()),
-            bg=PRIMARY,
-            fg=SURFACE,
-            selectcolor=PRIMARY,
-            activebackground=PRIMARY,
-            activeforeground=SURFACE,
+            bg=SIDEBAR,
+            fg=ON_SIDEBAR,
+            selectcolor=SIDEBAR,
+            activebackground=SIDEBAR,
+            activeforeground=ON_SIDEBAR,
             font=app.small,
             anchor="w",
         )
-        self.switch.pack(fill="x", padx=2 * PAD, pady=(0, 2 * PAD))
+        self.switch.pack(fill="x", padx=2 * PAD, pady=(0, PAD))
+        # the theme: Light, Dark or System, kept; greyed while work runs (R-51, FL-67)
+        tk.Label(self, text="Theme", font=app.small, bg=SIDEBAR, fg=ON_SIDEBAR, anchor="w").pack(
+            fill="x", padx=2 * PAD
+        )
+        choices = tk.Frame(self, bg=SIDEBAR)
+        choices.pack(fill="x", padx=2 * PAD)
+        self.theme_buttons: list[tk.Radiobutton] = []
+        for word in themes.CHOICES:
+            b = tk.Radiobutton(
+                choices,
+                text=word,
+                value=word,
+                variable=app.theme_choice,
+                command=lambda w=word: app.retheme(w),
+                bg=SIDEBAR,
+                fg=ON_SIDEBAR,
+                selectcolor=SIDEBAR,
+                activebackground=SIDEBAR,
+                activeforeground=ON_SIDEBAR,
+                disabledforeground=blend(ON_SIDEBAR, SIDEBAR, 0.5),
+                highlightthickness=0,
+                font=app.small,
+                anchor="w",
+            )
+            b.pack(side="left")
+            self.theme_buttons.append(b)
+        self.theme_note = tk.StringVar()
+        tk.Label(
+            self,
+            textvariable=self.theme_note,
+            font=app.small,
+            bg=SIDEBAR,
+            fg=ON_SIDEBAR,
+            anchor="w",
+            justify="left",
+            wraplength=22 * app.char,
+        ).pack(fill="x", padx=2 * PAD, pady=(0, 2 * PAD))
         self._at: tuple[float, float] | None = None
 
-    def _paint(self, row: tk.Frame, colour: str, text: str = SURFACE) -> None:
+    def busy(self, on: bool) -> None:
+        """While work runs the theme cannot change, and the sidebar says why (FL-67)."""
+        for b in self.theme_buttons:
+            b.configure(state="disabled" if on else "normal")
+        self.theme_note.set("The theme can change once the work running now is done." if on else "")
+
+    def _paint(self, row: tk.Frame, colour: str, text: str | None = None) -> None:
         row.configure(bg=colour)
         for w in row.winfo_children():
-            w.configure(bg=colour, fg=text)
+            w.configure(bg=colour, fg=text or ON_SIDEBAR)
 
     def _hover(self, row: tk.Frame, on: bool) -> None:
         if row is self.rows.get(self.app.current or ""):
             return
-        a, b = (PRIMARY, SIDEBAR_HOVER) if on else (SIDEBAR_HOVER, PRIMARY)
+        a, b = (SIDEBAR, SIDEBAR_HOVER) if on else (SIDEBAR_HOVER, SIDEBAR)
         self.app.motion.run(
             f"sidebar.hover.{id(row)}", FAST_MS, lambda t: self._paint(row, blend(a, b, t))
         )
@@ -1120,7 +1388,7 @@ class Sidebar(tk.Frame):
             if k == key:
                 self._paint(row, SELECTED, PRIMARY)
             else:
-                self._paint(row, PRIMARY)
+                self._paint(row, SIDEBAR)
         self.update_idletasks()
         y0, h = self._row_at(key)
         if h <= 1:  # not laid out yet: placed when it is
@@ -1170,6 +1438,29 @@ class Place(tk.Frame):
         super().__init__(master, bg=SURFACE)
         self.app = app
         self.keys: dict[str, ttk.Button] = {}
+        self._traces: list[tuple[tk.Variable, str]] = []
+
+    def watch(self, var: tk.Variable, fn: Callable[[], Any]) -> None:
+        """Call ``fn`` when one of the window's variables is written -- until this place is gone:
+        the window outlives a place it makes again (D-31)."""
+        self._traces.append((var, var.trace_add("write", lambda *_: fn())))
+
+    def destroy(self) -> None:
+        for var, name in self._traces:
+            with contextlib.suppress(tk.TclError):
+                var.trace_remove("write", name)
+        self._traces = []
+        super().destroy()
+
+    def keep(self) -> dict[str, Any]:
+        """What this place holds that is not a widget, for the window to make it again in another
+        theme (D-31). A place its refresh fills holds nothing of its own."""
+        return {}
+
+    def restore(self, kept: dict[str, Any]) -> None:
+        """Made again: what it held, given back; then filled as the window was."""
+        if self.app.loaded:
+            self.refresh()
 
     def button(
         self, parent: tk.Misc, text: str, command: Callable[[], Any], **kw: Any
@@ -1253,7 +1544,7 @@ class HomePlace(Place):
                 justify="left",
             )
         ).pack(fill="x")
-        app.store.trace_add("write", lambda *_: self._say_where())
+        self.watch(app.store, self._say_where)
         self._say_where()
         cards = tk.Frame(self, bg=SURFACE)
         cards.pack(fill="x", pady=PAD)
@@ -1498,7 +1789,7 @@ class RunPlace(Place):
         self.result_page = self._page_result()
         self.step = -1
         self.go(0, animate=False)
-        app.store.trace_add("write", lambda *_: self.check_lock())
+        self.watch(app.store, self.check_lock)
 
     # ---------------------------------------------------------------- moving between steps
     def go(self, index: int, *, animate: bool = True, check: bool = True) -> None:
@@ -1677,7 +1968,51 @@ class RunPlace(Place):
                 model.export_preview, self.previewed, self.source, mapping=mapping, **self.options()
             )
 
-    def previewed(self, p: model.Preview | None, error: Exception | None) -> None:
+    # what a theme switch hands on: the choices made, the invoices read, and the result
+    VARIABLES = ("day_first", "group_lines", "join_ids", "sheet", "as_of", "trial", "terms")
+
+    def keep(self) -> dict[str, Any]:
+        return {
+            "source": self.source,
+            "pasted": self.pasted,
+            "preview": self.preview,
+            "choices": dict(self.choices),
+            "confirmed": set(self.confirmed),
+            "holder": self.holder,
+            "values": {name: getattr(self, name).get() for name in self.VARIABLES},
+            "lines": {name: getattr(self, name).get() for name in ("source_line", "found", "note")},
+            "step": self.step,
+            "on_result": self.on_result,
+            "result": self.result,
+        }
+
+    def restore(self, kept: dict[str, Any]) -> None:
+        if not kept:
+            return super().restore(kept)
+        for name, value in kept["values"].items():
+            getattr(self, name).set(value)
+        self.source, self.pasted, self.holder = kept["source"], kept["pasted"], kept["holder"]
+        self.choices, self.confirmed = kept["choices"], kept["confirmed"]
+        if kept["preview"] is not None:
+            self.previewed(kept["preview"], None, quiet=True)
+        for name, value in kept["lines"].items():
+            getattr(self, name).set(value)
+        if kept["result"] is not None:
+            self.show_result(kept["result"])
+        if not kept["on_result"] and kept["step"] >= 0:
+            self.go(kept["step"], animate=False, check=False)
+        self.check_lock()
+
+    def destroy(self) -> None:
+        if self._watch is not None:
+            with contextlib.suppress(tk.TclError):  # the window itself may be closing
+                self.app.after_cancel(self._watch)
+            self._watch = None
+        super().destroy()
+
+    def previewed(
+        self, p: model.Preview | None, error: Exception | None, *, quiet: bool = False
+    ) -> None:
         if error is not None or p is None:
             self.preview = None
             self.found.set("")
@@ -1700,7 +2035,7 @@ class RunPlace(Place):
             + (f", headings on row {p.header_row + 1}" if p.header_row else "")
         )
         self.found.set("\n".join(f"• {n}" for n in [found, *p.notes]))
-        if p.open_only:
+        if p.open_only and not quiet:
             self.app.toast(
                 "These invoices carry no payment dates: a store with a model can score them; they cannot train one."
             )
@@ -2280,6 +2615,7 @@ class RunPlace(Place):
         return self.result_grid.show(
             [
                 ("V-1", charts.edge, (rep,)),
+                ("V-14", charts.depth_curve, (rep,)),
                 ("V-2", partial(charts.health, scored=mon.get("n_scored")), (mon.get("checks"),)),
                 ("V-3", charts.largest, (rep.get("largest_invoices"),)),
                 ("V-4", charts.risk_map, (result.points, rep.get("rows"))),
@@ -2446,7 +2782,8 @@ class RunPlace(Place):
             return
         top = tk.Toplevel(self)
         top.title("The run report")
-        box = ScrolledText(top, wrap="word", font="TkFixedFont", width=100, height=40)
+        _follow_theme(top)
+        box = Scrolled(top, wrap="word", font="TkFixedFont", width=100, height=40)
         box.pack(fill="both", expand=True)
         _set_text(box, self.result.text)
 
@@ -2458,6 +2795,7 @@ class RunPlace(Place):
         invoice = row["invoice_id"]
         top = tk.Toplevel(self)
         top.title(f"A contact about {invoice}")
+        _follow_theme(top)
         event = tk.StringVar(value="call")
         on = tk.StringVar(value=date.today().isoformat())
         tk.Label(
@@ -2589,7 +2927,7 @@ class ChatPlace(Place):
         self.button(top, "Use the invoices on Run a cycle", self.load_from_run).pack(
             side="right", padx=PAD
         )
-        self.text = ScrolledText(
+        self.text = Scrolled(
             self,
             wrap="word",
             font=app.base,
@@ -2656,6 +2994,33 @@ class ChatPlace(Place):
         self.waiting = False
         self.turn = 0
         self._loaded_with: tuple[tuple[Any, ...], dict[str, Any]] | None = None
+        # the conversation as it was had -- each message and its answer -- so a theme switch can
+        # write it again (D-31)
+        self.turns: list[tuple[str, dict[str, Any] | None]] = []
+
+    def keep(self) -> dict[str, Any]:
+        return {
+            "turns": list(self.turns),
+            "talk": self.talk,
+            "loaded_with": self._loaded_with,
+            "loaded": self.loaded.get(),
+            "entry": self.entry.get(),
+            "use_claude": self.use_claude.get(),
+        }
+
+    def restore(self, kept: dict[str, Any]) -> None:
+        super().restore(kept)
+        if not kept:
+            return
+        self.talk, self._loaded_with = kept["talk"], kept["loaded_with"]
+        self.loaded.set(kept["loaded"])
+        self.entry.insert(0, kept["entry"])
+        self.use_claude.set(kept["use_claude"])
+        for message, out in kept["turns"]:
+            self.turns.append((message, out))
+            self._put(message + "\n", "me")
+            if out is not None:
+                self._render(out, animate=False)
 
     def on_show(self) -> None:
         self.entry.focus_set()
@@ -2677,6 +3042,7 @@ class ChatPlace(Place):
         """A new conversation, over the same invoices if some are loaded."""
         _set_text(self.text, "")
         self.turn = 0
+        self.turns = []
         self.talk = None
         if self._loaded_with:
             args, choices = self._loaded_with
@@ -2719,6 +3085,7 @@ class ChatPlace(Place):
             return
         self.entry.delete(0, "end")
         self._put(message + "\n", "me")
+        self.turns.append((message, None))
         if self.talk is None:
             self.talk = model.conversation()
         self.waiting = True
@@ -2737,15 +3104,29 @@ class ChatPlace(Place):
         if error is not None or out is None:
             self.app.error("chat_failed", why=error)
             return
+        if self.turns:
+            self.turns[-1] = (self.turns[-1][0], out)
+        self._render(out)
+        if out.get("route"):
+            self.app.apply_route(out["route"])
+        if out.get("offer") == "load_pasted":
+            self.app.toast(
+                "Those look like invoice rows: use Paste rows on Run a cycle to load them. Nothing was sent."
+            )
+
+    def _render(self, out: dict[str, Any], *, animate: bool = True) -> None:
+        """An answer written into the conversation: its text, the part that answered, its sources,
+        the query a computation ran, and its bars."""
         self.turn += 1
         bubble = f"bubble{self.turn}"
-        self.text.tag_configure(bubble, background=SURFACE)
+        self.text.tag_configure(bubble, background=SURFACE if animate else PANEL)
         self._put(out["text"].rstrip() + "\n", ("bot", bubble))
-        self.app.motion.run(
-            f"chat.bubble.{self.turn}",
-            BASE_MS,
-            lambda t, b=bubble: self.text.tag_configure(b, background=blend(SURFACE, PANEL, t)),
-        )
+        if animate:
+            self.app.motion.run(
+                f"chat.bubble.{self.turn}",
+                BASE_MS,
+                lambda t, b=bubble: self.text.tag_configure(b, background=blend(SURFACE, PANEL, t)),
+            )
         badge = f"Answered by {out['part_label']}" + (
             " -- Claude was asked" if out["sent"] else " -- nothing left this machine"
         )
@@ -2768,12 +3149,6 @@ class ChatPlace(Place):
             )
         if out.get("table"):
             self.bars(out["table"])
-        if out.get("route"):
-            self.app.apply_route(out["route"])
-        if out.get("offer") == "load_pasted":
-            self.app.toast(
-                "Those look like invoice rows: use Paste rows on Run a cycle to load them. Nothing was sent."
-            )
 
     def bars(self, table: list[list[Any]]) -> ChartCard | None:
         """A computed answer that is a table of labels and values, drawn as bars under it (V-10);
@@ -2885,7 +3260,17 @@ class PastPlace(Place):
         self.chosen_grid.pack(fill="x")
         self.sealed: list[dict[str, Any]] = []
         self.cards: list[Card] = []
+        self.chosen_cycle: str | None = None
+        self._again: dict[str, Any] | None = None
         self._switch()
+
+    def keep(self) -> dict[str, Any]:
+        return {"view": self.view.get(), "cycle": self.chosen_cycle}
+
+    def restore(self, kept: dict[str, Any]) -> None:
+        """The view and the cycle chosen come back once the store is read again."""
+        self._again = kept or None
+        super().restore(kept)
 
     def refresh(self) -> None:
         store = self.app.store.get().strip()
@@ -2916,6 +3301,12 @@ class PastPlace(Place):
             self.view.set("trend")
             self._switch()
         self.app.work(model.past_reports, self.charted, self.app.store.get().strip())
+        again, self._again = self._again, None
+        if again:
+            if again.get("cycle") and any(c["cycle"] == again["cycle"] for c in self.sealed):
+                self._select(again["cycle"])
+            self.view.set(again.get("view") or self.view.get())
+            self._switch()
 
     def charted(self, reports: list[dict[str, Any]] | None, error: Exception | None) -> None:
         """The trend: every sealed cycle's own report on one time axis (V-8)."""
@@ -2936,7 +3327,15 @@ class PastPlace(Place):
         if sel:
             self.show_cards(self.sealed[self.cycles.index(sel[0])]["cycle"])
 
+    def _select(self, cycle_id: str) -> None:
+        for item, c in zip(self.cycles.get_children(), self.sealed, strict=False):
+            if c["cycle"] == cycle_id:
+                self.cycles.selection_set(item)
+                self.cycles.see(item)
+        self.show_cards(cycle_id)
+
     def show_cards(self, cycle_id: str) -> None:
+        self.chosen_cycle = cycle_id
         for w in self.card_row.winfo_children():
             w.destroy()
         report = model.cycle_report(self.app.store.get().strip(), cycle_id) or {}
@@ -2960,6 +3359,7 @@ class PastPlace(Place):
         self.chosen_grid.show(
             [
                 ("V-1", charts.edge, (report,)),
+                ("V-14", charts.depth_curve, (report,)),
                 ("V-2", partial(charts.health, scored=mon.get("n_scored")), (mon.get("checks"),)),
                 ("V-5", charts.decision, (report,)),
                 ("V-3", charts.largest, (report.get("largest_invoices"),)),
@@ -3046,7 +3446,7 @@ class ProjectPlace(Place):
             bg=SURFACE,
             anchor="w",
         ).pack(fill="x")
-        self.open_steps = ScrolledText(
+        self.open_steps = Scrolled(
             self.steps_part,
             height=5,
             wrap="word",

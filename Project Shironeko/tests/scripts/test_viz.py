@@ -5,12 +5,16 @@ able to fail -- rather than typed.
 viz.json is generated from the catalogue in scripts/design/b2b7_viz.py. These tests read the
 catalogue and the register again, so a chart that starts to need a figure nothing holds, a colour
 changed without being measured, or a rule that would pass whatever the catalogue said fails here.
+
+Phase D6 (step 59) added the dark theme: the charts' dark palette held to its measurement on the
+dark surface, and every text pair of both of the window's themes recomputed.
 """
 
 from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import sys
 
 import matplotlib.text
@@ -89,6 +93,48 @@ def test_the_palette_is_the_one_measured(mod, v):
     # the window's own navy was measured as a data colour, and failed
     verdicts = {r["palette"]: r["verdict"] for r in v["validation"]["runs"]}
     assert any("PRIMARY" in p and verdict == "FAIL" for p, verdict in verdicts.items())
+
+
+def test_the_dark_palette_is_the_one_measured_on_the_dark_surface(mod, v):
+    """D-29, R-51: the dark charts' palette is the one whose digest was recorded when it was
+    measured on the dark card, and the contrast recorded there for each colour is the contrast it
+    has -- recomputed, not trusted. The light series was measured on that card too, and failed,
+    which is why dark has a palette of its own; the statuses are the same in both themes."""
+    dark = mod.PALETTE_DARK
+    assert mod.digest(dark) == mod.VALIDATED_DARK_DIGEST == v["palette_dark_digest"]
+    assert v["palette_dark_is_the_validated_one"] is True
+    card = dark["surface"]
+    for colour, ratio in v["validation_dark"]["contrast_on_dark"].items():
+        assert _contrast(colour, card) == pytest.approx(ratio, abs=0.01), colour
+    marks = (*dark["series"], dark["context"], *(s["colour"] for s in dark["status"].values()))
+    for colour in marks:
+        assert _contrast(colour, card) >= 3.0, colour
+    assert dark["status"] == mod.PALETTE["status"]
+    light_series = {c.lower() for c in mod.PALETTE["series"]}
+    assert any(
+        light_series <= {c.lower() for c in re.findall(r"#[0-9a-fA-F]{6}", r["palette"])}
+        and r["verdict"] == "FAIL"
+        for r in v["validation_dark"]["runs"]
+    )
+    for label, ratio in v["validation_dark"]["light_on_dark"].items():
+        assert _contrast(label.split()[0], card) == pytest.approx(ratio, abs=0.01), label
+
+
+def test_both_themes_pass_every_text_pair_as_designed(mod, v, monkeypatch):
+    """R-51: in each theme every pair of text and background the window writes in is at least
+    4.5:1, recomputed here; both themes name the same roles; and a theme that broke a pair would
+    be reported as breaking it."""
+    themes = v["window_themes"]
+    assert themes["tokens"] == mod.THEMES
+    assert set(mod.THEMES) == {"light", "dark"}
+    assert set(mod.THEMES["dark"]) == set(mod.THEMES["light"])
+    for name, tokens in mod.THEMES.items():
+        for text, on in mod.TEXT_PAIRS:
+            assert _contrast(tokens[text], tokens[on]) >= 4.5, (name, text, on)
+    assert themes["every_pair_passes_in_both"] is True
+    broken = {**mod.THEMES, "dark": {**mod.THEMES["dark"], "MUTED": "#3a3a38"}}
+    monkeypatch.setattr(mod, "THEMES", broken)
+    assert mod.themes()["every_pair_passes_in_both"] is False
 
 
 def test_every_rule_the_catalogue_keeps_is_measured_and_holds(mod, v, monkeypatch):

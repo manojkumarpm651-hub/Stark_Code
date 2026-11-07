@@ -57,6 +57,12 @@ from shironeko.schedule import decide
 
 # The share of the list a team is assumed to work: the depth every edge in this project is read at.
 DEPTH = 0.2
+# The depths the edge is also measured at, for the curve that shows how far down the list it holds
+# (V-14, phase D6): every twentieth of the list, from 5 % of it to all of it.
+DEPTHS = tuple(round(0.05 * i, 2) for i in range(1, 21))
+# A depth whose top holds fewer invoices than this is not measured: one invoice would move its edge
+# by points (FL-68).
+MIN_TOP = 10
 # The fewest matured invoices since training on which a health check or an edge means anything.
 MIN_FRESH = 200
 # The fewest the calibrator is refitted on; below it a known base rate corrects the scale instead.
@@ -67,7 +73,10 @@ THRESHOLD_SETTINGS = ("base_rate_relative", "top_decile_gap", "prediction_psi")
 
 
 def edge_over_size(y, p, amount, *, depth: float = DEPTH) -> dict[str, Any]:
-    """The model's ordering against sorting by size, at the depth a team works."""
+    """The model's ordering against sorting by size, at the depth a team works -- and, for the curve
+    (V-14), at every depth in DEPTHS whose top holds at least MIN_TOP invoices: the same two
+    orderings, each sorted once, and every depth's figures worked out exactly as the fifth's are, so
+    measuring the curve changes none of the figures at the fifth (tests/library/test_edge.py)."""
     y = np.asarray(y, dtype=float)
     p = np.asarray(p, dtype=float)
     amt = np.asarray(amount, dtype=float)
@@ -76,25 +85,39 @@ def edge_over_size(y, p, amount, *, depth: float = DEPTH) -> dict[str, Any]:
             "measured": False,
             "why": f"{len(y)} matured invoices with one outcome or too few to compare orderings",
         }
-    k = max(1, int(depth * len(y)))
+    by_model = np.argsort(-p, kind="stable")
+    by_size = np.argsort(-amt, kind="stable")
 
-    def found(score):
-        top = np.argsort(-score, kind="stable")[:k]
+    def found(order, k: int) -> tuple[float, float]:
+        top = order[:k]
         return float(y[top].sum() / y.sum()), float((y[top] * amt[top]).sum() / (y * amt).sum())
 
-    fm, vm = found(p)
-    fs, vs = found(amt)
+    def at(share: float) -> dict[str, float]:
+        k = max(1, int(share * len(y)))
+        fm, vm = found(by_model, k)
+        fs, vs = found(by_size, k)
+        return {
+            "late_found_model": round(fm, 4),
+            "late_found_size": round(fs, 4),
+            "edge_late_found": round(fm - fs, 4),
+            "late_value_model": round(vm, 4),
+            "late_value_size": round(vs, 4),
+            "edge_late_value": round(vm - vs, 4),
+        }
+
     return {
         "measured": True,
         "depth": depth,
         "n": int(len(y)),
         "late_rate": round(float(y.mean()), 4),
-        "late_found_model": round(fm, 4),
-        "late_found_size": round(fs, 4),
-        "edge_late_found": round(fm - fs, 4),
-        "late_value_model": round(vm, 4),
-        "late_value_size": round(vs, 4),
-        "edge_late_value": round(vm - vs, 4),
+        **at(depth),
+        # + 0.0: at all of the list the two value sums differ in their last bit, and a difference
+        # rounded to nothing must not keep a sign
+        "by_depth": [
+            {"depth": d, **{k: v + 0.0 for k, v in at(d).items()}}
+            for d in DEPTHS
+            if max(1, int(d * len(y))) >= MIN_TOP
+        ],
     }
 
 

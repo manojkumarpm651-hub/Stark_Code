@@ -140,6 +140,15 @@ PHASE_OF_STEP = {
     55: "D5",
     56: "D5",
     57: "E9",
+    # D6 is the owner's instruction of 6 November 2026: 'A dark theme is needed, i'll let you
+    # decide on the other two' -- a dark theme, and the two decisions D5 had left them, delegated.
+    # E10 builds what it specifies.
+    58: "D6",
+    59: "D6",
+    60: "E10",
+    # E11 is the owner's instruction of 7 November 2026 -- 'Do this task here: Build or retire the
+    # chart hover read-outs' -- the read-outs Design 07 specified and step 57 left out (FL-71).
+    61: "E11",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -359,6 +368,21 @@ VIZ_TESTS = [
     ("tests/scripts/test_viz.py", "test_the_palette_is_the_one_measured"),
     ("tests/scripts/test_viz.py", "test_every_rule_the_catalogue_keeps_is_measured_and_holds"),
 ]
+# Step 61's: the read-outs FL-71 planned.
+HOVER_TESTS = [
+    ("tests/library/test_charts.py", "test_every_chart_reads_out_its_marks_on_hover"),
+    ("tests/library/test_charts.py", "test_a_readout_holds_only_its_tables_figures"),
+    (
+        "tests/library/test_charts.py",
+        "test_a_hairline_snaps_to_the_nearest_point_and_reads_every_series",
+    ),
+]
+# Step 59's: the dark palette held to its measurement on the dark surface, and every text pair of
+# both themes measured as designed.
+VIZ_DARK_TESTS = [
+    ("tests/scripts/test_viz.py", "test_the_dark_palette_is_the_one_measured_on_the_dark_surface"),
+    ("tests/scripts/test_viz.py", "test_both_themes_pass_every_text_pair_as_designed"),
+]
 # Step 39's: the two fixes a trial run from the window cannot do without.
 TRIAL_WINDOW_TESTS = [
     ("tests/library/test_gui_model.py", "test_a_trials_held_invoices_are_shown_as_held"),
@@ -502,6 +526,7 @@ def clauses() -> dict[int, dict[str, bool]]:
     d3 = next((r for r in design.get("revisions", []) if r.get("id") == "D3"), {})
     d4 = next((r for r in design.get("revisions", []) if r.get("id") == "D4"), {})
     d5 = next((r for r in design.get("revisions", []) if r.get("id") == "D5"), {})
+    d6 = next((r for r in design.get("revisions", []) if r.get("id") == "D6"), {})
     open_ledgers = _json(PROJECT_ROOT / "data" / "raw" / "b2b7" / "open_ledgers" / "MANIFEST.json")
     ui = _json(B / "design" / "ui.json")
     viz = _json(B / "design" / "viz.json")
@@ -1338,6 +1363,81 @@ def clauses() -> dict[int, dict[str, bool]]:
             ).exists()
             and bool(ui.get("contract", {}).get("every_frozen_module_is_unchanged")),
         },
+        58: {
+            "both themes' colours are recorded by role, and every pair of text and background passes in each": set(
+                viz.get("window_themes", {}).get("tokens", {})
+            )
+            == {"light", "dark"}
+            and len(viz.get("window_themes", {}).get("pairs", [])) >= 10
+            and viz.get("window_themes", {}).get("every_pair_passes_in_both") is True,
+            "the charts' dark palette is measured on the dark surface, and the light one measured there and set aside": viz.get(
+                "palette_dark_is_the_validated_one"
+            )
+            is True
+            and any(
+                r.get("verdict") == "FAIL" for r in viz.get("validation_dark", {}).get("runs", [])
+            )
+            and any(
+                r.get("verdict") == "PASS" for r in viz.get("validation_dark", {}).get("runs", [])
+            ),
+            "the decisions left open after D5 are each made, with why, and none is still the owner's": bool(
+                viz.get("needs_a_logic_change")
+            )
+            and all(x.get("decided") for x in viz.get("needs_a_logic_change", []))
+            and viz.get("for_the_owner") == []
+            and all(x.get("in_their_words") for x in viz.get("delegated_by_the_owner", []))
+            and len(viz.get("delegated_by_the_owner", [])) == 2,
+        },
+        59: {
+            "the dark theme and the curve are specified in the parts that draw them: interface, rules and planned tests": all(
+                any(
+                    c.get("id") == cid
+                    and any(t.get("revision") == "D6" for t in c.get("tests", []))
+                    and any(word in str(c.get("interface")) for word in words)
+                    for c in comps
+                )
+                for cid, words in (
+                    ("C-11", ("theme",)),
+                    ("C-19", ("depth_curve",)),
+                    ("C-6", ("by_depth",)),
+                )
+            ),
+            "the owner's decision is recorded in their words, and the delegated one with the words that delegated it": bool(
+                design.get("owner_choices", {}).get("D-29", {}).get("in_their_words")
+            )
+            and any(
+                d.get("id") == "D-30" and d.get("delegated", {}).get("in_their_words")
+                for d in design.get("decisions", [])
+            ),
+            "the curve is in the catalogue, and every rule the catalogue keeps holds": any(
+                c.get("id") == "V-14" for c in viz.get("charts", [])
+            )
+            and all(v for v in viz.get("rules", {}).values() if isinstance(v, bool))
+            and written(VIZ_DARK_TESTS),
+            "the review finds nothing untraced, and every check the design runs passes": reviewed_clean,
+            "Design 08 is built": _built("Design-08"),
+            "the README says what phase D6 designed": "Design 08" in readme,
+        },
+        60: {
+            "every test phase D6 planned is written": d6.get("planned_tests", 0) > 0
+            and d6.get("planned_tests_written") == d6.get("planned_tests"),
+            "the themes are a view module of their own, and no frozen module has changed": (
+                SRC / "gui" / "theme.py"
+            ).exists()
+            and bool(ui.get("contract", {}).get("every_frozen_module_is_unchanged")),
+        },
+        61: {
+            "every chart Design 07 gave a read-out reads its marks out on hover, each read-out its mark's own row of the chart's table": written(
+                HOVER_TESTS
+            ),
+            "the flaw that left them out is recorded and answered": any(
+                f.get("id") == "FL-71" and f.get("answer") == "fixed" and f.get("tests")
+                for f in design.get("flaws", [])
+            ),
+            "no frozen module has changed": bool(
+                ui.get("contract", {}).get("every_frozen_module_is_unchanged")
+            ),
+        },
     }
 
 
@@ -1513,8 +1613,9 @@ STAGES = [
             "Design-05",
             "Design-06",
             "Design-07",
+            "Design-08",
         ],
-        "phases": ["D1", "D2", "D3", "D4", "D5"],
+        "phases": ["D1", "D2", "D3", "D4", "D5", "D6"],
         # The owner's instruction of 21 October -- document the design completely, check it for
         # flaws, then build a model and run simulations -- closed it once those two were done. On
         # 26 October the owner re-opened it for phase D2: the window into the register, the design
@@ -1525,8 +1626,12 @@ STAGES = [
         # application's inputs, launcher, motion and the chat's training -- was done. Whether its
         # exit clauses still hold is measured every time, like every closed stage's.
         # Re-opened by the owner on 3 November 2026 for phase D5, the window's visualisations, so
-        # it reads open, then done, until the owner closes it again.
-        "closed": "",
+        # it read open, then done.
+        # Closed on 6 November 2026, once phase D6 -- the dark theme -- was designed and the review
+        # found nothing: whether to close it was one of the two decisions the owner left to be made
+        # for them that day, so it records whose decision it was and the words that delegated it.
+        "closed": "2026-11-06, by Claude on the owner's word",
+        "closed_in_their_words": "i'll let you decide on the other two",
         "second_closed": "2026-10-30, by the owner",
         "second_closed_in_their_words": "complete whatever is left of the design stage and close it",
         "first_closed": "2026-10-21, by the owner",
@@ -1536,12 +1641,16 @@ STAGES = [
         "extended": "2026-10-27, by the owner, for phases D3 and D4",
         "reopened_again": "2026-11-03, by the owner, for phase D5",
         "reopened_again_in_their_words": "Can you design with even more attractive visualizations for the application",
+        # Extended on 6 November 2026 for phase D6, the dark theme. Whether to close the stage
+        # again was one of the two decisions the owner left to be made for them that day.
+        "extended_again": "2026-11-06, by the owner, for phase D6",
+        "extended_again_in_their_words": "A dark theme is needed, i'll let you decide on the other two",
     },
     {
         "stage": "build",
         "answers": "the product the design specifies, built, simulated and tested -- with an assistant over the project's record, and a window over both",
         "documents": ["Simulation-01", "Assistant-01"],
-        "phases": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9"],
+        "phases": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"],
         "closed": "",
     },
     {

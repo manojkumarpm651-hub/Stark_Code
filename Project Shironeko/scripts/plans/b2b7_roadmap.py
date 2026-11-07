@@ -838,6 +838,58 @@ STEPS = [
         "risk_if_skipped": "a design for charts, and a window that still says in words what it could show.",
         "disposition": "active",
     },
+    # 6 November 2026: the owner asked for a dark theme and left the other two open decisions to be
+    # made for them -- 'A dark theme is needed, i'll let you decide on the other two'.
+    {
+        "id": 58,
+        "title": "Check every colour the window and its charts draw against a dark surface, and decide what was left open",
+        "why": "The window's colours and its chart palette were chosen and measured on white. A dark theme has to be measured on its own surface, not flipped; and the two decisions D5 left the owner -- three charts that need a figure no report holds, and closing the design stage -- are now to be made for them.",
+        "closes": [],
+        "unblocks": [59],
+        "done_when": "Both themes' colours are recorded by role, and every pair of text and background passes in each; the charts' dark palette is measured on the dark surface, and the light one measured there and set aside; and the decisions left open after D5 are each made, with why, and none is still the owner's.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "a dark window with text it cannot be read in, and charts in colours measured for another surface.",
+        "disposition": "active",
+    },
+    {
+        "id": 59,
+        "title": "Design the dark theme and the edge at every depth",
+        "why": "What the check decided has to be specified before it is built: how the window takes its colours, how it changes theme without losing what is on the screen, and what the cycle measures for the curve and how the window draws it.",
+        "closes": [],
+        "unblocks": [60],
+        "done_when": "The dark theme and the curve are specified in the parts that draw them: interface, rules and planned tests; the owner's decision is recorded in their words, and the delegated one with the words that delegated it; the curve is in the catalogue, and every rule the catalogue keeps holds; the review finds nothing untraced, and every check the design runs passes; Design 08 is built; and the README says what phase D6 designed.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "a theme switch that loses a cycle's result, light patches left in a dark window, and a curve read as a promise.",
+        "disposition": "active",
+    },
+    {
+        "id": 60,
+        "title": "Build the dark theme and the edge at every depth",
+        "why": "D6 designs; this builds it -- the window's colours as a view module of their own, the switch, the dark palette, and the cycle measuring its edge at every depth -- changing no frozen module.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "Every test phase D6 planned is written; and the themes are a view module of their own, and no frozen module has changed.",
+        "needs_data": "have",
+        "effort": "two days",
+        "risk_if_skipped": "a design for a dark theme, and a window still light only.",
+        "disposition": "active",
+    },
+    # 7 November 2026: the owner asked for the gap found in step 60 to be closed here -- 'Do this
+    # task here: Build or retire the chart hover read-outs'.
+    {
+        "id": 61,
+        "title": "Build the read-outs Design 07 gave the charts",
+        "why": "Design 07 gave every chart but one a read-out on hover. Step 57 built the charts without them and nothing noticed: the rule that a read-out never gates checked only that each chart had one in the design (FL-71).",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "Every chart Design 07 gave a read-out reads its marks out on hover, each read-out its mark's own row of the chart's table; the flaw that left them out is recorded and answered; and no frozen module has changed.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "a design that promises read-outs, and charts that show nothing when a reader points at a mark.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [

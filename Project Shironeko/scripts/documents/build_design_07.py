@@ -33,6 +33,8 @@ REV = next(r for r in D["revisions"] if r["id"] == "D5")
 REQ = {r["id"]: r for r in D["requirements"]}
 COMP = {c["id"]: c for c in D["components"]}
 CHART = {c["id"]: c for c in V["charts"]}
+# The charts phase D5 designed: V-14 was added by phase D6 and is Design 08's.
+CHARTS = [c for c in V["charts"] if c.get("phase", "D5") == "D5"]
 
 # Each wireframe, the place it shows, and the charts drawn on it, in the order a reader meets them.
 WIREFRAMES = [
@@ -64,7 +66,9 @@ def _cite(evidence: list[dict]) -> str:
 
 
 def _to_build(c: dict, t: dict) -> bool:
-    return t.get("revision") == REV["id"] or (c["id"] in REV["new"] and not t.get("revision"))
+    return t.get("revision") == REV["id"] or (
+        c["id"] in REV["new"] and not t.get("revision") and not t.get("phase")
+    )
 
 
 def _points(x: float | None) -> str:
@@ -130,11 +134,16 @@ def build() -> None:
             ("In the owner's words, 3 November", REV["why"].split(": ", 1)[-1]),
             (
                 "In numbers",
-                f"{len(V['charts'])} charts over {len(check['places'])} places; {len(reqs)} requirements; "
+                f"{len(CHARTS)} charts over {len(check['places'])} places; {len(reqs)} requirements; "
                 f"one new part, C-19 Charts; {len(decisions)} decisions; {len(flaws)} flaws found, each "
                 f"fixed by a rule and a planned test; {REV['planned_tests']} tests planned for the build, "
                 f"{REV['planned_tests_written']} written so far; {len(V['needs_a_logic_change'])} charts "
-                "left for the owner, because they need a figure no report holds.",
+                "left for the owner, because they need a figure no report holds"
+                + (
+                    " -- since decided on their word (Design 08)."
+                    if all(x.get("decided") for x in V["needs_a_logic_change"])
+                    else "."
+                ),
             ),
             (
                 "The palette",
@@ -148,8 +157,14 @@ def build() -> None:
             ),
             (
                 "The design stage",
-                f"Re-opened by the owner {design_stage.get('reopened_again', '')}; today it reads "
-                f"'{stage['status']}'. Closing it again is the owner's decision.",
+                f"Re-opened by the owner {design_stage.get('reopened_again', '')}; "
+                + (
+                    f"closed again {design_stage['closed']} -- '{design_stage.get('closed_in_their_words', '')}'. "
+                    if design_stage["closed"]
+                    else ""
+                )
+                + f"Today it reads '{stage['status']}'."
+                + ("" if design_stage["closed"] else " Closing it again is the owner's decision."),
             ),
             (
                 "Reproduce",
@@ -251,7 +266,7 @@ def build() -> None:
     )
     doc.table(
         ["Chart", "The question it answers", "Its form", "Where"],
-        [[c["id"], c["question"], c["form"], c["place"]] for c in V["charts"]],
+        [[c["id"], c["question"], c["form"], c["place"]] for c in CHARTS],
         [1.3, 4.2, 8.0, 3.5],
         font_pt=7.5,
     )
@@ -265,7 +280,7 @@ def build() -> None:
         )
 
     doc.h2("Each chart in full")
-    for c in V["charts"]:
+    for c in CHARTS:
         doc.h3(f"{c['id']}. {c['question']}")
         doc.kv_table(
             [
@@ -359,14 +374,22 @@ def build() -> None:
         "Three charts were considered and not designed, because a figure they need is in nothing the "
         "window holds: the cycle would have to compute it and write it into the run report, which is "
         "frozen logic. Drawn by the window instead, each would be a second answer to a question the "
-        "report could answer itself. Whether any is worth unfreezing the report for is the owner's "
-        "decision."
+        "report could answer itself. Whether any was worth unfreezing the report for was left to the "
+        "owner"
+        + (
+            "; they left it in turn to be decided for them, and phase D6 decided it (Design 08)."
+            if all(x.get("decided") for x in V["needs_a_logic_change"])
+            else "."
+        )
     )
     doc.table(
-        ["Chart", "What it needs"],
-        [[x["chart"], x["needs"]] for x in V["needs_a_logic_change"]],
-        [6.5, 10.5],
-        font_pt=8.5,
+        ["Chart", "What it needs", "Decided"],
+        [
+            [x["chart"], x["needs"], x.get("decided", "the owner's")]
+            for x in V["needs_a_logic_change"]
+        ],
+        [4.0, 6.0, 7.0],
+        font_pt=8,
     )
 
     # ---------------------------------------------------------------- 7
@@ -473,6 +496,15 @@ def build() -> None:
             "changed no logic: the cycle, its run report and every frozen module are as they were, "
             "their fingerprints unchanged; the window's model gained only accessors that hand on "
             "what the charts draw, read as it was written."
+            + next(
+                (
+                    f" One part of the design it left out: {f['title'][0].lower() + f['title'][1:]} "
+                    f"({f['id']}, found in {f['found']}) -- built since, in step 61."
+                    for f in D["flaws"]
+                    if f["id"] == "FL-71"
+                ),
+                "",
+            )
         )
     else:
         doc.h1("11. What the build must do")
@@ -514,12 +546,21 @@ def build() -> None:
             f"Answered by the owner on {when(a['on'])}: {a['question']} -- '{a['in_their_words']}'.",
             bold=True,
         )
+    for a in V.get("delegated_by_the_owner", []):
+        doc.p(
+            f"Left by the owner to be decided, on {when(a['on'])} -- '{a['in_their_words']}': "
+            f"{a['question']}. Decided by {a['by']}: {a['decided']}.",
+            bold=True,
+        )
     left = V["for_the_owner"]
-    doc.p(
-        f"{['No', 'One', 'Two', 'Three'][min(len(left), 3)]} decision{'s are' if len(left) != 1 else ' is'} still the owner's:",
-        bold=True,
-    )
-    doc.numbered([x[0].upper() + x[1:] + "." for x in left])
+    if left:
+        doc.p(
+            f"{['No', 'One', 'Two', 'Three'][min(len(left), 3)]} decision{'s are' if len(left) != 1 else ' is'} still the owner's:",
+            bold=True,
+        )
+        doc.numbered([x[0].upper() + x[1:] + "." for x in left])
+    else:
+        doc.p("No decision of this phase is still the owner's.", bold=True)
     checks = [k for k, v in D["checks"].items() if isinstance(v, bool)]
     doc.p(
         f"Generated from reports/b2b7/design/viz.json and design.json on {D['generated']}. "

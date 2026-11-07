@@ -17,7 +17,12 @@ tested:
                         the first frame; reduced motion draws the last frame at once (R-45)
 
 Every item is tagged with its chart and its role -- mark, bar, track, axis, grid, figure, label,
-status, note, empty -- so the window and the tests can read back what was drawn. Nothing here
+status, note, empty -- so the window and the tests can read back what was drawn.
+
+Read-outs (step 61, FL-71): hovering over a mark shows its own row of the chart's table in a box
+beside the pointer; a chart read along its time or its depth snaps a hairline to the nearest point
+and reads every series there. A read-out holds nothing its table does not, and the table is a
+click away for anyone who cannot hover. Nothing here
 knows what a ledger is beyond the figures it is handed: this module is part of the views, and
 imports only Tk, the window's motion and the house style.
 """
@@ -56,15 +61,34 @@ PALETTE: dict[str, Any] = {
     },
     "status_of": {"ok": "good", "warn": "warning", "alarm": "critical"},
 }
+# Design 08's, measured on the dark card on 6 November 2026 (design/viz.json validation_dark): the
+# same two hues at the steps a dark chart holds -- the light orange is too light there -- the track,
+# gridline and baseline stepped down so they recede, and the statuses as they are in light.
+PALETTE_DARK: dict[str, Any] = {
+    "series": ["#3987e5", "#d95926"],
+    "context": "#898781",
+    "track": "#0d366b",
+    "gridline": "#2c2c2a",
+    "baseline": "#383835",
+    "surface": "#1a1a19",
+    "ink": "#f0efec",
+    "muted": "#c3c2b7",
+    "status": PALETTE["status"],
+    "status_of": PALETTE["status_of"],
+}
+PALETTES = {"light": PALETTE, "dark": PALETTE_DARK}
+# The light palette's roles by name, for whoever reads a light chart back; a chart itself takes its
+# colours from the palette its Look carries.
 BLUE, ORANGE = PALETTE["series"]
 GREY, TRACK, GRID, BASE = (PALETTE[k] for k in ("context", "track", "gridline", "baseline"))
 WHITE, INK, MUTED = (PALETTE[k] for k in ("surface", "ink", "muted"))
 MINUS = "−"
 
 
-def palette_digest() -> str:
-    """The palette's fingerprint: a changed colour fails a test until it is measured again."""
-    text = json.dumps(PALETTE, sort_keys=True, ensure_ascii=False)
+def palette_digest(palette: dict[str, Any] | None = None) -> str:
+    """A palette's fingerprint -- the light one's unless another is given: a changed colour fails a
+    test until it is measured again."""
+    text = json.dumps(PALETTE if palette is None else palette, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -104,6 +128,11 @@ CATALOGUE = {
         "How fast does a model age?",
         "AUC from 0.5, a random list's, so a fall looks as large as it is",
     ),
+    # phase D6 (Design 08)
+    "V-14": (
+        "How far down the list does its edge hold?",
+        "the edge in points with zero in view; the depth from 5 to 100 % of the list",
+    ),
 }
 # what a cycle did, in a word, where a trend names it (FL-62)
 DID = {
@@ -125,13 +154,15 @@ CAP, TOP = 2000, 50  # the most rows the risk map draws, and the first ranks it 
 
 @dataclass
 class Look:
-    """The window's fonts and its character width: every size in a chart comes from them."""
+    """The window's fonts and its character width -- every size in a chart comes from them -- and
+    the palette of the theme in force, which every colour in a chart comes from."""
 
     base: Any
     small: Any
     strong: Any
     figure: Any
     char: int
+    palette: dict[str, Any] = field(default_factory=lambda: PALETTE)
 
     @property
     def line(self) -> int:
@@ -154,6 +185,21 @@ class Look:
         return look
 
 
+@dataclass(frozen=True)
+class Readout:
+    """Where one mark's read-out is found on the canvas, the row of the chart's table it reads,
+    and the point it is centred on; ``line`` where a hairline marks that point."""
+
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    row: int
+    cx: float
+    cy: float
+    line: bool = False
+
+
 @dataclass
 class Chart:
     """What one chart drew: its table -- headings first -- the sentence it drew instead when it had
@@ -166,6 +212,7 @@ class Chart:
     bars: list[tuple[int, float, str]] = field(default_factory=list)  # (item, zero, 'x' or 'y')
     panels: list[tuple[float, float]] = field(default_factory=list)  # each value panel, top to foot
     height: int = 0
+    readouts: list[Readout] = field(default_factory=list)  # each mark's read-out (FL-71)
 
     @property
     def question(self) -> str:
@@ -178,8 +225,9 @@ class Chart:
 
 # --------------------------------------------------------------------------------- formatting
 def _points(v: float) -> str:
-    """An edge, a difference of two shares, in percentage points, signed."""
-    return f"{v * 100:+.1f}".replace("-", MINUS) + " points"
+    """An edge, a difference of two shares, in percentage points: signed, and nothing unsigned."""
+    p = round(v * 100, 1)
+    return ("0.0" if p == 0 else f"{p:+.1f}".replace("-", MINUS)) + " points"
 
 
 def _count(v: Any) -> str:
@@ -216,13 +264,13 @@ def _nice(top: float) -> float:
     return next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= top)
 
 
-def _status(word: Any) -> dict[str, str]:
+def _status(word: Any, pal: dict[str, Any] = PALETTE) -> dict[str, str]:
     """A check's status on the palette's scale -- its colour, icon and word -- or, for a word the
     scale does not know, the word itself, never a colour alone."""
-    key = PALETTE["status_of"].get(str(word or "").lower())
+    key = pal["status_of"].get(str(word or "").lower())
     if key is None:
-        return {"colour": GREY, "icon": "•", "word": str(word or "unknown").capitalize()}
-    return PALETTE["status"][key]
+        return {"colour": pal["context"], "icon": "•", "word": str(word or "unknown").capitalize()}
+    return pal["status"][key]
 
 
 def _cut(text: str, font: Any, width: float) -> str:
@@ -256,7 +304,15 @@ class _Pen:
         self.ch = self.look.char
         self.lh = self.look.line
         self.w = max(int(float(canvas.cget("width"))), 24 * self.ch)
+        # every colour this chart draws in: the palette its look carries (FL-66)
+        self.pal = pal = self.look.palette
+        self.BLUE, self.ORANGE = pal["series"]
+        self.GREY, self.TRACK, self.GRID, self.BASE = (
+            pal[k] for k in ("context", "track", "gridline", "baseline")
+        )
+        self.WHITE, self.INK, self.MUTED = (pal[k] for k in ("surface", "ink", "muted"))
         canvas.delete("all")
+        canvas._readout_chart = None  # type: ignore[attr-defined]  # none while it is drawn
 
     def _tags(self, role: str, *more: str) -> tuple[str, ...]:
         return ("chart", f"chart.{self.id}", role, *more)
@@ -269,7 +325,7 @@ class _Pen:
         *,
         role: str = "label",
         font: Any = None,
-        fill: str = INK,
+        fill: str | None = None,
         anchor: str = "w",
         width: float | None = None,
         justify: str = "left",
@@ -280,7 +336,7 @@ class _Pen:
             y,
             text=s,
             font=font or self.look.small,
-            fill=fill,
+            fill=fill or self.INK,
             anchor=anchor,
             justify=justify,
             tags=self._tags(role),
@@ -310,7 +366,14 @@ class _Pen:
         self, x: float, y: float, r: float, fill: str, *, ring: float = 2, role: str = "mark"
     ) -> int:
         return self.c.create_oval(
-            x - r, y - r, x + r, y + r, fill=fill, outline=WHITE, width=ring, tags=self._tags(role)
+            x - r,
+            y - r,
+            x + r,
+            y + r,
+            fill=fill,
+            outline=self.WHITE,
+            width=ring,
+            tags=self._tags(role),
         )
 
     def bar(
@@ -347,10 +410,54 @@ class _Pen:
         else:
             step(1.0)
 
+    def readout(
+        self,
+        chart: Chart,
+        row: int,
+        x0: float,
+        y0: float,
+        x1: float,
+        y1: float,
+        *,
+        at: tuple[float, float] | None = None,
+        line: bool = False,
+    ) -> None:
+        """A mark's read-out, found anywhere in its box: the row ``row`` of the chart's table."""
+        cx, cy = at if at is not None else ((x0 + x1) / 2, (y0 + y1) / 2)
+        chart.readouts.append(
+            Readout(min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1), row, cx, cy, line)
+        )
+
+    def readout_dot(self, chart: Chart, row: int, x: float, y: float, reach: float = 24) -> None:
+        """A dot's read-out, found within ``reach`` pixels of it; where dots crowd, the nearest's."""
+        self.readout(chart, row, x - reach, y - reach, x + reach, y + reach, at=(x, y))
+
+    def readout_columns(
+        self, chart: Chart, points: list[tuple[float, int]], y0: float, y1: float
+    ) -> None:
+        """A chart read along its axis: each point owns the band halfway to its neighbours, from
+        ``y0`` to ``y1``, and a hairline marks the one the pointer is nearest."""
+        pts = sorted(points)
+        for i, (x, row) in enumerate(pts):
+            if len(pts) == 1:
+                left = right = 3 * self.ch
+            else:
+                left = (x - pts[i - 1][0]) / 2 if i else (pts[1][0] - x) / 2
+                right = (pts[i + 1][0] - x) / 2 if i < len(pts) - 1 else left
+            self.readout(chart, row, x - left, y0, x + right, y1, at=(x, (y0 + y1) / 2), line=True)
+
     def finish(self, chart: Chart, height: float) -> Chart:
         h = int(math.ceil(height))
         self.c.configure(height=h)
         chart.height = h
+        # the canvas reads out the chart drawn last on it: one binding, whatever is redrawn
+        self.c._readout_chart = chart  # type: ignore[attr-defined]
+        self.c._readout_look = self.look  # type: ignore[attr-defined]
+        if not getattr(self.c, "_readout_bound", False):
+            c = self.c
+            c.bind("<Motion>", lambda e: readout_at(c, c.canvasx(e.x), c.canvasy(e.y)), add="+")
+            c.bind("<Leave>", lambda _e: readout_clear(c), add="+")
+            c._readout_bound = True  # type: ignore[attr-defined]
         return chart
 
     def empty(self, chart: Chart, sentence: str) -> Chart:
@@ -361,7 +468,7 @@ class _Pen:
             sentence,
             role="empty",
             font=self.look.base,
-            fill=MUTED,
+            fill=self.MUTED,
             anchor="nw",
             width=self.w - self.ch,
         )
@@ -376,13 +483,79 @@ class _Pen:
             tw = self.look.small.measure(word)
             if right:
                 x -= tw
-                self.text(x, y, word, role="legend", fill=MUTED)
+                self.text(x, y, word, role="legend", fill=self.MUTED)
                 self.dot(x - r - self.ch * 0.4, y, r, colour, ring=0, role="legend")
                 x -= 2 * r + self.ch * 2
             else:
                 self.dot(x + r, y, r, colour, ring=0, role="legend")
-                self.text(x + 2 * r + self.ch * 0.4, y, word, role="legend", fill=MUTED)
+                self.text(x + 2 * r + self.ch * 0.4, y, word, role="legend", fill=self.MUTED)
                 x += 2 * r + self.ch * 2.4 + tw
+
+
+def readout_text(chart: Chart, row: int) -> str:
+    """A mark's read-out: its row of the chart's table, each value under its heading."""
+    heads, values = chart.table[0], chart.table[1 + row]
+    return "\n".join(f"{h}: {v}" for h, v in zip(heads, values, strict=False) if str(v).strip())
+
+
+def readout_clear(canvas: tk.Canvas) -> None:
+    """The read-out taken away: the pointer has left the chart."""
+    canvas.delete("readout")
+
+
+def readout_at(canvas: tk.Canvas, x: float, y: float) -> str | None:
+    """Show the read-out at (x, y) of the chart drawn last on ``canvas``: the nearest mark whose
+    read-out is found there -- a hairline on a chart read along its axis -- its row in a box beside
+    the pointer, in the chart's own palette. Anywhere else, nothing: and None."""
+    canvas.delete("readout")
+    chart: Chart | None = getattr(canvas, "_readout_chart", None)
+    look: Look | None = getattr(canvas, "_readout_look", None)
+    if chart is None or look is None:
+        return None
+    hits = [r for r in chart.readouts if r.x0 <= x <= r.x1 and r.y0 <= y <= r.y1]
+    if not hits:
+        return None
+    hit = min(hits, key=lambda r: (r.cx - x) ** 2 + (r.cy - y) ** 2)
+    words = readout_text(chart, hit.row)
+    pal, tags = look.palette, ("readout", f"readout.{chart.id}")
+    if hit.line:
+        canvas.create_line(
+            hit.cx,
+            hit.y0,
+            hit.cx,
+            hit.y1,
+            fill=pal["muted"],
+            dash=(2, 2),
+            tags=(*tags, "readout.line"),
+        )
+    pad = look.char * 0.6
+    text = canvas.create_text(
+        0,
+        0,
+        text=words,
+        anchor="nw",
+        font=look.small,
+        fill=pal["ink"],
+        tags=(*tags, "readout.text"),
+    )
+    bx0, by0, bx1, by1 = canvas.bbox(text)
+    w, h = bx1 - bx0 + 2 * pad, by1 - by0 + 2 * pad
+    room_w = max(float(canvas.winfo_width()), float(canvas.cget("width")))
+    room_h = max(float(canvas.winfo_height()), float(canvas.cget("height")))
+    left = x + 2 * pad if x + 2 * pad + w <= room_w else max(0.0, x - 2 * pad - w)
+    top = min(max(0.0, y + 2 * pad), max(0.0, room_h - h))
+    canvas.coords(text, left + pad, top + pad)
+    box = canvas.create_rectangle(
+        left,
+        top,
+        left + w,
+        top + h,
+        fill=pal["surface"],
+        outline=pal["baseline"],
+        tags=(*tags, "readout.box"),
+    )
+    canvas.tag_raise(text, box)
+    return words
 
 
 # ======================================================================== the result of a cycle
@@ -415,18 +588,19 @@ def edge(
     x0 = max(look.base.measure(r[0]) for r in rows) + 2 * ch
     x1 = pen.w - 4 * ch
     at = lambda v: x0 + (x1 - x0) * max(0.0, min(float(v), 1.0))  # noqa: E731
-    pen.legend([(GREY, "sorting by size"), (BLUE, "this list")], lh * 0.6)
+    pen.legend([(pen.GREY, "sorting by size"), (pen.BLUE, "this list")], lh * 0.6)
     r = max(5, round(lh * 0.32))
     y = lh * 2.9
-    for name, size, model, diff in rows:
+    for i, (name, size, model, diff) in enumerate(rows):
         chart.table.append(
             [name, pct(size, 1), pct(model, 1), _points(diff) if _number(diff) else "--"]
         )
+        pen.readout(chart, i, 0, y - lh * 1.2, pen.w, y + lh * 1.2)
         pen.text(0, y, name, font=look.base)
         xs, xm = at(size), at(model)
-        join = pen.line(xs, y, xs, y, fill=GREY, width=2)
-        pen.dot(xs, y, r, GREY)
-        pen.dot(xm, y, r, BLUE)
+        join = pen.line(xs, y, xs, y, fill=pen.GREY, width=2)
+        pen.dot(xs, y, r, pen.GREY)
+        pen.dot(xm, y, r, pen.BLUE)
         if _number(diff):
             pen.text(
                 xm, y - r - lh * 0.15, _points(diff), role="figure", font=look.strong, anchor="s"
@@ -434,7 +608,7 @@ def edge(
         apart = (look.small.measure(pct(size, 1)) + look.small.measure(pct(model, 1))) / 2 + ch
         if abs(xm - xs) > apart:  # each dot labelled only where the two labels cannot touch
             for v, x in ((size, xs), (model, xm)):
-                pen.text(x, y + r + lh * 0.15, pct(v, 1), role="figure", fill=MUTED, anchor="n")
+                pen.text(x, y + r + lh * 0.15, pct(v, 1), role="figure", fill=pen.MUTED, anchor="n")
         pen.animate(
             f"join.{name}",
             FILL_MS,
@@ -442,11 +616,11 @@ def edge(
         )
         y += lh * 3.0
     ya = y - lh * 0.6
-    pen.line(x0, ya, x1, ya, fill=BASE, role="axis")
+    pen.line(x0, ya, x1, ya, fill=pen.BASE, role="axis")
     for v in (0, 0.25, 0.5, 0.75, 1.0):
         x = at(v)
-        pen.line(x, ya, x, ya + lh * 0.25, fill=BASE, role="axis")
-        pen.text(x, ya + lh * 0.3, pct(v), role="axis", fill=MUTED, anchor="n")
+        pen.line(x, ya, x, ya + lh * 0.25, fill=pen.BASE, role="axis")
+        pen.text(x, ya + lh * 0.3, pct(v), role="axis", fill=pen.MUTED, anchor="n")
     chart.value_axes = 1
     if e.get("n"):
         pen.text(
@@ -454,7 +628,7 @@ def edge(
             ya + lh * 1.6,
             f"at a fifth of the list, on {_count(e['n'])} matured invoices",
             role="note",
-            fill=MUTED,
+            fill=pen.MUTED,
             anchor="nw",
         )
     return pen.finish(chart, ya + lh * (2.9 if e.get("n") else 1.5))
@@ -482,9 +656,11 @@ def health(
     lh, ch, look = pen.lh, pen.ch, pen.look
     y = 0.0
     if _number(scored):
-        pen.text(0, lh * 0.5, f"{_count(scored)} matured invoices checked", role="note", fill=MUTED)
+        pen.text(
+            0, lh * 0.5, f"{_count(scored)} matured invoices checked", role="note", fill=pen.MUTED
+        )
         y = lh * 1.3
-    words = [f"{s['icon']}  {s['word']}" for s in PALETTE["status"].values()]
+    words = [f"{s['icon']}  {s['word']}" for s in pen.pal["status"].values()]
     tx = 1.4 * ch + max(look.strong.measure(w) for w in words) + ch
     track = max(10 * ch, pen.w * 0.2)
     limit_said = False
@@ -518,21 +694,22 @@ def health(
             top + lh * 1.1,
             str(c.get("reading", "")),
             role="figure",
-            fill=MUTED,
+            fill=pen.MUTED,
             anchor="nw",
             width=t0 - tx - 2 * ch,
         )
         bottom = max(pen.bottom(reading), top + lh * 1.9)
+        pen.readout(chart, i, 0, top, pen.w, bottom)
         if _number(thr) and _number(val) and float(thr) > 0:
             span = 1.5 * float(thr)
             yb = top + lh * 0.35
-            pen.rect(t0, yb, t1, yb + bh, fill=TRACK, role="track")
+            pen.rect(t0, yb, t1, yb + bh, fill=pen.TRACK, role="track")
             end = t0 + track * min(abs(float(val)) / span, 1.0)
-            b = pen.bar(chart, t0, yb, end, yb + bh, fill=BLUE)
+            b = pen.bar(chart, t0, yb, end, yb + bh, fill=pen.BLUE)
             tick = t0 + track / 1.5
-            pen.line(tick, yb - lh * 0.15, tick, yb + bh + lh * 0.15, fill=INK, width=2)
+            pen.line(tick, yb - lh * 0.15, tick, yb + bh + lh * 0.15, fill=pen.INK, width=2)
             if not limit_said:
-                pen.text(tick, yb + bh + lh * 0.2, "its limit", anchor="n", fill=MUTED)
+                pen.text(tick, yb + bh + lh * 0.2, "its limit", anchor="n", fill=pen.MUTED)
                 limit_said = True
             pen.animate(
                 f"bar.{i}",
@@ -591,16 +768,18 @@ def largest(
         ("Amount", a0, "w"),
         ("Chance of being late", pen.w - ch * 0.5, "e"),
     ):
-        pen.text(x, lh * 0.6, text, fill=MUTED, anchor=anchor)
+        pen.text(x, lh * 0.6, text, fill=pen.MUTED, anchor=anchor)
     bh = max(6, min(14, lh // 2))
     y = lh * 1.9
+    row_of = {id(r): k for k, r in enumerate(rows)}  # the table holds every row, in its order
     for i, r in enumerate(shown):
+        pen.readout(chart, row_of[id(r)], 0, y - lh * 0.7, pen.w, y + lh * 0.7)
         if _number(r.get("rank")):
             pen.text(xr, y, _count(r["rank"]), role="figure", anchor="e")
         who = f"{r.get('invoice_id', '')}  ·  {r.get('customer_id', '')}"
         pen.text(names[0], y, _cut(who, look.small, names[1] - names[0]))
         end = a0 + (a1 - a0) * float(r["amount"]) / top
-        b = pen.bar(chart, a0, y - bh / 2, end, y + bh / 2, fill=BLUE)
+        b = pen.bar(chart, a0, y - bh / 2, end, y + bh / 2, fill=pen.BLUE)
         pen.text(end + ch * 0.5, y, _amount(r["amount"]), role="figure")
         pen.animate(
             f"amount.{i}",
@@ -612,8 +791,8 @@ def largest(
         )
         if _number(r.get("p_late")):
             p = max(0.0, min(float(r["p_late"]), 1.0))
-            pen.rect(m0, y - bh / 2, m1, y + bh / 2, fill=TRACK, role="track")
-            pen.bar(chart, m0, y - bh / 2, m0 + (m1 - m0) * p, y + bh / 2, fill=BLUE)
+            pen.rect(m0, y - bh / 2, m1, y + bh / 2, fill=pen.TRACK, role="track")
+            pen.bar(chart, m0, y - bh / 2, m0 + (m1 - m0) * p, y + bh / 2, fill=pen.BLUE)
             pen.text(m1 + ch * 0.5, y, pct(r["p_late"]), role="figure")
         y += lh * 1.45
     note = pen.text(
@@ -621,7 +800,7 @@ def largest(
         y - lh * 0.3,
         "The eight largest by amount; every invoice the report lists is in the table.",
         role="note",
-        fill=MUTED,
+        fill=pen.MUTED,
         anchor="nw",
         width=pen.w - ch,
     )
@@ -683,25 +862,30 @@ def risk_map(
 
     ay = lambda p: y1 - (y1 - y0) * max(0.0, min(float(p), 1.0))  # noqa: E731
     chart.panels.append((y0, y1))
-    pen.text(0, lh * 0.6, "chance of being late, up", fill=MUTED)
-    pen.legend([(BLUE, "the first fifth by rank"), (GREY, "the rest")], lh * 0.6)
+    pen.text(0, lh * 0.6, "chance of being late, up", fill=pen.MUTED)
+    pen.legend([(pen.BLUE, "the first fifth by rank"), (pen.GREY, "the rest")], lh * 0.6)
     for p in (0, 0.25, 0.5, 0.75, 1.0):
-        pen.line(x0, ay(p), x1, ay(p), fill=GRID, role="grid")
-        pen.text(x0 - ch * 0.5, ay(p), pct(p), role="axis", fill=MUTED, anchor="e")
+        pen.line(x0, ay(p), x1, ay(p), fill=pen.GRID, role="grid")
+        pen.text(x0 - ch * 0.5, ay(p), pct(p), role="axis", fill=pen.MUTED, anchor="e")
     chart.value_axes = 1
     k = 0
     while lo * 10**k <= hi:
         v = lo * 10**k
         x = ax(v)
-        pen.line(x, y1, x, y1 + lh * 0.25, fill=BASE, role="axis")
+        pen.line(x, y1, x, y1 + lh * 0.25, fill=pen.BASE, role="axis")
         label = f"{v:,.0f}" if v < 1e3 else (f"{v / 1e3:,.0f}K" if v < 1e6 else f"{v / 1e6:,.0f}M")
         pen.text(
-            x, y1 + lh * 0.3, label if v >= 1 else f"{v:g}", role="axis", fill=MUTED, anchor="n"
+            x, y1 + lh * 0.3, label if v >= 1 else f"{v:g}", role="axis", fill=pen.MUTED, anchor="n"
         )
         k += 1
-    pen.line(x0, y1, x1, y1, fill=BASE, role="axis")
+    pen.line(x0, y1, x1, y1, fill=pen.BASE, role="axis")
     pen.text(
-        (x0 + x1) / 2, y1 + lh * 1.4, "amount, on a log scale", role="axis", fill=MUTED, anchor="n"
+        (x0 + x1) / 2,
+        y1 + lh * 1.4,
+        "amount, on a log scale",
+        role="axis",
+        fill=pen.MUTED,
+        anchor="n",
     )
     fifth = float(on_list) / 5 if _number(on_list) and float(on_list) > 0 else float(len(given)) / 5
     r = max(3, lh // 5)
@@ -711,23 +895,27 @@ def risk_map(
         + [row for row in pts if TOP < rank(row) <= fifth]
         + [row for row in pts if rank(row) <= min(TOP, fifth)]
     )
+    row_of = {id(r): k for k, r in enumerate(drawn)}  # the table holds every row drawn
     for row in order:
-        colour = BLUE if rank(row) <= fifth else GREY
+        pen.readout_dot(chart, row_of[id(row)], ax(float(row["amount"])), ay(row["p_late"]))
+        colour = pen.BLUE if rank(row) <= fifth else pen.GREY
         pen.c.create_oval(
             ax(float(row["amount"])) - r,
             ay(row["p_late"]) - r,
             ax(float(row["amount"])) + r,
             ay(row["p_late"]) + r,
             fill=colour,
-            outline=WHITE,
+            outline=pen.WHITE,
             width=1,
-            tags=pen._tags("mark", "dot", "dot.first" if colour == BLUE else "dot.rest"),
+            tags=pen._tags("mark", "dot", "dot.first" if colour == pen.BLUE else "dot.rest"),
         )
-    for name, colour, delay in (("rest", GREY, 0), ("first", BLUE, BASE_MS)):
+    for name, colour, delay in (("rest", pen.GREY, 0), ("first", pen.BLUE, BASE_MS)):
         pen.animate(
             f"dots.{name}",
             BASE_MS,
-            lambda t, n=name, cl=colour: canvas.itemconfigure(f"dot.{n}", fill=blend(WHITE, cl, t)),
+            lambda t, n=name, cl=colour: canvas.itemconfigure(
+                f"dot.{n}", fill=blend(pen.WHITE, cl, t)
+            ),
             delay=delay,
         )
     words = (
@@ -741,7 +929,9 @@ def risk_map(
         words += (
             " An invoice with no amount above zero has no place on a log scale and is not drawn."
         )
-    note = pen.text(0, y1 + lh * 2.6, words, role="note", fill=MUTED, anchor="nw", width=pen.w - ch)
+    note = pen.text(
+        0, y1 + lh * 2.6, words, role="note", fill=pen.MUTED, anchor="nw", width=pen.w - ch
+    )
     return pen.finish(chart, pen.bottom(note) + lh * 0.4)
 
 
@@ -793,17 +983,18 @@ def decision(
         y = pen.bottom(item) + lh * 0.3
     if thresholds:
         y += lh * 0.4
-        pen.text(0, y, "The thresholds in force", fill=MUTED, anchor="nw")
+        pen.text(0, y, "The thresholds in force", fill=pen.MUTED, anchor="nw")
         y += lh * 1.2
         x = 0.0
-        for name, t in thresholds.items():
+        for k, (name, t) in enumerate(thresholds.items()):
             t = t if isinstance(t, dict) else {"value": t}
             words = f"{_name(name)}  {t.get('value', '')}"
             w = look.small.measure(words) + 2 * ch
             if x and x + w > pen.w:
                 x, y = 0.0, y + lh * 1.5
+            pen.readout(chart, k, x, y, x + w, y + lh * 1.2)
             pen.c.create_rectangle(
-                x, y, x + w, y + lh * 1.2, fill=WHITE, outline=GRID, tags=pen._tags("chip")
+                x, y, x + w, y + lh * 1.2, fill=pen.WHITE, outline=pen.GRID, tags=pen._tags("chip")
             )
             pen.text(x + ch, y + lh * 0.6, words, role="figure")
             x += w + ch
@@ -835,18 +1026,21 @@ def trial(
         ],
     )
     lh = pen.lh
-    pen.legend([(ORANGE, "held: do not contact"), (BLUE, "to contact")], lh * 0.6, right=False)
+    pen.legend(
+        [(pen.ORANGE, "held: do not contact"), (pen.BLUE, "to contact")], lh * 0.6, right=False
+    )
     y0, y1 = lh * 1.6, lh * 1.6 + max(16, lh)
     total = max(hold + contact, 1)
     split = pen.w * hold / total
     parts = [
-        (0.0, max(split - 1, 0.0), ORANGE, hold),
-        (min(split + 1, pen.w), pen.w, BLUE, contact),
+        (0.0, max(split - 1, 0.0), pen.ORANGE, hold),
+        (min(split + 1, pen.w), pen.w, pen.BLUE, contact),
     ]
     below = y1 + lh * 0.3
     for i, (a, b, colour, n) in enumerate(parts):
         if b <= a:
             continue
+        pen.readout(chart, i, a, y0, b, below + lh)
         item = (
             pen.bar(chart, a, y0, b, y1, fill=colour)
             if i == 0
@@ -881,11 +1075,12 @@ def outcomes(
         return pen.empty(chart, "No earlier lists yet.")
     chart.table.append([_count(rows), _count(done), _count(late) if _number(late) else "--"])
     lh = pen.lh
-    pen.text(0, lh * 0.6, f"of {_count(rows)} rows on earlier lists", role="figure", fill=MUTED)
+    pen.text(0, lh * 0.6, f"of {_count(rows)} rows on earlier lists", role="figure", fill=pen.MUTED)
     y0, y1 = lh * 1.4, lh * 1.4 + max(16, lh)
-    pen.rect(0, y0, pen.w, y1, fill=TRACK, role="track")
+    pen.rect(0, y0, pen.w, y1, fill=pen.TRACK, role="track")
     end = pen.w * min(float(done) / float(rows), 1.0)
-    b = pen.bar(chart, 0, y0, max(end - 1, 0), y1, fill=BLUE)
+    b = pen.bar(chart, 0, y0, max(end - 1, 0), y1, fill=pen.BLUE)
+    pen.readout(chart, 0, 0, y0, pen.w, y1)
     pen.animate("outcome", FILL_MS, lambda t: canvas.coords(b, 0, y0, max(end - 1, 0) * t, y1))
     y = y1 + lh * 0.8
     pen.text(0, y, f"with an outcome: {_count(done)}", role="figure")
@@ -896,7 +1091,7 @@ def outcomes(
         y + lh * 1.1,
         "An outcome is a payment, or a write-off; the rest have neither yet.",
         role="note",
-        fill=MUTED,
+        fill=pen.MUTED,
     )
     return pen.finish(chart, y + lh * 1.8)
 
@@ -981,12 +1176,12 @@ def cycles(
     c0, c1 = lh * 1.8, lh * 1.8 + 5 * lh
     most = max((float(r["rows"]) for r in reports if _number(r.get("rows"))), default=0.0)
     cw = min(24.0, slot * 0.5)
-    pen.line(x0 - ch, c1, x1 + ch, c1, fill=BASE, role="axis")
+    pen.line(x0 - ch, c1, x1 + ch, c1, fill=pen.BASE, role="axis")
     for i, (r, x) in enumerate(zip(reports, xs, strict=True)):
         if not _number(r.get("rows")) or most <= 0:
             continue
         top = c1 - (c1 - c0) * float(r["rows"]) / most
-        b = pen.bar(chart, x - cw / 2, top, x + cw / 2, c1, fill=BLUE, axis="y")
+        b = pen.bar(chart, x - cw / 2, top, x + cw / 2, c1, fill=pen.BLUE, axis="y")
         pen.text(x, top - lh * 0.15, _count(r["rows"]), role="figure", anchor="s")
         pen.animate(
             f"rows.{i}",
@@ -1000,13 +1195,15 @@ def cycles(
     e0 = c1 + lh * 1.6
     pen.text(0, e0, "Edge over sorting by size, points", font=look.strong)
     pen.legend(
-        [(BLUE, "late invoices found"), (ORANGE, "late value reached")], e0 + lh * 1.1, right=False
+        [(pen.BLUE, "late invoices found"), (pen.ORANGE, "late value reached")],
+        e0 + lh * 1.1,
+        right=False,
     )
     p0, p1 = e0 + lh * 2.4, e0 + lh * 2.4 + 7 * lh
     measured = [(x, r["edge_over_size"]) for r, x in zip(reports, xs, strict=True) if _measured(r)]
     series = [
         (
-            BLUE,
+            pen.BLUE,
             [
                 (x, e["edge_late_found"] * 100)
                 for x, e in measured
@@ -1014,7 +1211,7 @@ def cycles(
             ],
         ),
         (
-            ORANGE,
+            pen.ORANGE,
             [
                 (x, e["edge_late_value"] * 100)
                 for x, e in measured
@@ -1036,10 +1233,10 @@ def cycles(
             py(v),
             x1,
             py(v),
-            fill=BASE if abs(v) < 1e-9 else GRID,
+            fill=pen.BASE if abs(v) < 1e-9 else pen.GRID,
             role="axis" if abs(v) < 1e-9 else "grid",
         )
-        pen.text(x0 - ch * 0.5, py(v), _tick(v), role="axis", fill=MUTED, anchor="e")
+        pen.text(x0 - ch * 0.5, py(v), _tick(v), role="axis", fill=pen.MUTED, anchor="e")
         v += span
     chart.value_axes = 1
     for colour, pts in series:
@@ -1062,7 +1259,7 @@ def cycles(
                 x,
                 p1 - lh * 0.2,
                 "not measured: a first cycle trains",
-                fill=MUTED,
+                fill=pen.MUTED,
                 anchor="s",
                 justify="center",
                 width=slot - ch,
@@ -1082,7 +1279,13 @@ def cycles(
         }
         if not checks:
             said = pen.text(
-                x, top, "no checks yet", fill=MUTED, anchor="n", justify="center", width=slot - ch
+                x,
+                top,
+                "no checks yet",
+                fill=pen.MUTED,
+                anchor="n",
+                justify="center",
+                width=slot - ch,
             )
             bottom = max(bottom, pen.bottom(said))
             continue
@@ -1098,7 +1301,7 @@ def cycles(
                 y,
                 x + w / 2,
                 y + lh * 1.15,
-                fill=WHITE,
+                fill=pen.WHITE,
                 outline=st["colour"],
                 width=2,
                 role="status-mark",
@@ -1110,7 +1313,10 @@ def cycles(
     for r, x in zip(reports, xs, strict=True):
         pen.text(x, ya, str(r.get("as_of", "")), role="figure", anchor="n")
         action = (r.get("decision") or {}).get("action", "")
-        pen.text(x, ya + lh * 1.05, DID.get(action, action), role="label", fill=MUTED, anchor="n")
+        pen.text(
+            x, ya + lh * 1.05, DID.get(action, action), role="label", fill=pen.MUTED, anchor="n"
+        )
+    pen.readout_columns(chart, [(x, i) for i, x in enumerate(xs)], c0 - lh * 0.5, ya + lh * 2.0)
     return pen.finish(chart, ya + lh * 2.3)
 
 
@@ -1178,7 +1384,7 @@ def headline(
             y,
             f"sorting by size finds {pct(e['late_found_size'], 1)}",
             role="figure",
-            fill=MUTED,
+            fill=pen.MUTED,
             anchor="nw",
         )
         y = pen.bottom(size) + lh * 0.5
@@ -1194,9 +1400,9 @@ def headline(
         )
         y = pen.bottom(value) + lh * 0.5
     mon = report.get("monitor") or {}
-    st = _status(mon["status"]) if mon.get("status") else None
+    st = _status(mon["status"], pen.pal) if mon.get("status") else None
     chart.table.append(["health", st["word"] if st else "no checks yet"])
-    pen.text(0, y, "Health:", fill=MUTED, anchor="nw")
+    pen.text(0, y, "Health:", fill=pen.MUTED, anchor="nw")
     pen.text(
         look.small.measure("Health:") + ch,
         y,
@@ -1211,6 +1417,7 @@ def headline(
         r for r in history if _measured(r) and _number(r["edge_over_size"].get("edge_late_found"))
     ]
     pts = [r["edge_over_size"]["edge_late_found"] * 100 for r in trend]
+    trend_row0 = len(chart.table) - 1  # the trend's rows follow the figures and the health
     for r in trend:
         chart.table.append(
             [
@@ -1225,19 +1432,22 @@ def headline(
             sx0,
             sy0 - lh * 1.1,
             "edge in late invoices found, cycle by cycle, from zero",
-            fill=MUTED,
+            fill=pen.MUTED,
             anchor="w",
         )
         lo, hi = min(0.0, *pts) - 2, max(0.0, *pts) + 2
         sy = lambda v: sy1 - (sy1 - sy0) * (v - lo) / (hi - lo)  # noqa: E731
         chart.panels.append((sy0, sy1))
-        pen.line(sx0, sy(0), sx1, sy(0), fill=GRID, role="grid")
+        pen.line(sx0, sy(0), sx1, sy(0), fill=pen.GRID, role="grid")
         xs = [sx0 + (sx1 - sx0) * (i / max(len(pts) - 1, 1)) for i in range(len(pts))]
+        pen.readout_columns(
+            chart, [(x, trend_row0 + j) for j, x in enumerate(xs)], sy0 - lh * 0.5, sy1 + lh * 0.5
+        )
         if len(pts) >= 2:
             coords = [c for x, v in zip(xs, pts, strict=True) for c in (x, sy(v))]
-            ln = pen.line(*coords, fill=GREY, width=2)
+            ln = pen.line(*coords, fill=pen.GREY, width=2)
             pen.animate("spark", FILL_MS, lambda t: canvas.coords(ln, *_reveal(coords, t)))
-        pen.dot(xs[-1], sy(pts[-1]), max(4, lh // 4), BLUE)
+        pen.dot(xs[-1], sy(pts[-1]), max(4, lh // 4), pen.BLUE)
         pen.text(sx0, sy1 + lh * 0.6, f"{_points(pts[-1] / 100)} now", role="figure", anchor="w")
         y = max(y, sy1 + lh * 1.4)
     return pen.finish(chart, y)
@@ -1272,7 +1482,7 @@ def answer_bars(
     for i, (label, v) in enumerate(rows):
         pen.text(x0 - ch * 0.5, y, _cut(str(label), look.small, x0 - ch), anchor="e")
         end = max(x0 + (x1 - x0) * (float(v) / top if top > 0 else 0.0), x0 + 1)
-        b = pen.bar(chart, x0, y - bh / 2, end, y + bh / 2, fill=BLUE)
+        b = pen.bar(chart, x0, y - bh / 2, end, y + bh / 2, fill=pen.BLUE)
         pen.text(end + ch * 0.5, y, _value(v), role="figure")
         pen.animate(
             f"bar.{i}",
@@ -1316,17 +1526,18 @@ def lifecycle(
     lh, ch, look = pen.lh, pen.ch, pen.look
     y = 0.0
     if stages and pen.w / len(stages) < 13 * ch:  # too narrow to name a stage under it: a list
-        for s in stages:
+        for i, s in enumerate(stages):
+            pen.readout(chart, i, 0, y, pen.w, y + lh * 1.4)
             word = str(s.get("status", ""))
             filled = word in ("closed", "done") or word.startswith("retired")
-            colour = GREY if word.startswith("retired") else BLUE
+            colour = pen.GREY if word.startswith("retired") else pen.BLUE
             box = lh * 0.9
             pen.rect(
                 0,
                 y + lh * 0.15,
                 box,
                 y + lh * 0.15 + box,
-                fill=colour if filled else WHITE,
+                fill=colour if filled else pen.WHITE,
                 outline=colour,
                 width=2,
                 role="mark",
@@ -1338,11 +1549,11 @@ def lifecycle(
                 icon,
                 role="status",
                 anchor="center",
-                fill=WHITE if filled else colour,
+                fill=pen.WHITE if filled else colour,
             )
             pen.text(box + ch, y + lh * 0.6, str(s.get("stage", "")), font=look.base)
             pen.text(
-                pen.w - ch * 0.5, y + lh * 0.6, word, role="status-word", fill=MUTED, anchor="e"
+                pen.w - ch * 0.5, y + lh * 0.6, word, role="status-word", fill=pen.MUTED, anchor="e"
             )
             y += lh * 1.4
         y += lh * 0.4
@@ -1360,11 +1571,11 @@ def lifecycle(
             x = i * w
             done_or_closed = word in ("closed", "done")
             retired_stage = word.startswith("retired")
-            fill = BLUE if done_or_closed else (GREY if retired_stage else WHITE)
+            fill = pen.BLUE if done_or_closed else (pen.GREY if retired_stage else pen.WHITE)
             outline = (
                 ""
                 if (done_or_closed or retired_stage)
-                else (BLUE if word.startswith("open") else GREY)
+                else (pen.BLUE if word.startswith("open") else pen.GREY)
             )
             notch = tip if i else 0.0
             shape = [
@@ -1392,7 +1603,7 @@ def lifecycle(
                 role="status",
                 font=look.strong,
                 anchor="center",
-                fill=WHITE if fill != WHITE else outline or INK,
+                fill=pen.WHITE if fill != pen.WHITE else outline or pen.INK,
             )
             name = pen.text(
                 x + notch / 2 + (w - tip) / 2,
@@ -1407,17 +1618,19 @@ def lifecycle(
                 pen.bottom(name) + lh * 0.05,
                 word,
                 role="status-word",
-                fill=MUTED,
+                fill=pen.MUTED,
                 anchor="n",
                 width=w - ch,
                 justify="center",
             )
             bottom = max(bottom, pen.bottom(said))
+            pen.readout(chart, i, x, 0, x + w, pen.bottom(said))
         y = bottom + lh * 0.9
     if _number(steps) and steps > 0 and _number(done):
-        pen.rect(0, y, pen.w, y + max(10, lh // 2), fill=TRACK, role="track")
+        meter = y
+        pen.rect(0, y, pen.w, y + max(10, lh // 2), fill=pen.TRACK, role="track")
         end = pen.w * min(float(done) / float(steps), 1.0)
-        b = pen.bar(chart, 0, y, end, y + max(10, lh // 2), fill=BLUE)
+        b = pen.bar(chart, 0, y, end, y + max(10, lh // 2), fill=pen.BLUE)
         # the bar's place bound now: y moves on below, and the motion runs after
         pen.animate(
             "steps",
@@ -1426,13 +1639,16 @@ def lifecycle(
         )
         if _number(retired) and retired > 0:
             r_end = min(end + pen.w * float(retired) / float(steps), pen.w)
-            pen.rect(end + 1, y, r_end, y + max(10, lh // 2), fill=GREY, role="mark")
+            pen.rect(end + 1, y, r_end, y + max(10, lh // 2), fill=pen.GREY, role="mark")
         words = f"{_count(done)} of {_count(steps)} steps done" + (
             f"; {_count(retired)} retired by the owner" if _number(retired) and retired > 0 else ""
         )
         pen.text(0, y + max(10, lh // 2) + lh * 0.7, words, role="figure")
         y += max(10, lh // 2) + lh * 1.4
         chart.table.append(["steps", words])
+        pen.readout(
+            chart, len(chart.table) - 2, 0, meter, pen.w, meter + max(10, lh // 2) + lh * 1.2
+        )
     return pen.finish(chart, y)
 
 
@@ -1454,7 +1670,15 @@ def public_edge(
     pen = _Pen(canvas, "V-12", look, motion, key)
     chart = Chart(
         "V-12",
-        [["evaluation", "lead in invoices found", "interval", "lead in late value", "interval"]],
+        [
+            [
+                "evaluation",
+                "lead in invoices found",
+                "interval, invoices found",
+                "lead in late value",
+                "interval, late value",
+            ]
+        ],
     )
     ledgers = [
         (k, v) for k, v in ((register or {}).get("ledgers") or {}).items() if isinstance(v, dict)
@@ -1508,18 +1732,18 @@ def public_edge(
         lo, hi = math.floor(lo / step) * step, math.ceil(hi / step) * step
         hi = hi if hi > lo else lo + step
         px = lambda v, a=a, b=b, lo=lo, hi=hi: a + (b - a) * (v - lo) / (hi - lo)  # noqa: E731
-        pen.text((a + b) / 2, lh * 0.6, title, fill=MUTED, anchor="center")
-        pen.line(px(0), y0 - lh * 0.4, px(0), y1, fill=BASE, role="axis")
+        pen.text((a + b) / 2, lh * 0.6, title, fill=pen.MUTED, anchor="center")
+        pen.line(px(0), y0 - lh * 0.4, px(0), y1, fill=pen.BASE, role="axis")
         t = lo
         while t <= hi + 1e-9:
-            pen.text(px(t), y1 + lh * 0.3, _tick(t), role="axis", fill=MUTED, anchor="n")
+            pen.text(px(t), y1 + lh * 0.3, _tick(t), role="axis", fill=pen.MUTED, anchor="n")
             t += step
         for i, (_k, v) in enumerate(ledgers):
             x = (v.get("lead_over_size") or {}).get(part)
             y = y0 + row * (i + 0.5)
             if not (v.get("evaluated") and isinstance(x, dict)):
                 continue
-            colour = BLUE if x.get("excludes_zero") else GREY
+            colour = pen.BLUE if x.get("excludes_zero") else pen.GREY
             lo_i, hi_i = x["interval_95"]
             pen.line(px(lo_i * 100), y, px(hi_i * 100), y, fill=colour, width=2, capstyle="round")
             pen.dot(px(x["lead"] * 100), y, max(4, lh // 4), colour)
@@ -1531,6 +1755,7 @@ def public_edge(
     chart.value_axes = 1
     for i, (_k, v) in enumerate(ledgers):
         y = y0 + row * (i + 0.5)
+        pen.readout(chart, i, 0, y - row / 2, pen.w, y + row / 2)
         pen.text(x_names, y, _cut(_ledger_name(v), look.small, x_names - ch), anchor="e")
         if not v.get("evaluated"):
             pen.text(
@@ -1541,9 +1766,9 @@ def public_edge(
                     look.small,
                     panels[1][0] - panels[0][0] - ch,
                 ),
-                fill=MUTED,
+                fill=pen.MUTED,
             )
-    pen.legend([(BLUE, "clear of zero"), (GREY, "not clear")], y1 + lh * 1.9, right=False)
+    pen.legend([(pen.BLUE, "clear of zero"), (pen.GREY, "not clear")], y1 + lh * 1.9, right=False)
     return pen.finish(chart, y1 + lh * 2.6)
 
 
@@ -1591,7 +1816,7 @@ def ageing(
     px = lambda a: x0 + (x1 - x0) * (a - ages[0]) / max(ages[-1] - ages[0], 1)  # noqa: E731
     py = lambda v: y1 - (y1 - y0) * (v - 0.5) / (top - 0.5)  # noqa: E731
     chart.panels.append((y0, y1))
-    pen.legend([(BLUE, "long series, eight years"), (ORANGE, "five-year series")], lh * 0.6)
+    pen.legend([(pen.BLUE, "long series, eight years"), (pen.ORANGE, "five-year series")], lh * 0.6)
     v = 0.5
     while v <= top + 1e-9:
         pen.line(
@@ -1599,19 +1824,24 @@ def ageing(
             py(v),
             x1,
             py(v),
-            fill=BASE if v == 0.5 else GRID,
+            fill=pen.BASE if v == 0.5 else pen.GRID,
             role="axis" if v == 0.5 else "grid",
         )
-        pen.text(x0 - ch * 0.5, py(v), f"{v:.2f}", role="axis", fill=MUTED, anchor="e")
+        pen.text(x0 - ch * 0.5, py(v), f"{v:.2f}", role="axis", fill=pen.MUTED, anchor="e")
         v = round(v + 0.05, 2)
     chart.value_axes = 1
-    pen.text(x1, py(0.5) - lh * 0.2, "a random list", role="label", fill=MUTED, anchor="se")
+    pen.text(x1, py(0.5) - lh * 0.2, "a random list", role="label", fill=pen.MUTED, anchor="se")
     for a in ages:
-        pen.text(px(a), y1 + lh * 0.3, str(a), role="axis", fill=MUTED, anchor="n")
+        pen.text(px(a), y1 + lh * 0.3, str(a), role="axis", fill=pen.MUTED, anchor="n")
     pen.text(
-        (x0 + x1) / 2, y1 + lh * 1.4, "a model's age, in years", role="axis", fill=MUTED, anchor="n"
+        (x0 + x1) / 2,
+        y1 + lh * 1.4,
+        "a model's age, in years",
+        role="axis",
+        fill=pen.MUTED,
+        anchor="n",
     )
-    for colour, pts in ((ORANGE, five), (BLUE, long_)):
+    for colour, pts in ((pen.ORANGE, five), (pen.BLUE, long_)):
         coords = [c for a, val in pts for c in (px(a), py(val))]
         if len(pts) >= 2:
             ln = pen.line(*coords, fill=colour, width=2)
@@ -1625,6 +1855,176 @@ def ageing(
     if long_:
         for a, val in (long_[0], long_[-1]):
             pen.text(px(a) + ch * 0.6, py(val) - lh * 0.5, f"{val:.3f}", role="figure", anchor="w")
+    pen.readout_columns(chart, [(px(a), k) for k, a in enumerate(ages)], y0, y1)
+    return pen.finish(chart, y1 + lh * 2.4)
+
+
+# ======================================================================== the edge at every depth
+def depth_curve(
+    canvas: tk.Canvas,
+    report: dict[str, Any] | None,
+    *,
+    look: Look | None = None,
+    motion: Motion | None = None,
+    key: str = "",
+) -> Chart:
+    """V-14 (phase D6): the list's edge over sorting by size at every depth the cycle measured it,
+    in late invoices found and in late value -- two lines on one scale in points, zero drawn, and
+    the fifth the list is worked to marked. What the curve was measured on is said under its title
+    (FL-68); a report from before the curve says it was measured at a fifth only (FL-69)."""
+    pen = _Pen(canvas, "V-14", look, motion, key)
+    chart = Chart(
+        "V-14",
+        [
+            [
+                "share of the list worked",
+                "late invoices found by this list",
+                "late invoices found by sorting by size",
+                "edge in late invoices found",
+                "late value reached by this list",
+                "late value reached by sorting by size",
+                "edge in late value",
+            ]
+        ],
+    )
+    e = (report or {}).get("edge_over_size") or {}
+    if not e.get("measured"):
+        return pen.empty(chart, "Not measured yet" + (f": {e['why']}" if e.get("why") else "."))
+    fields = (
+        "late_found_model",
+        "late_found_size",
+        "edge_late_found",
+        "late_value_model",
+        "late_value_size",
+        "edge_late_value",
+    )
+    depths = sorted(
+        (
+            d
+            for d in e.get("by_depth") or []
+            if isinstance(d, dict) and all(_number(d.get(k)) for k in ("depth", *fields))
+        ),
+        key=lambda d: d["depth"],
+    )
+    if not depths:
+        return pen.empty(
+            chart,
+            "Measured at a fifth only: this cycle ran before the edge was measured at every depth.",
+        )
+    for d in depths:
+        chart.table.append(
+            [
+                pct(d["depth"]),
+                pct(d["late_found_model"], 1),
+                pct(d["late_found_size"], 1),
+                _points(d["edge_late_found"]),
+                pct(d["late_value_model"], 1),
+                pct(d["late_value_size"], 1),
+                _points(d["edge_late_value"]),
+            ]
+        )
+    lh, ch, look = pen.lh, pen.ch, pen.look
+    said = "Measured on " + (
+        f"{_count(e['n'])} matured invoices" if _number(e.get("n")) else "the matured invoices"
+    )
+    if e.get("basis"):
+        said += f" -- {e['basis']}"
+    note = pen.text(
+        0, lh * 0.2, said + ".", role="note", fill=pen.MUTED, anchor="nw", width=pen.w - ch
+    )
+    top_y = pen.bottom(note) + lh * 0.4
+    pen.legend(
+        [(pen.BLUE, "late invoices found"), (pen.ORANGE, "late value reached")],
+        top_y + lh * 0.4,
+        right=False,
+    )
+    edges = [100 * d[k] for d in depths for k in ("edge_late_found", "edge_late_value")]
+    lo, hi = min(0.0, *edges), max(0.0, *edges)
+    step = _nice(max(hi - lo, 1.0) / 4)
+    lo, hi = math.floor(lo / step) * step, math.ceil(hi / step) * step
+    if hi <= lo:
+        hi = lo + step
+    x0 = max(look.small.measure(_tick(v)) for v in (lo, hi)) + 1.5 * ch
+    x1 = pen.w - 9 * ch
+    y0 = top_y + lh * 1.6
+    y1 = y0 + max(7 * lh, pen.w * 0.32)
+    px = lambda depth: x0 + (x1 - x0) * float(depth)  # noqa: E731
+    py = lambda points: y1 - (y1 - y0) * (points - lo) / (hi - lo)  # noqa: E731
+    chart.panels.append((y0, y1))
+    chart.value_axes = 1
+    v = lo
+    while v <= hi + 1e-9:
+        pen.line(
+            x0,
+            py(v),
+            x1,
+            py(v),
+            fill=pen.BASE if v == 0 else pen.GRID,
+            role="axis" if v == 0 else "grid",
+        )
+        pen.text(x0 - ch * 0.5, py(v), _tick(v), role="axis", fill=pen.MUTED, anchor="e")
+        v = round(v + step, 6)
+    for share in (0.2, 0.4, 0.6, 0.8, 1.0):
+        pen.text(px(share), y1 + lh * 0.3, pct(share), role="axis", fill=pen.MUTED, anchor="n")
+    pen.text(
+        (x0 + x1) / 2,
+        y1 + lh * 1.4,
+        "share of the list worked, from its top",
+        role="axis",
+        fill=pen.MUTED,
+        anchor="n",
+    )
+    fifth = float(e["depth"]) if _number(e.get("depth")) else 0.2
+    pen.line(px(fifth), y0, px(fifth), y1, fill=pen.MUTED, role="marker", dash=(3, 3))
+    pen.text(
+        px(fifth) + ch * 0.4,
+        y0,
+        f"{pct(fifth)}: the depth the list is worked to",
+        role="label",
+        fill=pen.MUTED,
+        anchor="nw",
+    )
+    r = max(3, lh // 5)
+    at_fifth = next((d for d in depths if abs(d["depth"] - fifth) < 1e-9), None)
+    after = next((d for d in depths if d["depth"] > fifth + 1e-9), None)
+    keys = ((pen.BLUE, "edge_late_found"), (pen.ORANGE, "edge_late_value"))
+    for i, (colour, k) in enumerate(keys):
+        coords = [c for d in depths for c in (px(d["depth"]), py(100 * d[k]))]
+        if len(depths) >= 2:
+            ln = pen.line(*coords, fill=colour, width=2)
+            pen.animate(
+                f"line.{k}",
+                FILL_MS,
+                lambda t, item=ln, cs=coords: canvas.coords(item, *_reveal(cs, t)),
+                delay=i * STAGGER_MS,
+            )
+        for d in depths:
+            pen.dot(px(d["depth"]), py(100 * d[k]), r, colour, ring=1)
+        if at_fifth is not None:
+            # beside the marker, on the side of its point the line does not go on to: below a line
+            # that rises after the fifth, above one that falls -- never written over the line
+            rises = after is not None and after[k] >= at_fifth[k]
+            y = py(100 * at_fifth[k]) + (lh * 0.8 if rises else -lh * 0.8)
+            pen.text(
+                px(fifth) + ch * 0.6,
+                min(max(y, y0 + lh * 1.2), y1 - lh * 0.3),
+                _points(at_fifth[k]),
+                role="figure",
+                anchor="w",
+            )
+    # all of the list: both orderings find every late invoice, so the two edges end together --
+    # at zero -- and are said once where they meet
+    last = depths[-1]
+    ends = [(_points(last[k]), py(100 * last[k])) for _colour, k in keys]
+    for j, (words, y) in enumerate(ends if ends[0][0] != ends[1][0] else ends[:1]):
+        pen.text(
+            px(last["depth"]) + ch * 0.8,
+            y + (j * lh * 0.9 if j else 0),
+            words,
+            role="figure",
+            anchor="w",
+        )
+    pen.readout_columns(chart, [(px(d["depth"]), k) for k, d in enumerate(depths)], y0, y1)
     return pen.finish(chart, y1 + lh * 2.4)
 
 
@@ -1633,13 +2033,17 @@ __all__ = [
     "CATALOGUE",
     "DID",
     "PALETTE",
+    "PALETTES",
+    "PALETTE_DARK",
     "TOP",
     "Chart",
     "Look",
+    "Readout",
     "ageing",
     "answer_bars",
     "cycles",
     "decision",
+    "depth_curve",
     "edge",
     "headline",
     "health",
@@ -1648,6 +2052,9 @@ __all__ = [
     "outcomes",
     "palette_digest",
     "public_edge",
+    "readout_at",
+    "readout_clear",
+    "readout_text",
     "risk_map",
     "thin",
     "trial",

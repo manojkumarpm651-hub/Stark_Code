@@ -40,6 +40,11 @@ Phase D5, opened by the owner on 3 November 2026, designed the window's charts (
 place already holds (steps 55 and 56; built in step 57). The charts' own register -- every chart,
 the figures it draws, its palette and the rules it keeps -- is b2b7_viz.py, which runs before this.
 
+Phase D6, opened by the owner on 6 November 2026, designed the window in a dark theme beside the
+light one, and the one chart they left to be decided that was worth a change to the cycle -- its
+edge over sorting by size at every depth of the list (steps 58 and 59; built in step 60). The
+colours of both themes and the chart are in b2b7_viz.py, with the rest of the window's look.
+
 Writes reports/b2b7/design/design.json and the three figures in reports/figures/b2b7/design/.
 
     Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/design/b2b7_design.py"
@@ -803,6 +808,38 @@ REQUIREMENTS = [
         "met_by": [],
         "proven_by": [],
     },
+    # Phase D6: a dark theme, asked for by the owner on 6 November 2026, and the one chart of the
+    # three left to be decided that was worth measuring.
+    {
+        "id": "R-51",
+        "kind": "accessibility",
+        "need": "Offer the window in a dark theme beside the light one -- chosen as Light, Dark or System beside Motion, and remembered, System following the machine's own setting -- in which every pair of text and background still passes 4.5:1, every widget, the system's own and the window's drawn ones alike, is dark, and the charts draw from a palette of their own measured on the dark surface, every status still with its icon and its word.",
+        "why": "The owner, 6 November 2026: 'A dark theme is needed'. The window's colours were chosen for white: on a dark surface its headings would be 1.5:1 and its muted text 2.49:1, and its chart palette fails the dark lightness band -- the orange is too light there -- so neither can simply be reused.",
+        "evidence": [
+            "design/viz.json: answered_by_the_owner.1.in_their_words",
+            "design/viz.json: validation_dark.light_on_dark",
+            "design/viz.json: validation_dark.runs.0.verdict",
+            "design/viz.json: window_themes.every_pair_passes_in_both",
+            "design/viz.json: palette_dark_is_the_validated_one",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-52",
+        "kind": "usability",
+        "need": "Show how far down the list its edge over sorting by size holds: the edge in late invoices found and in late value at every depth from 5 % of the list to all of it, measured by the cycle on the same matured invoices and the same two orderings as the edge at a fifth, carried in the run report beside it, and drawn as two lines with zero in view and the fifth marked; a report from before the curve says it was measured at a fifth only.",
+        "why": "Of the three charts that needed a figure no report held, the owner left the choice to be made for them: 'i'll let you decide on the other two'. Only the edge at every depth changes what a team does -- how far down the list to work -- and only the cycle can measure it, because it needs matured outcomes. It needs no frozen module: the cycle measures its edge in cycle.py, and the run report carries the edge as it is given.",
+        "evidence": [
+            "design/viz.json: delegated_by_the_owner.0.in_their_words",
+            "design/viz.json: needs_a_logic_change.0.decided",
+            "design/viz.json: rules.every_trend_keeps_zero_in_view",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
 ]
 
 # --------------------------------------------------------------------------- components
@@ -873,7 +910,7 @@ COMPONENTS = [
         "outputs": "a work list file and a run report, on the team's own disk",
         "implemented_by": [],
         "state": "new",
-        "serves": ["R-1", "R-3", "R-12", "R-18", "R-19"],
+        "serves": ["R-1", "R-3", "R-12", "R-18", "R-19", "R-52"],
     },
     {
         "id": "C-7",
@@ -945,6 +982,8 @@ COMPONENTS = [
             "R-48",
             "R-49",
             "R-50",
+            "R-51",
+            "R-52",
         ],
     },
     {
@@ -1036,7 +1075,7 @@ COMPONENTS = [
         "outputs": "charts drawn on a canvas, and each chart's table; never a figure",
         "implemented_by": [],
         "state": "new",
-        "serves": ["R-46", "R-47", "R-48", "R-49", "R-50"],
+        "serves": ["R-46", "R-47", "R-48", "R-49", "R-50", "R-51", "R-52"],
     },
 ]
 
@@ -1662,6 +1701,10 @@ SPECS = {
                 "signature": "write_run_report(report: RunReport, out_dir) -> Path",
                 "does": "the run report as JSON and as plain text",
             },
+            {
+                "signature": "cycle.edge_over_size(y, p, amount, *, depth=DEPTH) -> dict",
+                "does": "the edge at a fifth, every figure as before; and, new in step 60, by_depth -- the same two orderings at every depth from 5 % to all of the list, in steps of 5 %, each depth whose top holds at least ten invoices",
+            },
         ],
         "data": [
             {
@@ -1672,6 +1715,7 @@ SPECS = {
         "behaviour": [
             "Writes only under the folder the team names, and opens no network connection.",
             "The plain-text report leads with what the list cannot answer, then what was assumed, then the list's edge over sorting by size.",
+            "The edge at every depth is measured on the same matured invoices and the same two orderings as the edge at a fifth, each sorted once; measuring it changes none of the figures at a fifth, and the run report carries it inside the edge, as it carries the rest.",
         ],
         "refuses": ["a refused ledger produces a run report saying why, and no list"],
         "tests": [
@@ -1704,6 +1748,13 @@ SPECS = {
                 "file": "tests/scripts/test_cycle.py",
                 "asserts": "two cycles on the generated ledger produce two lists, two reports and two cycle records",
                 "proves": ["R-1", "R-14"],
+            },
+            {
+                "name": "test_the_edge_at_a_fifth_is_unchanged_by_measuring_every_depth",
+                "file": "tests/library/test_edge.py",
+                "asserts": "on generated outcomes, scores and amounts, every figure edge_over_size returned before step 60 is returned unchanged beside by_depth, and by_depth's entry at a fifth equals them",
+                "proves": ["R-52"],
+                "revision": "D6",
             },
         ],
     },
@@ -1933,6 +1984,18 @@ SPECS = {
                 "signature": "App.go(route: Route)",
                 "does": "new: carries out a navigator's route -- moves, selects, fills, opens -- and for a proposal fills the fields and highlights the button without pressing it",
             },
+            {
+                "signature": "theme.THEMES; theme.resolve(choice) -> str; theme.system() -> str",
+                "does": "new in step 60 (src/shironeko/gui/theme.py, a view): the window's colours by role in each theme, equal to design/viz.json's; the theme a choice of Light, Dark or System means on this machine; the machine's own setting, light where it cannot be read",
+            },
+            {
+                "signature": "App(..., theme=None); App.retheme(choice)",
+                "does": "new in step 60: the window opened in the theme chosen, or the one remembered; and redrawn in another, keeping the store, the place shown and the last result",
+            },
+            {
+                "signature": "model.keep_theme(choice) -> Path; model.chosen_theme() -> str",
+                "does": "new in step 60: the choice kept beside the launcher's log, apart from a cycle's choices; System where none was kept",
+            },
         ],
         "data": [
             {
@@ -1945,6 +2008,8 @@ SPECS = {
             "Slow work -- a first cycle trains a model, a first question reads the record -- runs on a worker thread and comes back through a queue the window reads ten times a second, so the window never freezes.",
             "Its model is headless: what the window shows is worked out without a display, so CI tests it where there is none.",
             "Contacts are logged against the selected invoice of the cycle shown, and only the four events C-9 accepts can be chosen.",
+            "Every colour the window draws is a role of the theme in force -- headings, ink, muted text, surfaces, fills and the text on them -- each pair of text and background measured in both themes.",
+            "System follows the machine's own light-or-dark setting where it can be read and is light where it cannot; SHIRONEKO_THEME, when it names a theme, stands in for the machine's setting, so a test never depends on the machine it runs on. Light and Dark, chosen in the window, are the window's own.",
         ],
         "refuses": [
             "an export that does not exist, a mapping that does not exist, or an option that is not a date or a positive number",
@@ -2048,6 +2113,34 @@ SPECS = {
                 "asserts": "with reduced motion every chart a place draws shows its last frame at once, and at no frame does a printed figure differ from the report's",
                 "proves": ["R-48", "R-45"],
                 "revision": "D5",
+            },
+            {
+                "name": "test_every_text_pair_passes_in_both_themes",
+                "file": "tests/library/test_theme.py",
+                "asserts": "in each theme every pair of text colour and background the window writes in is at least 4.5:1, and theme.THEMES equals design/viz.json's window_themes.tokens",
+                "proves": ["R-51"],
+                "revision": "D6",
+            },
+            {
+                "name": "test_the_system_theme_is_followed_when_asked",
+                "file": "tests/library/test_theme.py",
+                "asserts": "resolve('System') is dark when the machine's setting says dark, and light when it says light or cannot be read; SHIRONEKO_THEME wins over both; Light and Dark mean themselves",
+                "proves": ["R-51"],
+                "revision": "D6",
+            },
+            {
+                "name": "test_the_theme_choice_is_remembered",
+                "file": "tests/library/test_gui_model.py",
+                "asserts": "keep_theme('Dark') is read back by chosen_theme(); with nothing kept, or a file that cannot be read, it is System; keeping a cycle's choices leaves it as it was",
+                "proves": ["R-51"],
+                "revision": "D6",
+            },
+            {
+                "name": "test_the_result_and_past_cycles_draw_the_edge_at_every_depth",
+                "file": "tests/library/test_gui_app.py",
+                "asserts": "a cycle's result and a chosen past cycle draw V-14 through gui.charts, beside the edge at a fifth",
+                "proves": ["R-52"],
+                "revision": "D6",
             },
         ],
     },
@@ -2568,6 +2661,14 @@ SPECS = {
                 "signature": "lifecycle(canvas, status) -> Chart; public_edge(canvas, register) -> Chart; ageing(canvas, long_series, five_years) -> Chart",
                 "does": "V-11 to V-13: the stages as a ribbon with the steps meter; the public ledgers' edge with its interval and zero drawn; AUC by year from 0.5",
             },
+            {
+                "signature": "PALETTES; Look(..., palette)",
+                "does": "new in step 60: the light palette and the dark one, each the one design/viz.json measured; a chart draws from the palette its Look carries",
+            },
+            {
+                "signature": "depth_curve(canvas, report) -> Chart",
+                "does": "V-14: the edge in late invoices found and in late value at every depth the report measured -- two lines on one scale in points, zero drawn, the fifth marked -- and, for a report from before the curve, its sentence",
+            },
         ],
         "behaviour": [
             "A chart draws only the figures it is given and computes none (FL-35): the list's rows are one mark each, never summed or counted.",
@@ -2575,6 +2676,7 @@ SPECS = {
             "Two series at most are told apart by colour; anything more is emphasis, a label or another panel.",
             "Every chart is drawn on a white card, with a table of the figures it draws, a still form, and a sentence for when it has nothing to draw.",
             "Motion is the window's (R-45): shapes grow and fade with its constants, figures stand still from the first frame, and reduced motion draws the still form.",
+            "In dark, every chart is drawn on the dark card from the dark palette, measured on that card; the statuses keep their colours, their icons and their words in both themes.",
         ],
         "refuses": [
             "to draw a figure the report, the list's rows, a register or the reply does not hold",
@@ -2635,6 +2737,20 @@ SPECS = {
                 "file": "tests/library/test_charts.py",
                 "asserts": "answer_bars() draws a two-column table of two to fifteen rows as bars, longest first, every value printed, and returns None for a single number",
                 "proves": ["R-50"],
+            },
+            {
+                "name": "test_the_dark_palette_is_the_one_design_08_measured",
+                "file": "tests/library/test_charts.py",
+                "asserts": "the dark palette's digest equals design/viz.json's palette_dark_digest, which equals the digest recorded when it was measured; the light palette's is unchanged",
+                "proves": ["R-51"],
+                "revision": "D6",
+            },
+            {
+                "name": "test_the_depth_curve_is_the_reports_own_and_marks_the_fifth",
+                "file": "tests/library/test_charts.py",
+                "asserts": "depth_curve() on a report with by_depth draws one dot per depth measured, at the report's own edge, both lines on one scale with zero drawn and the fifth marked, and every figure it prints is in its table",
+                "proves": ["R-52"],
+                "revision": "D6",
             },
         ],
     },
@@ -3102,6 +3218,104 @@ DECISIONS += [
         "owner": False,
         "added_by": "step 56",
     },
+    # Phase D6: the dark theme, and the charts the owner left to be decided.
+    {
+        "id": "D-29",
+        "question": "Should the window have a dark theme, and how is it chosen?",
+        "options": [
+            {
+                "option": "light only, as built",
+                "for": "one set of colours to keep measured",
+                "against": "the owner asked for a dark theme on 6 November 2026",
+            },
+            {
+                "option": "dark whenever the machine is dark, with no choice in the window",
+                "for": "nothing to set",
+                "against": "a reader who wants the other theme has to change the whole machine, and a machine whose setting cannot be read never gets dark at all",
+            },
+            {
+                "option": "a choice in the window -- Light, Dark or System -- remembered, System following the machine's setting",
+                "for": "the machine's setting by default, and either theme when asked for",
+                "against": "two sets of colours, each measured, and a switch that must not lose what is on the screen (FL-67)",
+            },
+        ],
+        "evidence": [
+            "design/viz.json: answered_by_the_owner.1.in_their_words",
+            "design/viz.json: window_themes.lowest",
+            "design/viz.json: palette_dark_is_the_validated_one",
+        ],
+        "decided": "A dark theme beside the light one, chosen in the window beside Motion as Light, Dark or System, and remembered. System, the default, follows the machine's own setting, and is light where that cannot be read. Each theme's colours are roles with every pair of text and background measured, and the charts carry a palette of their own for each.",
+        "reverse_if": "readers measured not finding the choice or not using it -- then System alone, the second option",
+        "owner": True,
+        "step": 58,
+        "added_by": "step 58",
+    },
+    {
+        "id": "D-30",
+        "question": "Which of the three charts that need a figure no report holds are worth measuring that figure for?",
+        "options": [
+            {
+                "option": "none: the run report stays as it is",
+                "for": "nothing in the cycle changes",
+                "against": "the one figure that would change how a team works the list -- how far down it its edge holds -- stays unmeasured",
+            },
+            {
+                "option": "the edge at every depth alone, measured by the cycle inside the edge it already reports",
+                "for": "it changes what a team does; only the cycle can measure it, since it needs matured outcomes; and it needs no frozen module -- the cycle measures its edge in cycle.py, and the report carries the edge as it is given",
+                "against": "a change to the cycle's own code, so an equivalence test must hold every figure at a fifth unchanged",
+            },
+            {
+                "option": "all three",
+                "for": "every chart the check found worth drawing",
+                "against": "late value by how overdue it is is the ageing report every accounting system already prints, and the list's make-up is what its own filters show; both would grow the run report into a reporting tool's",
+            },
+        ],
+        "evidence": [
+            "design/viz.json: delegated_by_the_owner.0.in_their_words",
+            "design/viz.json: needs_a_logic_change.0.decided",
+            "design/viz.json: needs_a_logic_change.1.decided",
+            "design/viz.json: needs_a_logic_change.2.decided",
+        ],
+        "decided": "The edge at every depth, as V-14: the cycle measures it beside the edge at a fifth, on the same matured invoices and the same two orderings, and the run report carries it inside the edge. The other two are not drawn. Decided by Claude on the owner's word, so recorded as delegated rather than as theirs.",
+        "reverse_if": "teams measured choosing how deep to work without looking at the curve -- then it is noise and comes out; or a team asking for the ageing view in the window -- then it is designed from a figure the cycle writes",
+        "owner": False,
+        "delegated": {
+            "by": "the owner",
+            "to": "Claude",
+            "on": "2026-11-06",
+            "in_their_words": "i'll let you decide on the other two",
+        },
+        "added_by": "step 58",
+    },
+    {
+        "id": "D-31",
+        "question": "How does the window change theme?",
+        "options": [
+            {
+                "option": "restart the window in the other theme",
+                "for": "every widget made fresh in the new colours",
+                "against": "the store chosen, the place and a cycle's result are lost: a restart is the window failing on purpose",
+            },
+            {
+                "option": "recolour every widget in place, walking the window's tree",
+                "for": "nothing rebuilt",
+                "against": "every kind of widget takes its colours differently -- canvases, text areas, the system's styles -- and one missed is a light patch in a dark window (FL-66) that only a look at every place would find",
+            },
+            {
+                "option": "make the window's chrome and places again, from what it holds, in the new theme",
+                "for": "every widget is made by the code that made it the first time, so a theme that draws right at the start draws right after a switch",
+                "against": "a rebuild while a cycle runs would leave the cycle answering to widgets that are gone, so the switch waits for it",
+            },
+        ],
+        "evidence": [
+            "design/viz.json: window_themes.tokens",
+            "design/viz.json: window_themes.every_pair_passes_in_both",
+        ],
+        "decided": "Make it again: the switch builds the window's chrome and places anew in the chosen theme from the state it holds, and shows the same place with the same store and result. While a cycle runs, the choice is greyed and says why.",
+        "reverse_if": "a rebuild measured to take long enough to be seen -- then recolour in place, place by place, each with its own test",
+        "owner": False,
+        "added_by": "step 59",
+    },
 ]
 
 # Which components each decision constrains: what the build has to honour, and where. D-12 is about
@@ -3136,6 +3350,9 @@ GOVERNS = {
     "D-26": ["C-19", "C-11"],
     "D-27": ["C-19"],
     "D-28": ["C-19", "C-11"],
+    "D-29": ["C-11", "C-19"],
+    "D-30": ["C-6", "C-19"],
+    "D-31": ["C-11"],
 }
 PROJECT_SCOPED = {"D-12": "the project's own raw data, not the product a team runs"}
 
@@ -4933,6 +5150,225 @@ FLAWS = [
             ),
         ],
     },
+    # Phase D6: found checking every colour the window and its charts draw against a dark surface
+    # (step 58), and designing the switch and the curve (step 59).
+    {
+        "id": "FL-65",
+        "title": "The system's own look ignores a dark theme",
+        "category": "accessibility",
+        "severity": "high",
+        "where": ["C-11"],
+        "found": "step 58, checking every widget the window draws against a dark surface",
+        "revision": "D6",
+        "what_goes_wrong": "On Windows the window's buttons, fields, lists, tabs and scroll bars are drawn by the system's own theme, which paints them from images and ignores the colours set on them. A dark window would keep white fields and light buttons -- the theme's light text on them unreadable.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "In dark, the window's native widgets are drawn by a theme that takes colours (Tk's clam), every style coloured from the dark roles; the light window keeps the system's own look.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_a_dark_window_draws_no_light_surface",
+                "tests/library/test_gui_app.py",
+                "a window opened in dark draws its native widgets with a theme that takes colours, and on every place no widget, style or canvas item has white or a light role as its background",
+                ["R-51"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-66",
+        "title": "Light colours left behind in a dark window",
+        "category": "accessibility",
+        "severity": "high",
+        "where": ["C-11", "C-19"],
+        "found": "step 58, reading where the window and its charts take their colours from",
+        "revision": "D6",
+        "what_goes_wrong": "The window's colours are constants its module reads once, when it is imported: into the statuses' table, the text pairs, default arguments, and the text areas and small windows that take a colour when they are made. The charts' colours are constants too. A theme applied after import would leave each of those light -- a white text area in a dark window, or dark text on a dark card -- and the charts in a palette measured on white.",
+        "evidence": ["design/viz.json: validation_dark.light_on_dark"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "Every colour is read from the theme in force when the widget that uses it is made; nothing the window draws holds a colour fixed when its module is imported.",
+            ),
+            (
+                "C-19",
+                "A chart's colours come from the palette its Look carries -- the light one or the dark one -- and from no constant of the module.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_no_colour_is_fixed_when_the_window_is_imported",
+                "tests/library/test_gui_app.py",
+                "after the theme is applied, every colour the window module holds -- its roles, its statuses' table, its text pairs -- is that theme's, and none is left from the theme before",
+                ["R-51"],
+            ),
+            (
+                "C-19",
+                "test_a_dark_chart_draws_only_in_the_dark_palette",
+                "tests/library/test_charts.py",
+                "every chart drawn with the dark Look fills and outlines its items only in the dark palette's colours and the window's dark roles",
+                ["R-51"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-67",
+        "title": "Changing the theme could lose what is on the screen",
+        "category": "usability",
+        "severity": "medium",
+        "where": ["C-11"],
+        "found": "step 59, designing the switch",
+        "revision": "D6",
+        "what_goes_wrong": "Tk restyles everything only by making it again. Made again carelessly, the window would forget the store chosen, the place shown and a cycle's result just read; and made again while a cycle runs, it would leave the cycle's answer arriving at widgets that are gone.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-11",
+                "The switch makes the window again from what it holds, and comes back to the same place with the same store and the same result; while a cycle runs the choice is greyed and says why.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-11",
+                "test_switching_the_theme_keeps_the_place_the_result_and_the_store",
+                "tests/library/test_gui_app.py",
+                "with a result shown, switching to dark and back leaves the same store chosen, the same place shown and the same result drawn; while a cycle runs the choice cannot be made",
+                ["R-51"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-68",
+        "title": "The curve read as a promise at every depth",
+        "category": "honesty",
+        "severity": "medium",
+        "where": ["C-6", "C-19"],
+        "found": "step 59, designing V-14",
+        "revision": "D6",
+        "what_goes_wrong": "The edge at each depth is measured on the matured invoices the cycle could check, not on the list it delivers, and at a shallow depth of a small book the top of the list holds a handful of invoices, so one invoice moves the edge by points. A curve drawn without saying so reads as what working to that depth will do on this list.",
+        "evidence": [],
+        "answer": "mitigated",
+        "residual": "The curve has no interval: a reader judges it by the number of invoices it was measured on and the depth it starts at, both printed with it. An interval at each depth would need the bootstrap the edge at a fifth does not have either.",
+        "rules": [
+            (
+                "C-6",
+                "A depth is measured only where the top of the list at that depth holds at least ten invoices; at all of the list both orderings find every late invoice, so the edge there is zero by construction and says so.",
+            ),
+            (
+                "C-19",
+                "The curve says under its title what it was measured on -- the report's basis and its number of invoices -- and starts at the first depth the report measured.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-6",
+                "test_a_depth_whose_top_holds_too_few_invoices_is_not_measured",
+                "tests/library/test_edge.py",
+                "by_depth runs from 5 % to all of the list in steps of 5 %, each depth's figures equal edge_over_size at that depth alone, a depth whose top holds fewer than ten invoices is left out, and at all of the list both edges are zero",
+                ["R-52"],
+            ),
+            (
+                "C-19",
+                "test_the_curve_says_what_it_was_measured_on",
+                "tests/library/test_charts.py",
+                "depth_curve() prints the report's number of invoices and its basis with the chart, and draws its first dot at the first depth the report measured",
+                ["R-52"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-69",
+        "title": "A report from before the curve",
+        "category": "honesty",
+        "severity": "medium",
+        "where": ["C-19"],
+        "found": "step 59, designing V-14",
+        "revision": "D6",
+        "what_goes_wrong": "Every cycle sealed before step 60 holds an edge without the curve, and so does an edge carried from a training before it. A chart that read the missing curve as an empty axis, or as zero, would say the edge vanished; one that failed on it would take the place's other charts down with it.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-19",
+                "A report whose edge holds no curve, or was not measured, draws a sentence saying it was measured at a fifth only, or not at all -- never an empty axis or a line at zero -- and the place's other charts are drawn as before.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-19",
+                "test_a_report_from_before_the_curve_says_it_was_measured_at_a_fifth_only",
+                "tests/library/test_charts.py",
+                "depth_curve() on a report whose edge has no by_depth draws its sentence and no line, and on an edge not measured says why",
+                ["R-52"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-70",
+        "title": "The plain-text report does not carry the curve",
+        "category": "scope",
+        "severity": "low",
+        "where": ["C-6"],
+        "found": "step 59, reading what the run report prints",
+        "revision": "D6",
+        "what_goes_wrong": "The run report's text prints the edge at a fifth only. A team reading the text beside the list, and not the window, never sees how far down the list the edge holds.",
+        "evidence": [],
+        "answer": "accepted",
+        "reason": "The text is written by delivery.py, which is frozen, and this phase was decided without changing it. The curve is in the run report's JSON, which the window and the chat read, and the text keeps the depth a team is told to work to. Printing the curve in the text is a change to frozen logic, and the owner's call.",
+        "rules": [],
+        "tests": [],
+    },
+    # Found after phase E9's build, looking at the window in step 60: a part of Design 07 the build
+    # left out and nothing noticed. Built by step 61 (phase E11), whose tests are its own -- not
+    # counted in phase D5's plan, which step 57 built.
+    {
+        "id": "FL-71",
+        "title": "The read-outs Design 07 gave every chart were never built",
+        "category": "usability",
+        "severity": "low",
+        "where": ["C-19"],
+        "found": "step 60, looking at the window",
+        "phase": "E11",
+        "what_goes_wrong": "Design 07 gave every chart but one a read-out on hover -- a dot's figures, a check's provenance, a hairline reading every series at a cycle. Step 57 built the charts without them, each with its table a click away instead, and nothing noticed: the rule that a read-out never gates checked only that each chart had one in the design. A reader who hovers over a mark is shown nothing.",
+        "evidence": ["design/viz.json: rules.tooltips_never_gate"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-19",
+                "Every chart Design 07 gave a read-out shows it on hover: the nearest mark's own row of the chart's table, in a box beside the pointer -- and a hairline at the nearest point on a chart read along its time, its age or its depth -- so a read-out never holds a figure the table does not, and the table stays a click away for anyone who cannot hover.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-19",
+                "test_every_chart_reads_out_its_marks_on_hover",
+                "tests/library/test_charts.py",
+                "every chart but V-10 registers a read-out for its marks; over each mark the canvas shows that mark's own row of its table in a box inside the canvas, away from every mark nothing, and the pointer leaving takes it away",
+                ["R-46"],
+            ),
+            (
+                "C-19",
+                "test_a_readout_holds_only_its_tables_figures",
+                "tests/library/test_charts.py",
+                "every figure a read-out prints is in its chart's table and held by the chart's inputs, and its box, text and hairline are in the palette of the theme the chart is drawn in",
+                ["R-46", "R-48"],
+            ),
+            (
+                "C-19",
+                "test_a_hairline_snaps_to_the_nearest_point_and_reads_every_series",
+                "tests/library/test_charts.py",
+                "on V-8, V-9, V-13 and V-14 the pointer anywhere in the plot snaps a hairline to the nearest point, and the read-out holds that point's whole row; no other chart draws a hairline",
+                ["R-47"],
+            ),
+        ],
+    },
 ]
 
 # --------------------------------------------------------------------------- step 25: the rest of a complete design
@@ -5478,6 +5914,8 @@ BUILT_COMPONENTS = {
         "src/shironeko/gui/app.py",
         "src/shironeko/gui/actions.py",
         "src/shironeko/gui/motion.py",
+        # phase D6's, built in step 60: the window's colours, by role, in each theme
+        "src/shironeko/gui/theme.py",
     ],
     "C-12": [
         "src/shironeko/assistant/rag.py",
@@ -5486,7 +5924,7 @@ BUILT_COMPONENTS = {
         "src/shironeko/assistant/train.py",
     ],
     # built by the revisions' own steps: D2's in step 39, D3's in step 46, D4's in steps 50 and 51,
-    # D5's in step 57
+    # D5's in step 57, D6's in step 60
     "C-13": ["src/shironeko/assistant/navigate.py"],
     "C-14": ["src/shironeko/assistant/chat.py"],
     "C-15": ["src/shironeko/assistant/query.py"],
@@ -5570,6 +6008,20 @@ REVISIONS = {
         "added_by": ("step 55", "step 56"),
         "why": "The owner, 3 November 2026: 'Can you design with even more attractive visualizations for the application'.",
     },
+    # Phase D6: designed on 6 November 2026; built in step 60 on 7 November.
+    "D6": {
+        "id": "D6",
+        "steps": [58, 59],
+        "build_step": 60,
+        "built_in_step": 60,
+        "new": (),
+        "opened": "2026-11-06",
+        "document": "Design 08",
+        "checked": "every colour the window and its charts draw, against a dark surface",
+        "requirement_ids": (51, 52),
+        "added_by": ("step 58", "step 59"),
+        "why": "The owner, 6 November 2026: 'A dark theme is needed, i'll let you decide on the other two'.",
+    },
 }
 REVISION = REVISIONS["D2"]
 NEW_IN_REVISION = REVISION["new"]
@@ -5591,7 +6043,8 @@ def revision_record(rid: str, components: list[dict], written: dict[str, str]) -
         t
         for c in components
         for t in c.get("tests", [])
-        if t.get("revision") == rid or (c["id"] in r["new"] and not t.get("revision"))
+        if t.get("revision") == rid
+        or (c["id"] in r["new"] and not t.get("revision") and not t.get("phase"))
     ]
     return {
         "id": rid,
@@ -5738,6 +6191,14 @@ OWNER_CHOICES = {
         "by": "the owner",
         "on": "2026-10-26",
         "in_their_words": "Yes, it needs to go into the design register",
+    },
+    "D-29": {
+        "decision": "D-29",
+        "step": 58,
+        "chosen": "a dark theme beside the light one",
+        "by": "the owner",
+        "on": "2026-11-06",
+        "in_their_words": "A dark theme is needed",
     },
 }
 
@@ -6377,6 +6838,8 @@ def _with_flaw_fixes(c: dict) -> dict:
             "proves": proves,
             "answers": f["id"],
             **({"revision": f["revision"]} if f.get("revision") else {}),
+            # a flaw found after its part's revision was built carries the build phase that fixes it
+            **({"phase": f["phase"]} if f.get("phase") else {}),
         }
         for f in FLAWS
         for cid, name, file, asserts, proves in f["tests"]
@@ -6783,6 +7246,16 @@ def main() -> None:
             v for v in at("design/viz.json: rules").values() if isinstance(v, bool)
         )
         and not at("design/viz.json: rules.unresolved_addresses"),
+        # phase D6: the dark charts' palette is the one measured, and every text pair passes in both
+        # themes
+        "the_dark_charts_palette_is_the_one_measured": at(
+            "design/viz.json: palette_dark_is_the_validated_one"
+        )
+        is True,
+        "every_text_pair_passes_in_both_themes": at(
+            "design/viz.json: window_themes.every_pair_passes_in_both"
+        )
+        is True,
         "every_flaw_is_answered": not flaws_answered(components),
         "every_changed_component_is_specified": all(
             c.get("interface") and c.get("tests") for c in changed
