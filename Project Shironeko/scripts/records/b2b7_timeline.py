@@ -843,6 +843,14 @@ EVENTS = [
         "outcome": "Five studies elsewhere -- business tax debts, court fines, small-business loans, buy-now-pay-later -- found reminders move payment, a letter raising payment of business tax debts by about 25 percentage points; none is a supplier's invoice. An automated reminder instead of seven minutes of a person brings the cash break-even from about GBP 6,387 to about GBP 80 for a text, below 71.9 % of Oklahoma's invoices, and pennies for an email -- but a chase's cost cancels out of the model's own value, so what the model adds becomes where a person's call goes, when to remind and which payers to spare. UK law already gives a supplier GBP 40 to 100 per late invoice and interest. Smart Data Foundry holds pseudonymised UK small-business invoices, open to researchers by application: the first commercial invoices within reach without a partner.",
         "evidence": "plans/methods.json; tests/scripts/test_methods.py; Methods 01",
     },
+    {
+        "date": "2026-11-07",
+        "kind": "decision",
+        "title": "The owner asked for phase A12 to be finished and committed",
+        "what": "In the owner's words: 'complete everything and commit to github'.",
+        "outcome": "Methods 01, its register and its tests, the README's document and raw-file counts, and every regenerated register and document were committed as 237a81b and pushed, with Audit 03 reading 8 of 8 and the suite 705 passed.",
+        "evidence": "audits/audit3.json health H-1 and H-8; git log 237a81b",
+    },
 ]
 
 
