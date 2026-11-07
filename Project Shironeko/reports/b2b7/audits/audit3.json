@@ -107,7 +107,7 @@
       "verdict": "NOT CONFIRMED",
       "evidence": {
         "timeline_last_day": "2026-11-07",
-        "timeline_events": 98,
+        "timeline_events": 101,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -926,12 +926,26 @@
               "no frozen module has changed": true
             },
             "agrees": true
+          },
+          {
+            "id": 62,
+            "title": "Find the methods that could solve what the project has not",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "every gap the check of the problem statement left has its methods, each with its evidence named and of a stated kind": true,
+              "the real-time methods are named, and what each needs and whether it can start today": true,
+              "the project's own figures are recomputed where a method changes their inputs, by the cost model as it stands": true,
+              "Methods 01 is published": true
+            },
+            "agrees": true
           }
         ],
         "disagreeing_step_ids": [],
         "steps_still_carrying_a_typed_status": 0,
         "status_source": "shironeko.progress, measured from the repository",
-        "n_steps": 61
+        "n_steps": 62
       }
     },
     {
@@ -957,7 +971,7 @@
           "why_first",
           "work_days"
         ],
-        "phases_with_a_status": 30,
+        "phases_with_a_status": 31,
         "phases_measured_done": [
           "A1",
           "A2",
@@ -982,6 +996,7 @@
           "A10",
           "E8",
           "A11",
+          "A12",
           "D5",
           "E9",
           "D6",
@@ -989,7 +1004,7 @@
           "E11"
         ],
         "completed_phases_still_scheduled": [],
-        "track_a_work_days": 26,
+        "track_a_work_days": 27,
         "track_a_work_days_remaining": 0,
         "track_a_finishes": "complete",
         "readme_states_done_for": [
@@ -1070,7 +1085,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 39,
+        "stages": 40,
         "reports": [
           "assistant.json",
           "au.json",
@@ -1089,6 +1104,7 @@
           "hardening.json",
           "ledger_demo.json",
           "long_series.json",
+          "methods.json",
           "mitigation.json",
           "monitor.json",
           "plan.json",
@@ -1238,19 +1254,17 @@
       "verdict": "CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 98,
+          "timeline events": 101,
           "timeline span": 52,
-          "releases": 58,
+          "releases": 60,
           "raw files verified": 71,
           "raw bytes": 7.03,
-          "documents": 36
+          "documents": 37
         },
         "counts_the_readme_does_not_state": {
-          "releases": 58,
-          "raw files verified": 71,
-          "documents": 36
+          "releases": 60
         },
-        "status_line": "2 November 2026",
+        "status_line": "7 November 2026",
         "newest_report_generated": "2026-11-07"
       }
     }
@@ -1260,11 +1274,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "700 passed, 2 warnings in 608.85s (0:10:08)",
+      "summary": "705 passed, 2 warnings in 507.33s (0:08:27)",
       "counts": {
-        "700": "passed"
+        "705": "passed"
       },
-      "seconds": 611.2
+      "seconds": 509.9
     },
     {
       "id": "H-2",
@@ -1274,7 +1288,7 @@
         "All checks passed!"
       ],
       "format": [
-        "204 files already formatted"
+        "207 files already formatted"
       ]
     },
     {
@@ -1315,7 +1329,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 341,
+      "tracked_files": 348,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -1324,8 +1338,8 @@
       "states": "the registers and the repository give one answer, not two",
       "verdict": "PASS",
       "disagreements": [],
-      "steps_measured": 61,
-      "phases_measured": 30
+      "steps_measured": 62,
+      "phases_measured": 31
     }
   ],
   "counts": {
@@ -1402,7 +1416,8 @@
         58,
         59,
         60,
-        61
+        61,
+        62
       ],
       "steps_part_done": [],
       "steps_not_done": [
@@ -1413,6 +1428,7 @@
         "A1",
         "A10",
         "A11",
+        "A12",
         "A2",
         "A3",
         "A4",
@@ -1479,6 +1495,14 @@
           52,
           53,
           54
+        ],
+        "blocked": false,
+        "retired": false
+      },
+      "A12": {
+        "status": "done",
+        "steps": [
+          62
         ],
         "blocked": false,
         "retired": false
@@ -1787,7 +1811,8 @@
       58,
       59,
       60,
-      61
+      61,
+      62
     ],
     "remaining": [
       {
@@ -1875,6 +1900,6 @@
     "track_a_finishes": "complete",
     "track_a_work_days_remaining": 0
   },
-  "done_when_clauses_measured": 198,
-  "runtime_s": 615.5
+  "done_when_clauses_measured": 202,
+  "runtime_s": 514.4
 }

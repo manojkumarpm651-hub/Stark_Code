@@ -367,11 +367,11 @@
         },
         {
           "address": "assistant/assistant.json: measured.sealed.answers.declined_when_unanswerable",
-          "value": 0.7143
+          "value": 0.7857
         }
       ],
       "verdict": "does not hold",
-      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 74% of sealed questions. As an authority, no: 23% of its own answers are fully correct, and it declines 71% of the questions the record does not answer."
+      "reading": "As a guide to where the record says something: the evidence is in its first eight passages for 74% of sealed questions. As an authority, no: 23% of its own answers are fully correct, and it declines 79% of the questions the record does not answer."
     },
     {
       "id": "F-16",
@@ -863,7 +863,7 @@
         },
         {
           "address": "assistant/assistant.json: measured.sealed.answers.declined_when_unanswerable",
-          "value": 0.7143
+          "value": 0.7857
         }
       ],
       "consequence": "most of its own answers are not fully correct, and it answers some questions the record does not answer; read as an authority it would mislead",
@@ -982,9 +982,9 @@
       "the cost of owning the model measured on a live book: the threshold is assumed"
     ],
     "steps": {
-      "done": 59,
-      "of": 61
+      "done": 60,
+      "of": 62
     }
   },
-  "runtime_s": 0.8
+  "runtime_s": 1.1
 }

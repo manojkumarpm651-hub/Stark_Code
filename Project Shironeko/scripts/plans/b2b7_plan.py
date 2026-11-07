@@ -70,6 +70,8 @@ DAYS = {
     58: 1, 59: 1, 60: 2,
     # Phase E11: the read-outs, a day -- one mechanism, every chart wired to it, three tests.
     61: 1,
+    # Phase A12: reading what exists and recomputing two figures, a day.
+    62: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -298,6 +300,15 @@ PHASES = [
         "entry": "The owner's answer to gate G3 on 2 November 2026 -- 'i don't think i can get a partner, so we should continue with the public information' -- and their choice to close out on that branch, then extend the evidence.",
         "exit": "The gate recorded as answered and steps 1 and 7 retired; the registers and the README reading the branch taken; the ranking tested on every public ledger held, with intervals; the Oklahoma years back to FY2008 held, each judged by rules fixed before it was read, and the long series studied apart from the five-year one; Feasibility 04 and OKSeries 02 published.",
         "why_first": "It needs nothing the project does not hold or cannot fetch under an open licence, and it is the evidence the no-partner branch says to strengthen.",
+    },
+    {
+        "phase": "A12",
+        "track": "A",
+        "name": "Methods for what the project has not solved",
+        "steps": [62],
+        "entry": "The check of the problem statement on 7 November 2026, and the owner's question the same day: 'check if there exists any methods to solve those and find out various real-time methods to solve them'.",
+        "exit": "Every unsolved gap has its methods, each with named evidence of a stated kind, what it needs and whether it can start today, the real-time ones named; the cash and capacity break-evens recomputed where a method changes their inputs; Methods 01 published.",
+        "why_first": "It needs nothing but reading and two recomputations, and it decides which of the unsolved half needs a partner at all.",
     },
     {
         "phase": "D5",

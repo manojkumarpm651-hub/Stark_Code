@@ -149,6 +149,10 @@ PHASE_OF_STEP = {
     # E11 is the owner's instruction of 7 November 2026 -- 'Do this task here: Build or retire the
     # chart hover read-outs' -- the read-outs Design 07 specified and step 57 left out (FL-71).
     61: "E11",
+    # A12 is the owner's question of 7 November 2026, after the check of the problem statement:
+    # 'check if there exists any methods to solve those and find out various real-time methods to
+    # solve them'. Track A: it needs nothing the project does not hold but reading.
+    62: "A12",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -280,6 +284,22 @@ MITIGATION_TESTS = [
         "tests/scripts/test_mitigation.py",
         "test_the_order_of_work_is_what_can_start_today_most_severe_first",
     ),
+]
+# Step 62's: the tests that hold Methods 01 to its sources and to the cost model.
+METHODS_TESTS = [
+    (
+        "tests/scripts/test_methods.py",
+        "test_every_gap_has_methods_and_every_method_names_its_evidence",
+    ),
+    (
+        "tests/scripts/test_methods.py",
+        "test_no_method_resting_on_a_vendors_claim_alone_is_ready_to_start",
+    ),
+    (
+        "tests/scripts/test_methods.py",
+        "test_the_trials_elsewhere_are_named_and_the_chase_effect_method_cites_them",
+    ),
+    ("tests/scripts/test_methods.py", "test_the_recomputed_breakevens_are_the_cost_models_own"),
 ]
 CHATBOT_TESTS = [
     ("tests/scripts/test_chatbot.py", "test_the_experiment_is_the_seeded_fifty"),
@@ -554,6 +574,7 @@ def clauses() -> dict[int, dict[str, bool]]:
     )
     audit4 = _json(B / "audits" / "audit4.json")
     mitigation = _json(B / "plans" / "mitigation.json")
+    methods = _json(B / "plans" / "methods.json")
     chatbot = _json(B / "studies" / "chatbot.json")
 
     def written(tests: list[tuple[str, str]]) -> bool:
@@ -1425,6 +1446,22 @@ def clauses() -> dict[int, dict[str, bool]]:
                 SRC / "gui" / "theme.py"
             ).exists()
             and bool(ui.get("contract", {}).get("every_frozen_module_is_unchanged")),
+        },
+        62: {
+            "every gap the check of the problem statement left has its methods, each with its evidence named and of a stated kind": bool(
+                methods.get("methods_by_gap")
+            )
+            and all(methods.get("methods_by_gap", {}).values())
+            and written(METHODS_TESTS[:3]),
+            "the real-time methods are named, and what each needs and whether it can start today": any(
+                x.get("real_time") for x in methods.get("methods", [])
+            )
+            and all("needs" in x and "startable_today" in x for x in methods.get("methods", [])),
+            "the project's own figures are recomputed where a method changes their inputs, by the cost model as it stands": bool(
+                methods.get("numbers", {}).get("cash_breakeven_by_chase")
+            )
+            and written(METHODS_TESTS[3:]),
+            "Methods 01 is published": _built("Methods-01"),
         },
         61: {
             "every chart Design 07 gave a read-out reads its marks out on hover, each read-out its mark's own row of the chart's table": written(

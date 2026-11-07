@@ -108,6 +108,7 @@ STAGES = [
     # Steps 41 and 42: methods for Audit 04's disadvantages, and the chatbot question answered
     # by pointing the RAG pipeline at the committed open ledger. After the audit they read.
     HERE / "plans" / "b2b7_mitigation.py",
+    HERE / "plans" / "b2b7_methods.py",
     HERE / "studies" / "b2b7_chatbot.py",
     # Step 29: every file a commit would hold opened as its kind, and compression re-measured.
     # Last, so it opens what every stage above wrote; it reads the evidence stage's checksums
@@ -160,6 +161,7 @@ DOC_STAGES = [
     BUILDERS / "build_trial_01.py",
     BUILDERS / "build_closure_01.py",
     BUILDERS / "build_mitigation_01.py",
+    BUILDERS / "build_methods_01.py",
     BUILDERS / "build_record_01.py",
     BUILDERS / "build_okseries_01.py",
     BUILDERS / "build_feasibility_02.py",

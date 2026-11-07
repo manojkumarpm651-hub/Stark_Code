@@ -827,6 +827,22 @@ EVENTS = [
         "outcome": "Half of it. Solved: lateness is predictable and rankable on real ledgers -- AUC 0.806 to 0.899 on four, 0.698 a year after training and about 0.65 seven and eight years on -- the list finds more late invoices than sorting by size in 42 of 42 replayed Oklahoma cycles and on every public ledger evaluated, and it ships as a tool a team runs on its own export, sending nothing anywhere. Not solved: whether working the list gets invoices paid earlier is measured nowhere, and only a partner could measure it; it pays as cash nowhere -- a chase pays through earlier payment only above an invoice of about GBP 6,387 -- and as collector time only above about 293,500 invoices a year, which 1 of 4 real ledgers clears; and every real ledger is a government payer's. Phases D6, E10 and E11 were committed as 3963d44 and pushed.",
         "evidence": "audits/audit4.json feasibility F-1 to F-9 and growth; plans/closure.json survival; studies/public_ledgers.json in_one_line; studies/long_series.json; git log 3963d44",
     },
+    {
+        "date": "2026-11-07",
+        "kind": "decision",
+        "title": "The owner asked whether methods exist for the unsolved half, and for the real-time ones",
+        "what": "In the owner's words: 'check if there exists any methods to solve those and find out various real-time methods to solve them'.",
+        "outcome": "Phase A12, step 62: the methods outside the project -- in trials, laws, data catalogues and current practice -- for each unsolved gap, each with its evidence named and of a stated kind, and the project's own figures recomputed where a method changes their inputs.",
+        "evidence": "roadmap.json step 62; plan.json phase A12",
+    },
+    {
+        "date": "2026-11-07",
+        "kind": "finding",
+        "title": "Methods exist for all three unsolved gaps, and only the business-to-business chase effect still needs a live book",
+        "what": "Fifteen methods from nineteen sources read that day, three of them randomised trials and one a vendor's claim, recorded as one.",
+        "outcome": "Five studies elsewhere -- business tax debts, court fines, small-business loans, buy-now-pay-later -- found reminders move payment, a letter raising payment of business tax debts by about 25 percentage points; none is a supplier's invoice. An automated reminder instead of seven minutes of a person brings the cash break-even from about GBP 6,387 to about GBP 80 for a text, below 71.9 % of Oklahoma's invoices, and pennies for an email -- but a chase's cost cancels out of the model's own value, so what the model adds becomes where a person's call goes, when to remind and which payers to spare. UK law already gives a supplier GBP 40 to 100 per late invoice and interest. Smart Data Foundry holds pseudonymised UK small-business invoices, open to researchers by application: the first commercial invoices within reach without a partner.",
+        "evidence": "plans/methods.json; tests/scripts/test_methods.py; Methods 01",
+    },
 ]
 
 

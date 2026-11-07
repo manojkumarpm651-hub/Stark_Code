@@ -643,6 +643,28 @@
       "end": "complete"
     },
     {
+      "phase": "A12",
+      "track": "A",
+      "name": "Methods for what the project has not solved",
+      "steps": [
+        62
+      ],
+      "entry": "The check of the problem statement on 7 November 2026, and the owner's question the same day: 'check if there exists any methods to solve those and find out various real-time methods to solve them'.",
+      "exit": "Every unsolved gap has its methods, each with named evidence of a stated kind, what it needs and whether it can start today, the real-time ones named; the cash and capacity break-evens recomputed where a method changes their inputs; Methods 01 published.",
+      "why_first": "It needs nothing but reading and two recomputations, and it decides which of the unsolved half needs a partner at all.",
+      "step_titles": [
+        "Find the methods that could solve what the project has not"
+      ],
+      "work_days": 1,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
       "phase": "D5",
       "track": "D",
       "name": "Design the window's visualisations",
@@ -818,7 +840,8 @@
       58,
       59,
       60,
-      61
+      61,
+      62
     ],
     "steps_part_done": [],
     "steps_not_done": [
@@ -829,6 +852,7 @@
       "A1",
       "A10",
       "A11",
+      "A12",
       "A2",
       "A3",
       "A4",
@@ -964,7 +988,7 @@
       "mitigation": "This plan reads its steps from roadmap.json rather than restating them, and refuses to build if any step is unscheduled or any dependency is violated. Building it this way found a wrong dependency in Roadmap 01 on the first run."
     }
   ],
-  "track_a_work_days": 26,
+  "track_a_work_days": 27,
   "track_a_work_days_remaining": 0,
   "track_b_work_days": 9,
   "track_b_retired": true,
@@ -975,8 +999,8 @@
   "track_e_work_days": 36,
   "track_e_work_days_remaining": 0,
   "track_e_finishes": "complete",
-  "steps_total": 61,
-  "steps_in_track_a": 21,
+  "steps_total": 62,
+  "steps_in_track_a": 22,
   "steps_in_track_b": 3,
   "steps_in_track_d": 21,
   "steps_in_track_e": 16,

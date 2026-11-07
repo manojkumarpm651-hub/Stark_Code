@@ -890,6 +890,20 @@ STEPS = [
         "risk_if_skipped": "a design that promises read-outs, and charts that show nothing when a reader points at a mark.",
         "disposition": "active",
     },
+    # 7 November 2026, after the check of the problem statement: 'check if there exists any methods
+    # to solve those and find out various real-time methods to solve them'.
+    {
+        "id": 62,
+        "title": "Find the methods that could solve what the project has not",
+        "why": "The check of the problem statement found half of it unsolved: whether working the list gets invoices paid earlier, whether it pays, and whether it holds on a commercial book. Mitigation 01 looked inward, at what the project could do; what exists outside it -- in trials, laws, data catalogues and current practice, the real-time methods among them -- had not been looked for.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "Every gap the check of the problem statement left has its methods, each with its evidence named and of a stated kind; the real-time methods are named, and what each needs and whether it can start today; the project's own figures are recomputed where a method changes their inputs, by the cost model as it stands; and Methods 01 is published.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "the unsolved half stays labelled 'needs a partner' when some of it needs only an application, a build or a reading of what others have measured.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [
