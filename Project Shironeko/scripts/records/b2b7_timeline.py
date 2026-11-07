@@ -819,6 +819,14 @@ EVENTS = [
         "outcome": "A read-out is its mark's own row of the table, so it never holds a figure the table does not, and it is drawn in the palette of the theme in force. Reading the rows one under another showed two tables whose headings made sense only side by side -- 'by size' twice in V-14, 'interval' twice in V-12 -- and each heading now stands on its own. No frozen module changed.",
         "evidence": "src/shironeko/gui/charts.py; tests/library/test_charts.py; design.json FL-71",
     },
+    {
+        "date": "2026-11-07",
+        "kind": "decision",
+        "title": "The owner asked for everything pending to be finished, committed and pushed -- and whether the original problem is solved",
+        "what": "In the owner's words: 'Complete anything pending, then commit and push. Check if we have solved our original problem statement'. The problem statement was B2B-7 -- late payment is structural, not exceptional -- answered by invoice-level prediction and collections prioritised by expected recovery; its stage asked what problem and for whom, whether it can be solved, and whether solving it pays.",
+        "outcome": "Half of it. Solved: lateness is predictable and rankable on real ledgers -- AUC 0.806 to 0.899 on four, 0.698 a year after training and about 0.65 seven and eight years on -- the list finds more late invoices than sorting by size in 42 of 42 replayed Oklahoma cycles and on every public ledger evaluated, and it ships as a tool a team runs on its own export, sending nothing anywhere. Not solved: whether working the list gets invoices paid earlier is measured nowhere, and only a partner could measure it; it pays as cash nowhere -- a chase pays through earlier payment only above an invoice of about GBP 6,387 -- and as collector time only above about 293,500 invoices a year, which 1 of 4 real ledgers clears; and every real ledger is a government payer's. Phases D6, E10 and E11 were committed as 3963d44 and pushed.",
+        "evidence": "audits/audit4.json feasibility F-1 to F-9 and growth; plans/closure.json survival; studies/public_ledgers.json in_one_line; studies/long_series.json; git log 3963d44",
+    },
 ]
 
 
