@@ -844,10 +844,18 @@
       "what": "In the owner's words: 'go ahead and commit and push when it finishes'.",
       "outcome": "The follow-ups, their registers, the README and every regenerated document were committed as 1838432 and pushed, with Audit 03 reading 8 of 8 and the suite 719 passed. The first audit run had read 7 of 8: a button the window offered mapped to no catalogue action, and the suite had run before the documents were rebuilt; the button was mapped and the audit run again.",
       "evidence": "audits/audit3.json health H-1 and H-8; git log 1838432"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "decision",
+      "title": "The owner asked again whether the original problem is solved, now that the follow-ups are built",
+      "what": "In the owner's words: 'check if the original problem is solved now', and then, of the answer, 'yes, record it in the timeline and commit'.",
+      "outcome": "Still half of it, as on 7 November: Audit 04, recomputed that day, gives the same verdicts. Lateness is predictable and rankable on four real ledgers -- AUC 0.806 to 0.899, and 0.698 a year on with the calibrator refitted -- and the list beats sorting by size in 42 of 42 replayed cycles. Whether working the list gets invoices paid earlier is measured nowhere (F-9); it pays not as cash, a person's chase paying for itself only above an invoice of about GBP 6,387 (F-7), and as collector time only above about 293,500 invoices a year, which 1 of 4 real ledgers clears (F-8); and no ledger is a commercial book (F-4). Steps 62 and 63 gave the tool two cheaper ways to act -- reminders before due, and the statutory sums -- but measured neither, and neither is the model's own value: the sums are owed on every late invoice whatever its rank, and a reminder goes to every invoice falling due. What the prediction adds is still where a person's call goes, and when. Only a live book can settle the first two parts; Smart Data Foundry's invoices, by application, the third.",
+      "evidence": "audits/audit4.json feasibility F-1 to F-4 and F-7 to F-9, and verdict; plans/methods.json gaps"
     }
   ],
   "counts_by_kind": {
-    "decision": 28,
+    "decision": 29,
     "build": 26,
     "finding": 28,
     "data": 7,
@@ -1150,6 +1158,10 @@
       {
         "commit": "1838432",
         "subject": "Phase E12, step 63: the follow-ups beside the list -- reminders before due and the statutory sums"
+      },
+      {
+        "commit": "9e54adc",
+        "subject": "Record 01 re-measured after the phase E12 commit: 10 of 10"
       }
     ]
   },
@@ -1224,7 +1236,7 @@
     "2026-11-04": 105,
     "2026-11-06": 10,
     "2026-11-07": 301,
-    "2026-11-10": 95
+    "2026-11-10": 100
   },
   "event_dates_anchored_by_runs_alone": [
     "2026-10-22",
