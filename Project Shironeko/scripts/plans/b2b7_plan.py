@@ -72,6 +72,8 @@ DAYS = {
     61: 1,
     # Phase A12: reading what exists and recomputing two figures, a day.
     62: 1,
+    # Phase E12: the follow-ups, a day -- one module, the cycle and the window wired to it.
+    63: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -354,6 +356,15 @@ PHASES = [
         "entry": "The owner's instruction of 7 November 2026: 'Do this task here: Build or retire the chart hover read-outs'.",
         "exit": "Every chart Design 07 gave a read-out reads its marks out on hover, each its mark's own row of the chart's table, in either theme; FL-71 answered; no frozen module changed.",
         "why_first": "After E10, which found the gap while looking at the window, and on the charts it had just made themeable.",
+    },
+    {
+        "phase": "E12",
+        "track": "E",
+        "name": "Build the follow-ups beside the list",
+        "steps": [63],
+        "entry": "The owner's decision of 7 November 2026, after Methods 01: 'build the pre-due reminder list and statutory sums column'.",
+        "exit": "Each cycle writes its follow-ups beside its list -- the reminders before due and the statutory sums -- listed with it, summed in its sealed record and shown in the window; FL-72 answered; no frozen module changed.",
+        "why_first": "After A12, which found the two methods and that each needs only a build.",
     },
 ]
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-07",
+  "generated": "2026-11-10",
   "history": [
     {
       "commit": "00d2fae",
@@ -498,6 +498,22 @@
       "files_changed": 7,
       "insertions": 281,
       "deletions": 185
+    },
+    {
+      "commit": "237a81b",
+      "date": "2026-11-07",
+      "subject": "Phase A12, step 62: Methods 01 -- what could solve the half of the problem the project has not",
+      "files_changed": 57,
+      "insertions": 2069,
+      "deletions": 294
+    },
+    {
+      "commit": "0ebb69e",
+      "date": "2026-11-07",
+      "subject": "Record 01 re-measured after the phase A12 commit: 10 of 10",
+      "files_changed": 7,
+      "insertions": 173,
+      "deletions": 93
     }
   ],
   "corrections": [
@@ -581,6 +597,7 @@
       "economics.py",
       "features/history.py",
       "features/ledger.py",
+      "followups.py",
       "gui/__main__.py",
       "gui/actions.py",
       "gui/app.py",
@@ -744,9 +761,10 @@
       "test_docstyle.py": 4,
       "test_economics.py": 13,
       "test_edge.py": 2,
+      "test_followups.py": 12,
       "test_guards.py": 6,
-      "test_gui_app.py": 24,
-      "test_gui_model.py": 23,
+      "test_gui_app.py": 25,
+      "test_gui_model.py": 24,
       "test_launcher.py": 5,
       "test_leakage.py": 5,
       "test_ledger_features.py": 8,
@@ -787,8 +805,8 @@
       "test_viz.py": 7,
       "test_environment.py": 12
     },
-    "test_functions": 573,
-    "tests_collected": 705,
+    "test_functions": 587,
+    "tests_collected": 719,
     "figures": 35
   },
   "state": {
@@ -2513,6 +2531,30 @@
       },
       "unmet": [],
       "phase": "A12",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 63,
+      "title": "Write the reminders before due and the statutory sums beside the list",
+      "why": "Methods 01 found trial evidence that a reminder the day before the due date gets invoices paid on time, and that UK law already gives a supplier a fixed sum and interest on every late invoice; the list said neither (FL-72). Both need only a build, and the owner chose to build them.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "Beside each list the cycle writes its follow-ups -- the invoices to remind before they fall due, the likeliest to be paid late first, and the overdue ones with the statutory sums the Act gives -- each saying what it rests on and nothing sent; the window shows them as a third view of a cycle's result; the gap is recorded and answered on the owner's decision in their own words; and no frozen module has changed.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "the list's best-evidenced use -- timing a reminder -- and a supplier's statutory right on every late invoice stay with whoever remembers them.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "beside each list the cycle writes its follow-ups -- the invoices to remind before they fall due, the likeliest to be paid late first, and the overdue ones with the statutory sums the Act gives -- each saying what it rests on, and sends nothing": true,
+        "the window shows them as a third view of a cycle's result, as the cycle wrote them": true,
+        "the gap is recorded and answered, on the owner's decision in their own words": true,
+        "no frozen module has changed": true
+      },
+      "unmet": [],
+      "phase": "E12",
       "blocked_because": "",
       "retired_because": ""
     }

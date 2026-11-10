@@ -1,7 +1,7 @@
 {
   "what": "Design 01: the solution the analysis stages hand over to -- the requirements it must meet, the operating cycle that meets them, the contracts between its parts, and the decisions that shape it, each resolved from the register that measured it.",
   "why": "The owner closed problem statement, data planning and requirement analysis on 20 October 2026. A stage is closed when the next one can be built on it; this is what is built on them.",
-  "generated": "2026-11-07",
+  "generated": "2026-11-10",
   "baseline": [
     {
       "stage": "problem statement",
@@ -1628,16 +1628,48 @@
         "C-11",
         "C-19"
       ]
+    },
+    {
+      "id": "R-53",
+      "kind": "function",
+      "need": "Write beside each list its follow-ups: every invoice falling due before the next cycle, the likeliest to be paid late first, each with the day to remind it -- the day before it falls due -- and every overdue invoice with the fixed sum and the statutory interest the Late Payment of Commercial Debts (Interest) Act 1998 gives its supplier, worked on what it still owes and saying what each rests on; an invoice the trial holds, or in dispute, marked and given neither. Send nothing and claim nothing: the team's own systems send, and the team decides.",
+      "why": "Methods 01 found a regulator's study in which a reminder the day before the due date cut the share of customers paying a late fee by at least a fifth, and that UK law already gives a supplier GBP 40 to 100 and interest on every late invoice; the list said neither. The owner chose to build both: 'build the pre-due reminder list and statutory sums column'.",
+      "evidence": [
+        {
+          "address": "plans/methods.json: methods.1.how",
+          "value": "A reminder a day before the due date cut late fees by a fifth (S-4) and an earlier letter brought earlier payment (S-1); and F-3 found most of the list's edge is in invoices not yet due. So the list's not-yet-due rows, ranked by their chance of being late, are where a pre-due reminder belongs -- triggered by the due date, which is a real-time rule a team's own email or SMS system can run from t..."
+        },
+        {
+          "address": "plans/methods.json: methods.1.changes",
+          "value": "a 'remind before due' column or file from the cycle, the team's own systems sending it -- the cycle itself stays without a network"
+        },
+        {
+          "address": "plans/methods.json: methods.7.how",
+          "value": "Statutory interest at 8 % over base and a fixed sum per late invoice -- GBP 40, 70 or 100 by size (S-12) -- more than ten times the GBP 3.50 a chase is assumed to cost. Few small suppliers claim it, for fear of the relationship; the list could say which late invoices carry the right and what it is worth, and leave the decision to the team. The Commercial Payments Bill would make the interest ma..."
+        },
+        {
+          "address": "plans/methods.json: methods.7.changes",
+          "value": "a recoverable amount beside each late UK invoice; the cost case counts no recovery today (writeoff_recovery_share 0)"
+        }
+      ],
+      "status": "to design",
+      "met_by": [],
+      "proven_by": [],
+      "at_design": "to design",
+      "served_by": [
+        "C-6",
+        "C-11"
+      ]
     }
   ],
   "requirement_counts": {
     "met": 23,
-    "to design": 28,
+    "to design": 29,
     "waits on a partner": 1
   },
   "requirement_counts_at_design": {
     "met": 16,
-    "to design": 35,
+    "to design": 36,
     "waits on a partner": 1
   },
   "build": {
@@ -1655,7 +1687,8 @@
       ],
       "C-6": [
         "src/shironeko/delivery.py",
-        "src/shironeko/cycle.py"
+        "src/shironeko/cycle.py",
+        "src/shironeko/followups.py"
       ],
       "C-8": [
         "src/shironeko/cycles.py"
@@ -1713,8 +1746,8 @@
       "R-17",
       "R-19"
     ],
-    "planned_tests": 178,
-    "planned_tests_written": 178
+    "planned_tests": 192,
+    "planned_tests_written": 192
   },
   "revision": {
     "id": "D2",
@@ -2399,7 +2432,8 @@
         "R-12",
         "R-18",
         "R-19",
-        "R-52"
+        "R-52",
+        "R-53"
       ],
       "module": "src/shironeko/delivery.py and the command python -m shironeko.cycle (new) -- the local batch tool the owner chose (D-1)",
       "interface": [
@@ -2438,7 +2472,8 @@
         "(FL-2) A cycle that cannot train writes a run report saying how many more matured invoices it needs, and no list.",
         "(FL-4) The run report states each threshold in force and where its value came from.",
         "(FL-12) --as-of defaults to the latest date in the export, and the run report states the date it used.",
-        "(FL-68) A depth is measured only where the top of the list at that depth holds at least ten invoices; at all of the list both orderings find every late invoice, so the edge there is zero by construction and says so."
+        "(FL-68) A depth is measured only where the top of the list at that depth holds at least ten invoices; at all of the list both orderings find every late invoice, so the edge there is zero by construction and says so.",
+        "(FL-72) Beside the list the cycle writes followups.csv: every invoice falling due between the cycle's date and as far ahead as the last cycle came before it -- a week at the least -- the likeliest to be paid late first, each with the day to remind it, the day before it falls due or the cycle's date if that has passed; then every overdue invoice in the list's order, with the fixed sum of section 5A and interest at 8 % over the reference rate for the half-year it began in, on what it still owes, each row saying what it rests on. An invoice the trial holds, or in dispute, is marked and given neither; a ledger in another currency gets no sums, and one naming none has them worked as pounds, which the run report says. The file is listed with the list's files, summed in the sealed record, formula-safe, kept as written when the export is run again, and pruned with the list; nothing is sent."
       ],
       "refuses": [
         "a refused ledger produces a run report saying why, and no list"
@@ -2530,13 +2565,136 @@
           ],
           "answers": "FL-68",
           "revision": "D6"
+        },
+        {
+          "name": "test_the_fixed_sum_follows_the_acts_three_bands",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the fixed sum is GBP 40 below 1,000, 70 below 10,000 and 100 from 10,000, each band's edge in the band above it",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_the_reference_rate_is_bank_rate_on_the_eve_of_each_half_year",
+          "file": "tests/library/test_followups.py",
+          "asserts": "each half-year's reference rate is Bank Rate at the close of 31 December or 30 June, worked from the changes as read and equal to the table derived by hand from them; none before the first change read, or for a half-year not begun",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_interest_runs_from_the_day_after_due_at_the_rate_of_the_half_year_it_began_in",
+          "file": "tests/library/test_followups.py",
+          "asserts": "simple interest by the day on a 365-day year at 8 % over the reference rate for the half-year of the day after the due date, kept for the whole debt; nothing on or before the due date; none where no rate is tabulated",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_the_reminders_are_the_invoices_falling_due_before_the_next_cycle_likeliest_first",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the reminders are the invoices due within the window, by their chance of being paid late, each reminded the day before it falls due or on the cycle's date; the overdue follow in the list's order; an invoice with no due date is on neither part",
+          "proves": [
+            "R-53",
+            "R-1"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_the_window_reaches_as_far_as_the_last_cycle_came_before_this_one",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the window is a week, or the days since the last cycle if more",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_an_invoice_the_trial_holds_or_in_dispute_gets_neither_a_reminder_nor_a_sum",
+          "file": "tests/library/test_followups.py",
+          "asserts": "an invoice in the hold arm is marked held and one in dispute marked in dispute, neither with a reminder date or a sum; the contact arm is not held back",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_the_sums_are_worked_on_what_is_still_owed_and_only_in_pounds",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the band and the interest follow what the invoice still owes; nothing owed, no sum; a ledger in another currency gets none and says why; one naming none is worked as pounds and says so, as does the run report's line",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_an_invoice_whose_half_year_has_no_rate_keeps_its_fixed_sum_and_says_why",
+          "file": "tests/library/test_followups.py",
+          "asserts": "an invoice whose interest began before the rates read keeps its fixed sum, has no interest or rate, and says why",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_the_file_cannot_run_as_a_formula_and_reads_back_as_written",
+          "file": "tests/library/test_followups.py",
+          "asserts": "a text cell starting like a formula is written quoted and read back as it was, and the sums read back add up as written",
+          "proves": [
+            "R-19",
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_the_summary_adds_up_the_files_own_rows",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the counts and the sums are the file's own rows, added",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_an_empty_list_has_no_follow_ups",
+          "file": "tests/library/test_followups.py",
+          "asserts": "an empty list gives an empty file with every column",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_each_cycle_writes_its_follow_ups_beside_its_list",
+          "file": "tests/library/test_followups.py",
+          "asserts": "on the shared two-cycle store, each cycle wrote followups.csv last among its files, said what it assumed among what the cycle assumed, and summed the file in its sealed record; every row is a row of the list, at the list's rank; the second cycle, a month on, reminds a month ahead",
+          "proves": [
+            "R-53"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
         }
       ],
       "built": {
         "step": 26,
         "by": [
           "src/shironeko/delivery.py",
-          "src/shironeko/cycle.py"
+          "src/shironeko/cycle.py",
+          "src/shironeko/followups.py"
         ]
       }
     },
@@ -2983,7 +3141,8 @@
         "R-49",
         "R-50",
         "R-51",
-        "R-52"
+        "R-52",
+        "R-53"
       ],
       "module": "src/shironeko/gui/model.py and app.py (built in step 34); src/shironeko/gui/actions.py (new: the navigator's catalogue bound to the window's widgets)",
       "interface": [
@@ -3057,7 +3216,8 @@
         "(FL-55) The window reads the system's reduced-motion setting and has its own Motion switch; with either, every animation is replaced at once by its end state. No figure is animated: numbers stand still from their first frame, and only shapes move.",
         "(FL-65) In dark, the window's native widgets are drawn by a theme that takes colours (Tk's clam), every style coloured from the dark roles; the light window keeps the system's own look.",
         "(FL-66) Every colour is read from the theme in force when the widget that uses it is made; nothing the window draws holds a colour fixed when its module is imported.",
-        "(FL-67) The switch makes the window again from what it holds, and comes back to the same place with the same store and the same result; while a cycle runs the choice is greyed and says why."
+        "(FL-67) The switch makes the window again from what it holds, and comes back to the same place with the same store and the same result; while a cycle runs the choice is greyed and says why.",
+        "(FL-72) This cycle's result shows the follow-ups as a third view beside the glance and the list: the file's rows as written, a held one marked in words, what they add up to as the sealed record keeps it, a row's basis in full when it is selected, and the file a click away."
       ],
       "refuses": [
         "an export that does not exist, a mapping that does not exist, or an option that is not a date or a positive number"
@@ -3364,6 +3524,28 @@
           ],
           "answers": "FL-67",
           "revision": "D6"
+        },
+        {
+          "name": "test_a_cycle_hands_on_its_follow_ups_as_written",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "a cycle's result carries the follow-ups read from the file as written and the sums from its sealed record, and the line's every figure is the record's",
+          "proves": [
+            "R-53",
+            "R-38"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
+        },
+        {
+          "name": "test_the_follow_ups_are_a_third_view_as_the_cycle_wrote_them",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "the result's third view shows each follow-up as the model gives it, a held one marked in words, the record's line, a selected row's basis in full, and the file to open only when the cycle wrote one",
+          "proves": [
+            "R-53",
+            "R-20"
+          ],
+          "answers": "FL-72",
+          "phase": "E12"
         }
       ],
       "built": {
@@ -6349,12 +6531,58 @@
       "governs": [
         "C-11"
       ]
+    },
+    {
+      "id": "D-32",
+      "question": "Should the cycle say when to remind an invoice and what a late one carries in law -- and in what form?",
+      "options": [
+        {
+          "option": "no: the list as it is",
+          "for": "nothing changes",
+          "against": "Methods 01 found a regulator's study of a reminder the day before the due date, and a supplier's statutory right on every late UK invoice, and the list says neither; the owner asked for both on 7 November 2026"
+        },
+        {
+          "option": "new columns on the work list",
+          "for": "one file to open",
+          "against": "the list's columns are its output contract, frozen and read by every team that has taken a list; a reminder date belongs to a few rows and a statutory sum to the overdue ones, and only in pounds"
+        },
+        {
+          "option": "the cycle sends the reminders itself",
+          "for": "nothing for the team to do",
+          "against": "the cycle would open a network connection, which R-12 forbids, and would hold the payers' addresses the ledger does not carry"
+        },
+        {
+          "option": "a file of follow-ups beside the list, written by the cycle, the team's own systems sending",
+          "for": "the list's contract untouched; every reminder dated and every sum with what it rests on; nothing leaves the machine",
+          "against": "a second file to open, and a sum not on the list's own row"
+        }
+      ],
+      "evidence": [
+        {
+          "address": "plans/methods.json: methods.1.changes",
+          "value": "a 'remind before due' column or file from the cycle, the team's own systems sending it -- the cycle itself stays without a network"
+        },
+        {
+          "address": "plans/methods.json: methods.7.changes",
+          "value": "a recoverable amount beside each late UK invoice; the cost case counts no recovery today (writeoff_recovery_share 0)"
+        }
+      ],
+      "decided": "A file of follow-ups beside the list, followups.csv, written by the cycle with it: the reminders before due, then the overdue invoices with their statutory sums -- the column the owner asked for is its statutory_total, with the fixed sum and the interest beside it. The window shows it as a third view of a cycle's result. The team's own systems send the reminders, and the team decides whether to claim a sum.",
+      "reverse_if": "teams measured working from the list alone and never opening the follow-ups -- then the reminder date and the sums as columns on the list, its contract changed on purpose",
+      "owner": true,
+      "step": 63,
+      "added_by": "step 63",
+      "governs": [
+        "C-6",
+        "C-11"
+      ]
     }
   ],
   "owner_decisions": [
     "D-1",
     "D-14",
-    "D-29"
+    "D-29",
+    "D-32"
   ],
   "owner_choices": {
     "D-1": {
@@ -6380,6 +6608,14 @@
       "by": "the owner",
       "on": "2026-11-06",
       "in_their_words": "A dark theme is needed"
+    },
+    "D-32": {
+      "decision": "D-32",
+      "step": 63,
+      "chosen": "the pre-due reminder list and the statutory sums, written beside the list",
+      "by": "the owner",
+      "on": "2026-11-07",
+      "in_their_words": "build the pre-due reminder list and statutory sums column"
     }
   },
   "delivery": {
@@ -9297,17 +9533,183 @@
           ]
         }
       ]
+    },
+    {
+      "id": "FL-72",
+      "title": "The list says which invoices to chase, and not when to remind them or what a late one carries",
+      "category": "usability",
+      "severity": "medium",
+      "where": [
+        "C-6",
+        "C-11"
+      ],
+      "found": "step 62, Methods 01",
+      "phase": "E12",
+      "what_goes_wrong": "The cycle ranks the open invoices by their chance of being paid late and says nothing of two things Methods 01 found evidence and law for: when to remind -- in a regulator's study, a text the day before the due date cut the share of customers paying a late fee by at least a fifth -- and what an overdue invoice already carries in UK law, a fixed sum of GBP 40 to 100 and interest at 8 % over the reference rate. A team works both out by hand or goes without, and the use of the list with the most trial evidence behind it, timing a reminder, is left to memory.",
+      "answer": "fixed",
+      "evidence": [
+        {
+          "address": "plans/methods.json: methods.1.how",
+          "value": "A reminder a day before the due date cut late fees by a fifth (S-4) and an earlier letter brought earlier payment (S-1); and F-3 found most of the list's edge is in invoices not yet due. So the list's not-yet-due rows, ranked by their chance of being late, are where a pre-due reminder belongs -- triggered by the due date, which is a real-time rule a team's own email or SMS system can run from t..."
+        },
+        {
+          "address": "plans/methods.json: methods.7.how",
+          "value": "Statutory interest at 8 % over base and a fixed sum per late invoice -- GBP 40, 70 or 100 by size (S-12) -- more than ten times the GBP 3.50 a chase is assumed to cost. Few small suppliers claim it, for fear of the relationship; the list could say which late invoices carry the right and what it is worth, and leave the decision to the team. The Commercial Payments Bill would make the interest ma..."
+        }
+      ],
+      "rules": [
+        {
+          "component": "C-6",
+          "rule": "Beside the list the cycle writes followups.csv: every invoice falling due between the cycle's date and as far ahead as the last cycle came before it -- a week at the least -- the likeliest to be paid late first, each with the day to remind it, the day before it falls due or the cycle's date if that has passed; then every overdue invoice in the list's order, with the fixed sum of section 5A and interest at 8 % over the reference rate for the half-year it began in, on what it still owes, each row saying what it rests on. An invoice the trial holds, or in dispute, is marked and given neither; a ledger in another currency gets no sums, and one naming none has them worked as pounds, which the run report says. The file is listed with the list's files, summed in the sealed record, formula-safe, kept as written when the export is run again, and pruned with the list; nothing is sent."
+        },
+        {
+          "component": "C-11",
+          "rule": "This cycle's result shows the follow-ups as a third view beside the glance and the list: the file's rows as written, a held one marked in words, what they add up to as the sealed record keeps it, a row's basis in full when it is selected, and the file a click away."
+        }
+      ],
+      "tests": [
+        {
+          "component": "C-6",
+          "name": "test_the_fixed_sum_follows_the_acts_three_bands",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the fixed sum is GBP 40 below 1,000, 70 below 10,000 and 100 from 10,000, each band's edge in the band above it",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_the_reference_rate_is_bank_rate_on_the_eve_of_each_half_year",
+          "file": "tests/library/test_followups.py",
+          "asserts": "each half-year's reference rate is Bank Rate at the close of 31 December or 30 June, worked from the changes as read and equal to the table derived by hand from them; none before the first change read, or for a half-year not begun",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_interest_runs_from_the_day_after_due_at_the_rate_of_the_half_year_it_began_in",
+          "file": "tests/library/test_followups.py",
+          "asserts": "simple interest by the day on a 365-day year at 8 % over the reference rate for the half-year of the day after the due date, kept for the whole debt; nothing on or before the due date; none where no rate is tabulated",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_the_reminders_are_the_invoices_falling_due_before_the_next_cycle_likeliest_first",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the reminders are the invoices due within the window, by their chance of being paid late, each reminded the day before it falls due or on the cycle's date; the overdue follow in the list's order; an invoice with no due date is on neither part",
+          "proves": [
+            "R-53",
+            "R-1"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_the_window_reaches_as_far_as_the_last_cycle_came_before_this_one",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the window is a week, or the days since the last cycle if more",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_an_invoice_the_trial_holds_or_in_dispute_gets_neither_a_reminder_nor_a_sum",
+          "file": "tests/library/test_followups.py",
+          "asserts": "an invoice in the hold arm is marked held and one in dispute marked in dispute, neither with a reminder date or a sum; the contact arm is not held back",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_the_sums_are_worked_on_what_is_still_owed_and_only_in_pounds",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the band and the interest follow what the invoice still owes; nothing owed, no sum; a ledger in another currency gets none and says why; one naming none is worked as pounds and says so, as does the run report's line",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_an_invoice_whose_half_year_has_no_rate_keeps_its_fixed_sum_and_says_why",
+          "file": "tests/library/test_followups.py",
+          "asserts": "an invoice whose interest began before the rates read keeps its fixed sum, has no interest or rate, and says why",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_the_file_cannot_run_as_a_formula_and_reads_back_as_written",
+          "file": "tests/library/test_followups.py",
+          "asserts": "a text cell starting like a formula is written quoted and read back as it was, and the sums read back add up as written",
+          "proves": [
+            "R-19",
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_the_summary_adds_up_the_files_own_rows",
+          "file": "tests/library/test_followups.py",
+          "asserts": "the counts and the sums are the file's own rows, added",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_an_empty_list_has_no_follow_ups",
+          "file": "tests/library/test_followups.py",
+          "asserts": "an empty list gives an empty file with every column",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-6",
+          "name": "test_each_cycle_writes_its_follow_ups_beside_its_list",
+          "file": "tests/library/test_followups.py",
+          "asserts": "on the shared two-cycle store, each cycle wrote followups.csv last among its files, said what it assumed among what the cycle assumed, and summed the file in its sealed record; every row is a row of the list, at the list's rank; the second cycle, a month on, reminds a month ahead",
+          "proves": [
+            "R-53"
+          ]
+        },
+        {
+          "component": "C-11",
+          "name": "test_a_cycle_hands_on_its_follow_ups_as_written",
+          "file": "tests/library/test_gui_model.py",
+          "asserts": "a cycle's result carries the follow-ups read from the file as written and the sums from its sealed record, and the line's every figure is the record's",
+          "proves": [
+            "R-53",
+            "R-38"
+          ]
+        },
+        {
+          "component": "C-11",
+          "name": "test_the_follow_ups_are_a_third_view_as_the_cycle_wrote_them",
+          "file": "tests/library/test_gui_app.py",
+          "asserts": "the result's third view shows each follow-up as the model gives it, a held one marked in words, the record's line, a selected row's basis in full, and the file to open only when the cycle wrote one",
+          "proves": [
+            "R-53",
+            "R-20"
+          ]
+        }
+      ]
     }
   ],
   "flaw_counts": {
     "by_answer": {
-      "fixed": 63,
+      "fixed": 64,
       "mitigated": 5,
       "accepted": 3
     },
     "by_severity": {
       "high": 18,
-      "medium": 42,
+      "medium": 43,
       "low": 11
     }
   },
@@ -9625,7 +10027,7 @@
     },
     {
       "path": "outputs/<cycle_id>/",
-      "holds": "worklist.csv, worklist.xlsx, run_report.txt, run_report.json"
+      "holds": "worklist.csv, worklist.xlsx, followups.csv (step 63), run_report.txt, run_report.json"
     }
   ],
   "config": [
@@ -10108,6 +10510,7 @@
           "test_the_cycle_command_runs_end_to_end_on_the_synthetic_ledger",
           "test_the_list_file_has_exactly_the_output_contract",
           "test_the_product_ranks_on_probability_and_says_so",
+          "test_the_reminders_are_the_invoices_falling_due_before_the_next_cycle_likeliest_first",
           "test_without_credit_fields_the_list_is_unchanged"
         ]
       },
@@ -10399,7 +10802,8 @@
           "tests/library/test_delivery.py::test_cells_that_would_run_as_formulas_are_written_as_text"
         ],
         "tests_planned": [
-          "test_cells_that_would_run_as_formulas_are_written_as_text"
+          "test_cells_that_would_run_as_formulas_are_written_as_text",
+          "test_the_file_cannot_run_as_a_formula_and_reads_back_as_written"
         ]
       },
       {
@@ -10418,6 +10822,7 @@
           "test_a_cycle_shows_its_report_with_what_it_cannot_answer_and_its_list",
           "test_a_finished_cycle_fills_the_report_and_the_list",
           "test_a_template_is_the_one_the_command_writes",
+          "test_the_follow_ups_are_a_third_view_as_the_cycle_wrote_them",
           "test_the_store_tab_reads_a_store_and_never_makes_one"
         ]
       },
@@ -10664,6 +11069,7 @@
           "tests/scripts/test_ui.py::test_every_screen_calls_only_what_the_model_has_or_plans"
         ],
         "tests_planned": [
+          "test_a_cycle_hands_on_its_follow_ups_as_written",
           "test_every_card_shows_a_field_of_the_run_report",
           "test_every_figure_a_screen_shows_comes_from_the_model",
           "test_the_share_late_is_the_cycles_own",
@@ -10871,13 +11277,37 @@
           "test_the_edge_at_a_fifth_is_unchanged_by_measuring_every_depth",
           "test_the_result_and_past_cycles_draw_the_edge_at_every_depth"
         ]
+      },
+      {
+        "requirement": "R-53",
+        "components": [
+          "C-6",
+          "C-11"
+        ],
+        "tests_written": [],
+        "tests_planned": [
+          "test_a_cycle_hands_on_its_follow_ups_as_written",
+          "test_an_empty_list_has_no_follow_ups",
+          "test_an_invoice_the_trial_holds_or_in_dispute_gets_neither_a_reminder_nor_a_sum",
+          "test_an_invoice_whose_half_year_has_no_rate_keeps_its_fixed_sum_and_says_why",
+          "test_each_cycle_writes_its_follow_ups_beside_its_list",
+          "test_interest_runs_from_the_day_after_due_at_the_rate_of_the_half_year_it_began_in",
+          "test_the_file_cannot_run_as_a_formula_and_reads_back_as_written",
+          "test_the_fixed_sum_follows_the_acts_three_bands",
+          "test_the_follow_ups_are_a_third_view_as_the_cycle_wrote_them",
+          "test_the_reference_rate_is_bank_rate_on_the_eve_of_each_half_year",
+          "test_the_reminders_are_the_invoices_falling_due_before_the_next_cycle_likeliest_first",
+          "test_the_summary_adds_up_the_files_own_rows",
+          "test_the_sums_are_worked_on_what_is_still_owed_and_only_in_pounds",
+          "test_the_window_reaches_as_far_as_the_last_cycle_came_before_this_one"
+        ]
       }
     ],
     "without_a_test": [],
     "complete": true
   },
   "review": {
-    "ran": "2026-11-07",
+    "ran": "2026-11-10",
     "checks": [
       {
         "id": "RV-1",
@@ -10962,7 +11392,8 @@
       ],
       "C-6": [
         "D-1",
-        "D-30"
+        "D-30",
+        "D-32"
       ],
       "C-7": [],
       "C-8": [
@@ -10983,7 +11414,8 @@
         "D-26",
         "D-28",
         "D-29",
-        "D-31"
+        "D-31",
+        "D-32"
       ],
       "C-12": [
         "D-15"
@@ -11043,5 +11475,5 @@
     "every_decision_weighs_options": true,
     "the_cycle_opens_no_network_connection": true
   },
-  "runtime_s": 34.1
+  "runtime_s": 24.5
 }

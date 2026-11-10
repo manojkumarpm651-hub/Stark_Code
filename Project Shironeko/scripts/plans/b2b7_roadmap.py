@@ -904,6 +904,20 @@ STEPS = [
         "risk_if_skipped": "the unsolved half stays labelled 'needs a partner' when some of it needs only an application, a build or a reading of what others have measured.",
         "disposition": "active",
     },
+    # 7 November 2026, after Methods 01: the owner chose two of its methods to build -- 'build the
+    # pre-due reminder list and statutory sums column'.
+    {
+        "id": 63,
+        "title": "Write the reminders before due and the statutory sums beside the list",
+        "why": "Methods 01 found a regulator's study in which a reminder the day before the due date cut the share of customers paying a late fee by at least a fifth, and that UK law already gives a supplier a fixed sum and interest on every late invoice; the list said neither (FL-72). Both need only a build, and the owner chose to build them.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "Beside each list the cycle writes its follow-ups -- the invoices to remind before they fall due, the likeliest to be paid late first, and the overdue ones with the statutory sums the Act gives -- each saying what it rests on and nothing sent; the window shows them as a third view of a cycle's result; the gap is recorded and answered on the owner's decision in their own words; and no frozen module has changed.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "the list's best-evidenced use -- timing a reminder -- and a supplier's statutory right on every late invoice stay with whoever remembers them.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [

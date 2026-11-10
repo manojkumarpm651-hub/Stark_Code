@@ -295,3 +295,26 @@ def test_a_chat_reply_carries_its_computed_table_to_the_view():
     assert out["text"] == "P-1, with 41 invoices." and out["part"] == "query"
     said = SimpleNamespace(say=lambda message, use_claude=False: Reply("x", "record"), source=None)
     assert model.chat(said, "x")["table"] is None
+
+
+def test_a_cycle_hands_on_its_follow_ups_as_written(cycle_run):
+    """Step 63: the follow-ups beside the list, read from the file as the cycle wrote it, with what
+    they add up to as its sealed record keeps it -- every figure of the line the record's own."""
+    from shironeko.cycles import CycleStore
+    from shironeko.followups import FILE, read_followups
+
+    result = model.run(cycle_run.exports[1], cycle_run.mapping, cycle_run.store)
+    assert result.followups_file is not None and result.followups_file.name == FILE
+    assert result.workbook is not None and result.workbook.suffix == ".xlsx"
+    written = read_followups(result.followups_file)
+    pd.testing.assert_frame_equal(result.followups, written.head(model.ROWS_SHOWN))
+    record = CycleStore(cycle_run.store).record_of(result.cycle_id)
+    assert result.followup_summary == record["followups"]
+    s = result.followup_summary
+    line = model.followup_line(s)
+    assert f"{s['to_remind']:,} to remind" in line and f"{s['remind_within_days']} days" in line
+    assert f"£{s['fixed_sums']:,.2f}" in line and f"£{s['interest']:,.2f}" in line
+    assert model.followup_line(None).startswith("No follow-ups were written")
+    from shironeko.followups import FOLLOW_UPS
+
+    assert set(model.FOLLOWUP_WORDS) == set(FOLLOW_UPS), "every follow-up has its word"

@@ -1,15 +1,15 @@
 {
   "what": "Steps 28, 31, 32 and 33: a knowledge assistant over the project's own published record -- BM25 retrieval offline, its own answer read from the passages or a decline, measured by a precise definition of a correct result on a development set and a sealed one; answers written and cited by Claude when a key is set, behind guardrails on what is sent and what comes back.",
   "why": "The record is two dozen documents and as many registers deep; a question with an exact answer should not need someone who knows which register holds it -- and an assistant's answer is worth only as much as the definition it is checked against.",
-  "generated": "2026-11-07",
+  "generated": "2026-11-10",
   "index": {
     "documents_indexed": 36,
     "registers_indexed": 35,
-    "passages": 8270,
-    "document_passages": 2003,
-    "register_passages": 6267,
-    "register_facts": 27706,
-    "built_in_s": 5.4
+    "passages": 8360,
+    "document_passages": 2016,
+    "register_passages": 6344,
+    "register_facts": 28080,
+    "built_in_s": 6.3
   },
   "corpus": {
     "sources": [
@@ -132,7 +132,7 @@
         "precise": {
           "evidence_in_the_first_8": 0.72,
           "evidence_first": 0.4,
-          "evidence_mrr": 0.518
+          "evidence_mrr": 0.5113
         }
       },
       "selected_in_round_two": {
@@ -1592,17 +1592,17 @@
     "retrieval": {
       "rule": "of the defaults and each other way of reading terms and titles, the one with the most development questions whose evidence is in the first eight passages, then the highest mean reciprocal rank; a tie keeps the earlier, and the defaults are first. The score on round one's written questions is reported, not used: round one found it does not track a person's questions",
       "written_questions": {
-        "written": 26974,
+        "written": 27335,
         "dropped": {
-          "answered by a passage a protected question is answered by": 445,
-          "asks what another field's question asks": 19499,
+          "answered by a passage a protected question is answered by": 444,
+          "asks what another field's question asks": 19775,
           "held in a passage a protected question is answered by": 69,
           "is a protected question's answer": 72,
-          "no passage holds its answer": 73,
+          "no passage holds its answer": 55,
           "too close to a protected question's words": 5,
           "written from a register section a protected question is answered from": 253
         },
-        "used": 2956
+        "used": 2959
       },
       "candidates": [
         {
@@ -1623,7 +1623,7 @@
             "evidence_at_1": 0.4,
             "evidence_at_3": 0.64,
             "evidence_at_k": 0.72,
-            "evidence_mrr": 0.518,
+            "evidence_mrr": 0.5113,
             "field_at_k": 0.25
           },
           "development_missed": [
@@ -1635,7 +1635,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8866
+          "written_questions": 0.89
         },
         {
           "settings": {
@@ -1665,7 +1665,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.889
+          "written_questions": 0.8878
         },
         {
           "settings": {
@@ -1694,7 +1694,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8643
+          "written_questions": 0.8621
         },
         {
           "settings": {
@@ -1722,7 +1722,7 @@
             "Which pain points were brainstormed before the topic was chosen?",
             "What does the project become if the partner gate never closes?"
           ],
-          "written_questions": 0.8633
+          "written_questions": 0.8637
         }
       ],
       "selected": {
@@ -1742,23 +1742,23 @@
     "answer": {
       "questions": {
         "written": {
-          "address: bool": 2274,
-          "address: number": 8923,
+          "address: bool": 2291,
+          "address: number": 8952,
           "address: share": 770,
-          "address: text": 11394,
-          "prose: number": 764,
-          "prose: share": 365
+          "address: text": 11632,
+          "prose: number": 769,
+          "prose: share": 363
         },
         "dropped": {
           "held in a passage a protected question is answered by": 150,
           "is a protected question's answer": 277,
-          "too close to a protected question's words": 131,
+          "too close to a protected question's words": 122,
           "written from a register section a protected question is answered from": 1107,
-          "written from a section a protected question is answered by": 219
+          "written from a section a protected question is answered by": 217
         },
-        "used": 4834,
-        "fitted_on": 3081,
-        "held_out": 1266,
+        "used": 4839,
+        "fitted_on": 3074,
+        "held_out": 1267,
         "held_out_files": [
           "docs/audits/Audit-02-Feasibility-and-Further-Steps.docx",
           "docs/design/Design-03-The-Complete-Design.docx",
@@ -1779,7 +1779,7 @@
           "reports/b2b7/studies/chatbot.json",
           "reports/b2b7/studies/validation.json"
         ],
-        "answer_among_the_passages": 0.8515,
+        "answer_among_the_passages": 0.8477,
         "per_file_cap": 120
       },
       "examples": [
@@ -1804,11 +1804,11 @@
         {
           "origin": "prose",
           "kind": "number",
-          "question": "M7). | Owner accepted the terms on 21 September; downloaded, validated (schema caught a what payment term) and analysed in scripts/studies/b2b7_au.py.",
+          "question": "Kaplan-Meier on the November 2018 cohort what invoices, eight months of follow-up): 2.7% still unpaid at 105 days, the follow-up guaranteed",
           "answered_by": [
-            "audits/audit3.json: health.0.seconds"
+            "audits/hardening.json: ok.survival.cohort_n"
           ],
-          "value": "611"
+          "value": "69,792"
         },
         {
           "origin": "prose",
@@ -1825,54 +1825,54 @@
         {
           "l2": 0.001,
           "held_out": {
-            "address": 0.3806,
-            "prose": 0.2581
+            "address": 0.3491,
+            "prose": 0.2567
           },
-          "mean": 0.3194
+          "mean": 0.3029
         },
         {
           "l2": 0.01,
           "held_out": {
-            "address": 0.3787,
-            "prose": 0.2581
+            "address": 0.3481,
+            "prose": 0.2567
           },
-          "mean": 0.3184
+          "mean": 0.3024
         },
         {
           "l2": 0.1,
           "held_out": {
-            "address": 0.3769,
-            "prose": 0.2742
+            "address": 0.3472,
+            "prose": 0.2727
           },
-          "mean": 0.3256
+          "mean": 0.31
         }
       ],
       "fitted": {
         "l2": 0.1,
         "weights": {
-          "coverage": 1.111969,
-          "heading_coverage": 0.266933,
-          "reciprocal_rank": 1.227011,
-          "fact": 0.281357,
-          "typed": 1.185528,
-          "near": 1.032772,
-          "bigrams": 0.746441,
-          "key_coverage": 0.849517,
-          "length": -0.093265,
-          "passage_score": 0.938004,
-          "target": 1.310167,
-          "echo": -0.367957,
+          "coverage": 1.098567,
+          "heading_coverage": 0.283157,
+          "reciprocal_rank": 1.220336,
+          "fact": 0.29205,
+          "typed": 1.191762,
+          "near": 1.037577,
+          "bigrams": 0.697375,
+          "key_coverage": 0.86806,
+          "length": -0.104214,
+          "passage_score": 0.939903,
+          "target": 1.301191,
+          "echo": -0.398358,
           "intercept": 0.0
         }
       },
       "held_out": {
         "prior": {
-          "address": 0.3769,
-          "prose": 0.2688
+          "address": 0.35,
+          "prose": 0.2674
         },
         "fitted": {
-          "address": 0.3769,
-          "prose": 0.2742
+          "address": 0.3472,
+          "prose": 0.2727
         }
       },
       "development": {
@@ -2273,7 +2273,7 @@
         }
       ]
     },
-    "seconds": 1242.2,
+    "seconds": 145.9,
     "unit_features": [
       "coverage",
       "heading_coverage",
@@ -2369,8 +2369,8 @@
       "is_default": false
     },
     "what_this_round_shows": {
-      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 88% of them, against 72% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words, full titles (0.889) -- questions in their answers' own words still rank differently from a person's",
-      "answer_model": "the model fitted on 3,081 written questions read 38% of the held-out address questions and 27% of the prose ones right, against 38% and 27% for the prior; on the development set it gave 58% correct results against the prior's 60%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
+      "retrieval": "on the development questions, k1 1.5, b 0.75, title x1, 8 facts, 220 words, rich terms, full titles put the evidence in the first eight for 88% of them, against 72% for the defaults; on round one's written questions the best was k1 1.5, b 0.75, title x1, 8 facts, 220 words (0.89) -- questions in their answers' own words still rank differently from a person's",
+      "answer_model": "the model fitted on 3,074 written questions read 35% of the held-out address questions and 27% of the prose ones right, against 35% and 27% for the prior; on the development set it gave 58% correct results against the prior's 60%, so the prior answers. The prior was written while reading the development set's failures, so its development figure flatters it; the sealed set is the fair test of it",
       "sealed": "Selected: evidence in the first eight 74%, correct results 38%; default: 74% and 36%",
       "next": "on the sealed set, the results that were not correct: 13 answered from the wrong unit, its evidence in the first eight; 10 its evidence not in the first eight; 7 declined, though its evidence was in the first eight; 3 answered, though the record does not say. A floor chosen on the development set turns sealed questions away whose words the record does not use, though their evidence is found; and what lexical reading cannot cross -- 'never seen' for 'unseen', 'chose' for 'chosen' -- Claude reading eight passages can. Measure Claude's answers on the sealed set with --live once a key is set, and write a fresh sealed set before any third round, since this one has now been read"
     },
@@ -2475,30 +2475,21 @@
   "gold_copies": {
     "golds": 53,
     "with_a_copy": 39,
-    "copies": 127,
-    "digest": "330472c57ff021b26119fd9f1e5d203982357334875dba8c96208d5918b38b24",
+    "copies": 125,
+    "digest": "82b919bdc0f69cffdfc347c08b8ae44c1f9d4e7b1a4ecf3164a8dd47da26cbb6",
     "how": "every passage that states a sealed gold's answer, found by the gold value alone -- no retriever, no answer step -- and listed before the sealed set is read"
   },
   "movement": {
     "compared_with": "2026-11-07",
-    "moved": {
-      "answers.declined_when_unanswerable": {
-        "before": 0.7143,
-        "now": 0.7857
-      },
-      "answers.correct_results": {
-        "before": 0.3585,
-        "now": 0.3774
-      }
-    },
+    "moved": {},
     "changed": [
       "copies",
       "record"
     ],
-    "cause": "the gold's copies changed"
+    "cause": null
   },
   "movement_basis": {
-    "generated": "2026-11-07",
+    "generated": "2026-11-10",
     "figures": {
       "retrieval.n": 39,
       "retrieval.k": 8,
@@ -2520,8 +2511,8 @@
     },
     "fingerprints": {
       "code": "3caa3bdda63e9389d3c86abf56a80f5a1952ef0b734e80c714b4161298619691",
-      "copies": "330472c57ff021b26119fd9f1e5d203982357334875dba8c96208d5918b38b24",
-      "record": "84bd86353cb79f609d8a594fb6a086272e434f2c23c69477a372fe5db1d679ab"
+      "copies": "82b919bdc0f69cffdfc347c08b8ae44c1f9d4e7b1a4ecf3164a8dd47da26cbb6",
+      "record": "c1020f0533b6a9199712c96276bc16d827c66ad4c60c013a291a092e0ce2fee0"
     }
   },
   "guardrails": {
@@ -2600,5 +2591,5 @@
       "how_to_enable": "set ANTHROPIC_API_KEY in the environment; the assistant never reads or stores the key itself"
     }
   },
-  "runtime_s": 1304.1
+  "runtime_s": 202.5
 }

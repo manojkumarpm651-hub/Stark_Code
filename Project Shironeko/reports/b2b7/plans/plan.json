@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-07",
+  "generated": "2026-11-10",
   "phases": [
     {
       "phase": "A1",
@@ -777,10 +777,32 @@
       "remaining_work_days": 0,
       "start": "complete",
       "end": "complete"
+    },
+    {
+      "phase": "E12",
+      "track": "E",
+      "name": "Build the follow-ups beside the list",
+      "steps": [
+        63
+      ],
+      "entry": "The owner's decision of 7 November 2026, after Methods 01: 'build the pre-due reminder list and statutory sums column'.",
+      "exit": "Each cycle writes its follow-ups beside its list -- the reminders before due and the statutory sums -- listed with it, summed in its sealed record and shown in the window; FL-72 answered; no frozen module changed.",
+      "why_first": "After A12, which found the two methods and that each needs only a build.",
+      "step_titles": [
+        "Write the reminders before due and the statutory sums beside the list"
+      ],
+      "work_days": 1,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     }
   ],
   "progress": {
-    "measured": "2026-11-07",
+    "measured": "2026-11-10",
     "steps_done": [
       2,
       3,
@@ -841,7 +863,8 @@
       59,
       60,
       61,
-      62
+      62,
+      63
     ],
     "steps_part_done": [],
     "steps_not_done": [
@@ -870,6 +893,7 @@
       "E1",
       "E10",
       "E11",
+      "E12",
       "E2",
       "E3",
       "E4",
@@ -996,14 +1020,14 @@
   "track_d_work_days": 23,
   "track_d_work_days_remaining": 0,
   "track_d_finishes": "complete",
-  "track_e_work_days": 36,
+  "track_e_work_days": 37,
   "track_e_work_days_remaining": 0,
   "track_e_finishes": "complete",
-  "steps_total": 62,
+  "steps_total": 63,
   "steps_in_track_a": 22,
   "steps_in_track_b": 3,
   "steps_in_track_d": 21,
-  "steps_in_track_e": 16,
+  "steps_in_track_e": 17,
   "lifecycle": [
     {
       "stage": "problem statement",
@@ -1151,7 +1175,8 @@
         "E8",
         "E9",
         "E10",
-        "E11"
+        "E11",
+        "E12"
       ],
       "closed": "",
       "status": "done",

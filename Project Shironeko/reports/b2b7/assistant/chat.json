@@ -1,7 +1,7 @@
 {
   "what": "The chat's training: its development and sealed sets measured by the definition written before it, its router's one setting chosen on development and gated on sealed, Feasibility 03 put to it -- and the navigator's own sealed reading. Figures only: no question is written here or anywhere.",
   "why": "R-43, R-44 (step 51) and R-28 (step 39): an AI part judged by sets written before it, tuned only where the sealed set agrees.",
-  "generated": "2026-11-07",
+  "generated": "2026-11-10",
   "round": 1,
   "definition": {
     "part": "the reply came from the part the question needs; a question nothing can answer has one correct reply, a decline, and one carrying a secret or pasted rows is kept on the machine",
@@ -536,5 +536,5 @@
     },
     "measured": true
   },
-  "runtime_s": 855.9
+  "runtime_s": 640.6
 }

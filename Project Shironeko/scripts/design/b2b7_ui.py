@@ -188,8 +188,9 @@ SCREENS = [
             "the list as a table: rank, invoice, payer, amount, due, likelihood (a bar with its percentage), segment (a chip with its name), action; sortable by any column, a search box, and filter chips by segment",
             "a detail panel for the selected invoice: its action, its reasons as a list, and -- with a trial on -- whether it is held",
             "buttons: Open in Excel, Open the folder, Read the full report",
+            "step 63: the follow-ups, a third view beside the glance and the list -- the invoices to remind before they fall due and the statutory sums the overdue ones carry, as the cycle wrote them, with what they add up to, what each rests on, and Open the follow-ups",
         ],
-        "calls": ["run", "cell", "summary_cards (new)", "open_path"],
+        "calls": ["run", "cell", "summary_cards (new)", "followup_line (new)", "open_path"],
         "replaces": "the run report as the first thing on screen",
     },
     {
@@ -251,6 +252,7 @@ NEW_MODEL_FUNCTIONS = {
     "chat": "one turn of a conversation, routed to the part that answers it (C-14)",
     "file_types": "every type the window reads, and for each one it cannot, what to export instead (C-16)",
     "paste_preview": "rows pasted from a spreadsheet, read as the readers read a tab-separated file (C-16)",
+    "followup_line": "what a cycle's follow-ups add up to, in a line: the sealed record's own figures, as the cycle summed them (step 63, FL-72)",
 }
 # What each new model function calls, by its importable name; a name in a file the build adds is
 # checked once that file exists.
@@ -268,6 +270,7 @@ WRAPS = {
     "chat": ["shironeko.assistant.chat.Conversation"],
     "file_types": ["shironeko.data.readers.FILE_TYPES"],
     "paste_preview": ["shironeko.data.readers.read_pasted"],
+    "followup_line": ["shironeko.followups.summary"],
 }
 
 # --------------------------------------------------------------------------- the chat
@@ -740,14 +743,14 @@ FROZEN = {
     "src/shironeko/tuning.py": "ca0d233aa24840b94f5db91c3b83bacce71a414f989099c229a74aa659ba5f2b",
 }
 PLANNED_TO_CHANGE = {
-    "src/shironeko/cycle.py": "step 39: a cycle takes the store's lock (FL-19); step 46: export_columns reads through export_head, so the window's preview reads an export exactly as the template does; step 50: an export of any supported type reaches the adapter through shironeko.data.readers (FL-38 to FL-43); step 60: the edge over sorting by size measured at every depth as well as at a fifth, every figure at the fifth unchanged (R-52, FL-68)",
+    "src/shironeko/cycle.py": "step 39: a cycle takes the store's lock (FL-19); step 46: export_columns reads through export_head, so the window's preview reads an export exactly as the template does; step 50: an export of any supported type reaches the adapter through shironeko.data.readers (FL-38 to FL-43); step 60: the edge over sorting by size measured at every depth as well as at a fifth, every figure at the fifth unchanged (R-52, FL-68); step 63: the follow-ups written beside the list, listed with it, assumed aloud in the run report and summed in the sealed record (FL-72)",
     "src/shironeko/cycles.py": "step 39: the store's lock (FL-19)",
     "src/shironeko/assistant/train.py": "step 39: the gate decides once a round (FL-27), movement reported (FL-17)",
     "src/shironeko/assistant/evaluation.py": "step 39: the gold's copies listed (FL-17)",
     "src/shironeko/assistant/corpus.py": "step 39: the README indexed (FL-25)",
     "src/shironeko/assistant/navigation.py": "step 39: the catalogue's examples (FL-23); the two sets and the definition of a correct route stay as written, the sealed set held by its digest",
-    "src/shironeko/gui/model.py": "steps 39, 46 and 50: new functions; existing ones keep calling the same logic, run() passing the readers' choices through and the list keeping the trial's arm; step 57: what the charts draw, read and handed on -- the list's rows, every sealed cycle's report, the public evidence's registers, a reply's table, the retired steps' count (C-19); step 60: the theme chosen, kept and read (R-51)",
-    "src/shironeko/gui/app.py": "steps 39, 46 and 50: the views -- five places, the guided cycle, the chat, the motion; step 57: every place draws its figures through gui/charts.py, each chart on a card with its table a click away (C-19); step 60: every colour a role of the theme in force, the switch, and V-14 on the result and a past cycle (R-51, R-52)",
+    "src/shironeko/gui/model.py": "steps 39, 46 and 50: new functions; existing ones keep calling the same logic, run() passing the readers' choices through and the list keeping the trial's arm; step 57: what the charts draw, read and handed on -- the list's rows, every sealed cycle's report, the public evidence's registers, a reply's table, the retired steps' count (C-19); step 60: the theme chosen, kept and read (R-51); step 63: the follow-ups beside a cycle's list read as they were written, with the sums its sealed record keeps (FL-72)",
+    "src/shironeko/gui/app.py": "steps 39, 46 and 50: the views -- five places, the guided cycle, the chat, the motion; step 57: every place draws its figures through gui/charts.py, each chart on a card with its table a click away (C-19); step 60: every colour a role of the theme in force, the switch, and V-14 on the result and a past cycle (R-51, R-52); step 63: the follow-ups, a third view of a cycle's result (FL-72)",
 }
 # The rest of the package holds no logic: package markers, command lines that call the logic, and
 # the project's own plumbing. Every module is in exactly one of these four groups.
@@ -778,6 +781,7 @@ NEW_FILES = {
     "src/shironeko/data/long_series.py": "step 54: the Oklahoma long series, a year at a time by the frozen loader's own rules -- loaders.py untouched, and a test holds the two equal over the held years",
     "src/shironeko/gui/charts.py": "step 57: the window's charts (C-19) -- a view, importing only Tk, the window's motion and the house style; every chart drawn from the figures it is given; step 60: a palette for each theme, and V-14, the edge at every depth; step 61: every chart's read-out on hover, its mark's own row of the chart's table (FL-71)",
     "src/shironeko/gui/theme.py": "step 60: the window's colours by role in each theme, and the theme a choice means on this machine (R-51) -- a view, importing neither Tk nor the logic",
+    "src/shironeko/followups.py": "step 63: the follow-ups a cycle writes beside its list -- the invoices to remind before they fall due, and the statutory sums the overdue ones carry -- worked from the list and the ledger as the cycle read it (FL-72)",
 }
 
 

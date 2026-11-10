@@ -53,10 +53,18 @@ def test_the_cycle_command_runs_end_to_end_on_the_synthetic_ledger(tmp_path):
         assert {p.name for p in out.iterdir()} == {
             "worklist.csv",
             "worklist.xlsx",
+            "followups.csv",
             "run_report.txt",
             "run_report.json",
         }
+        # the follow-ups beside the list (step 63): listed with it, what they assumed said with what
+        # the cycle assumed, and summed in the sealed record
+        assert "followups.csv" in r["report"]["list_files"]
+        assert any(a.startswith("follow-ups: the statutory sums") for a in r["report"]["assumed"])
+        assert r["followups"]["file"] == "followups.csv"
     assert [r["decision"]["action"] for r in records][0] == "train"
+    # the second cycle reminds as far ahead as the first came before it: a month, not a week
+    assert [r["followups"]["remind_within_days"] for r in records] == [7, 31]
 
     # the same export again is not a third cycle; its outputs are written again
     assert (
@@ -66,6 +74,10 @@ def test_the_cycle_command_runs_end_to_end_on_the_synthetic_ledger(tmp_path):
         == 0
     )
     assert len(CycleStore(store).cycles()) == 2
+    again = json.loads(
+        (store / "outputs" / records[1]["cycle_id"] / "run_report.json").read_text(encoding="utf-8")
+    )
+    assert again["status"] == "already run" and "followups.csv" in again["list_files"]
 
     # and the command is reachable the way the design says a team runs it
     help_ = subprocess.run(

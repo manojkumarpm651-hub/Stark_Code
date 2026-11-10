@@ -184,6 +184,9 @@ def say(key: str, **values: Any) -> str:
     return f"{what.format(**values)}\n\n{then.format(**values)}"
 
 
+FOLLOWUP_HINT = "Select a follow-up to read what it rests on."
+
+
 # ---------------------------------------------------------------------- small parts
 def _table(
     parent: tk.Misc,
@@ -2531,7 +2534,11 @@ class RunPlace(Place):
         switch = tk.Frame(f, bg=SURFACE)
         switch.pack(fill="x", pady=(PAD, 0))
         self.view = tk.StringVar(value="glance")
-        for value, word in (("glance", "At a glance"), ("list", "The list")):
+        for value, word in (
+            ("glance", "At a glance"),
+            ("list", "The list"),
+            ("followups", "Follow-ups"),
+        ):
             ttk.Radiobutton(
                 switch,
                 text=word,
@@ -2599,14 +2606,66 @@ class RunPlace(Place):
         ).pack(fill="x", pady=(4, 0))
         self.list_view.bind("<<TreeviewSelect>>", lambda _e: self._picked())
         self.list_view.bind("<Return>", lambda _e: self._picked())
+        # the follow-ups the cycle wrote beside the list (step 63), as it wrote them
+        self.followups_part = tk.Frame(f, bg=SURFACE)
+        fbar = tk.Frame(self.followups_part, bg=SURFACE)
+        fbar.pack(fill="x", pady=PAD)
+        self.open_followups = self.button(fbar, "Open the follow-ups", self._open_followups)
+        self.open_followups.pack(side="left")
+        self.followup_line = tk.StringVar(value="")
+        _wrapping(
+            tk.Label(
+                self.followups_part,
+                textvariable=self.followup_line,
+                bg=SURFACE,
+                font=self.app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x")
+        self.followup_columns = list(model.FOLLOWUP_VIEW)
+        widths = {
+            "follow_up": 20,
+            "invoice_id": 12,
+            "customer_id": 12,
+            "outstanding": 12,
+            "due_dt": 11,
+            "remind_on": 11,
+            "days_overdue": 9,
+            "statutory_fixed_sum": 10,
+            "statutory_interest": 10,
+            "statutory_total": 14,
+            "p_late": 12,
+        }
+        frame, self.followup_view = _table(
+            self.followups_part, self.app, self.followup_columns, widths, height=9
+        )
+        frame.pack(fill="both", expand=True, pady=(PAD, 0))
+        self.followup_view.tag_configure("hold", background=SELECTED)
+        self.followup_rows: list[dict[str, Any]] = []
+        self.followup_detail = tk.StringVar(value=FOLLOWUP_HINT)
+        _wrapping(
+            tk.Label(
+                self.followups_part,
+                textvariable=self.followup_detail,
+                bg=SURFACE,
+                font=self.app.base,
+                anchor="w",
+                justify="left",
+            )
+        ).pack(fill="x", pady=(4, 0))
+        self.followup_view.bind("<<TreeviewSelect>>", lambda _e: self._followup_picked())
+        self.followup_view.bind("<Return>", lambda _e: self._followup_picked())
         self._switch()
         return f
 
     def _switch(self) -> None:
-        """The result at a glance -- its charts -- or the list, one click apart."""
-        glance = self.view.get() == "glance"
-        (self.list_part if glance else self.glance).pack_forget()
-        (self.glance if glance else self.list_part).pack(fill="both", expand=True)
+        """The result at a glance -- its charts -- the list, or its follow-ups, a click apart."""
+        parts = {"glance": self.glance, "list": self.list_part, "followups": self.followups_part}
+        for key, part in parts.items():
+            if key != self.view.get():
+                part.pack_forget()
+        parts[self.view.get()].pack(fill="both", expand=True)
 
     def _charts(self, result: model.CycleResult) -> list[ChartCard]:
         """The run report's figures as charts: each the report's own, or the list's own rows."""
@@ -2692,6 +2751,44 @@ class RunPlace(Place):
         self.detail.set("Select an invoice to read its action and its reasons in full.")
         self._show_rows()
         self.open_list.configure(state="normal" if result.workbook else "disabled")
+        self._show_followups(result)
+
+    def _show_followups(self, result: model.CycleResult) -> None:
+        """The follow-ups as the cycle wrote them, and what they add up to as its record keeps it."""
+        self.followup_line.set(model.followup_line(result.followup_summary))
+        self.followup_rows = []
+        if result.followups is not None:
+            names = list(result.followups.columns)
+            for r in result.followups.itertuples(index=False):
+                values = dict(zip(names, r, strict=True))
+                row = {c: model.cell(c, values.get(c)) for c, _ in self.followup_columns}
+                row["_basis"] = str(values.get("basis") or "")
+                self.followup_rows.append(row)
+        held = model.FOLLOWUP_WORDS["held by the trial"]
+        _fill(
+            self.followup_view,
+            [[r[c] for c, _ in self.followup_columns] for r in self.followup_rows],
+            [("hold",) if r["follow_up"] == held else () for r in self.followup_rows],
+            char=self.app.char,
+        )
+        self.followup_detail.set(FOLLOWUP_HINT)
+        self.open_followups.configure(state="normal" if result.followups_file else "disabled")
+
+    def _followup_picked(self) -> None:
+        """The selected follow-up and what it rests on, in full, as the cycle wrote it."""
+        sel = self.followup_view.selection()
+        if not sel:
+            return
+        row = self.followup_rows[self.followup_view.index(sel[0])]
+        self.followup_detail.set(
+            f"{row['invoice_id']} ({row['customer_id']}): {row['follow_up']}.\nWhy: {row['_basis']}"
+        )
+
+    def _open_followups(self) -> None:
+        if self.result is None or self.result.followups_file is None:
+            self.app.error("no_list")
+            return
+        model.open_path(self.result.followups_file)
 
     def _show_rows(self) -> None:
         if not hasattr(self, "list_view"):

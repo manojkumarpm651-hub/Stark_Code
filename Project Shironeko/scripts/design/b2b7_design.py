@@ -840,6 +840,23 @@ REQUIREMENTS = [
         "met_by": [],
         "proven_by": [],
     },
+    # Step 63: not a design revision -- the design stage stays closed -- but a need the owner chose
+    # on 7 November 2026 from Methods 01's methods, specified by FL-72 and built in phase E12.
+    {
+        "id": "R-53",
+        "kind": "function",
+        "need": "Write beside each list its follow-ups: every invoice falling due before the next cycle, the likeliest to be paid late first, each with the day to remind it -- the day before it falls due -- and every overdue invoice with the fixed sum and the statutory interest the Late Payment of Commercial Debts (Interest) Act 1998 gives its supplier, worked on what it still owes and saying what each rests on; an invoice the trial holds, or in dispute, marked and given neither. Send nothing and claim nothing: the team's own systems send, and the team decides.",
+        "why": "Methods 01 found a regulator's study in which a reminder the day before the due date cut the share of customers paying a late fee by at least a fifth, and that UK law already gives a supplier GBP 40 to 100 and interest on every late invoice; the list said neither. The owner chose to build both: 'build the pre-due reminder list and statutory sums column'.",
+        "evidence": [
+            "plans/methods.json: methods.1.how",
+            "plans/methods.json: methods.1.changes",
+            "plans/methods.json: methods.7.how",
+            "plans/methods.json: methods.7.changes",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
 ]
 
 # --------------------------------------------------------------------------- components
@@ -910,7 +927,7 @@ COMPONENTS = [
         "outputs": "a work list file and a run report, on the team's own disk",
         "implemented_by": [],
         "state": "new",
-        "serves": ["R-1", "R-3", "R-12", "R-18", "R-19", "R-52"],
+        "serves": ["R-1", "R-3", "R-12", "R-18", "R-19", "R-52", "R-53"],
     },
     {
         "id": "C-7",
@@ -984,6 +1001,7 @@ COMPONENTS = [
             "R-50",
             "R-51",
             "R-52",
+            "R-53",
         ],
     },
     {
@@ -3316,6 +3334,43 @@ DECISIONS += [
         "owner": False,
         "added_by": "step 59",
     },
+    # Step 63: the owner chose, from Methods 01, to build two of its methods; their form was decided
+    # with them.
+    {
+        "id": "D-32",
+        "question": "Should the cycle say when to remind an invoice and what a late one carries in law -- and in what form?",
+        "options": [
+            {
+                "option": "no: the list as it is",
+                "for": "nothing changes",
+                "against": "Methods 01 found a regulator's study of a reminder the day before the due date, and a supplier's statutory right on every late UK invoice, and the list says neither; the owner asked for both on 7 November 2026",
+            },
+            {
+                "option": "new columns on the work list",
+                "for": "one file to open",
+                "against": "the list's columns are its output contract, frozen and read by every team that has taken a list; a reminder date belongs to a few rows and a statutory sum to the overdue ones, and only in pounds",
+            },
+            {
+                "option": "the cycle sends the reminders itself",
+                "for": "nothing for the team to do",
+                "against": "the cycle would open a network connection, which R-12 forbids, and would hold the payers' addresses the ledger does not carry",
+            },
+            {
+                "option": "a file of follow-ups beside the list, written by the cycle, the team's own systems sending",
+                "for": "the list's contract untouched; every reminder dated and every sum with what it rests on; nothing leaves the machine",
+                "against": "a second file to open, and a sum not on the list's own row",
+            },
+        ],
+        "evidence": [
+            "plans/methods.json: methods.1.changes",
+            "plans/methods.json: methods.7.changes",
+        ],
+        "decided": "A file of follow-ups beside the list, followups.csv, written by the cycle with it: the reminders before due, then the overdue invoices with their statutory sums -- the column the owner asked for is its statutory_total, with the fixed sum and the interest beside it. The window shows it as a third view of a cycle's result. The team's own systems send the reminders, and the team decides whether to claim a sum.",
+        "reverse_if": "teams measured working from the list alone and never opening the follow-ups -- then the reminder date and the sums as columns on the list, its contract changed on purpose",
+        "owner": True,
+        "step": 63,
+        "added_by": "step 63",
+    },
 ]
 
 # Which components each decision constrains: what the build has to honour, and where. D-12 is about
@@ -3353,6 +3408,7 @@ GOVERNS = {
     "D-29": ["C-11", "C-19"],
     "D-30": ["C-6", "C-19"],
     "D-31": ["C-11"],
+    "D-32": ["C-6", "C-11"],
 }
 PROJECT_SCOPED = {"D-12": "the project's own raw data, not the product a team runs"}
 
@@ -5369,6 +5425,130 @@ FLAWS = [
             ),
         ],
     },
+    # Found by step 62's look outside the project (Methods 01), and built by step 63 (phase E12) on
+    # the owner's decision (D-32). Its tests are its own, counted in no revision.
+    {
+        "id": "FL-72",
+        "title": "The list says which invoices to chase, and not when to remind them or what a late one carries",
+        "category": "usability",
+        "severity": "medium",
+        "where": ["C-6", "C-11"],
+        "found": "step 62, Methods 01",
+        "phase": "E12",
+        "what_goes_wrong": "The cycle ranks the open invoices by their chance of being paid late and says nothing of two things Methods 01 found evidence and law for: when to remind -- in a regulator's study, a text the day before the due date cut the share of customers paying a late fee by at least a fifth -- and what an overdue invoice already carries in UK law, a fixed sum of GBP 40 to 100 and interest at 8 % over the reference rate. A team works both out by hand or goes without, and the use of the list with the most trial evidence behind it, timing a reminder, is left to memory.",
+        "evidence": ["plans/methods.json: methods.1.how", "plans/methods.json: methods.7.how"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-6",
+                "Beside the list the cycle writes followups.csv: every invoice falling due between the cycle's date and as far ahead as the last cycle came before it -- a week at the least -- the likeliest to be paid late first, each with the day to remind it, the day before it falls due or the cycle's date if that has passed; then every overdue invoice in the list's order, with the fixed sum of section 5A and interest at 8 % over the reference rate for the half-year it began in, on what it still owes, each row saying what it rests on. An invoice the trial holds, or in dispute, is marked and given neither; a ledger in another currency gets no sums, and one naming none has them worked as pounds, which the run report says. The file is listed with the list's files, summed in the sealed record, formula-safe, kept as written when the export is run again, and pruned with the list; nothing is sent.",
+            ),
+            (
+                "C-11",
+                "This cycle's result shows the follow-ups as a third view beside the glance and the list: the file's rows as written, a held one marked in words, what they add up to as the sealed record keeps it, a row's basis in full when it is selected, and the file a click away.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-6",
+                "test_the_fixed_sum_follows_the_acts_three_bands",
+                "tests/library/test_followups.py",
+                "the fixed sum is GBP 40 below 1,000, 70 below 10,000 and 100 from 10,000, each band's edge in the band above it",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_the_reference_rate_is_bank_rate_on_the_eve_of_each_half_year",
+                "tests/library/test_followups.py",
+                "each half-year's reference rate is Bank Rate at the close of 31 December or 30 June, worked from the changes as read and equal to the table derived by hand from them; none before the first change read, or for a half-year not begun",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_interest_runs_from_the_day_after_due_at_the_rate_of_the_half_year_it_began_in",
+                "tests/library/test_followups.py",
+                "simple interest by the day on a 365-day year at 8 % over the reference rate for the half-year of the day after the due date, kept for the whole debt; nothing on or before the due date; none where no rate is tabulated",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_the_reminders_are_the_invoices_falling_due_before_the_next_cycle_likeliest_first",
+                "tests/library/test_followups.py",
+                "the reminders are the invoices due within the window, by their chance of being paid late, each reminded the day before it falls due or on the cycle's date; the overdue follow in the list's order; an invoice with no due date is on neither part",
+                ["R-53", "R-1"],
+            ),
+            (
+                "C-6",
+                "test_the_window_reaches_as_far_as_the_last_cycle_came_before_this_one",
+                "tests/library/test_followups.py",
+                "the window is a week, or the days since the last cycle if more",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_an_invoice_the_trial_holds_or_in_dispute_gets_neither_a_reminder_nor_a_sum",
+                "tests/library/test_followups.py",
+                "an invoice in the hold arm is marked held and one in dispute marked in dispute, neither with a reminder date or a sum; the contact arm is not held back",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_the_sums_are_worked_on_what_is_still_owed_and_only_in_pounds",
+                "tests/library/test_followups.py",
+                "the band and the interest follow what the invoice still owes; nothing owed, no sum; a ledger in another currency gets none and says why; one naming none is worked as pounds and says so, as does the run report's line",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_an_invoice_whose_half_year_has_no_rate_keeps_its_fixed_sum_and_says_why",
+                "tests/library/test_followups.py",
+                "an invoice whose interest began before the rates read keeps its fixed sum, has no interest or rate, and says why",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_the_file_cannot_run_as_a_formula_and_reads_back_as_written",
+                "tests/library/test_followups.py",
+                "a text cell starting like a formula is written quoted and read back as it was, and the sums read back add up as written",
+                ["R-19", "R-53"],
+            ),
+            (
+                "C-6",
+                "test_the_summary_adds_up_the_files_own_rows",
+                "tests/library/test_followups.py",
+                "the counts and the sums are the file's own rows, added",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_an_empty_list_has_no_follow_ups",
+                "tests/library/test_followups.py",
+                "an empty list gives an empty file with every column",
+                ["R-53"],
+            ),
+            (
+                "C-6",
+                "test_each_cycle_writes_its_follow_ups_beside_its_list",
+                "tests/library/test_followups.py",
+                "on the shared two-cycle store, each cycle wrote followups.csv last among its files, said what it assumed among what the cycle assumed, and summed the file in its sealed record; every row is a row of the list, at the list's rank; the second cycle, a month on, reminds a month ahead",
+                ["R-53"],
+            ),
+            (
+                "C-11",
+                "test_a_cycle_hands_on_its_follow_ups_as_written",
+                "tests/library/test_gui_model.py",
+                "a cycle's result carries the follow-ups read from the file as written and the sums from its sealed record, and the line's every figure is the record's",
+                ["R-53", "R-38"],
+            ),
+            (
+                "C-11",
+                "test_the_follow_ups_are_a_third_view_as_the_cycle_wrote_them",
+                "tests/library/test_gui_app.py",
+                "the result's third view shows each follow-up as the model gives it, a held one marked in words, the record's line, a selected row's basis in full, and the file to open only when the cycle wrote one",
+                ["R-53", "R-20"],
+            ),
+        ],
+    },
 ]
 
 # --------------------------------------------------------------------------- step 25: the rest of a complete design
@@ -5588,7 +5768,10 @@ STORE_LAYOUT = [
     ("cycles/<cycle_id>/cycle.json", "the sealed record of one cycle"),
     ("cycles/<cycle_id>/list.parquet", "every row the team was given that cycle"),
     ("contacts/", "the contact logs the team adds, one per cycle"),
-    ("outputs/<cycle_id>/", "worklist.csv, worklist.xlsx, run_report.txt, run_report.json"),
+    (
+        "outputs/<cycle_id>/",
+        "worklist.csv, worklist.xlsx, followups.csv (step 63), run_report.txt, run_report.json",
+    ),
 ]
 
 CONFIG = [
@@ -5902,7 +6085,8 @@ BUILT_COMPONENTS = {
     "C-1": ["src/shironeko/data/ledger_schema.py", "src/shironeko/data/ledger_adapter.py"],
     "C-2": ["src/shironeko/data/guards.py"],
     "C-5": ["src/shironeko/models/worklist.py"],
-    "C-6": ["src/shironeko/delivery.py", "src/shironeko/cycle.py"],
+    # step 63's follow-ups, beside the list (FL-72)
+    "C-6": ["src/shironeko/delivery.py", "src/shironeko/cycle.py", "src/shironeko/followups.py"],
     "C-8": ["src/shironeko/cycles.py"],
     "C-9": ["src/shironeko/measure.py"],
     "C-10": ["src/shironeko/schedule.py"],
@@ -6199,6 +6383,14 @@ OWNER_CHOICES = {
         "by": "the owner",
         "on": "2026-11-06",
         "in_their_words": "A dark theme is needed",
+    },
+    "D-32": {
+        "decision": "D-32",
+        "step": 63,
+        "chosen": "the pre-due reminder list and the statutory sums, written beside the list",
+        "by": "the owner",
+        "on": "2026-11-07",
+        "in_their_words": "build the pre-due reminder list and statutory sums column",
     },
 }
 

@@ -85,6 +85,8 @@ BUTTONS = {
     "Another cycle": "cycle.open",
     "Open in Excel": "cycle.workbook",
     "Open the folder": "cycle.outputs",
+    # step 63: the follow-ups are one of the cycle's outputs, written beside the list
+    "Open the follow-ups": "cycle.outputs",
     "Read the full report": "cycle.report",
     "Log a contact...": "cycle.contact",
     "Send": "ask.ask",

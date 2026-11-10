@@ -851,6 +851,22 @@ EVENTS = [
         "outcome": "Methods 01, its register and its tests, the README's document and raw-file counts, and every regenerated register and document were committed as 237a81b and pushed, with Audit 03 reading 8 of 8 and the suite 705 passed.",
         "evidence": "audits/audit3.json health H-1 and H-8; git log 237a81b",
     },
+    {
+        "date": "2026-11-07",
+        "kind": "decision",
+        "title": "The owner chose to build two of Methods 01's methods: reminders before due, and the statutory sums",
+        "what": "In the owner's words: 'build the pre-due reminder list and statutory sums column'. Of the three decisions Methods 01 left with the owner, the one that needed only a build.",
+        "outcome": "Phase E12, step 63: the cycle writes beside its list the invoices to remind before they fall due and the statutory sums the overdue ones carry, and the window shows them. Their form was decided with them (D-32): a file beside the list, since the list's own columns are its frozen output contract, and the team's own systems sending, since the cycle opens no network connection.",
+        "evidence": "roadmap.json step 63; plan.json phase E12; design.json D-32",
+    },
+    {
+        "date": "2026-11-10",
+        "kind": "build",
+        "title": "Each cycle writes its follow-ups beside the list: the reminders before due and the statutory sums",
+        "what": "src/shironeko/followups.py, called by the cycle once the list is written, and a third view of a cycle's result in the window -- the gap Methods 01 found in the list answered (FL-72), on a requirement of its own (R-53).",
+        "outcome": "followups.csv beside each list: every invoice falling due before the next cycle -- a week ahead, or as long as the last cycle came before this one -- the likeliest to be paid late first, each to be reminded the day before it falls due; then every overdue invoice with the fixed sum of section 5A of the Late Payment of Commercial Debts (Interest) Act 1998 -- GBP 40, 70 or 100 -- and interest at 8 % over the Bank of England's reference rate for the half-year it began in, worked from the Bank Rate changes as read on 7 November, on what it still owes. An invoice the trial holds, or in dispute, is marked and given neither; a ledger in another currency gets no sums, and one naming none has them worked as pounds, which the run report says. The file is formula-safe, listed with the list, summed in the sealed record and pruned with it; nothing is sent. On the generated ledger's two cycles a month apart, 23 and then 169 invoices to remind, and 34 and 33 overdue with a sum. Fourteen tests; no frozen module changed.",
+        "evidence": "src/shironeko/followups.py; tests/library/test_followups.py; design.json FL-72, R-53, D-32",
+    },
 ]
 
 

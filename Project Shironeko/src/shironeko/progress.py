@@ -153,6 +153,9 @@ PHASE_OF_STEP = {
     # 'check if there exists any methods to solve those and find out various real-time methods to
     # solve them'. Track A: it needs nothing the project does not hold but reading.
     62: "A12",
+    # E12 is the owner's decision of 7 November 2026, after Methods 01: 'build the pre-due reminder
+    # list and statutory sums column' -- two of its methods, each needing only a build (FL-72).
+    63: "E12",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -283,6 +286,52 @@ MITIGATION_TESTS = [
     (
         "tests/scripts/test_mitigation.py",
         "test_the_order_of_work_is_what_can_start_today_most_severe_first",
+    ),
+]
+# Step 63's: the follow-ups FL-72 planned -- written by the cycle beside its list, and shown.
+FOLLOWUP_TESTS = [
+    ("tests/library/test_followups.py", "test_the_fixed_sum_follows_the_acts_three_bands"),
+    (
+        "tests/library/test_followups.py",
+        "test_the_reference_rate_is_bank_rate_on_the_eve_of_each_half_year",
+    ),
+    (
+        "tests/library/test_followups.py",
+        "test_interest_runs_from_the_day_after_due_at_the_rate_of_the_half_year_it_began_in",
+    ),
+    (
+        "tests/library/test_followups.py",
+        "test_the_reminders_are_the_invoices_falling_due_before_the_next_cycle_likeliest_first",
+    ),
+    (
+        "tests/library/test_followups.py",
+        "test_the_window_reaches_as_far_as_the_last_cycle_came_before_this_one",
+    ),
+    (
+        "tests/library/test_followups.py",
+        "test_an_invoice_the_trial_holds_or_in_dispute_gets_neither_a_reminder_nor_a_sum",
+    ),
+    (
+        "tests/library/test_followups.py",
+        "test_the_sums_are_worked_on_what_is_still_owed_and_only_in_pounds",
+    ),
+    (
+        "tests/library/test_followups.py",
+        "test_an_invoice_whose_half_year_has_no_rate_keeps_its_fixed_sum_and_says_why",
+    ),
+    (
+        "tests/library/test_followups.py",
+        "test_the_file_cannot_run_as_a_formula_and_reads_back_as_written",
+    ),
+    ("tests/library/test_followups.py", "test_the_summary_adds_up_the_files_own_rows"),
+    ("tests/library/test_followups.py", "test_an_empty_list_has_no_follow_ups"),
+    ("tests/library/test_followups.py", "test_each_cycle_writes_its_follow_ups_beside_its_list"),
+]
+FOLLOWUP_WINDOW_TESTS = [
+    ("tests/library/test_gui_model.py", "test_a_cycle_hands_on_its_follow_ups_as_written"),
+    (
+        "tests/library/test_gui_app.py",
+        "test_the_follow_ups_are_a_third_view_as_the_cycle_wrote_them",
     ),
 ]
 # Step 62's: the tests that hold Methods 01 to its sources and to the cost model.
@@ -1463,6 +1512,23 @@ def clauses() -> dict[int, dict[str, bool]]:
             and written(METHODS_TESTS[3:]),
             "Methods 01 is published": _built("Methods-01"),
         },
+        63: {
+            "beside each list the cycle writes its follow-ups -- the invoices to remind before they fall due, the likeliest to be paid late first, and the overdue ones with the statutory sums the Act gives -- each saying what it rests on, and sends nothing": (
+                SRC / "followups.py"
+            ).exists()
+            and written(FOLLOWUP_TESTS),
+            "the window shows them as a third view of a cycle's result, as the cycle wrote them": written(
+                FOLLOWUP_WINDOW_TESTS
+            ),
+            "the gap is recorded and answered, on the owner's decision in their own words": any(
+                f.get("id") == "FL-72" and f.get("answer") == "fixed" and f.get("tests")
+                for f in design.get("flaws", [])
+            )
+            and bool(design.get("owner_choices", {}).get("D-32", {}).get("in_their_words")),
+            "no frozen module has changed": bool(
+                ui.get("contract", {}).get("every_frozen_module_is_unchanged")
+            ),
+        },
         61: {
             "every chart Design 07 gave a read-out reads its marks out on hover, each read-out its mark's own row of the chart's table": written(
                 HOVER_TESTS
@@ -1687,7 +1753,7 @@ STAGES = [
         "stage": "build",
         "answers": "the product the design specifies, built, simulated and tested -- with an assistant over the project's record, and a window over both",
         "documents": ["Simulation-01", "Assistant-01"],
-        "phases": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"],
+        "phases": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12"],
         "closed": "",
     },
     {

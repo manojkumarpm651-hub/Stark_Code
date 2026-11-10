@@ -37,6 +37,7 @@ import numpy as np
 import pandas as pd
 from pandera.errors import SchemaError, SchemaErrors
 
+from shironeko import followups as follow
 from shironeko.cycles import CycleStore, StoreError
 from shironeko.data import readers
 from shironeko.data.guards import as_of_view, guard, matured_outcomes
@@ -156,6 +157,10 @@ def _rewrite(store: CycleStore, cycle_id: str) -> RunReport:
     lst = store.list_of(cycle_id)
     if lst is not None and len(lst):
         report.list_files = [p.name for p in write_worklist(lst, out, cycle_id)]
+        # The follow-ups stand as their cycle wrote them: they rest on what the export said that
+        # day -- what each invoice still owed, which were in dispute -- and the list does not keep it.
+        if (out / follow.FILE).exists():
+            report.list_files.append(follow.FILE)
     write_run_report(report, out)
     return report
 
@@ -514,8 +519,38 @@ def cycle_on_frame(
     ]
     report.rows = int(len(wl))
     out_dir = store.outputs_dir(cycle.cycle_id)
+    followed: dict[str, Any] | None = None
     if write_files:
         report.list_files = [p.name for p in write_worklist(wl, out_dir, cycle.cycle_id)]
+        # Beside the list, its follow-ups (step 63, FL-72): the invoices to remind before they fall
+        # due -- as far ahead as the last cycle came before this one, a week at the least -- and the
+        # statutory sums the overdue ones carry, worked on what each still owes.
+        earlier = [
+            pd.Timestamp(r["as_of"])
+            for r in store.cycles()
+            if r.get("as_of") and pd.Timestamp(r["as_of"]) < as_of
+        ]
+        within = follow.remind_within(as_of, max(earlier) if earlier else None)
+        owed = (
+            frame.loc[open_.index, "open_amount"]
+            if "open_amount" in frame.columns
+            else open_.amount
+        )
+        fu = follow.followups(
+            wl,
+            as_of,
+            currency=load.currency,
+            outstanding=dict(zip(open_.invoice_id.astype(str), owed.astype(float), strict=True)),
+            disputed=(
+                open_.loc[open_.disputed == 1, "invoice_id"].astype(str)
+                if "disputed" in open_.columns
+                else ()
+            ),
+            within_days=within,
+        )
+        report.list_files.append(follow.write_followups(fu, out_dir).name)
+        report.assumed.append(follow.assumption(load.currency))
+        followed = {**follow.summary(fu), "remind_within_days": within, "file": follow.FILE}
 
     # ---------------------------------------------------------------- record
     cycle.save_list(wl)
@@ -543,6 +578,7 @@ def cycle_on_frame(
         guard=guards.to_dict(),
         load=load.to_dict(),
         edge_over_size=report.edge_over_size,
+        followups=followed,
         report=report.to_dict(),
     )
     cycle.close()

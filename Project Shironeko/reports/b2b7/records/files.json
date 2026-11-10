@@ -1,12 +1,12 @@
 {
   "what": "Step 29: every file the repository would commit, opened as its kind; and what compression saves, re-measured",
   "why": "A truncated document or a register cut off mid-write fails no test until somebody needs it, and a saving that was measured once and then remembered is a claim, not a measurement.",
-  "generated": "2026-11-07",
+  "generated": "2026-11-10",
   "integrity": {
-    "files_checked": 353,
+    "files_checked": 355,
     "all_open": true,
     "by_kind": {
-      "code": 202,
+      "code": 204,
       "document": 37,
       "figure": 35,
       "fixture": 1,
@@ -15,7 +15,7 @@
       "table": 4,
       "text": 21
     },
-    "bytes": 18323667,
+    "bytes": 18456098,
     "failures": [],
     "how": "documents: the zip's members tested and the document opened; registers: parsed; figures: verified and every pixel decoded; fixtures: read as tables; tables: every row the same width; code: compiled; settings: parsed; everything else: read as UTF-8 text"
   },
@@ -24,14 +24,14 @@
       "what": "documents (.docx)",
       "files": 37,
       "stored_as": "deflate level 9",
-      "bytes": 6646218,
+      "bytes": 6657187,
       "compared_with": "deflate level 6, as python-docx writes",
-      "bytes_compared": 6757033,
+      "bytes_compared": 6768188,
       "stored_is_smaller_by": 0.0164,
       "lossless": true,
       "in_git": true,
       "decision": "level 9: 1.6% smaller than python-docx's level 6 -- little, because a document's bulk is its figures, already compressed",
-      "bytes_at_level_9": 6646218,
+      "bytes_at_level_9": 6657187,
       "not_yet_at_level_9": []
     },
     {
@@ -249,7 +249,7 @@
     {
       "path": "Project Shironeko/docs/assistant/Assistant-01-Asking-the-Record.docx",
       "kind": "document",
-      "bytes": 48459,
+      "bytes": 48454,
       "ok": true,
       "read": "87 paragraphs, 17 tables"
     },
@@ -270,70 +270,70 @@
     {
       "path": "Project Shironeko/docs/audits/Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
       "kind": "document",
-      "bytes": 224581,
+      "bytes": 225732,
       "ok": true,
-      "read": "583 paragraphs, 13 tables"
+      "read": "597 paragraphs, 13 tables"
     },
     {
       "path": "Project Shironeko/docs/audits/Audit-04-Feasibility-Growth-and-Disadvantages.docx",
       "kind": "document",
-      "bytes": 95496,
+      "bytes": 95497,
       "ok": true,
       "read": "106 paragraphs, 42 tables"
     },
     {
       "path": "Project Shironeko/docs/design/Design-01-Solution-Requirements-Architecture-and-Decisions.docx",
       "kind": "document",
-      "bytes": 406626,
+      "bytes": 408286,
       "ok": true,
-      "read": "147 paragraphs, 74 tables"
+      "read": "150 paragraphs, 76 tables"
     },
     {
       "path": "Project Shironeko/docs/design/Design-02-The-Parts-the-Design-Adds-Specified.docx",
       "kind": "document",
-      "bytes": 83249,
+      "bytes": 85834,
       "ok": true,
-      "read": "333 paragraphs, 60 tables"
+      "read": "335 paragraphs, 60 tables"
     },
     {
       "path": "Project Shironeko/docs/design/Design-03-The-Complete-Design.docx",
       "kind": "document",
-      "bytes": 588678,
+      "bytes": 591217,
       "ok": true,
-      "read": "627 paragraphs, 104 tables"
+      "read": "633 paragraphs, 105 tables"
     },
     {
       "path": "Project Shironeko/docs/design/Design-04-The-Window-and-Its-Assistants.docx",
       "kind": "document",
-      "bytes": 245785,
+      "bytes": 246348,
       "ok": true,
-      "read": "189 paragraphs, 45 tables"
+      "read": "190 paragraphs, 45 tables"
     },
     {
       "path": "Project Shironeko/docs/design/Design-05-The-Chat-and-a-Friendlier-Window.docx",
       "kind": "document",
-      "bytes": 599474,
+      "bytes": 599832,
       "ok": true,
       "read": "178 paragraphs, 43 tables"
     },
     {
       "path": "Project Shironeko/docs/design/Design-06-The-Application-Checked-and-Designed.docx",
       "kind": "document",
-      "bytes": 138504,
+      "bytes": 138506,
       "ok": true,
       "read": "185 paragraphs, 53 tables"
     },
     {
       "path": "Project Shironeko/docs/design/Design-07-The-Windows-Visualisations.docx",
       "kind": "document",
-      "bytes": 512322,
+      "bytes": 512323,
       "ok": true,
       "read": "150 paragraphs, 44 tables"
     },
     {
       "path": "Project Shironeko/docs/design/Design-08-The-Window-In-The-Dark.docx",
       "kind": "document",
-      "bytes": 118041,
+      "bytes": 118044,
       "ok": true,
       "read": "98 paragraphs, 30 tables"
     },
@@ -361,16 +361,16 @@
     {
       "path": "Project Shironeko/docs/plans/Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
       "kind": "document",
-      "bytes": 75090,
+      "bytes": 75666,
       "ok": true,
-      "read": "456 paragraphs, 137 tables"
+      "read": "465 paragraphs, 140 tables"
     },
     {
       "path": "Project Shironeko/docs/plans/Roadmap-02-Execution-Plan.docx",
       "kind": "document",
-      "bytes": 54429,
+      "bytes": 54692,
       "ok": true,
-      "read": "169 paragraphs, 43 tables"
+      "read": "172 paragraphs, 44 tables"
     },
     {
       "path": "Project Shironeko/docs/plans/Trial-01-Protocol-for-the-Partner-Engagement.docx",
@@ -382,16 +382,16 @@
     {
       "path": "Project Shironeko/docs/records/Record-01-Every-Material-in-Date-Order.docx",
       "kind": "document",
-      "bytes": 44587,
+      "bytes": 44598,
       "ok": true,
       "read": "32 paragraphs, 7 tables"
     },
     {
       "path": "Project Shironeko/docs/records/Timeline-01-What-Happened-When.docx",
       "kind": "document",
-      "bytes": 80669,
+      "bytes": 81740,
       "ok": true,
-      "read": "384 paragraphs, 105 tables"
+      "read": "395 paragraphs, 108 tables"
     },
     {
       "path": "Project Shironeko/docs/solution/Runbook-01-Monitoring-and-Retraining.docx",
@@ -480,14 +480,14 @@
     {
       "path": "Project Shironeko/docs/summaries/Summary-02-Everything-in-One-Place.docx",
       "kind": "document",
-      "bytes": 53097,
+      "bytes": 53300,
       "ok": true,
       "read": "56 paragraphs, 11 tables"
     },
     {
       "path": "Project Shironeko/docs/summaries/Summary-03-The-Application-Built-and-Measured.docx",
       "kind": "document",
-      "bytes": 41852,
+      "bytes": 41839,
       "ok": true,
       "read": "41 paragraphs, 6 tables"
     },
@@ -606,7 +606,7 @@
     {
       "path": "Project Shironeko/reports/b2b7/assistant/assistant.json",
       "kind": "register",
-      "bytes": 97094,
+      "bytes": 96841,
       "ok": true,
       "read": "JSON"
     },
@@ -634,7 +634,7 @@
     {
       "path": "Project Shironeko/reports/b2b7/audits/audit3.json",
       "kind": "register",
-      "bytes": 73145,
+      "bytes": 74225,
       "ok": true,
       "read": "JSON"
     },
@@ -662,14 +662,14 @@
     {
       "path": "Project Shironeko/reports/b2b7/design/design.json",
       "kind": "register",
-      "bytes": 461762,
+      "bytes": 486441,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/design/ui.json",
       "kind": "register",
-      "bytes": 37529,
+      "bytes": 38638,
       "ok": true,
       "read": "JSON"
     },
@@ -704,14 +704,14 @@
     {
       "path": "Project Shironeko/reports/b2b7/plans/plan.json",
       "kind": "register",
-      "bytes": 54469,
+      "bytes": 55501,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/plans/roadmap.json",
       "kind": "register",
-      "bytes": 134358,
+      "bytes": 136813,
       "ok": true,
       "read": "JSON"
     },
@@ -725,28 +725,28 @@
     {
       "path": "Project Shironeko/reports/b2b7/records/files.json",
       "kind": "register",
-      "bytes": 66315,
+      "bytes": 66658,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/record.json",
       "kind": "register",
-      "bytes": 154808,
+      "bytes": 156725,
       "ok": true,
       "read": "JSON"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/runs.jsonl",
       "kind": "register",
-      "bytes": 362809,
+      "bytes": 381881,
       "ok": true,
-      "read": "1,945 records"
+      "read": "2,049 records"
     },
     {
       "path": "Project Shironeko/reports/b2b7/records/timeline.json",
       "kind": "register",
-      "bytes": 118604,
+      "bytes": 121924,
       "ok": true,
       "read": "JSON"
     },
@@ -1243,14 +1243,14 @@
     {
       "path": "Project Shironeko/scripts/design/b2b7_design.py",
       "kind": "code",
-      "bytes": 377166,
+      "bytes": 389753,
       "ok": true,
       "read": "compiles"
     },
     {
       "path": "Project Shironeko/scripts/design/b2b7_ui.py",
       "kind": "code",
-      "bytes": 62011,
+      "bytes": 63087,
       "ok": true,
       "read": "compiles"
     },
@@ -1551,14 +1551,14 @@
     {
       "path": "Project Shironeko/scripts/plans/b2b7_plan.py",
       "kind": "code",
-      "bytes": 42833,
+      "bytes": 43544,
       "ok": true,
       "read": "compiles"
     },
     {
       "path": "Project Shironeko/scripts/plans/b2b7_roadmap.py",
       "kind": "code",
-      "bytes": 87142,
+      "bytes": 88512,
       "ok": true,
       "read": "compiles"
     },
@@ -1586,7 +1586,7 @@
     {
       "path": "Project Shironeko/scripts/records/b2b7_timeline.py",
       "kind": "code",
-      "bytes": 112617,
+      "bytes": 115615,
       "ok": true,
       "read": "compiles"
     },
@@ -1824,7 +1824,7 @@
     {
       "path": "Project Shironeko/src/shironeko/cycle.py",
       "kind": "code",
-      "bytes": 27423,
+      "bytes": 29168,
       "ok": true,
       "read": "compiles"
     },
@@ -1934,6 +1934,13 @@
       "read": "compiles"
     },
     {
+      "path": "Project Shironeko/src/shironeko/followups.py",
+      "kind": "code",
+      "bytes": 16709,
+      "ok": true,
+      "read": "compiles"
+    },
+    {
       "path": "Project Shironeko/src/shironeko/gui/__init__.py",
       "kind": "code",
       "bytes": 1099,
@@ -1950,14 +1957,14 @@
     {
       "path": "Project Shironeko/src/shironeko/gui/actions.py",
       "kind": "code",
-      "bytes": 4384,
+      "bytes": 4516,
       "ok": true,
       "read": "compiles"
     },
     {
       "path": "Project Shironeko/src/shironeko/gui/app.py",
       "kind": "code",
-      "bytes": 145057,
+      "bytes": 149135,
       "ok": true,
       "read": "compiles"
     },
@@ -1978,7 +1985,7 @@
     {
       "path": "Project Shironeko/src/shironeko/gui/model.py",
       "kind": "code",
-      "bytes": 29183,
+      "bytes": 32871,
       "ok": true,
       "read": "compiles"
     },
@@ -2041,7 +2048,7 @@
     {
       "path": "Project Shironeko/src/shironeko/progress.py",
       "kind": "code",
-      "bytes": 90451,
+      "bytes": 93550,
       "ok": true,
       "read": "compiles"
     },
@@ -2228,6 +2235,13 @@
       "read": "compiles"
     },
     {
+      "path": "Project Shironeko/tests/library/test_followups.py",
+      "kind": "code",
+      "bytes": 12223,
+      "ok": true,
+      "read": "compiles"
+    },
+    {
       "path": "Project Shironeko/tests/library/test_guards.py",
       "kind": "code",
       "bytes": 11170,
@@ -2237,14 +2251,14 @@
     {
       "path": "Project Shironeko/tests/library/test_gui_app.py",
       "kind": "code",
-      "bytes": 39096,
+      "bytes": 41639,
       "ok": true,
       "read": "compiles"
     },
     {
       "path": "Project Shironeko/tests/library/test_gui_model.py",
       "kind": "code",
-      "bytes": 15152,
+      "bytes": 16507,
       "ok": true,
       "read": "compiles"
     },
@@ -2447,7 +2461,7 @@
     {
       "path": "Project Shironeko/tests/scripts/test_cycle.py",
       "kind": "code",
-      "bytes": 2689,
+      "bytes": 3485,
       "ok": true,
       "read": "compiles"
     },
@@ -2531,7 +2545,7 @@
     {
       "path": "README.md",
       "kind": "text",
-      "bytes": 82675,
+      "bytes": 84273,
       "ok": true,
       "read": "text"
     },
@@ -2550,5 +2564,5 @@
       "read": "TOML"
     }
   ],
-  "runtime_s": 20.0
+  "runtime_s": 16.6
 }

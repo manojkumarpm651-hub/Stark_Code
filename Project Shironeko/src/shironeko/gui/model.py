@@ -17,6 +17,10 @@ not.
 Phase E9 (step 57) hands the charts what they draw: the list's own rows for the map of where its
 work lies, every sealed cycle's report for the trend, the registers that hold the public evidence,
 and a computed answer's table. Each is read as it was written; none is summed or counted here.
+
+Step 63 hands on the follow-ups the cycle writes beside its list -- the invoices to remind before
+they fall due and the statutory sums the overdue ones carry -- read from the file as it was
+written, with what they add up to as the sealed record keeps it.
 """
 
 from __future__ import annotations
@@ -56,6 +60,29 @@ ARM_WORDS = {
     "hold": "Held: do not contact",
     "contact": "Contact",
     "held-out payer": "Payer held out",
+}
+# The follow-ups' columns the window's table shows (step 63), in order, with their headings; the
+# file the cycle wrote -- every column, the basis of each row in full -- is a click away.
+FOLLOWUP_VIEW = (
+    ("follow_up", "Follow-up"),
+    ("invoice_id", "Invoice"),
+    ("customer_id", "Payer"),
+    ("outstanding", "Owed"),
+    ("due_dt", "Due"),
+    ("remind_on", "Remind on"),
+    ("days_overdue", "Days late"),
+    ("statutory_fixed_sum", "Fixed sum"),
+    ("statutory_interest", "Interest"),
+    ("statutory_total", "Statutory total"),
+    ("p_late", "Late"),
+)
+# Each follow-up the cycle writes, in a word or two for the table; a held one says so (FL-21).
+FOLLOWUP_WORDS = {
+    "remind before due": "Remind",
+    "overdue: statutory sum": "Statutory sum",
+    "overdue: no sum worked out": "No sum",
+    "held by the trial": "Held: do not contact",
+    "in dispute": "In dispute",
 }
 ROWS_SHOWN = 500
 # where a store goes unless the team chooses: outside the repository, which refuses to hold one
@@ -135,6 +162,14 @@ class CycleResult:
     report: dict[str, Any] = field(default_factory=dict)  # the run report as written: the cards'
     # every row on the list, as the map of where its work lies draws them: one mark each (V-4)
     points: list[dict[str, Any]] = field(default_factory=list)
+    # the follow-ups written beside the list (step 63), as written, and the sums the record keeps
+    followups: pd.DataFrame | None = None
+    followup_summary: dict[str, Any] | None = None
+
+    @property
+    def followups_file(self) -> Path | None:
+        """The follow-ups to open, if the cycle wrote them."""
+        return next((f for f in self.files if f.name == "followups.csv"), None)
 
     @property
     def workbook(self) -> Path | None:
@@ -175,6 +210,7 @@ def run(
     held = (
         store.list_of(report.cycle_id) if report.status in ("list written", "already run") else None
     )
+    followups, summary = _followups(store, folder, report)
     return CycleResult(
         report.status,
         report.cycle_id,
@@ -186,7 +222,48 @@ def run(
         [folder / name for name in report.list_files],
         report.to_dict(),
         _points(held),
+        followups,
+        summary,
     )
+
+
+def _followups(store: Any, folder: Path, report: Any) -> tuple[pd.DataFrame | None, dict | None]:
+    """The follow-ups beside a cycle's list as they were written, the first ROWS_SHOWN of them,
+    and what the cycle's sealed record says they add up to -- None for a cycle that wrote none."""
+    from shironeko.followups import FILE, read_followups
+
+    if FILE not in report.list_files:
+        return None, None
+    rows = read_followups(folder / FILE)
+    try:
+        summary = store.record_of(report.cycle_id).get("followups")
+    except (OSError, ValueError):
+        summary = None
+    return (rows.head(ROWS_SHOWN) if rows is not None else None), summary
+
+
+def followup_line(summary: dict[str, Any] | None) -> str:
+    """What a cycle's follow-ups add up to, in a line: each figure the sealed record's own."""
+    if not summary:
+        return (
+            "No follow-ups were written with this list: the cycle wrote no files, or it ran "
+            "before they were added."
+        )
+    parts = [
+        f"{summary['to_remind']:,} to remind before they fall due, "
+        f"{summary['remind_within_days']} days ahead",
+        f"{summary['overdue_with_a_sum']:,} overdue with a statutory sum: "
+        f"£{summary['fixed_sums']:,.2f} in fixed sums and £{summary['interest']:,.2f} in interest, "
+        "if the contract is under UK law and sets no other remedy",
+    ]
+    for key, words in (
+        ("overdue_without_a_sum", "overdue with none worked out"),
+        ("held_by_the_trial", "held by the trial"),
+        ("in_dispute", "in dispute"),
+    ):
+        if summary.get(key):
+            parts.append(f"{summary[key]:,} {words}")
+    return " · ".join(parts)
 
 
 # the list's columns the map of its work draws (V-4): a row's place, its amount and its chances
@@ -217,8 +294,19 @@ def cell(column: str, value: Any) -> str:
         return ""
     if column == "p_late":
         return pct(float(value))
-    if column in ("amount", "expected_late_value"):
+    if column in (
+        "amount",
+        "expected_late_value",
+        "outstanding",
+        "statutory_fixed_sum",
+        "statutory_interest",
+        "statutory_total",
+    ):
         return f"{float(value):,.2f}"
+    if column == "days_overdue":
+        return f"{int(float(value)):,}"
+    if column == "follow_up":
+        return FOLLOWUP_WORDS.get(str(value), str(value))
     if column == "due_dt":
         return str(pd.Timestamp(value).date())
     if column == "arm":
@@ -771,6 +859,8 @@ __all__ = [
     "ARM_WORDS",
     "CARD_FIELDS",
     "DEFAULT_STORE",
+    "FOLLOWUP_VIEW",
+    "FOLLOWUP_WORDS",
     "LIST_VIEW",
     "PART_LABELS",
     "ROWS_SHOWN",
@@ -788,6 +878,7 @@ __all__ = [
     "export_preview",
     "file_types",
     "find",
+    "followup_line",
     "chosen_theme",
     "keep_choices",
     "keep_theme",

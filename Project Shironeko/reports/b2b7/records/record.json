@@ -1,11 +1,11 @@
 {
   "what": "every tracked material in the repository, in the order it appeared, audited for whether it still forms a connected whole",
   "why": "Timeline 01 records what happened; this records what exists. The audit is the point: a report nothing reads, a generator whose source has been renamed, a document that can no longer be regenerated -- none of it fails a test, because each file is individually valid.",
-  "generated": "2026-11-07",
+  "generated": "2026-11-10",
   "counts": {
     "tracked_materials": 353,
     "folders": 58,
-    "bytes_tracked": 18325823,
+    "bytes_tracked": 18427541,
     "raw_bytes": 7031337516,
     "days_the_repository_grew": 22,
     "first_day": "2026-09-17",
@@ -15,8 +15,8 @@
       "module": 53,
       "script": 48,
       "report": 38,
-      "document": 37,
       "document generator": 37,
+      "document": 37,
       "figure": 35,
       "evidence": 12,
       "manifest": 10,
@@ -26,7 +26,7 @@
       "fixture": 2,
       "ci": 1
     },
-    "findings": 0,
+    "findings": 1,
     "checks": 10
   },
   "untracked_by_design": {
@@ -454,7 +454,7 @@
     {
       "folder": ".",
       "tracked_files": 6,
-      "bytes": 86775,
+      "bytes": 88373,
       "first_seen": "2026-09-17",
       "what_it_holds": "the repository root: the README that is the project's front page, the language pin and the tool configuration"
     },
@@ -538,35 +538,35 @@
     {
       "folder": "Project Shironeko/docs/assistant",
       "tracked_files": 1,
-      "bytes": 48459,
+      "bytes": 48454,
       "first_seen": "2026-10-25",
       "what_it_holds": "asking the record a question"
     },
     {
       "folder": "Project Shironeko/docs/audits",
       "tracked_files": 4,
-      "bytes": 760702,
+      "bytes": 761854,
       "first_seen": "2026-09-20",
       "what_it_holds": "the audits of the work"
     },
     {
       "folder": "Project Shironeko/docs/design",
       "tracked_files": 8,
-      "bytes": 2692679,
+      "bytes": 2700390,
       "first_seen": "2026-10-21",
       "what_it_holds": "the solution the closed analysis stages hand over to"
     },
     {
       "folder": "Project Shironeko/docs/plans",
       "tracked_files": 6,
-      "bytes": 303248,
+      "bytes": 304087,
       "first_seen": "2026-10-02",
       "what_it_holds": "what comes next, and what happens without a partner"
     },
     {
       "folder": "Project Shironeko/docs/records",
       "tracked_files": 2,
-      "bytes": 125256,
+      "bytes": 126338,
       "first_seen": "2026-10-02",
       "what_it_holds": "what happened when, and what exists"
     },
@@ -587,7 +587,7 @@
     {
       "folder": "Project Shironeko/docs/summaries",
       "tracked_files": 3,
-      "bytes": 422631,
+      "bytes": 422821,
       "first_seen": "2026-09-20",
       "what_it_holds": "the whole project in one place"
     },
@@ -629,14 +629,14 @@
     {
       "folder": "Project Shironeko/reports/b2b7/assistant",
       "tracked_files": 3,
-      "bytes": 174432,
+      "bytes": 174179,
       "first_seen": "2026-10-25",
       "what_it_holds": "the JSON from scripts/assistant"
     },
     {
       "folder": "Project Shironeko/reports/b2b7/audits",
       "tracked_files": 4,
-      "bytes": 145337,
+      "bytes": 146417,
       "first_seen": "2026-09-20",
       "what_it_holds": "the JSON from scripts/audits"
     },
@@ -650,21 +650,21 @@
     {
       "folder": "Project Shironeko/reports/b2b7/design",
       "tracked_files": 3,
-      "bytes": 545486,
+      "bytes": 571274,
       "first_seen": "2026-10-21",
       "what_it_holds": "the JSON from scripts/design"
     },
     {
       "folder": "Project Shironeko/reports/b2b7/plans",
       "tracked_files": 6,
-      "bytes": 279904,
+      "bytes": 283391,
       "first_seen": "2026-10-02",
       "what_it_holds": "the registers and gates from scripts/plans"
     },
     {
       "folder": "Project Shironeko/reports/b2b7/records",
       "tracked_files": 4,
-      "bytes": 704137,
+      "bytes": 727563,
       "first_seen": "2026-10-02",
       "what_it_holds": "the chronology, this register, the file check and the run ledger"
     },
@@ -741,7 +741,7 @@
     {
       "folder": "Project Shironeko/scripts/design",
       "tracked_files": 4,
-      "bytes": 530674,
+      "bytes": 544337,
       "first_seen": "2026-10-21",
       "what_it_holds": "the design stage's registers: requirements, components and decisions, each resolved from the evidence"
     },
@@ -755,14 +755,14 @@
     {
       "folder": "Project Shironeko/scripts/plans",
       "tracked_files": 6,
-      "bytes": 243558,
+      "bytes": 245639,
       "first_seen": "2026-10-02",
       "what_it_holds": "the roadmap and plan registers, the trial protocol and the no-partner branch"
     },
     {
       "folder": "Project Shironeko/scripts/records",
       "tracked_files": 3,
-      "bytes": 154680,
+      "bytes": 157123,
       "first_seen": "2026-10-02",
       "what_it_holds": "the chronology and this register, both checked against git, and the check that every committable file opens as its kind"
     },
@@ -783,7 +783,7 @@
     {
       "folder": "Project Shironeko/src/shironeko",
       "tracked_files": 13,
-      "bytes": 243017,
+      "bytes": 247861,
       "first_seen": "2026-09-17",
       "what_it_holds": "the library: paths, measured progress, validated loaders and schemas, the guards, known-at-time features, the calibrated model, the work list, monitoring, the scheduler, the cycle store, the cycle command and what it delivers, the trial's measurement, tuning, the cost model, the run ledger, the document style"
     },
@@ -811,7 +811,7 @@
     {
       "folder": "Project Shironeko/src/shironeko/gui",
       "tracked_files": 9,
-      "bytes": 280633,
+      "bytes": 288531,
       "first_seen": "2026-10-26",
       "what_it_holds": ""
     },
@@ -846,14 +846,14 @@
     {
       "folder": "Project Shironeko/tests/library",
       "tracked_files": 42,
-      "bytes": 406283,
+      "bytes": 410181,
       "first_seen": "2026-09-17",
       "what_it_holds": "leakage property tests, data contracts, the real-data fixture, the model, monitoring, tuning, the registers' own contracts"
     },
     {
       "folder": "Project Shironeko/tests/scripts",
       "tracked_files": 18,
-      "bytes": 97458,
+      "bytes": 98254,
       "first_seen": "2026-09-20",
       "what_it_holds": "the decision rules each study fixed before its data, and every document building"
     }
@@ -926,9 +926,12 @@
     {
       "ref": "A-9",
       "what": "nothing exists that is neither tracked nor ignored",
-      "verdict": "PASS",
-      "offenders": [],
-      "n_offenders": 0,
+      "verdict": "FINDING",
+      "offenders": [
+        "Project Shironeko/src/shironeko/followups.py",
+        "Project Shironeko/tests/library/test_followups.py"
+      ],
+      "n_offenders": 2,
       "note": "a file left out of a commit and not covered by .gitignore looks present to whoever wrote it and absent to everyone else. Expect findings here mid-session; the check is for what survives to a commit"
     },
     {
@@ -1134,10 +1137,10 @@
       "path": "README.md",
       "folder": ".",
       "kind": "prose",
-      "bytes": 82675,
+      "bytes": 84273,
       "first_seen": "2026-09-17",
       "last_changed": "2026-11-07",
-      "commits": 44
+      "commits": 45
     },
     {
       "path": "pyproject.toml",
@@ -1732,7 +1735,7 @@
       "path": "Project Shironeko/docs/plans/Roadmap-01-Change-Record-Next-Steps-and-Data-Audit.docx",
       "folder": "Project Shironeko/docs/plans",
       "kind": "document",
-      "bytes": 75090,
+      "bytes": 75666,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
       "commits": 35
@@ -1741,7 +1744,7 @@
       "path": "Project Shironeko/docs/plans/Roadmap-02-Execution-Plan.docx",
       "folder": "Project Shironeko/docs/plans",
       "kind": "document",
-      "bytes": 54429,
+      "bytes": 54692,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
       "commits": 31
@@ -1750,10 +1753,10 @@
       "path": "Project Shironeko/docs/records/Timeline-01-What-Happened-When.docx",
       "folder": "Project Shironeko/docs/records",
       "kind": "document",
-      "bytes": 80669,
+      "bytes": 81740,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
-      "commits": 36
+      "commits": 37
     },
     {
       "path": "Project Shironeko/scripts/documents/build_audit_02.py",
@@ -1921,11 +1924,11 @@
       "path": "Project Shironeko/reports/b2b7/plans/plan.json",
       "folder": "Project Shironeko/reports/b2b7/plans",
       "kind": "report",
-      "bytes": 54469,
+      "bytes": 55501,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
       "commits": 29,
-      "generated": "2026-11-07",
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/plans/b2b7_plan.py"
       ],
@@ -1948,11 +1951,11 @@
       "path": "Project Shironeko/reports/b2b7/plans/roadmap.json",
       "folder": "Project Shironeko/reports/b2b7/plans",
       "kind": "report",
-      "bytes": 134358,
+      "bytes": 136813,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
       "commits": 33,
-      "generated": "2026-11-07",
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/plans/b2b7_roadmap.py"
       ],
@@ -1982,11 +1985,11 @@
       "path": "Project Shironeko/reports/b2b7/records/timeline.json",
       "folder": "Project Shironeko/reports/b2b7/records",
       "kind": "report",
-      "bytes": 119320,
+      "bytes": 121924,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
-      "commits": 36,
-      "generated": "2026-11-07",
+      "commits": 37,
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/records/b2b7_timeline.py"
       ],
@@ -2034,7 +2037,7 @@
       "path": "Project Shironeko/scripts/plans/b2b7_plan.py",
       "folder": "Project Shironeko/scripts/plans",
       "kind": "script",
-      "bytes": 42833,
+      "bytes": 43544,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
       "commits": 18
@@ -2043,7 +2046,7 @@
       "path": "Project Shironeko/scripts/plans/b2b7_roadmap.py",
       "folder": "Project Shironeko/scripts/plans",
       "kind": "script",
-      "bytes": 87142,
+      "bytes": 88512,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
       "commits": 19
@@ -2052,10 +2055,10 @@
       "path": "Project Shironeko/scripts/records/b2b7_timeline.py",
       "folder": "Project Shironeko/scripts/records",
       "kind": "script",
-      "bytes": 113172,
+      "bytes": 115615,
       "first_seen": "2026-10-02",
       "last_changed": "2026-11-07",
-      "commits": 34
+      "commits": 35
     },
     {
       "path": "Project Shironeko/tests/scripts/test_audit2.py",
@@ -2070,7 +2073,7 @@
       "path": "Project Shironeko/docs/audits/Audit-03-Steps-Taken-Errors-and-Next-Steps.docx",
       "folder": "Project Shironeko/docs/audits",
       "kind": "document",
-      "bytes": 224581,
+      "bytes": 225732,
       "first_seen": "2026-10-03",
       "last_changed": "2026-11-07",
       "commits": 31
@@ -2178,7 +2181,7 @@
       "path": "Project Shironeko/src/shironeko/progress.py",
       "folder": "Project Shironeko/src/shironeko",
       "kind": "module",
-      "bytes": 90451,
+      "bytes": 93550,
       "first_seen": "2026-10-03",
       "last_changed": "2026-11-07",
       "commits": 21
@@ -2187,11 +2190,11 @@
       "path": "Project Shironeko/reports/b2b7/audits/audit3.json",
       "folder": "Project Shironeko/reports/b2b7/audits",
       "kind": "report",
-      "bytes": 73145,
+      "bytes": 74225,
       "first_seen": "2026-10-03",
       "last_changed": "2026-11-07",
       "commits": 34,
-      "generated": "2026-11-07",
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/audits/b2b7_audit3.py"
       ],
@@ -2510,10 +2513,10 @@
       "path": "Project Shironeko/reports/b2b7/records/runs.jsonl",
       "folder": "Project Shironeko/reports/b2b7/records",
       "kind": "report",
-      "bytes": 363694,
+      "bytes": 382256,
       "first_seen": "2026-10-05",
       "last_changed": "2026-11-07",
-      "commits": 44,
+      "commits": 45,
       "produced_by": [
         "Project Shironeko/scripts/records/b2b7_record.py"
       ],
@@ -2835,10 +2838,10 @@
       "path": "Project Shironeko/docs/records/Record-01-Every-Material-in-Date-Order.docx",
       "folder": "Project Shironeko/docs/records",
       "kind": "document",
-      "bytes": 44587,
+      "bytes": 44598,
       "first_seen": "2026-10-17",
       "last_changed": "2026-11-07",
-      "commits": 38
+      "commits": 39
     },
     {
       "path": "Project Shironeko/scripts/documents/build_record_01.py",
@@ -2853,11 +2856,11 @@
       "path": "Project Shironeko/reports/b2b7/records/record.json",
       "folder": "Project Shironeko/reports/b2b7/records",
       "kind": "report",
-      "bytes": 154808,
+      "bytes": 156725,
       "first_seen": "2026-10-17",
       "last_changed": "2026-11-07",
-      "commits": 39,
-      "generated": "2026-11-07",
+      "commits": 40,
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/records/b2b7_record.py"
       ],
@@ -2957,7 +2960,7 @@
       "path": "Project Shironeko/docs/summaries/Summary-02-Everything-in-One-Place.docx",
       "folder": "Project Shironeko/docs/summaries",
       "kind": "document",
-      "bytes": 53097,
+      "bytes": 53300,
       "first_seen": "2026-10-19",
       "last_changed": "2026-11-07",
       "commits": 27
@@ -3070,7 +3073,7 @@
       "path": "Project Shironeko/docs/design/Design-01-Solution-Requirements-Architecture-and-Decisions.docx",
       "folder": "Project Shironeko/docs/design",
       "kind": "document",
-      "bytes": 406626,
+      "bytes": 408286,
       "first_seen": "2026-10-21",
       "last_changed": "2026-11-07",
       "commits": 14
@@ -3079,7 +3082,7 @@
       "path": "Project Shironeko/docs/design/Design-02-The-Parts-the-Design-Adds-Specified.docx",
       "folder": "Project Shironeko/docs/design",
       "kind": "document",
-      "bytes": 83249,
+      "bytes": 85834,
       "first_seen": "2026-10-21",
       "last_changed": "2026-11-07",
       "commits": 13
@@ -3115,11 +3118,11 @@
       "path": "Project Shironeko/reports/b2b7/design/design.json",
       "folder": "Project Shironeko/reports/b2b7/design",
       "kind": "report",
-      "bytes": 461762,
+      "bytes": 486441,
       "first_seen": "2026-10-21",
       "last_changed": "2026-11-07",
       "commits": 13,
-      "generated": "2026-11-07",
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/design/b2b7_design.py"
       ],
@@ -3147,7 +3150,7 @@
       "path": "Project Shironeko/scripts/design/b2b7_design.py",
       "folder": "Project Shironeko/scripts/design",
       "kind": "script",
-      "bytes": 377166,
+      "bytes": 389753,
       "first_seen": "2026-10-21",
       "last_changed": "2026-11-07",
       "commits": 9
@@ -3165,7 +3168,7 @@
       "path": "Project Shironeko/docs/assistant/Assistant-01-Asking-the-Record.docx",
       "folder": "Project Shironeko/docs/assistant",
       "kind": "document",
-      "bytes": 48459,
+      "bytes": 48454,
       "first_seen": "2026-10-25",
       "last_changed": "2026-11-07",
       "commits": 14
@@ -3174,7 +3177,7 @@
       "path": "Project Shironeko/docs/design/Design-03-The-Complete-Design.docx",
       "folder": "Project Shironeko/docs/design",
       "kind": "document",
-      "bytes": 588678,
+      "bytes": 591217,
       "first_seen": "2026-10-25",
       "last_changed": "2026-11-07",
       "commits": 11
@@ -3354,7 +3357,7 @@
       "path": "Project Shironeko/src/shironeko/cycle.py",
       "folder": "Project Shironeko/src/shironeko",
       "kind": "module",
-      "bytes": 27423,
+      "bytes": 29168,
       "first_seen": "2026-10-25",
       "last_changed": "2026-11-07",
       "commits": 4
@@ -3408,11 +3411,11 @@
       "path": "Project Shironeko/reports/b2b7/assistant/assistant.json",
       "folder": "Project Shironeko/reports/b2b7/assistant",
       "kind": "report",
-      "bytes": 97094,
+      "bytes": 96841,
       "first_seen": "2026-10-25",
       "last_changed": "2026-11-07",
       "commits": 14,
-      "generated": "2026-11-07",
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/assistant/b2b7_assistant.py"
       ],
@@ -3453,11 +3456,11 @@
       "path": "Project Shironeko/reports/b2b7/records/files.json",
       "folder": "Project Shironeko/reports/b2b7/records",
       "kind": "report",
-      "bytes": 66315,
+      "bytes": 66658,
       "first_seen": "2026-10-25",
       "last_changed": "2026-11-07",
       "commits": 16,
-      "generated": "2026-11-07",
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/records/b2b7_files.py"
       ],
@@ -3628,7 +3631,7 @@
       "path": "Project Shironeko/tests/scripts/test_cycle.py",
       "folder": "Project Shironeko/tests/scripts",
       "kind": "test",
-      "bytes": 2689,
+      "bytes": 3485,
       "first_seen": "2026-10-25",
       "last_changed": "2026-10-25",
       "commits": 1
@@ -3655,7 +3658,7 @@
       "path": "Project Shironeko/src/shironeko/gui/app.py",
       "folder": "Project Shironeko/src/shironeko/gui",
       "kind": "module",
-      "bytes": 145057,
+      "bytes": 149135,
       "first_seen": "2026-10-26",
       "last_changed": "2026-11-07",
       "commits": 4
@@ -3664,7 +3667,7 @@
       "path": "Project Shironeko/src/shironeko/gui/model.py",
       "folder": "Project Shironeko/src/shironeko/gui",
       "kind": "module",
-      "bytes": 29183,
+      "bytes": 32871,
       "first_seen": "2026-10-26",
       "last_changed": "2026-11-07",
       "commits": 4
@@ -3673,7 +3676,7 @@
       "path": "Project Shironeko/tests/library/test_gui_app.py",
       "folder": "Project Shironeko/tests/library",
       "kind": "test",
-      "bytes": 39096,
+      "bytes": 41639,
       "first_seen": "2026-10-26",
       "last_changed": "2026-11-07",
       "commits": 4
@@ -3682,7 +3685,7 @@
       "path": "Project Shironeko/tests/library/test_gui_model.py",
       "folder": "Project Shironeko/tests/library",
       "kind": "test",
-      "bytes": 15152,
+      "bytes": 16507,
       "first_seen": "2026-10-26",
       "last_changed": "2026-11-07",
       "commits": 4
@@ -3700,7 +3703,7 @@
       "path": "Project Shironeko/docs/audits/Audit-04-Feasibility-Growth-and-Disadvantages.docx",
       "folder": "Project Shironeko/docs/audits",
       "kind": "document",
-      "bytes": 95496,
+      "bytes": 95497,
       "first_seen": "2026-10-27",
       "last_changed": "2026-11-07",
       "commits": 9
@@ -3709,7 +3712,7 @@
       "path": "Project Shironeko/docs/design/Design-04-The-Window-and-Its-Assistants.docx",
       "folder": "Project Shironeko/docs/design",
       "kind": "document",
-      "bytes": 245785,
+      "bytes": 246348,
       "first_seen": "2026-10-27",
       "last_changed": "2026-11-07",
       "commits": 9
@@ -3803,7 +3806,7 @@
       "first_seen": "2026-10-27",
       "last_changed": "2026-11-07",
       "commits": 9,
-      "generated": "2026-11-07",
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/audits/b2b7_audit4.py"
       ],
@@ -3928,7 +3931,7 @@
       "path": "Project Shironeko/docs/design/Design-05-The-Chat-and-a-Friendlier-Window.docx",
       "folder": "Project Shironeko/docs/design",
       "kind": "document",
-      "bytes": 599474,
+      "bytes": 599832,
       "first_seen": "2026-10-30",
       "last_changed": "2026-11-07",
       "commits": 7
@@ -3937,7 +3940,7 @@
       "path": "Project Shironeko/docs/design/Design-06-The-Application-Checked-and-Designed.docx",
       "folder": "Project Shironeko/docs/design",
       "kind": "document",
-      "bytes": 138504,
+      "bytes": 138506,
       "first_seen": "2026-10-30",
       "last_changed": "2026-11-07",
       "commits": 7
@@ -4072,7 +4075,7 @@
       "path": "Project Shironeko/reports/b2b7/design/ui.json",
       "folder": "Project Shironeko/reports/b2b7/design",
       "kind": "report",
-      "bytes": 37529,
+      "bytes": 38638,
       "first_seen": "2026-10-30",
       "last_changed": "2026-11-07",
       "commits": 6,
@@ -4104,7 +4107,7 @@
       "path": "Project Shironeko/scripts/design/b2b7_ui.py",
       "folder": "Project Shironeko/scripts/design",
       "kind": "script",
-      "bytes": 62011,
+      "bytes": 63087,
       "first_seen": "2026-10-30",
       "last_changed": "2026-11-07",
       "commits": 5
@@ -4149,7 +4152,7 @@
       "path": "Project Shironeko/docs/summaries/Summary-03-The-Application-Built-and-Measured.docx",
       "folder": "Project Shironeko/docs/summaries",
       "kind": "document",
-      "bytes": 41852,
+      "bytes": 41839,
       "first_seen": "2026-11-01",
       "last_changed": "2026-11-07",
       "commits": 6
@@ -4167,7 +4170,7 @@
       "path": "Project Shironeko/src/shironeko/gui/actions.py",
       "folder": "Project Shironeko/src/shironeko/gui",
       "kind": "module",
-      "bytes": 4384,
+      "bytes": 4516,
       "first_seen": "2026-11-01",
       "last_changed": "2026-11-01",
       "commits": 2
@@ -4207,7 +4210,7 @@
       "first_seen": "2026-11-01",
       "last_changed": "2026-11-07",
       "commits": 2,
-      "generated": "2026-11-07",
+      "generated": "2026-11-10",
       "produced_by": [
         "Project Shironeko/scripts/assistant/b2b7_chat.py"
       ],
@@ -4434,7 +4437,7 @@
       "path": "Project Shironeko/docs/design/Design-07-The-Windows-Visualisations.docx",
       "folder": "Project Shironeko/docs/design",
       "kind": "document",
-      "bytes": 512322,
+      "bytes": 512323,
       "first_seen": "2026-11-06",
       "last_changed": "2026-11-07",
       "commits": 3
@@ -4587,7 +4590,7 @@
       "path": "Project Shironeko/docs/design/Design-08-The-Window-In-The-Dark.docx",
       "folder": "Project Shironeko/docs/design",
       "kind": "document",
-      "bytes": 118041,
+      "bytes": 118044,
       "first_seen": "2026-11-07",
       "last_changed": "2026-11-07",
       "commits": 2
@@ -4650,6 +4653,7 @@
         "Project Shironeko/scripts/plans/b2b7_methods.py"
       ],
       "consumed_by": [
+        "Project Shironeko/scripts/design/b2b7_design.py",
         "Project Shironeko/scripts/documents/build_methods_01.py",
         "Project Shironeko/scripts/records/b2b7_timeline.py",
         "Project Shironeko/src/shironeko/progress.py",
@@ -4703,5 +4707,5 @@
       "commits": 1
     }
   ],
-  "runtime_s": 1.9
+  "runtime_s": 1.6
 }

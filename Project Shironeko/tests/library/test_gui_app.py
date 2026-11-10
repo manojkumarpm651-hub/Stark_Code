@@ -950,3 +950,62 @@ def test_switching_the_theme_keeps_the_place_the_result_and_the_store(tmp_path):
         assert all(str(b.cget("state")) == "normal" for b in window.sidebar.theme_buttons)
     finally:
         window.destroy()
+
+
+def test_the_follow_ups_are_a_third_view_as_the_cycle_wrote_them(app, tmp_path):
+    """Step 63: beside the glance and the list, the follow-ups -- each cell the model's, a held row
+    marked and saying so in words, the line the record's sums, a row's basis in full when it is
+    selected, and the file a click away only when the cycle wrote one."""
+    from shironeko import followups as f
+    from shironeko.gui import model
+
+    wl = pd.DataFrame(
+        {
+            "rank": [1, 2, 3],
+            "invoice_id": ["0042", "0043", "0044"],
+            "customer_id": ["007", "008", "009"],
+            "amount": [1_200.0, 300.0, 80.0],
+            "due_dt": pd.to_datetime(["2026-10-01", "2026-11-09", "2026-11-10"]),
+            "p_late": [0.5, 0.7, 0.2],
+            "arm": ["", "", "hold"],
+        }
+    )
+    fu = f.followups(wl, "2026-11-07", currency="GBP")
+    path = f.write_followups(fu, tmp_path)
+    result = _result(tmp_path)
+    result.files = [path]
+    result.followups = f.read_followups(path)
+    result.followup_summary = {**f.summary(fu), "remind_within_days": 7, "file": f.FILE}
+    run = app.places["run"]
+    run.show_result(result)
+    run.view.set("followups")
+    run._switch()
+    assert run.followups_part.winfo_manager() == "pack"
+    assert run.list_part.winfo_manager() == run.glance.winfo_manager() == ""
+    items = run.followup_view.get_children()
+    assert len(items) == len(run.followup_rows) == len(fu)
+    for row, (_, written) in zip(run.followup_rows, result.followups.iterrows(), strict=True):
+        assert {c: row[c] for c, _ in model.FOLLOWUP_VIEW} == {
+            c: model.cell(c, written[c]) for c, _ in model.FOLLOWUP_VIEW
+        }
+    held = [
+        i
+        for i, r in zip(items, run.followup_rows, strict=True)
+        if "hold" in run.followup_view.item(i)["tags"]
+    ]
+    assert (
+        len(held) == 1
+        and run.followup_view.item(held[0])["values"][0] == model.FOLLOWUP_WORDS[f.HELD]
+    )
+    assert run.followup_line.get() == model.followup_line(result.followup_summary)
+    run.followup_view.selection_set(items[-1])
+    app.update()
+    assert result.followups.iloc[-1]["basis"] in run.followup_detail.get()
+    assert str(run.open_followups.cget("state")) == "normal"
+
+    run.show_result(
+        _result(tmp_path)
+    )  # a cycle from before step 63: no follow-ups, nothing to open
+    assert not run.followup_view.get_children()
+    assert run.followup_line.get() == model.followup_line(None)
+    assert str(run.open_followups.cget("state")) == "disabled"
