@@ -867,6 +867,14 @@ EVENTS = [
         "outcome": "followups.csv beside each list: every invoice falling due before the next cycle -- a week ahead, or as long as the last cycle came before this one -- the likeliest to be paid late first, each to be reminded the day before it falls due; then every overdue invoice with the fixed sum of section 5A of the Late Payment of Commercial Debts (Interest) Act 1998 -- GBP 40, 70 or 100 -- and interest at 8 % over the Bank of England's reference rate for the half-year it began in, worked from the Bank Rate changes as read on 7 November, on what it still owes. An invoice the trial holds, or in dispute, is marked and given neither; a ledger in another currency gets no sums, and one naming none has them worked as pounds, which the run report says. The file is formula-safe, listed with the list, summed in the sealed record and pruned with it; nothing is sent. On the generated ledger's two cycles a month apart, 23 and then 169 invoices to remind, and 34 and 33 overdue with a sum. Fourteen tests; no frozen module changed.",
         "evidence": "src/shironeko/followups.py; tests/library/test_followups.py; design.json FL-72, R-53, D-32",
     },
+    {
+        "date": "2026-11-10",
+        "kind": "decision",
+        "title": "The owner asked for step 63 to be committed and pushed once its checks finished",
+        "what": "In the owner's words: 'go ahead and commit and push when it finishes'.",
+        "outcome": "The follow-ups, their registers, the README and every regenerated document were committed as 1838432 and pushed, with Audit 03 reading 8 of 8 and the suite 719 passed. The first audit run had read 7 of 8: a button the window offered mapped to no catalogue action, and the suite had run before the documents were rebuilt; the button was mapped and the audit run again.",
+        "evidence": "audits/audit3.json health H-1 and H-8; git log 1838432",
+    },
 ]
 
 
