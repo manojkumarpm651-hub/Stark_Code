@@ -731,7 +731,10 @@ def route(action: str | None, slots: dict[str, str] | None = None, **extra: Any)
 
 
 def find(request: str) -> dict[str, Any]:
-    """The Find box: the navigator's route for a request in plain words -- never run (D-17)."""
+    """The Find box: the navigator's route for a request in plain words -- never run (D-17). It
+    asks the navigator directly: a request typed there is only ever taken somewhere in the window,
+    the gate left that skill to the navigator's own rules, and the box answers on the window's own
+    thread, so it must not wait for the record to load (FL-80)."""
     from shironeko.assistant.navigate import route as navigate
 
     nav = navigate(request)
@@ -745,6 +748,8 @@ PART_LABELS = {
     "row": "the invoice's own row",
     "query": "a query on the ledger, run here",
     "worklist": "the last cycle's list",
+    "explain": "the last cycle's list, as the predictor wrote it",
+    "followups": "the follow-ups beside the last list",
     "record": "the project's record",
     "decline": "nothing here could answer",
 }
@@ -756,22 +761,41 @@ def conversation(
     mapping: Path | str | None = None,
     **choices: Any,
 ) -> Any:
-    """A new conversation, answering from the invoices loaded -- a file as the cycle reads it --
-    with the store's last list beside it; or from the project's record alone."""
-    from shironeko.assistant.chat import Conversation, load_file
+    """A new conversation with the one assistant (C-20), answering from the invoices loaded -- a
+    file as the cycle reads it -- with the store's last list and its follow-ups beside it; or from
+    the project's record, and the store's last list if a store is named. Made at once: what the
+    assistant reads, it reads on its first turn."""
+    from shironeko.assistant.chat import load_file
+    from shironeko.assistant.one import Assistant
 
     if export is None:
-        return Conversation(None)
+        return Assistant(None, store=store_dir)
     terms = choices.pop("net_terms_default", None)
     cols = read_mapping(mapping) if mapping else {}
-    return Conversation(
-        load_file(export, cols, net_terms_default=terms, store_dir=store_dir, **choices)
+    return Assistant(
+        load_file(export, cols, net_terms_default=terms, store_dir=store_dir, **choices),
+        store=store_dir,
     )
+
+
+def warm_assistant() -> None:
+    """Start reading what the one assistant's first turn needs -- the record's index -- on a thread
+    of its own, so the first answer does not wait for it. Asked for when the chat is first shown;
+    a first turn that comes sooner waits for the same reading rather than starting another."""
+    import threading
+
+    from shironeko.assistant.one import OneIndex
+
+    threading.Thread(target=OneIndex.shared, name="assistant-warm", daemon=True).start()
 
 
 def chat(talk: Any, message: str, *, use_claude: bool = False) -> dict[str, Any]:
     """One turn as the chat screen shows it: the reply, the part that answered, what it rests on."""
     r = talk.say(message, use_claude=use_claude)
+    # An answer from the record is shown as the record assistant renders it -- its answer, then the
+    # passages it was read from -- as the chat has always shown it. The reply's own text is the
+    # answer alone: that is what is judged, so the passages cannot be mistaken for the answer.
+    shown = r.reading if r.part == "record" and getattr(r, "reading", None) else r.text
     sources = []
     for s in r.sources:
         rel = str(s).split(":")[0].strip()
@@ -779,7 +803,7 @@ def chat(talk: Any, message: str, *, use_claude: bool = False) -> dict[str, Any]
             {"name": Path(rel).name or rel, "source": str(s), "path": str(PROJECT_ROOT / rel)}
         )
     return {
-        "text": r.text,
+        "text": shown,
         "part": r.part,
         "part_label": PART_LABELS.get(r.part, r.part),
         "query": r.query,
@@ -903,5 +927,6 @@ __all__ = [
     "suggested_mapping",
     "summary_cards",
     "unconfirmed",
+    "warm_assistant",
     "write_template",
 ]

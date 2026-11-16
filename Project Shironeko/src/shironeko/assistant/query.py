@@ -309,6 +309,10 @@ class Ledger:
             if len(vv) < 2:
                 continue
             hay, needle = (flat, vv) if len(vv) <= 4 else (low, vv.lower())
+            # step 66: most of a ledger's thousands of values are not in the question at all, and a
+            # plain search says so without building a pattern for each -- the same answer, sooner
+            if needle not in hay:
+                continue
             for m in re.finditer(re.escape(needle), hay):
                 i, j = m.start(), m.end()
                 if hay[i - 1].isalnum() or (j < len(hay) and hay[j].isalnum()):

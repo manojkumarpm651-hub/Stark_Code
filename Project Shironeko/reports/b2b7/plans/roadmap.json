@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-10",
+  "generated": "2026-11-15",
   "history": [
     {
       "commit": "00d2fae",
@@ -514,6 +514,30 @@
       "files_changed": 7,
       "insertions": 173,
       "deletions": 93
+    },
+    {
+      "commit": "1838432",
+      "date": "2026-11-10",
+      "subject": "Phase E12, step 63: the follow-ups beside the list -- reminders before due and the statutory sums",
+      "files_changed": 65,
+      "insertions": 2249,
+      "deletions": 318
+    },
+    {
+      "commit": "9e54adc",
+      "date": "2026-11-10",
+      "subject": "Record 01 re-measured after the phase E12 commit: 10 of 10",
+      "files_changed": 7,
+      "insertions": 206,
+      "deletions": 154
+    },
+    {
+      "commit": "a929109",
+      "date": "2026-11-10",
+      "subject": "The original problem checked again after the follow-ups: still half solved",
+      "files_changed": 7,
+      "insertions": 48,
+      "deletions": 23
     }
   ],
   "corrections": [
@@ -577,11 +601,15 @@
       "assistant/evaluation.py",
       "assistant/guardrails.py",
       "assistant/index.py",
+      "assistant/intent.py",
       "assistant/navigate.py",
       "assistant/navigation.py",
+      "assistant/one.py",
+      "assistant/one_sets.py",
       "assistant/query.py",
       "assistant/rag.py",
       "assistant/retrieval.py",
+      "assistant/text.py",
       "assistant/train.py",
       "cycle.py",
       "cycles.py",
@@ -643,6 +671,7 @@
       "b2b7_methods.py",
       "b2b7_mitigation.py",
       "b2b7_monitor.py",
+      "b2b7_one.py",
       "b2b7_pipeline.py",
       "b2b7_plan.py",
       "b2b7_provenance.py",
@@ -686,6 +715,7 @@
       "build_design_06.py",
       "build_design_07.py",
       "build_design_08.py",
+      "build_design_09.py",
       "build_feasibility_01.py",
       "build_feasibility_02.py",
       "build_feasibility_03.py",
@@ -725,6 +755,7 @@
       "Design-06-The-Application-Checked-and-Designed.docx",
       "Design-07-The-Windows-Visualisations.docx",
       "Design-08-The-Window-In-The-Dark.docx",
+      "Design-09-One-Assistant.docx",
       "Feasibility-01-B2B7-Invoice-Overdue-Prediction.docx",
       "Feasibility-02-Three-Municipal-Ledgers.docx",
       "Feasibility-03-A-Chatbot-over-Open-Databases.docx",
@@ -763,7 +794,7 @@
       "test_edge.py": 2,
       "test_followups.py": 12,
       "test_guards.py": 6,
-      "test_gui_app.py": 25,
+      "test_gui_app.py": 26,
       "test_gui_model.py": 24,
       "test_launcher.py": 5,
       "test_leakage.py": 5,
@@ -776,9 +807,10 @@
       "test_navigation.py": 10,
       "test_navigator.py": 12,
       "test_ok_series.py": 9,
+      "test_one.py": 19,
       "test_paths.py": 4,
       "test_progress.py": 11,
-      "test_query.py": 9,
+      "test_query.py": 10,
       "test_readers.py": 15,
       "test_runs.py": 10,
       "test_schedule.py": 10,
@@ -805,8 +837,8 @@
       "test_viz.py": 7,
       "test_environment.py": 12
     },
-    "test_functions": 587,
-    "tests_collected": 719,
+    "test_functions": 608,
+    "tests_collected": 741,
     "figures": 35
   },
   "state": {
@@ -2537,7 +2569,7 @@
     {
       "id": 63,
       "title": "Write the reminders before due and the statutory sums beside the list",
-      "why": "Methods 01 found trial evidence that a reminder the day before the due date gets invoices paid on time, and that UK law already gives a supplier a fixed sum and interest on every late invoice; the list said neither (FL-72). Both need only a build, and the owner chose to build them.",
+      "why": "Methods 01 found a regulator's study in which a reminder the day before the due date cut the share of customers paying a late fee by at least a fifth, and that UK law already gives a supplier a fixed sum and interest on every late invoice; the list said neither (FL-72). Both need only a build, and the owner chose to build them.",
       "closes": [],
       "unblocks": [],
       "done_when": "Beside each list the cycle writes its follow-ups -- the invoices to remind before they fall due, the likeliest to be paid late first, and the overdue ones with the statutory sums the Act gives -- each saying what it rests on and nothing sent; the window shows them as a third view of a cycle's result; the gap is recorded and answered on the owner's decision in their own words; and no frozen module has changed.",
@@ -2555,6 +2587,102 @@
       },
       "unmet": [],
       "phase": "E12",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 64,
+      "title": "Design one assistant over the AI parts, with the predictor as its tool",
+      "why": "Four AI parts answer through four entry points, each with its own text handling, its own definition of a right answer, its own sets and its own gate; the chat's fixed rules choose the wrong part for about a quarter of its sealed questions. The predictor, checked on 10 November, is the one part verified on real ledgers.",
+      "closes": [],
+      "unblocks": [
+        65,
+        66
+      ],
+      "done_when": "One assistant is designed -- its requirements, its part, its decisions with the owner's two in their own words, and the flaws it was checked for, each answered -- and Design 09 is published.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a rebuild with nothing written down to hold it to.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "one assistant is designed -- its requirements, its part, its decisions with the owner's two in their own words, and the flaws it was checked for, each answered": true,
+        "Design 09 is published": true
+      },
+      "unmet": [],
+      "phase": "D7",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 65,
+      "title": "Write the one assistant's definition and a fresh sealed set, before any of its code",
+      "why": "Phase E4 fixed the order for every AI part: what a correct result is, and the questions that judge it, come before the thing they judge. The parts' own sealed sets were partly seen on 10 November (FL-77), and the owner chose a fresh one.",
+      "closes": [],
+      "unblocks": [
+        66
+      ],
+      "done_when": "The one assistant's definition and its fresh sealed set are written, and the set is the one the design fingerprinted; every sealed item is under half the content words of every other set's, on ledgers no development case uses.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a sealed set written after the build, by someone who has seen what it gets right.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the one assistant's definition and its fresh sealed set are written, and the set is the one the design fingerprinted": true,
+        "every sealed item is under half the content words of every other set's, on ledgers no development case uses": true
+      },
+      "unmet": [],
+      "phase": "D7",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 66,
+      "title": "Build the one assistant",
+      "why": "What D7 designed: one entry point, one text layer, one intent model fitted on every part's development set, one index, the predictor's two skills, and one evaluation.",
+      "closes": [],
+      "unblocks": [
+        67
+      ],
+      "done_when": "One assistant answers every message through one entry point, choosing the skill by one intent model fitted on every part's development set, the safety rules kept as rules; and no frozen module has changed.",
+      "needs_data": "have",
+      "effort": "two days",
+      "risk_if_skipped": "a design for one assistant and four entry points still.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "one assistant answers every message through one entry point, choosing the skill by one intent model fitted on every part's development set, the safety rules kept as rules": true,
+        "no frozen module has changed": true
+      },
+      "unmet": [],
+      "phase": "E13",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 67,
+      "title": "Read the fresh sealed set once, and hand over kind by kind",
+      "why": "D-35 and D-36: the assistant is judged on cases its build never saw, with the parts answering the same cases beside it, and takes a part's place only where it equals or beats it.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "The fresh sealed set has been read once, with the parts measured beside the assistant on the same cases; the assistant takes a part's place only on the kinds where it equals or beats it; and what the build and the reading found is recorded and answered, and a change to the code since the reading is said.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a rebuild adopted on its development figures.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the fresh sealed set has been read once, with the parts measured beside the assistant on the same cases": true,
+        "the assistant takes a part's place only on the kinds where it equals or beats it": true,
+        "what the build and the reading found is recorded and answered, and a change to the code since the reading is said": true
+      },
+      "unmet": [],
+      "phase": "E13",
       "blocked_because": "",
       "retired_because": ""
     }

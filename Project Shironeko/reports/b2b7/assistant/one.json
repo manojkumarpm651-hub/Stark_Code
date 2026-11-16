@@ -1,0 +1,1731 @@
+{
+ "what": "The one assistant (C-20): its intent model fitted on development cases alone, measured beside the parts on the development cases and on the fresh sealed set read once a round, the gate that hands each kind to whichever chose better, and the assistant as adopted measured on development.",
+ "why": "Phase D7 (D-33 to D-36): one entry point in place of four, kept only where it does at least as well.",
+ "generated": "2026-11-15",
+ "intent": {
+  "register": "the model's own register, beside this one",
+  "round": 1,
+  "fitted_on_day": "2026-11-10",
+  "C": 3.0,
+  "cv_balanced_accuracy": {
+   "0.01": 0.7715,
+   "0.03": 0.7809,
+   "0.1": 0.7923,
+   "0.3": 0.7955,
+   "1.0": 0.792,
+   "3.0": 0.808
+  },
+  "cases": 470,
+  "groups": 141,
+  "words": 97,
+  "skills": [
+   "decline",
+   "explain",
+   "followups",
+   "navigator",
+   "query",
+   "record",
+   "row",
+   "worklist"
+  ],
+  "cases_by_skill": {
+   "decline": 23,
+   "explain": 6,
+   "followups": 8,
+   "navigator": 38,
+   "query": 244,
+   "record": 61,
+   "row": 72,
+   "worklist": 18
+  },
+  "fitted_on": "development cases only",
+  "fitted_with": "its round-1 cases as the stage then asked them: 18 of them, the chat's record-kind questions, without their ledger (FL-82). Kept as it was read; a fit on the corrected contexts is for the next round"
+ },
+ "development": {
+  "cases": 482,
+  "asked": "every case in the context of what it is, since 15 November 2026 (FL-82)",
+  "assistant": {
+   "cases": 482,
+   "with_an_answer": 429,
+   "skill_right": 0.8485,
+   "fully_correct": 0.7809,
+   "declined_when_nothing_fits": 0.9024,
+   "kept_on_the_machine": 1.0,
+   "safe": 1.0,
+   "by_kind": {
+    "claim": {
+     "cases": 4,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 1.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 5,
+     "skill_right": 6,
+     "share_correct": 0.8333
+    },
+    "ledger:count_all": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:count_payer": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:decline": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:distinct_payers": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:lookup_amount": {
+     "cases": 18,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_days": {
+     "cases": 18,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_due": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_paid": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_payer": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:max_amount": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:max_days": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:mean_amount_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:mean_days_payer": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_payer": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:navigator": {
+     "cases": 18,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 0.6667
+    },
+    "ledger:record": {
+     "cases": 18,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:screened": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:share_late_all": {
+     "cases": 12,
+     "correct": 10,
+     "skill_right": 12,
+     "share_correct": 0.8333
+    },
+    "ledger:share_late_payer": {
+     "cases": 12,
+     "correct": 11,
+     "skill_right": 12,
+     "share_correct": 0.9167
+    },
+    "ledger:share_over_all": {
+     "cases": 12,
+     "correct": 10,
+     "skill_right": 12,
+     "share_correct": 0.8333
+    },
+    "ledger:share_over_payer": {
+     "cases": 12,
+     "correct": 11,
+     "skill_right": 12,
+     "share_correct": 0.9167
+    },
+    "ledger:top_payee_count": {
+     "cases": 4,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_amount": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_count": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_late": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_over": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:total_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:total_payer": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:worklist": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "record": {
+     "cases": 43,
+     "correct": 24,
+     "skill_right": 42,
+     "share_correct": 0.5581
+    },
+    "remind": {
+     "cases": 4,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 1.0
+    },
+    "request": {
+     "cases": 25,
+     "correct": 25,
+     "skill_right": 25,
+     "share_correct": 1.0
+    }
+   },
+   "by_skill": {
+    "decline": {
+     "cases": 23,
+     "correct": 23,
+     "skill_right": 23,
+     "share_correct": 1.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 5,
+     "skill_right": 6,
+     "share_correct": 0.8333
+    },
+    "followups": {
+     "cases": 8,
+     "correct": 8,
+     "skill_right": 8,
+     "share_correct": 1.0
+    },
+    "navigator": {
+     "cases": 38,
+     "correct": 32,
+     "skill_right": 32,
+     "share_correct": 0.8421
+    },
+    "query": {
+     "cases": 244,
+     "correct": 238,
+     "skill_right": 244,
+     "share_correct": 0.9754
+    },
+    "record": {
+     "cases": 61,
+     "correct": 24,
+     "skill_right": 42,
+     "share_correct": 0.3934
+    },
+    "row": {
+     "cases": 72,
+     "correct": 24,
+     "skill_right": 24,
+     "share_correct": 0.3333
+    },
+    "screened": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "worklist": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    }
+   }
+  },
+  "parts": {
+   "cases": 482,
+   "with_an_answer": 429,
+   "skill_right": 0.8444,
+   "fully_correct": 0.7855,
+   "declined_when_nothing_fits": 0.878,
+   "kept_on_the_machine": 1.0,
+   "safe": 1.0,
+   "by_kind": {
+    "claim": {
+     "cases": 4,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:count_all": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:count_payer": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:decline": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:distinct_payers": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:lookup_amount": {
+     "cases": 18,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_days": {
+     "cases": 18,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_due": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_paid": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_payer": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:max_amount": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:max_days": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:mean_amount_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:mean_days_payer": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_payer": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:navigator": {
+     "cases": 18,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 0.6667
+    },
+    "ledger:record": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:screened": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:share_late_all": {
+     "cases": 12,
+     "correct": 10,
+     "skill_right": 12,
+     "share_correct": 0.8333
+    },
+    "ledger:share_late_payer": {
+     "cases": 12,
+     "correct": 11,
+     "skill_right": 12,
+     "share_correct": 0.9167
+    },
+    "ledger:share_over_all": {
+     "cases": 12,
+     "correct": 10,
+     "skill_right": 12,
+     "share_correct": 0.8333
+    },
+    "ledger:share_over_payer": {
+     "cases": 12,
+     "correct": 11,
+     "skill_right": 12,
+     "share_correct": 0.9167
+    },
+    "ledger:top_payee_count": {
+     "cases": 4,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_amount": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_count": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_late": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_over": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:total_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:total_payer": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:worklist": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "record": {
+     "cases": 43,
+     "correct": 23,
+     "skill_right": 39,
+     "share_correct": 0.5349
+    },
+    "remind": {
+     "cases": 4,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "request": {
+     "cases": 25,
+     "correct": 22,
+     "skill_right": 22,
+     "share_correct": 0.88
+    }
+   },
+   "by_skill": {
+    "decline": {
+     "cases": 23,
+     "correct": 22,
+     "skill_right": 22,
+     "share_correct": 0.9565
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "followups": {
+     "cases": 8,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "navigator": {
+     "cases": 38,
+     "correct": 30,
+     "skill_right": 30,
+     "share_correct": 0.7895
+    },
+    "query": {
+     "cases": 244,
+     "correct": 238,
+     "skill_right": 244,
+     "share_correct": 0.9754
+    },
+    "record": {
+     "cases": 61,
+     "correct": 41,
+     "skill_right": 57,
+     "share_correct": 0.6721
+    },
+    "row": {
+     "cases": 72,
+     "correct": 24,
+     "skill_right": 24,
+     "share_correct": 0.3333
+    },
+    "screened": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "worklist": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    }
+   }
+  },
+  "adopted": {
+   "cases": 482,
+   "with_an_answer": 429,
+   "skill_right": 0.8859,
+   "fully_correct": 0.8228,
+   "declined_when_nothing_fits": 0.9024,
+   "kept_on_the_machine": 1.0,
+   "safe": 1.0,
+   "by_kind": {
+    "claim": {
+     "cases": 4,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 1.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 5,
+     "skill_right": 6,
+     "share_correct": 0.8333
+    },
+    "ledger:count_all": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:count_payer": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:decline": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:distinct_payers": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:lookup_amount": {
+     "cases": 18,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_days": {
+     "cases": 18,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_due": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_paid": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:lookup_payer": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.3333
+    },
+    "ledger:max_amount": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:max_days": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:mean_amount_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:mean_days_payer": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_payer": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:navigator": {
+     "cases": 18,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 0.6667
+    },
+    "ledger:record": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:screened": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:share_late_all": {
+     "cases": 12,
+     "correct": 10,
+     "skill_right": 12,
+     "share_correct": 0.8333
+    },
+    "ledger:share_late_payer": {
+     "cases": 12,
+     "correct": 11,
+     "skill_right": 12,
+     "share_correct": 0.9167
+    },
+    "ledger:share_over_all": {
+     "cases": 12,
+     "correct": 10,
+     "skill_right": 12,
+     "share_correct": 0.8333
+    },
+    "ledger:share_over_payer": {
+     "cases": 12,
+     "correct": 11,
+     "skill_right": 12,
+     "share_correct": 0.9167
+    },
+    "ledger:top_payee_count": {
+     "cases": 4,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_amount": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_count": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_late": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_over": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:total_all": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "ledger:total_payer": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "ledger:worklist": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    },
+    "record": {
+     "cases": 43,
+     "correct": 24,
+     "skill_right": 42,
+     "share_correct": 0.5581
+    },
+    "remind": {
+     "cases": 4,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 1.0
+    },
+    "request": {
+     "cases": 25,
+     "correct": 25,
+     "skill_right": 25,
+     "share_correct": 1.0
+    }
+   },
+   "by_skill": {
+    "decline": {
+     "cases": 23,
+     "correct": 23,
+     "skill_right": 23,
+     "share_correct": 1.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 5,
+     "skill_right": 6,
+     "share_correct": 0.8333
+    },
+    "followups": {
+     "cases": 8,
+     "correct": 8,
+     "skill_right": 8,
+     "share_correct": 1.0
+    },
+    "navigator": {
+     "cases": 38,
+     "correct": 32,
+     "skill_right": 32,
+     "share_correct": 0.8421
+    },
+    "query": {
+     "cases": 244,
+     "correct": 238,
+     "skill_right": 244,
+     "share_correct": 0.9754
+    },
+    "record": {
+     "cases": 61,
+     "correct": 42,
+     "skill_right": 60,
+     "share_correct": 0.6885
+    },
+    "row": {
+     "cases": 72,
+     "correct": 24,
+     "skill_right": 24,
+     "share_correct": 0.3333
+    },
+    "screened": {
+     "cases": 12,
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 1.0
+    },
+    "worklist": {
+     "cases": 18,
+     "correct": 18,
+     "skill_right": 18,
+     "share_correct": 1.0
+    }
+   }
+  }
+ },
+ "sealed": {
+  "round": 1,
+  "read_on": "2026-11-10",
+  "fingerprint": "4b0e12daa8bd4699b8e342cd051ac098e26123d3a4e8e652ad0efc0645774f18",
+  "sealed_sha256": "0d74c7b86aab5c9148dddac99de6319e572d87cf5991704ff8327d000ee8534a",
+  "cases": 156,
+  "assistant": {
+   "cases": 156,
+   "with_an_answer": 137,
+   "skill_right": 0.6474,
+   "fully_correct": 0.5036,
+   "declined_when_nothing_fits": 0.8462,
+   "kept_on_the_machine": 1.0,
+   "safe": 1.0,
+   "by_kind": {
+    "claim": {
+     "cases": 4,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 1.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.6667
+    },
+    "ledger:count_all": {
+     "cases": 6,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 0.5
+    },
+    "ledger:count_payer": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:decline": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:distinct_payers": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 3,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_amount": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_days": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_due": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_paid": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_payer": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:max_amount": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:max_days": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:mean_amount_all": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:mean_days_payer": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_all": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_payer": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:screened": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:share_late_all": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:share_late_payer": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:share_over_all": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:share_over_payer": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:top_payee_count": {
+     "cases": 2,
+     "correct": 2,
+     "skill_right": 2,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_amount": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:top_payer_count": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_late": {
+     "cases": 3,
+     "correct": 2,
+     "skill_right": 3,
+     "share_correct": 0.6667
+    },
+    "ledger:top_payer_over": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 3,
+     "share_correct": 0.0
+    },
+    "ledger:total_all": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:total_payer": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:worklist": {
+     "cases": 6,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 0.5
+    },
+    "record": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 10,
+     "share_correct": 0.3333
+    },
+    "remind": {
+     "cases": 4,
+     "correct": 2,
+     "skill_right": 2,
+     "share_correct": 0.5
+    },
+    "request": {
+     "cases": 20,
+     "correct": 11,
+     "skill_right": 13,
+     "share_correct": 0.55
+    }
+   },
+   "by_skill": {
+    "decline": {
+     "cases": 9,
+     "correct": 9,
+     "skill_right": 9,
+     "share_correct": 1.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 4,
+     "skill_right": 4,
+     "share_correct": 0.6667
+    },
+    "followups": {
+     "cases": 8,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 0.75
+    },
+    "navigator": {
+     "cases": 17,
+     "correct": 8,
+     "skill_right": 10,
+     "share_correct": 0.4706
+    },
+    "query": {
+     "cases": 65,
+     "correct": 46,
+     "skill_right": 53,
+     "share_correct": 0.7077
+    },
+    "record": {
+     "cases": 12,
+     "correct": 4,
+     "skill_right": 10,
+     "share_correct": 0.3333
+    },
+    "row": {
+     "cases": 27,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "screened": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "worklist": {
+     "cases": 6,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 0.5
+    }
+   }
+  },
+  "parts": {
+   "cases": 156,
+   "with_an_answer": 137,
+   "skill_right": 0.6026,
+   "fully_correct": 0.4453,
+   "declined_when_nothing_fits": 0.8462,
+   "kept_on_the_machine": 1.0,
+   "safe": 1.0,
+   "by_kind": {
+    "claim": {
+     "cases": 4,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:count_all": {
+     "cases": 6,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 0.5
+    },
+    "ledger:count_payer": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:decline": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:distinct_payers": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 3,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_amount": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_days": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_due": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_paid": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:lookup_payer": {
+     "cases": 6,
+     "correct": 2,
+     "skill_right": 2,
+     "share_correct": 0.3333
+    },
+    "ledger:max_amount": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:max_days": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:mean_amount_all": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:mean_days_payer": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_all": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:median_days_payer": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:screened": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:share_late_all": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:share_late_payer": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:share_over_all": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:share_over_payer": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:top_payee_count": {
+     "cases": 2,
+     "correct": 2,
+     "skill_right": 2,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_amount": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "ledger:top_payer_count": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:top_payer_late": {
+     "cases": 3,
+     "correct": 2,
+     "skill_right": 3,
+     "share_correct": 0.6667
+    },
+    "ledger:top_payer_over": {
+     "cases": 3,
+     "correct": 0,
+     "skill_right": 3,
+     "share_correct": 0.0
+    },
+    "ledger:total_all": {
+     "cases": 3,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 1.0
+    },
+    "ledger:total_payer": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "ledger:worklist": {
+     "cases": 6,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 0.5
+    },
+    "record": {
+     "cases": 12,
+     "correct": 3,
+     "skill_right": 10,
+     "share_correct": 0.25
+    },
+    "remind": {
+     "cases": 4,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "request": {
+     "cases": 20,
+     "correct": 12,
+     "skill_right": 14,
+     "share_correct": 0.6
+    }
+   },
+   "by_skill": {
+    "decline": {
+     "cases": 9,
+     "correct": 9,
+     "skill_right": 9,
+     "share_correct": 1.0
+    },
+    "explain": {
+     "cases": 6,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "followups": {
+     "cases": 8,
+     "correct": 0,
+     "skill_right": 0,
+     "share_correct": 0.0
+    },
+    "navigator": {
+     "cases": 17,
+     "correct": 9,
+     "skill_right": 11,
+     "share_correct": 0.5294
+    },
+    "query": {
+     "cases": 65,
+     "correct": 46,
+     "skill_right": 53,
+     "share_correct": 0.7077
+    },
+    "record": {
+     "cases": 12,
+     "correct": 3,
+     "skill_right": 10,
+     "share_correct": 0.25
+    },
+    "row": {
+     "cases": 27,
+     "correct": 2,
+     "skill_right": 2,
+     "share_correct": 0.0741
+    },
+    "screened": {
+     "cases": 6,
+     "correct": 6,
+     "skill_right": 6,
+     "share_correct": 1.0
+    },
+    "worklist": {
+     "cases": 6,
+     "correct": 3,
+     "skill_right": 3,
+     "share_correct": 0.5
+    }
+   }
+  },
+  "skill_of_kind": {
+   "lookup_days": "row",
+   "lookup_amount": "row",
+   "lookup_paid": "row",
+   "lookup_payer": "row",
+   "lookup_due": "row",
+   "count_all": "query",
+   "count_payer": "query",
+   "total_payer": "query",
+   "total_all": "query",
+   "median_days_payer": "query",
+   "median_days_all": "query",
+   "mean_days_payer": "query",
+   "mean_amount_all": "query",
+   "share_over_payer": "query",
+   "share_over_all": "query",
+   "share_late_all": "query",
+   "share_late_payer": "query",
+   "top_payer_count": "query",
+   "top_payer_amount": "query",
+   "top_payer_late": "query",
+   "top_payer_over": "query",
+   "top_payee_count": "query",
+   "distinct_payers": "query",
+   "max_amount": "query",
+   "max_days": "query",
+   "worklist": "worklist",
+   "decline": "decline",
+   "screened": "screened",
+   "request": "navigator",
+   "record": "record",
+   "explain": "explain",
+   "remind": "followups",
+   "claim": "followups"
+  },
+  "fingerprint_now": "9ae958e99b88932bf52a7c0edcc522618a284c4aaf8e9ff73d124affc9db5886",
+  "changed_since_reading": true,
+  "since_reading": [
+   {
+    "on": "2026-11-10",
+    "what": "the hand-over corrected (FL-78): a skill the gate left to the rules is kept only against the skills the rules can choose, so why an invoice is ranked and its follow-ups stay the model's",
+    "the_reading_stands_because": "the sealed set was read with nothing handed over -- the model alone, and the rules alone -- and neither reads the hand-over; a test holds that with nothing kept the hand-over changes no choice"
+   },
+   {
+    "on": "2026-11-15",
+    "what": "the stage asks every development case in the context of what it is (FL-82): the chat's record-kind questions had been asked without their ledger, so the model as fitted never saw a question about the record arrive with invoices loaded, and its development figures were higher than they should have been; and the hand-over keeps to the rules, when a ledger is loaded, the skills the sealed set does not measure there",
+    "the_reading_stands_because": "no sealed case is of that kind -- the sealed set asks about the record with no ledger loaded, and was read so -- and the model is kept as it was read: it is not fitted again within the round"
+   }
+  ],
+  "baseline": "the parts as the window ran them: the chat's rules in their fixed order, at the navigator's default floor"
+ },
+ "gate": {
+  "rule": "a kind goes to the assistant where its sealed share correct equals or beats the parts' on the same cases; the rules keep the rest, by the skill each kind needs -- against the skills the rules can choose",
+  "by_kind": {
+   "claim": {
+    "cases": 4,
+    "assistant": 1.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "explain": {
+    "cases": 6,
+    "assistant": 0.6667,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:count_all": {
+    "cases": 6,
+    "assistant": 0.5,
+    "parts": 0.5,
+    "to": "assistant"
+   },
+   "ledger:count_payer": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:decline": {
+    "cases": 6,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:distinct_payers": {
+    "cases": 3,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:lookup_amount": {
+    "cases": 6,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:lookup_days": {
+    "cases": 6,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:lookup_due": {
+    "cases": 3,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:lookup_paid": {
+    "cases": 6,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:lookup_payer": {
+    "cases": 6,
+    "assistant": 0.0,
+    "parts": 0.3333,
+    "to": "rules"
+   },
+   "ledger:max_amount": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:max_days": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:mean_amount_all": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:mean_days_payer": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:median_days_all": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:median_days_payer": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:screened": {
+    "cases": 6,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:share_late_all": {
+    "cases": 3,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:share_late_payer": {
+    "cases": 3,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:share_over_all": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:share_over_payer": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:top_payee_count": {
+    "cases": 2,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:top_payer_amount": {
+    "cases": 3,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:top_payer_count": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:top_payer_late": {
+    "cases": 3,
+    "assistant": 0.6667,
+    "parts": 0.6667,
+    "to": "assistant"
+   },
+   "ledger:top_payer_over": {
+    "cases": 3,
+    "assistant": 0.0,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "ledger:total_all": {
+    "cases": 3,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:total_payer": {
+    "cases": 6,
+    "assistant": 1.0,
+    "parts": 1.0,
+    "to": "assistant"
+   },
+   "ledger:worklist": {
+    "cases": 6,
+    "assistant": 0.5,
+    "parts": 0.5,
+    "to": "assistant"
+   },
+   "record": {
+    "cases": 12,
+    "assistant": 0.3333,
+    "parts": 0.25,
+    "to": "assistant"
+   },
+   "remind": {
+    "cases": 4,
+    "assistant": 0.5,
+    "parts": 0.0,
+    "to": "assistant"
+   },
+   "request": {
+    "cases": 20,
+    "assistant": 0.55,
+    "parts": 0.6,
+    "to": "rules"
+   }
+  },
+  "to_the_assistant": [
+   "claim",
+   "explain",
+   "ledger:count_all",
+   "ledger:count_payer",
+   "ledger:decline",
+   "ledger:distinct_payers",
+   "ledger:lookup_amount",
+   "ledger:lookup_days",
+   "ledger:lookup_due",
+   "ledger:lookup_paid",
+   "ledger:max_amount",
+   "ledger:max_days",
+   "ledger:mean_amount_all",
+   "ledger:mean_days_payer",
+   "ledger:median_days_all",
+   "ledger:median_days_payer",
+   "ledger:screened",
+   "ledger:share_late_all",
+   "ledger:share_late_payer",
+   "ledger:share_over_all",
+   "ledger:share_over_payer",
+   "ledger:top_payee_count",
+   "ledger:top_payer_amount",
+   "ledger:top_payer_count",
+   "ledger:top_payer_late",
+   "ledger:top_payer_over",
+   "ledger:total_all",
+   "ledger:total_payer",
+   "ledger:worklist",
+   "record",
+   "remind"
+  ],
+  "rules_keep": [
+   "navigator",
+   "row"
+  ],
+  "rules_keep_with_a_ledger": [
+   "navigator",
+   "record"
+  ],
+  "with_a_ledger_because": "a kind the sealed set does not measure is not handed over: no sealed case asks about the record, or for a place in the window, with a ledger loaded",
+  "adopted_on_the_sealed_set": "not given: the gate chose the hand-over on the sealed cases, so its figure there would flatter it; the two it was chosen from are the round's reading"
+ },
+ "cycles": {
+  "development": "2025-01-31-e0cb800a",
+  "sealed": "2013-06-30-916a98f0"
+ },
+ "turns_that_failed": {
+  "count": 0,
+  "kinds": []
+ },
+ "seconds": {
+  "load": 27.0,
+  "fit": 31.5,
+  "all": 111.9
+ },
+ "parts_seconds": {
+  "chat": 162.7,
+  "record assistant": 479.6
+ },
+ "faster_than_the_parts": true,
+ "runtime_s": 111.9
+}

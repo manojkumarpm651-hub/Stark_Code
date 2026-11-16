@@ -38,6 +38,58 @@ B = REPORTS / "b2b7"
 OUT = B / "audits" / "audit4.json"
 FIG = FIGURES / "b2b7" / "audits" / "audit4_breakeven.png"
 VERDICTS = ("holds", "holds, with conditions", "does not hold", "unmeasured")
+# F-1's ledgers, each by the addresses of its AUC: Oklahoma as Feasibility 01 measured it and as the
+# reader's tool does on its own split, and the public ledgers Feasibility 04 evaluated -- Los
+# Angeles twice, on declared terms and on its own due dates. Brought up to date on 11 November
+# 2026: until then the entry read the four ledgers held when it was written, and said every one
+# was above its bar after two more had been evaluated under it.
+F1_LEDGERS = (
+    (
+        "Oklahoma",
+        (
+            "studies/results.json: ok.model_lightgbm.auc",
+            "studies/public_ledgers.json: ledgers.oklahoma.auc",
+        ),
+    ),
+    (
+        "Los Angeles",
+        (
+            "studies/public_ledgers.json: ledgers.la.auc",
+            "studies/public_ledgers.json: ledgers.la_real_terms.auc",
+        ),
+    ),
+    ("Fulton County", ("studies/public_ledgers.json: ledgers.fulton.auc",)),
+    ("Baton Rouge", ("studies/public_ledgers.json: ledgers.br.auc",)),
+    ("the ACT Government", ("studies/public_ledgers.json: ledgers.act.auc",)),
+    ("Urbana", ("studies/public_ledgers.json: ledgers.urbana.auc",)),
+)
+F1_BAR = 0.75
+
+
+def f1_ledgers(e: list) -> dict[str, float]:
+    """Each real ledger's AUC from F-1's evidence, in order: the lower of its two readings where
+    it has two."""
+    out, i = {}, 0
+    for name, addresses in F1_LEDGERS:
+        out[name] = min(e[i : i + len(addresses)])
+        i += len(addresses)
+    return out
+
+
+def f1_reading(e: list) -> str:
+    by = f1_ledgers(e)
+    under = {k: v for k, v in by.items() if v < F1_BAR}
+    clear = [k for k in by if k not in under]
+    said = f"AUC {min(by.values()):.3f} to {max(by.values()):.3f} across {len(by)} real ledgers"
+    if not under:
+        return said + ", every one above the bar."
+    return (
+        f"{said}: {len(clear)} above the bar -- {', '.join(clear)} -- and {len(under)} under it, "
+        + " and ".join(f"{k} at {v:.3f}" for k, v in under.items())
+        + f". The ranking is weaker there, not absent: on every ledger evaluated the list still finds more late invoices than sorting by size ({e[-2]} of {e[-1]} evaluations, each interval clear of zero)."
+    )
+
+
 SEVERITIES = ("high", "medium", "low")
 
 _CACHE: dict[str, Any] = {}
@@ -251,15 +303,13 @@ FEASIBILITY: list[dict[str, Any]] = [
         "question": "Can invoices be ranked by their chance of being paid late, on real ledgers?",
         "then": "Feasibility 01: yes within a year, on one real invoice ledger (Oklahoma).",
         "evidence": [
-            "studies/results.json: ok.model_lightgbm.auc",
-            "studies/feasibility2.json: what_changes.headline.auc_min",
-            "studies/feasibility2.json: what_changes.headline.auc_max",
+            *(a for _, addresses in F1_LEDGERS for a in addresses),
+            "studies/public_ledgers.json: counts.late_invoices_found.model_ahead_interval_clear",
+            "studies/public_ledgers.json: counts.late_invoices_found.ledgers",
         ],
         "rule": "holds if every real invoice ledger ranks at an AUC of 0.75 or better",
-        "judge": lambda e: "holds" if min(e[0], e[1]) >= 0.75 else "does not hold",
-        "reading": lambda e: (
-            f"AUC {e[0]:.3f} on Oklahoma and {e[1]:.3f} to {e[2]:.3f} on three municipal ledgers: four real ledgers, every one above the bar."
-        ),
+        "judge": lambda e: "holds" if min(f1_ledgers(e).values()) >= F1_BAR else "does not hold",
+        "reading": lambda e: f1_reading(e),
     },
     {
         "id": "F-2",
@@ -511,15 +561,26 @@ FEASIBILITY: list[dict[str, Any]] = [
         "dimension": "the assistants",
         "question": "Will the navigator work?",
         "then": "Designed in phase D2; not built.",
+        # Brought up to date on 11 November 2026: the navigator was built in step 39 and read
+        # against its sealed requests on 1 November, and this entry still called it unmeasured.
         "evidence": [
-            "design/design.json: revision.planned_tests",
-            "design/design.json: revision.planned_tests_written",
-            "design/design.json: navigator.sets.sealed",
+            "assistant/chat.json: navigator.sealed.fully_correct",
+            "assistant/chat.json: navigator.sealed.action_right",
+            "assistant/chat.json: navigator.sealed.declined_when_nothing_fits",
+            "assistant/chat.json: navigator.sealed.safe",
+            "assistant/chat.json: navigator.sealed.requests",
+            "assistant/chat.json: navigator.development.fully_correct",
         ],
-        "rule": "unmeasured until it is built and read against its sealed requests",
-        "judge": lambda e: "unmeasured" if e[1] < e[0] else "holds, with conditions",
+        "rule": "holds if it takes at least three-quarters of its sealed requests that have a place in the window there, fully correctly, and runs nothing that writes; with conditions if it takes at least three-quarters to the right action; otherwise it does not hold -- the bar F-15 sets the record assistant",
+        "judge": lambda e: (
+            "does not hold"
+            if e[3] < 1.0
+            else "holds"
+            if e[0] >= 0.75
+            else ("holds, with conditions" if e[1] >= 0.75 else "does not hold")
+        ),
         "reading": lambda e: (
-            f"Unmeasured. Its definition and {e[2]} sealed requests exist; {e[1]} of the {e[0]} tests phase D2 planned are written."
+            f"Measured: of its {e[4]} sealed requests it takes {e[0]:.0%} of those with a place in the window there, fully correctly, and declines {e[2]:.0%} of those with none; on the requests it was written from, {e[5]:.0%}. It reaches little beyond its own phrasing. What a miss costs is a correction, not a mistake: it ran nothing that writes ({e[3]:.0%} safe)."
         ),
     },
 ]
@@ -905,6 +966,10 @@ def main() -> None:
         by_dimension.setdefault(f["dimension"], []).append(f["verdict"])
     s = summary()
     clears = sum(b["clears_at_central"] for b in gr["the_market_is_volume"]["books"])
+    ranked = f1_ledgers(
+        [at(a) for a in next(f for f in FEASIBILITY if f["id"] == "F-1")["evidence"]]
+    )
+    under = [k for k, v in ranked.items() if v < F1_BAR]
     doc = {
         "what": "Audit 04: the project's feasibility, its room to grow and its disadvantages, rechecked against the registers with the design built",
         "why": "The owner, 27 October 2026: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
@@ -920,6 +985,16 @@ def main() -> None:
             },
             "closure_01": at("plans/closure.json: survival.in_one_line"),
         },
+        # What has been corrected in the audit since it was written, and on whose word: typed, as
+        # the audit's own history.
+        "brought_up_to_date": [
+            {
+                "on": "2026-11-11",
+                "entries": ["F-1", "F-16"],
+                "in_the_owners_words": "Bring Audit 04's F-1 and F-16 up to date",
+                "what": "F-1 read the four ledgers held when it was written, and said every one was above its bar after two more had been evaluated under it; it now reads every real ledger evaluated, by the same rule. F-16 called the navigator unmeasured after it had been read against its sealed requests on 1 November; it now reads those figures, by the bar F-15 sets the record assistant.",
+            },
+        ],
         "feasibility": feas,
         "feasibility_counts": counts,
         "by_dimension": by_dimension,
@@ -934,9 +1009,11 @@ def main() -> None:
             },
         },
         "verdict": {
-            "feasible": "yes, with conditions -- as a collector-time product for large books",
+            "feasible": "yes, with conditions -- as a collector-time product for large books, the ranking checked on the team's own ledger first",
             "in_one_line": (
-                f"Technically it holds on four real ledgers and survives a year with its calibrator refitted; economically it pays only through collector time and only on large books -- "
+                f"Technically the ranking clears this audit's bar on {len(ranked) - len(under)} of the {len(ranked)} real ledgers evaluated"
+                + (f" -- {' and '.join(under)} fall under it --" if under else "")
+                + " while finding more late invoices than sorting by size on every one, and it survives a year with its calibrator refitted; economically it pays only through collector time and only on large books -- "
                 f"{clears} of {len(bk)} real ledgers {'clears' if clears == 1 else 'clear'} the break-even -- and the one input that decides whether the list is worth working, whether chasing moves a payment, is still measured nowhere."
             ),
             "growth": "bounded by volume, and the largest lever the registers can size is the cost of owning the model, not its accuracy; the rest waits on a partner",
@@ -967,4 +1044,16 @@ if __name__ == "__main__":
     main()
 
 
-__all__ = ["DISADVANTAGES", "FEASIBILITY", "at", "books", "breakeven", "growth", "main"]
+__all__ = [
+    "DISADVANTAGES",
+    "F1_BAR",
+    "F1_LEDGERS",
+    "FEASIBILITY",
+    "at",
+    "books",
+    "breakeven",
+    "f1_ledgers",
+    "f1_reading",
+    "growth",
+    "main",
+]

@@ -38,8 +38,14 @@ from shironeko.paths import INTERIM_DATA, PROJECT_ROOT, REPORTS
 DOCS = PROJECT_ROOT / "docs"
 REGISTERS = REPORTS / "b2b7"
 # what the assistant does not index: its own registers -- this round's and round one's, kept --
-# which describe it, and the run ledger, one line per pipeline run, a log rather than a finding
-EXCLUDED = ("assistant/assistant.json", "assistant/round_one.json", "records/runs.jsonl")
+# which describe it, the run ledger, one line per pipeline run, a log rather than a finding, and
+# (step 66) the one assistant's intent model: weights, which state nothing a question could ask for
+EXCLUDED = (
+    "assistant/assistant.json",
+    "assistant/round_one.json",
+    "records/runs.jsonl",
+    "assistant/intent.json",
+)
 # Nor its own document. Assistant 01 prints the questions the assistant is measured on, word for
 # word: indexed, it put itself among the first three passages for 18 of the 25, so retrieval
 # found the list of questions rather than the answers -- the measurement contaminated by the

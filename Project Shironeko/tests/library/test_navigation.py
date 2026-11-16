@@ -75,7 +75,12 @@ def test_no_sealed_request_borrows_a_catalogue_description():
 def test_no_sealed_request_appears_outside_its_set():
     """A sealed request printed anywhere else can be learned from -- the record assistant indexes
     every document and register, and a unit test written around one tunes the build to it. So its
-    words live in one place. Found the hard way: the first draft of a planned test used one."""
+    words live in one place. Found the hard way: the first draft of a planned test used one.
+
+    The one assistant's own sealed set (one_sets.py, step 65) is the other place a sealed request
+    may stand: it is sealed too, held by its own fingerprint and its own guard, and no build reads
+    it. One of its requests holds one of these within it, word for word, by chance (FL-81) -- found
+    by this test, after that set had been read, so it is kept as it was read and named here."""
     from docx import Document
     from shironeko.paths import PROJECT_ROOT
 
@@ -88,7 +93,7 @@ def test_no_sealed_request_appears_outside_its_set():
             ("reports/b2b7", "*.json"),
         )
         for f in (PROJECT_ROOT / folder).rglob(pattern)
-        if f.name != "navigation.py"
+        if f.name not in ("navigation.py", "one_sets.py")
     ]
     texts.append((PROJECT_ROOT.parent / "README.md").read_text(encoding="utf-8").lower())
     from shironeko.assistant.corpus import EXCLUDED_DOCUMENTS

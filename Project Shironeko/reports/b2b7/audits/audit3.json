@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-10",
+  "generated": "2026-11-15",
   "what": "An audit of the project's account of itself: the registers, the documents and the README, against the repository that did the work.",
   "registers": {
     "V": "the record of work -- does the account match what was done?",
@@ -106,8 +106,8 @@
       "claim": "the machine-readable timeline stops short of the work the project has since done",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "timeline_last_day": "2026-11-10",
-        "timeline_events": 104,
+        "timeline_last_day": "2026-11-15",
+        "timeline_events": 113,
         "commit_dates_after_it": [],
         "commits_not_in_the_timeline": [],
         "unanchored_event_dates": []
@@ -954,12 +954,61 @@
               "no frozen module has changed": true
             },
             "agrees": true
+          },
+          {
+            "id": 64,
+            "title": "Design one assistant over the AI parts, with the predictor as its tool",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "one assistant is designed -- its requirements, its part, its decisions with the owner's two in their own words, and the flaws it was checked for, each answered": true,
+              "Design 09 is published": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 65,
+            "title": "Write the one assistant's definition and a fresh sealed set, before any of its code",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the one assistant's definition and its fresh sealed set are written, and the set is the one the design fingerprinted": true,
+              "every sealed item is under half the content words of every other set's, on ledgers no development case uses": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 66,
+            "title": "Build the one assistant",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "one assistant answers every message through one entry point, choosing the skill by one intent model fitted on every part's development set, the safety rules kept as rules": true,
+              "no frozen module has changed": true
+            },
+            "agrees": true
+          },
+          {
+            "id": 67,
+            "title": "Read the fresh sealed set once, and hand over kind by kind",
+            "recorded_status": "done",
+            "recorded_disposition": "active",
+            "measured_status": "done",
+            "clauses": {
+              "the fresh sealed set has been read once, with the parts measured beside the assistant on the same cases": true,
+              "the assistant takes a part's place only on the kinds where it equals or beats it": true,
+              "what the build and the reading found is recorded and answered, and a change to the code since the reading is said": true
+            },
+            "agrees": true
           }
         ],
         "disagreeing_step_ids": [],
         "steps_still_carrying_a_typed_status": 0,
         "status_source": "shironeko.progress, measured from the repository",
-        "n_steps": 63
+        "n_steps": 67
       }
     },
     {
@@ -985,7 +1034,7 @@
           "why_first",
           "work_days"
         ],
-        "phases_with_a_status": 32,
+        "phases_with_a_status": 34,
         "phases_measured_done": [
           "A1",
           "A2",
@@ -1016,7 +1065,9 @@
           "D6",
           "E10",
           "E11",
-          "E12"
+          "E12",
+          "D7",
+          "E13"
         ],
         "completed_phases_still_scheduled": [],
         "track_a_work_days": 27,
@@ -1100,7 +1151,7 @@
       "claim": "a report in the repository cannot be rebuilt by any stage of the pipeline",
       "verdict": "NOT CONFIRMED",
       "evidence": {
-        "stages": 40,
+        "stages": 41,
         "reports": [
           "assistant.json",
           "au.json",
@@ -1117,11 +1168,13 @@
           "feasibility2.json",
           "files.json",
           "hardening.json",
+          "intent.json",
           "ledger_demo.json",
           "long_series.json",
           "methods.json",
           "mitigation.json",
           "monitor.json",
+          "one.json",
           "plan.json",
           "provenance.json",
           "public_ledgers.json",
@@ -1269,18 +1322,18 @@
       "verdict": "CONFIRMED",
       "evidence": {
         "checked": {
-          "timeline events": 104,
-          "timeline span": 55,
-          "releases": 62,
+          "timeline events": 113,
+          "timeline span": 60,
+          "releases": 65,
           "raw files verified": 71,
           "raw bytes": 7.03,
-          "documents": 37
+          "documents": 38
         },
         "counts_the_readme_does_not_state": {
-          "releases": 62
+          "releases": 65
         },
-        "status_line": "7 November 2026",
-        "newest_report_generated": "2026-11-10"
+        "status_line": "15 November 2026",
+        "newest_report_generated": "2026-11-15"
       }
     }
   ],
@@ -1289,11 +1342,11 @@
       "id": "H-1",
       "states": "the whole test suite passes",
       "verdict": "PASS",
-      "summary": "719 passed, 2 warnings in 549.40s (0:09:09)",
+      "summary": "741 passed, 4 warnings in 373.40s (0:06:13)",
       "counts": {
-        "719": "passed"
+        "741": "passed"
       },
-      "seconds": 552.0
+      "seconds": 375.6
     },
     {
       "id": "H-2",
@@ -1303,7 +1356,7 @@
         "All checks passed!"
       ],
       "format": [
-        "209 files already formatted"
+        "216 files already formatted"
       ]
     },
     {
@@ -1326,7 +1379,7 @@
       "id": "H-5",
       "states": "no source module is unreachable from a script, test or document",
       "verdict": "PASS",
-      "modules": 47,
+      "modules": 51,
       "orphans": []
     },
     {
@@ -1344,7 +1397,7 @@
       "id": "H-7",
       "states": "no raw data and nothing above 2 MB is tracked in git",
       "verdict": "PASS",
-      "tracked_files": 353,
+      "tracked_files": 355,
       "over_2mb": [],
       "raw_data_tracked": []
     },
@@ -1353,8 +1406,8 @@
       "states": "the registers and the repository give one answer, not two",
       "verdict": "PASS",
       "disagreements": [],
-      "steps_measured": 63,
-      "phases_measured": 32
+      "steps_measured": 67,
+      "phases_measured": 34
     }
   ],
   "counts": {
@@ -1371,7 +1424,7 @@
   },
   "steps": {
     "progress": {
-      "measured": "2026-11-10",
+      "measured": "2026-11-15",
       "steps_done": [
         2,
         3,
@@ -1433,7 +1486,11 @@
         60,
         61,
         62,
-        63
+        63,
+        64,
+        65,
+        66,
+        67
       ],
       "steps_part_done": [],
       "steps_not_done": [
@@ -1459,10 +1516,12 @@
         "D4",
         "D5",
         "D6",
+        "D7",
         "E1",
         "E10",
         "E11",
         "E12",
+        "E13",
         "E2",
         "E3",
         "E4",
@@ -1675,6 +1734,15 @@
         "blocked": false,
         "retired": false
       },
+      "D7": {
+        "status": "done",
+        "steps": [
+          64,
+          65
+        ],
+        "blocked": false,
+        "retired": false
+      },
       "E1": {
         "status": "done",
         "steps": [
@@ -1704,6 +1772,15 @@
         "status": "done",
         "steps": [
           63
+        ],
+        "blocked": false,
+        "retired": false
+      },
+      "E13": {
+        "status": "done",
+        "steps": [
+          66,
+          67
         ],
         "blocked": false,
         "retired": false
@@ -1838,7 +1915,11 @@
       60,
       61,
       62,
-      63
+      63,
+      64,
+      65,
+      66,
+      67
     ],
     "remaining": [
       {
@@ -1926,6 +2007,6 @@
     "track_a_finishes": "complete",
     "track_a_work_days_remaining": 0
   },
-  "done_when_clauses_measured": 206,
-  "runtime_s": 556.6
+  "done_when_clauses_measured": 215,
+  "runtime_s": 379.1
 }

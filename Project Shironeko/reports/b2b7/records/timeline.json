@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-10",
+  "generated": "2026-11-15",
   "first_day": "2026-09-17",
-  "last_day": "2026-11-10",
-  "span_days": 55,
-  "active_days": 28,
+  "last_day": "2026-11-15",
+  "span_days": 60,
+  "active_days": 30,
   "events": [
     {
       "date": "2026-09-17",
@@ -852,14 +852,70 @@
       "what": "In the owner's words: 'check if the original problem is solved now', and then, of the answer, 'yes, record it in the timeline and commit'.",
       "outcome": "Still half of it, as on 7 November: Audit 04, recomputed that day, gives the same verdicts. Lateness is predictable and rankable on four real ledgers -- AUC 0.806 to 0.899, and 0.698 a year on with the calibrator refitted -- and the list beats sorting by size in 42 of 42 replayed cycles. Whether working the list gets invoices paid earlier is measured nowhere (F-9); it pays not as cash, a person's chase paying for itself only above an invoice of about GBP 6,387 (F-7), and as collector time only above about 293,500 invoices a year, which 1 of 4 real ledgers clears (F-8); and no ledger is a commercial book (F-4). Steps 62 and 63 gave the tool two cheaper ways to act -- reminders before due, and the statutory sums -- but measured neither, and neither is the model's own value: the sums are owed on every late invoice whatever its rank, and a reminder goes to every invoice falling due. What the prediction adds is still where a person's call goes, and when. Only a live book can settle the first two parts; Smart Data Foundry's invoices, by application, the third.",
       "evidence": "audits/audit4.json feasibility F-1 to F-4 and F-7 to F-9, and verdict; plans/methods.json gaps"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "finding",
+      "title": "The trained models checked: the predictor reproduces every figure recorded for it, and the language parts are the weak ones",
+      "what": "In the owner's words: 'perform a check on AI model we trained and if it's working or not'. A fresh run of the predictor on every public ledger held, with the code as it stood, beside what the registers recorded; two monthly exports of Oklahoma's file through the cycle as a team would run it; and the assistants' own registers read. The run itself was a check, kept as no register.",
+      "outcome": "The predictor works. All eight evaluations recorded on 2 November came out the same, intervals included: an AUC of 0.673 to 0.899 on the ledgers evaluated, and more late invoices found than sorting by size on every one. Trained on shuffled labels it ranks at 0.491, which is chance. Through the cycle it trained on 132,793 matured invoices, and four months on -- the late rate having risen from 20.9 % as calibrated to 25.0 % -- the health checks alarmed and the cycle refitted the calibrator, as designed; on the 319,526 invoices matured since training its top fifth held 39.3 % of the late ones, against 21.6 % sorting by size. Two things the check found stale in Audit 04: its first verdict reads four ledgers, and two of the six now evaluated rank under the 0.75 it sets -- the ACT at 0.719 and Urbana at 0.673; and it still calls the navigator unmeasured. The language parts are weaker: on their own sealed sets the chat is fully correct on 81 %, the navigator on 57 % and the record assistant on 23 %.",
+      "evidence": "studies/public_ledgers.json ledgers; assistant/chat.json sealed and navigator.sealed; assistant/assistant.json measured.sealed.answers; audits/audit4.json feasibility F-1 and F-16"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "decision",
+      "title": "The owner asked for the AI parts to be combined into one and rebuilt, and chose its scope and how it is judged",
+      "what": "In the owner's words: 'Let's concentrate on the AI model, combine all the AI model into one and reconstruct it efficiently'. Asked what one should cover and how it should be measured, they chose from the options put to them: 'One assistant + predictor as its tool', and 'Fresh sealed sets first'.",
+      "outcome": "The design stage re-opened for phase D7, steps 64 and 65 -- one assistant over the record assistant, the navigator, the chat and its query tool, with the predictor unchanged and called as its tool (D-34), judged on a fresh sealed set written before any of its code (D-35) -- and phase E13, steps 66 and 67, to build it and read that set once.",
+      "evidence": "design.json owner_choices D-34 and D-35; roadmap.json steps 64 to 67; plan.json phases D7 and E13"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "build",
+      "title": "One assistant designed, its sealed set written first, and built over the parts as its skills",
+      "what": "Design 09: five requirements (R-54 to R-58), one new part (C-20), four decisions and five flaws answered. Then, before any of the assistant's code, one definition of a correct reply -- each kind judged by its own part's rule, and three new kinds for the predictor's output -- and a fresh sealed set, every item under half the content words of every other set's, on ledgers no development case uses, its fingerprint recorded in the design. Then the build: one entry point, one text layer, one index over the record and the window's catalogue, and one intent model -- a regularised multinomial model over the parts' own signals and the message's words, fitted on every part's development cases, each phrasing's cases kept on one side of every fold.",
+      "outcome": "src/shironeko/assistant/one.py, intent.py, text.py and one_sets.py; the window's chat and the command line ask it. Two new skills read the predictor's output as written: why an invoice is where it is on the list, and when to remind it or what the Act lets its supplier claim. The safety rules stay rules, in code the model cannot reach: a secret or pasted rows are kept on the machine first, a ledger question no template fits is declined, and a write is only ever proposed. Profiling the first runs found most of a turn spent searching a ledger's thousands of names for ones the question does not hold; a plain test before each search removed it, held to the old answers by an equivalence test -- 72 turns in 0.7 seconds where they took 15.",
+      "evidence": "design.json revisions D7, requirements R-54 to R-58, one_assistant; tests/library/test_one.py; tests/library/test_query.py; Design 09"
+    },
+    {
+      "date": "2026-11-10",
+      "kind": "finding",
+      "title": "The fresh sealed set, read once: the one assistant is ahead by what it adds, not by understanding other wordings better",
+      "what": "156 sealed cases, 137 of them with an answer, asked of the assistant with the model choosing the skill and of the parts with the chat's rules choosing, the same skills behind both; each kind then handed to whichever did at least as well.",
+      "outcome": "Fully correct: 50 % for the assistant against 45 % for the parts; the skill right on 65 % against 60 %; nothing sent anywhere and nothing that writes run by either. The whole of the lead is what the parts cannot do at all -- the predictor's three kinds, right on 10 of 14 -- and one more question about the record. On what the parts already did the two are level on 27 kinds; the rules are ahead on two, by one case in 20 on requests and two in six on one kind of lookup, so the gate left the navigator and an invoice's row to the rules, and the other 31 kinds to the assistant. Both fall well short of their development figures -- 82 % and 79 % -- and one failure is shared and plain: asked in other words on other ledgers, a lookup of one invoice by its id is right on none of 27 cases for the assistant and two for the parts. The assistant as adopted is not given a sealed figure: the gate chose it on those cases, so it would flatter. On its first run the stage took 79 seconds, against the 843 the parts' two stages had taken between them.",
+      "evidence": "assistant/one.json sealed, development and gate"
+    },
+    {
+      "date": "2026-11-11",
+      "kind": "correction",
+      "title": "Four things found reading the gate, the window and the whole suite against the build, each recorded; the reading stands",
+      "what": "The hand-over as first written followed the rules whenever they chose a skill left to them -- and with a ledger loaded the rules read any question naming an invoice as one about its row, so the predictor's two skills, the assistant's one clear gain, would have been lost there (FL-78). The assistant read the record's index when it was made, and the Find box asked it, on the window's own thread: the window would have stood still for seconds, or minutes after the record changed (FL-80). Holding the parts' baseline to the chat's own register showed that the floor the chat's stage adopted on 1 November was recorded and never applied (FL-79). And when the whole suite ran, the navigator's own guard found one of its sealed requests standing, word for word, inside one of the fresh set's: a short request passes a rule about shared words and can still be held whole in a longer one (FL-81).",
+      "outcome": "The rules now keep a skill only against the skills the rules can choose. The assistant is made at once and reads on its first turn; the Find box asks the navigator directly, as before. The chat's adopted floor is left for the next round: applying it changes what was read. The fresh set is kept as it was read, that one request with it -- neither build had seen it -- and the navigator's guard now names both sealed modules. The sealed set was not read again -- it was read with nothing handed over, which the correction does not touch -- and the register says the code changed after the reading, and why.",
+      "evidence": "design.json flaws FL-78 to FL-81; assistant/one.json sealed.since_reading; tests/library/test_one.py; tests/library/test_navigation.py"
+    },
+    {
+      "date": "2026-11-11",
+      "kind": "correction",
+      "title": "Audit 04's first and sixteenth verdicts brought up to date: neither holds as it read",
+      "what": "In the owner's words: 'Do this task here: Bring Audit 04's F-1 and F-16 up to date'. The check of the trained models on 10 November had found both stale. F-1 -- can invoices be ranked on real ledgers -- still read the four ledgers held when it was written and said every one was above its bar of 0.75, after Feasibility 04 had evaluated two more under it. F-16 -- will the navigator work -- still said unmeasured, after the navigator had been read against its sealed requests on 1 November.",
+      "outcome": "Each now reads the registers that measured it, by a rule fixed in the audit's script. F-1, by its own rule unchanged: does not hold on every ledger -- an AUC of 0.673 to 0.899 across six real ledgers, four above the bar and two under it, the ACT Government at 0.719 and Urbana at 0.673; the ranking is weaker there, not absent, the list finding more late invoices than sorting by size on all seven evaluations. F-16, by the bar F-15 sets the record assistant: does not hold -- it takes 57 % of its unseen requests to the right place, fully correctly, and runs nothing that writes. The audit now counts 4 that hold, 6 with conditions, 5 that do not and 1 unmeasured, and its verdict stands with one condition said aloud: feasible as a collector-time product for large books, the ranking checked on the team's own ledger first. The chronology's entries of 7 and 10 November quote the four ledgers' range, 0.806 to 0.899, as the audit then read.",
+      "evidence": "audits/audit4.json feasibility F-1 and F-16, feasibility_counts, brought_up_to_date and verdict; studies/public_ledgers.json ledgers; assistant/chat.json navigator.sealed"
+    },
+    {
+      "date": "2026-11-15",
+      "kind": "correction",
+      "title": "The one assistant's development figure was an error of its own stage: on its own the model is no better than the rules",
+      "what": "Asked in the window, with invoices loaded, what one of the project's gates is, the one assistant sent the question to the navigator. The cause was in the stage that fitted and measured it: it gave each development case its ledger by the name of its kind, and the chat's kind for a question about the record shares its name with the record assistant's -- so eighteen of the chat's questions were asked without their ledger, when the model was fitted and when it was measured (FL-82). The model never saw a question about the record arrive with invoices loaded, and neither set could show it: the sealed set asks about the record with no ledger at all.",
+      "outcome": "Asked rightly, the model on its own is fully correct on 78 % of the development cases, against 79 % for the parts -- not the 82 % against 79 % reported on 10 November -- and on none of those eighteen, where the rules are right on all. The model is kept as it was fitted and read: a new fit needs the sealed set read again, which is the next round's and the owner's to call. What changed is the hand-over: a kind the sealed set does not measure is not handed over, so with a ledger loaded what the rules send to the record or to the window stays theirs. So adopted, the assistant is fully correct on 82 % of the development cases and behind the parts on no kind; its lead there is the predictor's three kinds, the window's requests and one question about the record. The sealed reading stands: no sealed case is of that kind.",
+      "evidence": "assistant/one.json development, gate.rules_keep_with_a_ledger and sealed.since_reading; design.json flaws FL-82; tests/library/test_one.py"
     }
   ],
   "counts_by_kind": {
-    "decision": 29,
-    "build": 26,
-    "finding": 28,
+    "decision": 30,
+    "build": 27,
+    "finding": 30,
     "data": 7,
-    "correction": 16
+    "correction": 19
   },
   "commits_by_date": {
     "2026-09-17": [
@@ -1162,6 +1218,10 @@
       {
         "commit": "9e54adc",
         "subject": "Record 01 re-measured after the phase E12 commit: 10 of 10"
+      },
+      {
+        "commit": "a929109",
+        "subject": "The original problem checked again after the follow-ups: still half solved"
       }
     ]
   },
@@ -1236,13 +1296,17 @@
     "2026-11-04": 105,
     "2026-11-06": 10,
     "2026-11-07": 301,
-    "2026-11-10": 100
+    "2026-11-10": 117,
+    "2026-11-11": 296,
+    "2026-11-15": 71
   },
   "event_dates_anchored_by_runs_alone": [
     "2026-10-22",
     "2026-10-23",
     "2026-11-03",
-    "2026-11-04"
+    "2026-11-04",
+    "2026-11-11",
+    "2026-11-15"
   ],
   "unanchored_event_dates": []
 }

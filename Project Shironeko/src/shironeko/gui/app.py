@@ -3088,6 +3088,7 @@ class ChatPlace(Place):
         )
         self.claude.pack(side="left")
         self.talk: Any = None
+        self._warmed = False
         self.waiting = False
         self.turn = 0
         self._loaded_with: tuple[tuple[Any, ...], dict[str, Any]] | None = None
@@ -3123,6 +3124,10 @@ class ChatPlace(Place):
         self.entry.focus_set()
         if self.waiting:
             self.dots.start("chat.dots")
+        if self.app.loaded and not self._warmed:
+            # the first time the chat is shown: what its first answer needs, read meanwhile
+            self._warmed = True
+            model.warm_assistant()
 
     def refresh(self) -> None:
         def shown(ok: bool | None, e: Exception | None) -> None:
@@ -3184,7 +3189,8 @@ class ChatPlace(Place):
         self._put(message + "\n", "me")
         self.turns.append((message, None))
         if self.talk is None:
-            self.talk = model.conversation()
+            # with no invoices loaded, the store's last list is still there to be asked about
+            self.talk = model.conversation(self.app.store.get().strip() or None)
         self.waiting = True
         self.dots.pack(anchor="w", padx=PAD, before=self.text)
         self.dots.start("chat.dots")

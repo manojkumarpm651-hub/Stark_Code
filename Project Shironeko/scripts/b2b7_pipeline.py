@@ -102,6 +102,7 @@ STAGES = [
     # over every ledger held, its router's one setting gated, and the navigator's own sealed set
     # read once a round. After the assistant, whose record it asks; a few minutes.
     HERE / "assistant" / "b2b7_chat.py",
+    HERE / "assistant" / "b2b7_one.py",
     # Step 40: feasibility, growth and disadvantages rechecked against every register above,
     # the assistant's measures included -- so it runs after them, and before the file check.
     HERE / "audits" / "b2b7_audit4.py",
@@ -176,6 +177,7 @@ DOC_STAGES = [
     BUILDERS / "build_design_06.py",
     BUILDERS / "build_design_07.py",
     BUILDERS / "build_design_08.py",
+    BUILDERS / "build_design_09.py",
     BUILDERS / "build_simulation_01.py",
     BUILDERS / "build_assistant_01.py",
     BUILDERS / "build_summary_02.py",

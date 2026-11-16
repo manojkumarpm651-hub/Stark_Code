@@ -70,6 +70,13 @@ def build() -> None:
                 f"{fc['does not hold']} do not hold, {fc['unmeasured']} are unmeasured.",
             ),
             ("Growth", f"{v['growth'][0].upper()}{v['growth'][1:]}."),
+            *(
+                (
+                    f"Brought up to date, {when(u['on'])}",
+                    f"{' and '.join(u['entries'])}, on the owner's word -- '{u['in_the_owners_words']}'. {u['what']}",
+                )
+                for u in A.get("brought_up_to_date", [])
+            ),
             (
                 "Disadvantages",
                 f"{len(A['disadvantages'])} recorded: {dc['high']} high, {dc['medium']} medium, {dc['low']} low.",
@@ -93,9 +100,10 @@ def build() -> None:
     doc.p(
         "Feasible as what the evidence supports -- a work list that saves collectors' time on a "
         "large book -- and not as what the project set out to sell, faster cash. The verdict has "
-        "moved since Feasibility 01 in two directions at once: the technical case is stronger, "
-        "tested now on four real ledgers and a year out of sample; the commercial case is narrower, "
-        "because the cost model priced it.",
+        "moved since Feasibility 01 in two directions at once: the technical case is broader, "
+        "tested now on every real ledger F-1 reads below and a year out of sample -- and, since two "
+        "of those ledgers rank under the bar it sets, no longer without a condition; the commercial "
+        "case is narrower, because the cost model priced it.",
     )
     doc.p("What would change the verdict:", bold=True)
     doc.bullets(v["what_would_change_it"])

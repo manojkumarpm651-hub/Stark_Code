@@ -74,6 +74,8 @@ DAYS = {
     62: 1,
     # Phase E12: the follow-ups, a day -- one module, the cycle and the window wired to it.
     63: 1,
+    # Phases D7 and E13: the one assistant designed and its sealed set written, then built and read.
+    64: 1, 65: 1, 66: 2, 67: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -365,6 +367,24 @@ PHASES = [
         "entry": "The owner's decision of 7 November 2026, after Methods 01: 'build the pre-due reminder list and statutory sums column'.",
         "exit": "Each cycle writes its follow-ups beside its list -- the reminders before due and the statutory sums -- listed with it, summed in its sealed record and shown in the window; FL-72 answered; no frozen module changed.",
         "why_first": "After A12, which found the two methods and that each needs only a build.",
+    },
+    {
+        "phase": "D7",
+        "track": "D",
+        "name": "One assistant over the AI parts, designed",
+        "steps": [64, 65],
+        "entry": "The owner's instruction of 10 November 2026: 'Let's concentrate on the AI model, combine all the AI model into one and reconstruct it efficiently'; and their two choices that day.",
+        "exit": "Design 09 published; R-54 to R-58, C-20, D-33 to D-36 and FL-73 to FL-77 in the register; the definition and a fresh sealed set written and fingerprinted before any of the assistant's code.",
+        "why_first": "Before the build, by the order phase E4 fixed for every AI part: what a correct result is, and what judges it, first.",
+    },
+    {
+        "phase": "E13",
+        "track": "E",
+        "name": "Build the one assistant, and read its sealed set once",
+        "steps": [66, 67],
+        "entry": "Phase D7's design and its fingerprinted sealed set.",
+        "exit": "The assistant built and its tests written; the sealed set read once, the parts beside it; the window and the command line moved to it kind by kind, where it equals or beats them; no frozen module changed.",
+        "why_first": "After D7, which fixed what it must meet and what judges it.",
     },
 ]
 

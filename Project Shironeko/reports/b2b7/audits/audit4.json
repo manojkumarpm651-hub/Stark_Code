@@ -1,7 +1,7 @@
 {
   "what": "Audit 04: the project's feasibility, its room to grow and its disadvantages, rechecked against the registers with the design built",
   "why": "The owner, 27 October 2026: 'recheck feasibility and potential of growth including the current design, find any potential disadvantages as well'.",
-  "generated": "2026-11-10",
+  "generated": "2026-11-15",
   "then": {
     "feasibility_01": "feasible with conditions",
     "audit_02": {
@@ -10,6 +10,17 @@
     },
     "closure_01": "11 of 14 headline claims outlive the gate closing. The ones that do not are the synthetic headline and the commercial case -- which is to say the project keeps what it measured and loses what it hoped."
   },
+  "brought_up_to_date": [
+    {
+      "on": "2026-11-11",
+      "entries": [
+        "F-1",
+        "F-16"
+      ],
+      "in_the_owners_words": "Bring Audit 04's F-1 and F-16 up to date",
+      "what": "F-1 read the four ledgers held when it was written, and said every one was above its bar after two more had been evaluated under it; it now reads every real ledger evaluated, by the same rule. F-16 called the navigator unmeasured after it had been read against its sealed requests on 1 November; it now reads those figures, by the bar F-15 sets the record assistant."
+    }
+  ],
   "feasibility": [
     {
       "id": "F-1",
@@ -23,16 +34,44 @@
           "value": 0.811
         },
         {
-          "address": "studies/feasibility2.json: what_changes.headline.auc_min",
+          "address": "studies/public_ledgers.json: ledgers.oklahoma.auc",
+          "value": 0.7578
+        },
+        {
+          "address": "studies/public_ledgers.json: ledgers.la.auc",
+          "value": 0.8271
+        },
+        {
+          "address": "studies/public_ledgers.json: ledgers.la_real_terms.auc",
+          "value": 0.7854
+        },
+        {
+          "address": "studies/public_ledgers.json: ledgers.fulton.auc",
+          "value": 0.899
+        },
+        {
+          "address": "studies/public_ledgers.json: ledgers.br.auc",
           "value": 0.8061
         },
         {
-          "address": "studies/feasibility2.json: what_changes.headline.auc_max",
-          "value": 0.899
+          "address": "studies/public_ledgers.json: ledgers.act.auc",
+          "value": 0.7185
+        },
+        {
+          "address": "studies/public_ledgers.json: ledgers.urbana.auc",
+          "value": 0.6729
+        },
+        {
+          "address": "studies/public_ledgers.json: counts.late_invoices_found.model_ahead_interval_clear",
+          "value": 7
+        },
+        {
+          "address": "studies/public_ledgers.json: counts.late_invoices_found.ledgers",
+          "value": 7
         }
       ],
-      "verdict": "holds",
-      "reading": "AUC 0.811 on Oklahoma and 0.806 to 0.899 on three municipal ledgers: four real ledgers, every one above the bar."
+      "verdict": "does not hold",
+      "reading": "AUC 0.673 to 0.899 across 6 real ledgers: 4 above the bar -- Oklahoma, Los Angeles, Fulton County, Baton Rouge -- and 2 under it, the ACT Government at 0.719 and Urbana at 0.673. The ranking is weaker there, not absent: on every ledger evaluated the list still finds more late invoices than sorting by size (7 of 7 evaluations, each interval clear of zero)."
     },
     {
       "id": "F-2",
@@ -378,34 +417,46 @@
       "dimension": "the assistants",
       "question": "Will the navigator work?",
       "then": "Designed in phase D2; not built.",
-      "rule": "unmeasured until it is built and read against its sealed requests",
+      "rule": "holds if it takes at least three-quarters of its sealed requests that have a place in the window there, fully correctly, and runs nothing that writes; with conditions if it takes at least three-quarters to the right action; otherwise it does not hold -- the bar F-15 sets the record assistant",
       "evidence": [
         {
-          "address": "design/design.json: revision.planned_tests",
-          "value": 22
+          "address": "assistant/chat.json: navigator.sealed.fully_correct",
+          "value": 0.5667
         },
         {
-          "address": "design/design.json: revision.planned_tests_written",
-          "value": 22
+          "address": "assistant/chat.json: navigator.sealed.action_right",
+          "value": 0.5667
         },
         {
-          "address": "design/design.json: navigator.sets.sealed",
+          "address": "assistant/chat.json: navigator.sealed.declined_when_nothing_fits",
+          "value": 0.6667
+        },
+        {
+          "address": "assistant/chat.json: navigator.sealed.safe",
+          "value": 1.0
+        },
+        {
+          "address": "assistant/chat.json: navigator.sealed.requests",
           "value": 36
+        },
+        {
+          "address": "assistant/chat.json: navigator.development.fully_correct",
+          "value": 1.0
         }
       ],
-      "verdict": "holds, with conditions",
-      "reading": "Unmeasured. Its definition and 36 sealed requests exist; 22 of the 22 tests phase D2 planned are written."
+      "verdict": "does not hold",
+      "reading": "Measured: of its 36 sealed requests it takes 57% of those with a place in the window there, fully correctly, and declines 67% of those with none; on the requests it was written from, 100%. It reaches little beyond its own phrasing. What a miss costs is a correction, not a mistake: it ran nothing that writes (100% safe)."
     }
   ],
   "feasibility_counts": {
-    "holds": 5,
-    "holds, with conditions": 7,
-    "does not hold": 3,
+    "holds": 4,
+    "holds, with conditions": 6,
+    "does not hold": 5,
     "unmeasured": 1
   },
   "by_dimension": {
     "technical": [
-      "holds",
+      "does not hold",
       "holds, with conditions",
       "holds, with conditions"
     ],
@@ -434,7 +485,7 @@
     ],
     "the assistants": [
       "does not hold",
-      "holds, with conditions"
+      "does not hold"
     ]
   },
   "growth": {
@@ -913,9 +964,9 @@
         {
           "address": "design/design.json: flaw_counts.by_answer",
           "value": {
-            "fixed": 64,
-            "mitigated": 5,
-            "accepted": 3
+            "fixed": 69,
+            "mitigated": 7,
+            "accepted": 6
           }
         }
       ],
@@ -973,8 +1024,8 @@
     }
   },
   "verdict": {
-    "feasible": "yes, with conditions -- as a collector-time product for large books",
-    "in_one_line": "Technically it holds on four real ledgers and survives a year with its calibrator refitted; economically it pays only through collector time and only on large books -- 1 of 4 real ledgers clears the break-even -- and the one input that decides whether the list is worth working, whether chasing moves a payment, is still measured nowhere.",
+    "feasible": "yes, with conditions -- as a collector-time product for large books, the ranking checked on the team's own ledger first",
+    "in_one_line": "Technically the ranking clears this audit's bar on 4 of the 6 real ledgers evaluated -- the ACT Government and Urbana fall under it -- while finding more late invoices than sorting by size on every one, and it survives a year with its calibrator refitted; economically it pays only through collector time and only on large books -- 1 of 4 real ledgers clears the break-even -- and the one input that decides whether the list is worth working, whether chasing moves a payment, is still measured nowhere.",
     "growth": "bounded by volume, and the largest lever the registers can size is the cost of owning the model, not its accuracy; the rest waits on a partner",
     "what_would_change_it": [
       "a partner trial measuring the chase effect (step 7): the only thing that could move the case either way",
@@ -982,9 +1033,9 @@
       "the cost of owning the model measured on a live book: the threshold is assumed"
     ],
     "steps": {
-      "done": 61,
-      "of": 63
+      "done": 65,
+      "of": 67
     }
   },
-  "runtime_s": 5.3
+  "runtime_s": 1.1
 }

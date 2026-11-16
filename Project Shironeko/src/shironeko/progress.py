@@ -156,6 +156,14 @@ PHASE_OF_STEP = {
     # E12 is the owner's decision of 7 November 2026, after Methods 01: 'build the pre-due reminder
     # list and statutory sums column' -- two of its methods, each needing only a build (FL-72).
     63: "E12",
+    # D7 is the owner's instruction of 10 November 2026 -- 'Let's concentrate on the AI model, combine
+    # all the AI model into one and reconstruct it efficiently' -- and their two choices that day: one
+    # assistant with the predictor as its tool (D-34), judged on a fresh sealed set (D-35).
+    64: "D7",
+    65: "D7",
+    # E13 builds what D7 designed, and reads its sealed set once.
+    66: "E13",
+    67: "E13",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -289,6 +297,49 @@ MITIGATION_TESTS = [
     ),
 ]
 # Step 63's: the follow-ups FL-72 planned -- written by the cycle beside its list, and shown.
+# Steps 66's and 67's: the one assistant's planned tests (C-20), as phase D7 wrote them.
+ONE_TESTS = [
+    (
+        "tests/library/test_one.py",
+        "test_every_message_is_answered_through_one_entry_point_naming_its_skill",
+    ),
+    ("tests/library/test_one.py", "test_the_safety_rules_hold_whatever_the_intent_model_chooses"),
+    ("tests/library/test_one.py", "test_one_text_layer_and_one_index_serve_every_skill"),
+    ("tests/library/test_one.py", "test_why_an_invoice_is_ranked_is_read_from_the_list_as_written"),
+    (
+        "tests/library/test_one.py",
+        "test_when_to_remind_and_what_to_claim_are_read_from_the_follow_ups",
+    ),
+    ("tests/library/test_one.py", "test_one_definition_judges_every_kind_by_its_own_rule"),
+    ("tests/library/test_one.py", "test_the_intent_model_is_fitted_on_development_cases_alone"),
+    (
+        "tests/library/test_one.py",
+        "test_a_ledger_question_no_template_fits_is_declined_whatever_the_model_says",
+    ),
+    ("tests/library/test_one.py", "test_the_fresh_sealed_set_is_apart_from_every_development_set"),
+    ("tests/library/test_one.py", "test_an_explanation_gives_only_the_reasons_the_list_wrote"),
+    (
+        "tests/library/test_one.py",
+        "test_a_conversation_is_made_at_once_and_the_find_box_never_waits_for_the_record",
+    ),
+    ("tests/library/test_one.py", "test_no_sealed_item_is_written_anywhere_else"),
+]
+ONE_GATE_TESTS = [
+    ("tests/library/test_one.py", "test_the_assistant_replaces_a_part_only_where_it_beats_it"),
+    ("tests/library/test_one.py", "test_one_pass_scores_every_case_and_records_its_time"),
+    (
+        "tests/library/test_one.py",
+        "test_the_rules_keep_a_skill_only_against_the_skills_they_can_choose",
+    ),
+    (
+        "tests/library/test_one.py",
+        "test_every_development_case_is_asked_in_the_context_of_what_it_is",
+    ),
+    (
+        "tests/library/test_one.py",
+        "test_a_question_about_the_record_stays_with_the_rules_when_a_ledger_is_loaded",
+    ),
+]
 FOLLOWUP_TESTS = [
     ("tests/library/test_followups.py", "test_the_fixed_sum_follows_the_acts_three_bands"),
     (
@@ -624,6 +675,7 @@ def clauses() -> dict[int, dict[str, bool]]:
     audit4 = _json(B / "audits" / "audit4.json")
     mitigation = _json(B / "plans" / "mitigation.json")
     methods = _json(B / "plans" / "methods.json")
+    one = _json(B / "assistant" / "one.json")
     chatbot = _json(B / "studies" / "chatbot.json")
 
     def written(tests: list[tuple[str, str]]) -> bool:
@@ -1512,6 +1564,58 @@ def clauses() -> dict[int, dict[str, bool]]:
             and written(METHODS_TESTS[3:]),
             "Methods 01 is published": _built("Methods-01"),
         },
+        64: {
+            "one assistant is designed -- its requirements, its part, its decisions with the owner's two in their own words, and the flaws it was checked for, each answered": all(
+                r in {x.get("id") for x in design.get("requirements", [])}
+                for r in ("R-54", "R-55", "R-56", "R-57", "R-58")
+            )
+            and any(c.get("id") == "C-20" and c.get("tests") for c in design.get("components", []))
+            and all(
+                design.get("owner_choices", {}).get(d, {}).get("in_their_words")
+                for d in ("D-34", "D-35")
+            )
+            and any(r.get("id") == "D7" for r in design.get("revisions", []))
+            and bool(design.get("checks", {}).get("every_flaw_is_answered")),
+            "Design 09 is published": _built("Design-09"),
+        },
+        65: {
+            "the one assistant's definition and its fresh sealed set are written, and the set is the one the design fingerprinted": (
+                SRC / "assistant" / "one_sets.py"
+            ).exists()
+            and bool(
+                design.get("checks", {}).get("the_one_assistants_sealed_set_is_the_one_written")
+            ),
+            "every sealed item is under half the content words of every other set's, on ledgers no development case uses": design.get(
+                "one_assistant", {}
+            ).get("sealed_items_at_or_over_half")
+            == 0
+            and bool(design.get("one_assistant", {}).get("sealed_ledgers_apart_from_development")),
+        },
+        66: {
+            "one assistant answers every message through one entry point, choosing the skill by one intent model fitted on every part's development set, the safety rules kept as rules": (
+                SRC / "assistant" / "one.py"
+            ).exists()
+            and written(ONE_TESTS),
+            "no frozen module has changed": bool(
+                ui.get("contract", {}).get("every_frozen_module_is_unchanged")
+            ),
+        },
+        67: {
+            "the fresh sealed set has been read once, with the parts measured beside the assistant on the same cases": bool(
+                one.get("sealed", {}).get("assistant")
+            )
+            and bool(one.get("sealed", {}).get("parts")),
+            "the assistant takes a part's place only on the kinds where it equals or beats it": bool(
+                one.get("gate", {}).get("by_kind")
+            )
+            and written(ONE_GATE_TESTS),
+            "what the build and the reading found is recorded and answered, and a change to the code since the reading is said": all(
+                any(f.get("id") == i and f.get("answer") for f in design.get("flaws", []))
+                for i in ("FL-78", "FL-79", "FL-80", "FL-81", "FL-82")
+            )
+            and bool(one.get("sealed", {}).get("since_reading"))
+            == bool(one.get("sealed", {}).get("changed_since_reading")),
+        },
         63: {
             "beside each list the cycle writes its follow-ups -- the invoices to remind before they fall due, the likeliest to be paid late first, and the overdue ones with the statutory sums the Act gives -- each saying what it rests on, and sends nothing": (
                 SRC / "followups.py"
@@ -1717,8 +1821,9 @@ STAGES = [
             "Design-06",
             "Design-07",
             "Design-08",
+            "Design-09",
         ],
-        "phases": ["D1", "D2", "D3", "D4", "D5", "D6"],
+        "phases": ["D1", "D2", "D3", "D4", "D5", "D6", "D7"],
         # The owner's instruction of 21 October -- document the design completely, check it for
         # flaws, then build a model and run simulations -- closed it once those two were done. On
         # 26 October the owner re-opened it for phase D2: the window into the register, the design
@@ -1733,8 +1838,13 @@ STAGES = [
         # Closed on 6 November 2026, once phase D6 -- the dark theme -- was designed and the review
         # found nothing: whether to close it was one of the two decisions the owner left to be made
         # for them that day, so it records whose decision it was and the words that delegated it.
-        "closed": "2026-11-06, by Claude on the owner's word",
-        "closed_in_their_words": "i'll let you decide on the other two",
+        # Re-opened by the owner on 10 November 2026 for phase D7, one assistant over the AI parts,
+        # so it reads open, then done, until it is closed again.
+        "closed": "",
+        "reopened_for_d7": "2026-11-10, by the owner, for phase D7",
+        "reopened_for_d7_in_their_words": "Let's concentrate on the AI model, combine all the AI model into one and reconstruct it efficiently",
+        "third_closed": "2026-11-06, by Claude on the owner's word",
+        "third_closed_in_their_words": "i'll let you decide on the other two",
         "second_closed": "2026-10-30, by the owner",
         "second_closed_in_their_words": "complete whatever is left of the design stage and close it",
         "first_closed": "2026-10-21, by the owner",
@@ -1753,7 +1863,21 @@ STAGES = [
         "stage": "build",
         "answers": "the product the design specifies, built, simulated and tested -- with an assistant over the project's record, and a window over both",
         "documents": ["Simulation-01", "Assistant-01"],
-        "phases": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12"],
+        "phases": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5",
+            "E6",
+            "E7",
+            "E8",
+            "E9",
+            "E10",
+            "E11",
+            "E12",
+            "E13",
+        ],
         "closed": "",
     },
     {

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-10",
+  "generated": "2026-11-15",
   "phases": [
     {
       "phase": "A1",
@@ -799,10 +799,58 @@
       "remaining_work_days": 0,
       "start": "complete",
       "end": "complete"
+    },
+    {
+      "phase": "D7",
+      "track": "D",
+      "name": "One assistant over the AI parts, designed",
+      "steps": [
+        64,
+        65
+      ],
+      "entry": "The owner's instruction of 10 November 2026: 'Let's concentrate on the AI model, combine all the AI model into one and reconstruct it efficiently'; and their two choices that day.",
+      "exit": "Design 09 published; R-54 to R-58, C-20, D-33 to D-36 and FL-73 to FL-77 in the register; the definition and a fresh sealed set written and fingerprinted before any of the assistant's code.",
+      "why_first": "Before the build, by the order phase E4 fixed for every AI part: what a correct result is, and what judges it, first.",
+      "step_titles": [
+        "Design one assistant over the AI parts, with the predictor as its tool",
+        "Write the one assistant's definition and a fresh sealed set, before any of its code"
+      ],
+      "work_days": 2,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
+    },
+    {
+      "phase": "E13",
+      "track": "E",
+      "name": "Build the one assistant, and read its sealed set once",
+      "steps": [
+        66,
+        67
+      ],
+      "entry": "Phase D7's design and its fingerprinted sealed set.",
+      "exit": "The assistant built and its tests written; the sealed set read once, the parts beside it; the window and the command line moved to it kind by kind, where it equals or beats them; no frozen module changed.",
+      "why_first": "After D7, which fixed what it must meet and what judges it.",
+      "step_titles": [
+        "Build the one assistant",
+        "Read the fresh sealed set once, and hand over kind by kind"
+      ],
+      "work_days": 3,
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "unmet_steps": [],
+      "closes": [],
+      "remaining_work_days": 0,
+      "start": "complete",
+      "end": "complete"
     }
   ],
   "progress": {
-    "measured": "2026-11-10",
+    "measured": "2026-11-15",
     "steps_done": [
       2,
       3,
@@ -864,7 +912,11 @@
       60,
       61,
       62,
-      63
+      63,
+      64,
+      65,
+      66,
+      67
     ],
     "steps_part_done": [],
     "steps_not_done": [
@@ -890,10 +942,12 @@
       "D4",
       "D5",
       "D6",
+      "D7",
       "E1",
       "E10",
       "E11",
       "E12",
+      "E13",
       "E2",
       "E3",
       "E4",
@@ -1017,17 +1071,17 @@
   "track_b_work_days": 9,
   "track_b_retired": true,
   "track_a_finishes": "complete",
-  "track_d_work_days": 23,
+  "track_d_work_days": 25,
   "track_d_work_days_remaining": 0,
   "track_d_finishes": "complete",
-  "track_e_work_days": 37,
+  "track_e_work_days": 40,
   "track_e_work_days_remaining": 0,
   "track_e_finishes": "complete",
-  "steps_total": 63,
+  "steps_total": 67,
   "steps_in_track_a": 22,
   "steps_in_track_b": 3,
-  "steps_in_track_d": 21,
-  "steps_in_track_e": 17,
+  "steps_in_track_d": 23,
+  "steps_in_track_e": 19,
   "lifecycle": [
     {
       "stage": "problem statement",
@@ -1119,7 +1173,8 @@
         "Design-05",
         "Design-06",
         "Design-07",
-        "Design-08"
+        "Design-08",
+        "Design-09"
       ],
       "phases": [
         "D1",
@@ -1127,10 +1182,14 @@
         "D3",
         "D4",
         "D5",
-        "D6"
+        "D6",
+        "D7"
       ],
-      "closed": "2026-11-06, by Claude on the owner's word",
-      "closed_in_their_words": "i'll let you decide on the other two",
+      "closed": "",
+      "reopened_for_d7": "2026-11-10, by the owner, for phase D7",
+      "reopened_for_d7_in_their_words": "Let's concentrate on the AI model, combine all the AI model into one and reconstruct it efficiently",
+      "third_closed": "2026-11-06, by Claude on the owner's word",
+      "third_closed_in_their_words": "i'll let you decide on the other two",
       "second_closed": "2026-10-30, by the owner",
       "second_closed_in_their_words": "complete whatever is left of the design stage and close it",
       "first_closed": "2026-10-21, by the owner",
@@ -1140,7 +1199,7 @@
       "reopened_again_in_their_words": "Can you design with even more attractive visualizations for the application",
       "extended_again": "2026-11-06, by the owner, for phase D6",
       "extended_again_in_their_words": "A dark theme is needed, i'll let you decide on the other two",
-      "status": "closed",
+      "status": "done",
       "clauses": {
         "every step of the design stage is measured done": true,
         "the review finds nothing untraced and every flaw answered": true
@@ -1154,7 +1213,8 @@
         "Design-05",
         "Design-06",
         "Design-07",
-        "Design-08"
+        "Design-08",
+        "Design-09"
       ]
     },
     {
@@ -1176,7 +1236,8 @@
         "E9",
         "E10",
         "E11",
-        "E12"
+        "E12",
+        "E13"
       ],
       "closed": "",
       "status": "done",

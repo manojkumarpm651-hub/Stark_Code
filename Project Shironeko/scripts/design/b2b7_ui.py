@@ -747,10 +747,10 @@ PLANNED_TO_CHANGE = {
     "src/shironeko/cycles.py": "step 39: the store's lock (FL-19)",
     "src/shironeko/assistant/train.py": "step 39: the gate decides once a round (FL-27), movement reported (FL-17)",
     "src/shironeko/assistant/evaluation.py": "step 39: the gold's copies listed (FL-17)",
-    "src/shironeko/assistant/corpus.py": "step 39: the README indexed (FL-25)",
+    "src/shironeko/assistant/corpus.py": "step 39: the README indexed (FL-25); step 66: the one assistant's intent model, weights rather than findings, left out of the index",
     "src/shironeko/assistant/navigation.py": "step 39: the catalogue's examples (FL-23); the two sets and the definition of a correct route stay as written, the sealed set held by its digest",
-    "src/shironeko/gui/model.py": "steps 39, 46 and 50: new functions; existing ones keep calling the same logic, run() passing the readers' choices through and the list keeping the trial's arm; step 57: what the charts draw, read and handed on -- the list's rows, every sealed cycle's report, the public evidence's registers, a reply's table, the retired steps' count (C-19); step 60: the theme chosen, kept and read (R-51); step 63: the follow-ups beside a cycle's list read as they were written, with the sums its sealed record keeps (FL-72)",
-    "src/shironeko/gui/app.py": "steps 39, 46 and 50: the views -- five places, the guided cycle, the chat, the motion; step 57: every place draws its figures through gui/charts.py, each chart on a card with its table a click away (C-19); step 60: every colour a role of the theme in force, the switch, and V-14 on the result and a past cycle (R-51, R-52); step 63: the follow-ups, a third view of a cycle's result (FL-72)",
+    "src/shironeko/gui/model.py": "steps 39, 46 and 50: new functions; existing ones keep calling the same logic, run() passing the readers' choices through and the list keeping the trial's arm; step 57: what the charts draw, read and handed on -- the list's rows, every sealed cycle's report, the public evidence's registers, a reply's table, the retired steps' count (C-19); step 60: the theme chosen, kept and read (R-51); step 63: the follow-ups beside a cycle's list read as they were written, with the sums its sealed record keeps (FL-72); step 66: its conversations are the one assistant's (C-20), made at once and its index warmed off the window's thread; the Find box stays on the navigator (FL-80)",
+    "src/shironeko/gui/app.py": "steps 39, 46 and 50: the views -- five places, the guided cycle, the chat, the motion; step 57: every place draws its figures through gui/charts.py, each chart on a card with its table a click away (C-19); step 60: every colour a role of the theme in force, the switch, and V-14 on the result and a past cycle (R-51, R-52); step 63: the follow-ups, a third view of a cycle's result (FL-72); step 66: a chat with no invoices loaded names the store, and the assistant is warmed when the chat is first shown (FL-80)",
 }
 # The rest of the package holds no logic: package markers, command lines that call the logic, and
 # the project's own plumbing. Every module is in exactly one of these four groups.
@@ -772,7 +772,7 @@ NOT_LOGIC = {
 NEW_FILES = {
     "src/shironeko/assistant/navigate.py": "step 39: the navigator (C-13)",
     "src/shironeko/assistant/chat.py": "step 46: the chat's router and conversation (C-14)",
-    "src/shironeko/assistant/query.py": "step 46: the read-only query tool (C-15)",
+    "src/shironeko/assistant/query.py": "step 46: the read-only query tool (C-15); step 66: a value the question does not hold is passed over before a pattern is built for it -- the same answer, held by an equivalence test, in a fraction of the time",
     "src/shironeko/assistant/chat_sets.py": "step 48: the chat's definition of a correct reply and its development and sealed questions, written before the chat (C-18)",
     "src/shironeko/data/readers.py": "step 50: every supported file type read into a frame for the adapter (C-16)",
     "src/shironeko/gui/motion.py": "step 50: the window's motion -- shapes and colours over time, never a figure (R-45)",
@@ -781,6 +781,10 @@ NEW_FILES = {
     "src/shironeko/data/long_series.py": "step 54: the Oklahoma long series, a year at a time by the frozen loader's own rules -- loaders.py untouched, and a test holds the two equal over the held years",
     "src/shironeko/gui/charts.py": "step 57: the window's charts (C-19) -- a view, importing only Tk, the window's motion and the house style; every chart drawn from the figures it is given; step 60: a palette for each theme, and V-14, the edge at every depth; step 61: every chart's read-out on hover, its mark's own row of the chart's table (FL-71)",
     "src/shironeko/gui/theme.py": "step 60: the window's colours by role in each theme, and the theme a choice means on this machine (R-51) -- a view, importing neither Tk nor the logic",
+    "src/shironeko/assistant/one.py": "step 66: the one assistant -- one entry point over the parts as its skills, the intent model choosing within the safety rules, and the predictor's two skills (C-20)",
+    "src/shironeko/assistant/intent.py": "step 66: the one intent model, fitted on development cases alone and kept as data (C-20, FL-73)",
+    "src/shironeko/assistant/text.py": "step 66: the one text layer the intent model and the index read through (C-20)",
+    "src/shironeko/assistant/one_sets.py": "step 65: the one assistant's definition of a correct reply and its fresh sealed set, written before any of its code (C-20, D-35)",
     "src/shironeko/followups.py": "step 63: the follow-ups a cycle writes beside its list -- the invoices to remind before they fall due, and the statutory sums the overdue ones carry -- worked from the list and the ledger as the cycle read it (FL-72)",
 }
 

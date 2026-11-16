@@ -952,6 +952,23 @@ def test_switching_the_theme_keeps_the_place_the_result_and_the_store(tmp_path):
         window.destroy()
 
 
+def test_the_chat_warms_the_assistant_once_when_it_is_first_shown(app, monkeypatch):
+    """FL-80: what the first answer needs is read off the window's thread as soon as the chat is
+    shown, once -- so the first message does not wait for it, and the window never does."""
+    from shironeko.gui import model
+
+    warmed = []
+    monkeypatch.setattr(model, "warm_assistant", lambda: warmed.append(1))
+    app.show("chat", animate=False)
+    assert warmed == [], "a window opened without filling its places reads nothing"
+    app.show("home", animate=False)
+    monkeypatch.setattr(app, "loaded", True)
+    app.show("chat", animate=False)
+    app.show("home", animate=False)
+    app.show("chat", animate=False)
+    assert warmed == [1]
+
+
 def test_the_follow_ups_are_a_third_view_as_the_cycle_wrote_them(app, tmp_path):
     """Step 63: beside the glance and the list, the follow-ups -- each cell the model's, a held row
     marked and saying so in words, the line the record's sums, a row's basis in full when it is

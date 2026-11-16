@@ -217,3 +217,63 @@ def test_a_claude_query_comes_with_a_reading_built_from_its_clauses(ok):
         )
         is None
     )
+
+
+def test_finding_a_value_is_the_same_answer_sooner():
+    """Step 66's fast path in Ledger.find -- a value the question does not hold is passed over
+    before a pattern is built for it -- gives, on made-up questions and values, exactly what the
+    search it replaced gave: the longest-first walk, the case rule for a short value, the column
+    word before a value of digits alone, the whole-word edges."""
+    import random
+    import re
+
+    from shironeko.assistant.query import Ledger
+
+    def before(text, values, words=None):
+        flat = " " + re.sub(r"\s+", " ", text) + " "
+        low = flat.lower()
+        for v in values:
+            vv = v.strip()
+            if len(vv) < 2:
+                continue
+            hay, needle = (flat, vv) if len(vv) <= 4 else (low, vv.lower())
+            for m in re.finditer(re.escape(needle), hay):
+                i, j = m.start(), m.end()
+                if hay[i - 1].isalnum() or (j < len(hay) and hay[j].isalnum()):
+                    continue
+                if vv.isdigit():
+                    b = low[:i].rstrip()
+                    if not any(b.endswith(w) for w in (words or [])):
+                        continue
+                return v
+        return None
+
+    rng = random.Random(66)
+    stock = [
+        "IT",
+        "it",
+        "Acme Ltd",
+        "ACME",
+        "316",
+        "45",
+        "Bolt & Co.",
+        "C0012",
+        "a.b|c",
+        "X",
+        "north (east)",
+        "9",
+    ]
+    glue = [" ", "", "-", ", ", "? ", " vendor ", " days ", "x", "(", ")"]
+    hits = 0
+    for _ in range(3000):
+        values = rng.sample(stock, rng.randint(1, len(stock)))
+        parts = [
+            rng.choice(stock + ["how many", "paid", "Vendor", "invoices for"])
+            for _ in range(rng.randint(1, 6))
+        ]
+        text = "".join(p + rng.choice(glue) for p in parts)
+        words = rng.choice([None, [], ["vendor"], ["vendor", "customer"]])
+        want = before(text, values, words)
+        assert Ledger.find(None, text, values, words) == want, (text, values, words)
+        hits += want is not None
+    assert 500 < hits < 2900, "the made-up cases find a value often, and often not"

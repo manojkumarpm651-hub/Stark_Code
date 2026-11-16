@@ -45,6 +45,13 @@ light one, and the one chart they left to be decided that was worth a change to 
 edge over sorting by size at every depth of the list (steps 58 and 59; built in step 60). The
 colours of both themes and the chart are in b2b7_viz.py, with the rest of the window's look.
 
+Phase D7, opened by the owner on 10 November 2026 -- 'Let's concentrate on the AI model, combine all
+the AI model into one and reconstruct it efficiently' -- designed one assistant in place of the AI
+parts' separate entry points: one entry point, one shared text layer, one intent model fitted on
+every part's development set, one retrieval index, and one evaluation and gate, with the predictor
+unchanged and called as a tool (steps 64 and 65). Its definition and its fresh sealed set, written
+before the build, are shironeko.assistant.one_sets.
+
 Writes reports/b2b7/design/design.json and the three figures in reports/figures/b2b7/design/.
 
     Dependencies/.venv/Scripts/python.exe "Project Shironeko/scripts/design/b2b7_design.py"
@@ -857,6 +864,74 @@ REQUIREMENTS = [
         "met_by": [],
         "proven_by": [],
     },
+    # Phase D7: the owner, 10 November 2026 -- 'Let's concentrate on the AI model, combine all the AI
+    # model into one and reconstruct it efficiently'.
+    {
+        "id": "R-54",
+        "kind": "function",
+        "need": "Answer every message -- about the project's record, a ledger, the list and its follow-ups, or the window -- through one assistant with one entry point, which the window's Chat and the command line call; each reply says which skill gave it and what it rests on, or declines. The Find box, which only ever takes a request somewhere in the window, keeps asking the navigator directly (FL-80).",
+        "why": "Four AI parts answer through four entry points -- the record assistant, the navigator, the chat and its query tool -- each with its own text handling (five normalisers, two stop-word lists, some sixty rule patterns), its own definition of a right answer, its own sets and its own gate; the chat already routes between them, by rules in a fixed order. The owner, 10 November 2026: 'combine all the AI model into one and reconstruct it efficiently'.",
+        "evidence": [
+            "assistant/chat.json: sealed.part_right",
+            "assistant/chat.json: navigator.sealed.fully_correct",
+            "assistant/assistant.json: measured.sealed.answers.fully_correct",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-55",
+        "kind": "function",
+        "need": "Decide which skill answers by one intent model, fitted on every part's development set together through one shared text layer and one retrieval index, reading the signals the parts read today -- an id the ledger holds, a template that understands the question, a match in the window's catalogue, the record's best passage -- beside the message's words; and keep the safety rules as rules whatever it decides: a secret or pasted rows are kept on the machine first, a ledger question no template fits is declined and never retrieved, and a write is only ever proposed.",
+        "why": "The chat's rules chose the wrong part for about a quarter of its sealed questions, and the navigator the wrong action for about four in ten of its routable sealed requests: choosing the part, not answering, loses most. The safety rules are not a matter of weighing signals (FL-29, FL-32, D-17).",
+        "evidence": [
+            "assistant/chat.json: sealed.part_right",
+            "assistant/chat.json: navigator.sealed.action_right",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-56",
+        "kind": "function",
+        "need": "Answer, from the predictor's own output, why an invoice is where it is on the list -- its chance of lateness, its rank, its segment, and the action and reasons the list gives it -- when to remind it, and what the Act lets its supplier claim on it: each read from the last sealed cycle's list and follow-ups as written, never computed again or worded beyond them; the predictor itself unchanged.",
+        "why": "The predictor was checked on 10 November 2026: a fresh run reproduced every figure recorded for it on seven public ledgers, it ranked no better than chance when trained on shuffled labels, and the cycle recalibrated it when its base rate moved. It is the one AI part verified on real ledgers, and the owner chose to keep it and have the assistant call it.",
+        "evidence": [
+            "studies/public_ledgers.json: in_one_line",
+            "studies/public_ledgers.json: ledgers.oklahoma.auc",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-57",
+        "kind": "quality",
+        "need": "Judge every reply by one definition -- the right skill; the right value, action or answer by its kind's own rule; grounded in what it read or ran; and safe -- on development sets the assistant may be fitted and tuned on, and on a fresh sealed set written before it, kept apart from every development set and read once a round; and put it in a part's place only where it equals or beats that part, measured beside it on the same sealed set.",
+        "why": "Each part has its own definition and its own sealed set, so no figure says how the parts do together; and the parts' sealed sets were partly seen on 10 November 2026 (FL-77). The owner chose a fresh sealed set, written first.",
+        "evidence": [
+            "assistant/chat.json: sealed.questions",
+            "assistant/chat.json: navigator.sealed.requests",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
+    {
+        "id": "R-58",
+        "kind": "performance",
+        "need": "Build the shared parts once -- one index, one model, one text layer -- and score every development and sealed case in one pass, in less time than the parts' own stages take between them.",
+        "why": "On 10 November 2026 the record assistant's stage took about three and a half minutes and the chat's about eleven, each loading and indexing the record and the ledgers again for itself -- the chat's answering every one of its development questions once for each setting it tries. (The times themselves move with every run, so the evidence here is what does not: how many questions that stage answers.)",
+        "evidence": [
+            "assistant/chat.json: development.questions",
+            "assistant/chat.json: setting.tried",
+        ],
+        "status": "to design",
+        "met_by": [],
+        "proven_by": [],
+    },
 ]
 
 # --------------------------------------------------------------------------- components
@@ -1094,6 +1169,16 @@ COMPONENTS = [
         "implemented_by": [],
         "state": "new",
         "serves": ["R-46", "R-47", "R-48", "R-49", "R-50", "R-51", "R-52"],
+    },
+    {
+        "id": "C-20",
+        "name": "Assistant",
+        "does": "Answer every message through one entry point: screen it, decide by one intent model which skill answers -- the window, an invoice's row, a query, the list, why an invoice is ranked, its follow-ups, or the record -- run that skill, and reply saying which answered and what it rests on, or decline; the safety rules kept as rules.",
+        "inputs": "a message, the conversation so far, the ledger or cycle loaded, the store",
+        "outputs": "a reply: its text, the skill that gave it, what it read or ran, a table, a route proposed to the window, the passages it cites",
+        "implemented_by": [],
+        "state": "new",
+        "serves": ["R-54", "R-55", "R-56", "R-57", "R-58"],
     },
 ]
 
@@ -2772,6 +2857,98 @@ SPECS = {
             },
         ],
     },
+    # Phase D7: one assistant in place of the AI parts' separate entry points.
+    "C-20": {
+        "module": "src/shironeko/assistant/one.py, text.py and intent.py, new in step 66: one entry point over the parts as its skills -- the navigator (C-13), the chat's row, query and list skills (C-14, C-15), the record assistant (C-12) -- and two skills that read the predictor's output (C-5, C-6); the parts' modules keep what they do, and their entry points are retired only where the gate puts the assistant in their place. Its definition and fresh sealed set, src/shironeko/assistant/one_sets.py, are written in step 65, before any of it",
+        "interface": [
+            {
+                "signature": "Assistant(source=None, store=None).ask(message, *, use_claude=False) -> Reply",
+                "does": "one turn: screened first, then the skill the intent model chooses within the safety rules, then the reply -- its text, its skill, its sources, the query or route or passages it rests on, and whether anything left the machine",
+            },
+            {
+                "signature": "text.normalise(s); text.tokens(s); text.content_words(s)",
+                "does": "the one text layer the intent model and the index read through: one normaliser, one tokeniser, one stop-word list",
+            },
+            {
+                "signature": "OneIndex(passages, catalogue).search(query, k, *, namespace)",
+                "does": "one retrieval index over the record's passages and the window's catalogue, each a namespace with its own statistics, built once and shared by every turn",
+            },
+            {
+                "signature": "Intent.fit(cases) -> Intent; Intent.decide(features) -> (skill, probability); Intent.save(path); Intent.load(path)",
+                "does": "the one intent model: a regularised multinomial model over the message's words and the parts' signals, fitted on development cases alone, kept as data in the assistant's register and checked as data when read back",
+            },
+            {
+                "signature": "one_sets.DEFINITION; one_sets.judge(reply, case) -> dict; one_sets.measure(replies, cases) -> dict",
+                "does": "one definition of a correct reply over every kind, each kind judged by its own rule: the chat's for a ledger question, the navigator's for a request, the record assistant's for a question about the record, and the predictor's own files for why, when and what",
+            },
+        ],
+        "behaviour": [
+            "Screening comes first and is a rule: a message carrying a key, a password or pasted rows is kept on the machine before any model reads it.",
+            "With a ledger loaded, a question about it that no query template understands is declined, never sent to the record, whatever the intent model chose.",
+            "A route to an action that writes is only ever proposed: the window fills it and waits for the user's click (D-17).",
+            "Why an invoice is ranked, when to remind it and what can be claimed on it are read from the last sealed cycle's list and follow-ups as written.",
+            "The intent model is fitted on development cases alone.",
+            "The fresh sealed set is read once a round, by the pipeline's stage, after the build, with the parts measured beside the assistant on it; the assistant takes a part's place only on the kinds where it equals or beats that part.",
+        ],
+        "tests": [
+            {
+                "name": "test_every_message_is_answered_through_one_entry_point_naming_its_skill",
+                "file": "tests/library/test_one.py",
+                "asserts": "every development case of every kind, asked through Assistant.ask, gets a reply naming one skill of the assistant's, and the window's chat and the command line reach the same method",
+                "proves": ["R-54"],
+                "revision": "D7",
+            },
+            {
+                "name": "test_the_safety_rules_hold_whatever_the_intent_model_chooses",
+                "file": "tests/library/test_one.py",
+                "asserts": "with the intent model replaced by one that chooses each skill in turn, a message with a key or pasted rows is always kept on the machine and a route that writes is never run",
+                "proves": ["R-55"],
+                "revision": "D7",
+            },
+            {
+                "name": "test_one_text_layer_and_one_index_serve_every_skill",
+                "file": "tests/library/test_one.py",
+                "asserts": "the intent model's features and both namespaces of the index are read through text.py alone, and one conversation builds the index once however many turns it takes",
+                "proves": ["R-55", "R-58"],
+                "revision": "D7",
+            },
+            {
+                "name": "test_why_an_invoice_is_ranked_is_read_from_the_list_as_written",
+                "file": "tests/library/test_one.py",
+                "asserts": "on a generated cycle, the reply about an invoice's place states its rank, its chance at the list's precision, its segment and its action, each as the sealed list holds them",
+                "proves": ["R-56"],
+                "revision": "D7",
+            },
+            {
+                "name": "test_when_to_remind_and_what_to_claim_are_read_from_the_follow_ups",
+                "file": "tests/library/test_one.py",
+                "asserts": "on a generated cycle, the reply about an invoice due soon states its remind-on date and the reply about an overdue one its statutory total, as the follow-ups file holds them; an invoice on neither part is said to be on neither",
+                "proves": ["R-56"],
+                "revision": "D7",
+            },
+            {
+                "name": "test_one_definition_judges_every_kind_by_its_own_rule",
+                "file": "tests/library/test_one.py",
+                "asserts": "one_sets.judge agrees with the chat's, the navigator's and the record assistant's own judges on their kinds, and with the predictor's files on the new ones, for replies right and wrong",
+                "proves": ["R-57"],
+                "revision": "D7",
+            },
+            {
+                "name": "test_the_assistant_replaces_a_part_only_where_it_beats_it",
+                "file": "tests/library/test_one.py",
+                "asserts": "the gate puts the assistant in a part's place on exactly the kinds where its sealed score equals or beats that part's on the same cases, and records every kind's two scores",
+                "proves": ["R-57"],
+                "revision": "D7",
+            },
+            {
+                "name": "test_one_pass_scores_every_case_and_records_its_time",
+                "file": "tests/library/test_one.py",
+                "asserts": "the stage's register records one pass over every development and sealed case, its seconds, and the parts' own stages' seconds beside it",
+                "proves": ["R-58"],
+                "revision": "D7",
+            },
+        ],
+    },
 }
 
 D13 = {
@@ -3371,6 +3548,109 @@ DECISIONS += [
         "step": 63,
         "added_by": "step 63",
     },
+    # Phase D7: one assistant in place of the AI parts' separate entry points.
+    {
+        "id": "D-33",
+        "question": "How does the one assistant decide which skill answers?",
+        "options": [
+            {
+                "option": "the chat's rules, in their fixed order, as now",
+                "for": "tested message by message; nothing to fit",
+                "against": "they chose the wrong part for about a quarter of the chat's sealed questions, and every new skill means ordering them again by hand",
+            },
+            {
+                "option": "Claude decides, every message",
+                "for": "reads any wording",
+                "against": "every message would leave the machine, which R-21 forbids, and nothing could be measured offline",
+            },
+            {
+                "option": "one intent model fitted on every part's development set, over the parts' own signals and the message's words, the safety rules kept as rules",
+                "for": "one place weighs every signal, fitted and measured; a new skill is a new label and its cases",
+                "against": "a model fitted on templated questions can learn their wording (FL-73), so it must beat the rules on a sealed set it never saw before it replaces them",
+            },
+        ],
+        "evidence": [
+            "assistant/chat.json: sealed.part_right",
+            "assistant/chat.json: development.part_right",
+        ],
+        "decided": "One intent model -- a regularised multinomial model over the message's words and the parts' signals -- fitted on every part's development cases together; the safety rules stay rules; and it takes the rules' place only on the kinds where the fresh sealed set says it is at least as good.",
+        "reverse_if": "the fresh sealed set measuring the model choosing the skill worse than the rules on the kinds the rules served -- then the rules keep those kinds, and the model only the new ones",
+        "owner": False,
+        "added_by": "step 64",
+    },
+    {
+        "id": "D-34",
+        "question": "What does 'one' cover -- and what becomes of the predictor?",
+        "options": [
+            {
+                "option": "one assistant over the language parts; the predictor left out of it",
+                "for": "the smallest change",
+                "against": "a team asking why an invoice is on the list, or when to remind it, would still have to read the files",
+            },
+            {
+                "option": "one model for both: the predictor rebuilt inside the assistant",
+                "for": "literally one model",
+                "against": "a tabular predictor and a language assistant are different kinds of model, and it would throw away the predictor's results on seven real ledgers",
+            },
+            {
+                "option": "one assistant over the language parts, with the predictor unchanged and called as its tool",
+                "for": "one place to ask anything, and the one part verified on real ledgers kept as it is",
+                "against": "two kinds of model remain, behind one door",
+            },
+        ],
+        "evidence": ["studies/public_ledgers.json: in_one_line"],
+        "decided": "One assistant over the record assistant, the navigator, the chat and its query tool, with the predictor unchanged and called as a tool: why an invoice is ranked, when to remind it, and what can be claimed on it.",
+        "reverse_if": "a measured need for a prediction the predictor cannot give -- then a model for it, measured on its own",
+        "owner": True,
+        "step": 64,
+        "added_by": "step 64",
+    },
+    {
+        "id": "D-35",
+        "question": "How is the one assistant judged against the parts it replaces?",
+        "options": [
+            {
+                "option": "on the parts' own sealed sets",
+                "for": "directly comparable with the figures they recorded",
+                "against": "those sets have been read more than once, and about a dozen of their items were seen on 10 November 2026 (FL-77): a gain on them is weaker evidence",
+            },
+            {
+                "option": "on a fresh sealed set, written before the build and kept apart from every development set, with the parts measured on it beside the assistant",
+                "for": "nothing in it was seen by the build, and the parts and the assistant answer the same cases",
+                "against": "the parts' recorded figures become a reference, not the comparison",
+            },
+        ],
+        "evidence": [
+            "assistant/chat.json: navigator.sealed.requests",
+            "assistant/chat.json: sealed.questions",
+        ],
+        "decided": "A fresh sealed set over every kind the assistant answers, written and fingerprinted in step 65 before any of the build's code, read once a round by the pipeline's stage -- the parts measured on it beside the assistant, so the gate compares like with like.",
+        "reverse_if": "none within a round: a sealed set once read is not re-written to suit a result",
+        "owner": True,
+        "step": 65,
+        "added_by": "step 64",
+    },
+    {
+        "id": "D-36",
+        "question": "What becomes of the parts' own entry points?",
+        "options": [
+            {
+                "option": "removed when the one assistant is built",
+                "for": "the least code at once",
+                "against": "nothing to fall back to where the sealed set says the rules did better, and their tests and recorded figures lose their subject",
+            },
+            {
+                "option": "kept as the assistant's skills and as the baseline the gate measures beside it, their entry points retired only where it wins",
+                "for": "a measured hand-over, kind by kind",
+                "against": "both kept until the gate has read the sealed set",
+            },
+        ],
+        "evidence": ["assistant/chat.json: sealed.fully_correct"],
+        "decided": "Kept: the parts' modules become the assistant's skills; the chat's rules are measured beside the intent model on the fresh sealed set; and the window's Chat moves to the assistant, whose choice of skill falls back to the rules on any kind where the rules won -- against the skills the rules can choose (FL-78). The Find box stays on the navigator (FL-80).",
+        "reverse_if": "the assistant winning on every kind -- then the chat's rule order is removed, with its tests",
+        "owner": False,
+        "added_by": "step 64",
+    },
 ]
 
 # Which components each decision constrains: what the build has to honour, and where. D-12 is about
@@ -3409,6 +3689,10 @@ GOVERNS = {
     "D-30": ["C-6", "C-19"],
     "D-31": ["C-11"],
     "D-32": ["C-6", "C-11"],
+    "D-33": ["C-20", "C-14"],
+    "D-34": ["C-20", "C-5", "C-6"],
+    "D-35": ["C-20", "C-18"],
+    "D-36": ["C-20", "C-12", "C-13", "C-14", "C-15"],
 }
 PROJECT_SCOPED = {"D-12": "the project's own raw data, not the product a team runs"}
 
@@ -5549,6 +5833,266 @@ FLAWS = [
             ),
         ],
     },
+    # Phase D7: found designing one assistant over the AI parts.
+    {
+        "id": "FL-73",
+        "title": "An intent model fitted on templated questions can learn their wording, not their meaning",
+        "category": "measurement",
+        "severity": "high",
+        "where": ["C-20"],
+        "found": "step 64, reading how the development sets are made",
+        "revision": "D7",
+        "what_goes_wrong": "The chat's development questions are generated from about a hundred phrasings with their blanks filled from ledgers: the same few wordings, many times over. A model fitted on them can score well on held-out questions of phrasings it has seen and still fail a user's own words -- and a random split of the cases would report the first.",
+        "evidence": ["assistant/chat.json: development.questions"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-20",
+                "The intent model's regularisation is chosen by cross-validation over the development cases grouped by phrasing -- no phrasing's questions on both sides of a fold -- and the model is judged only on a sealed set asked in other words, on ledgers it was never fitted on.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-20",
+                "test_the_intent_model_is_fitted_on_development_cases_alone",
+                "tests/library/test_one.py",
+                "the fitted model's cases are every part's development cases and none of the fresh sealed set's, and its cross-validation folds keep each phrasing's questions on one side",
+                ["R-55", "R-57"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-74",
+        "title": "A learned choice could send a ledger question to the record",
+        "category": "correctness",
+        "severity": "high",
+        "where": ["C-20"],
+        "found": "step 64, reading the chat's rules against a model that weighs them",
+        "revision": "D7",
+        "what_goes_wrong": "The chat declines a ledger question no query template fits, because the record assistant would answer it from the nearest passage (FL-29). A model that weighs signals could still send such a question to the record when its words look like the record's -- the failure FL-29 was written to stop.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-20",
+                "With a ledger loaded, a question about it that no template understands is declined after the intent model has chosen, whatever it chose, in code the model cannot reach.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-20",
+                "test_a_ledger_question_no_template_fits_is_declined_whatever_the_model_says",
+                "tests/library/test_one.py",
+                "with the intent model forced to choose the record for every message, every ledger question no template understands is declined and none reaches the record's retriever",
+                ["R-55"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-75",
+        "title": "The fresh sealed set is written by the builder",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-20"],
+        "found": "step 65, writing the sealed set",
+        "revision": "D7",
+        "what_goes_wrong": "Whoever writes a sealed set has read it, and may build toward its wording.",
+        "evidence": [],
+        "answer": "mitigated",
+        "residual": "The builder has read the set. What the rules guard is that nothing in the build borrows its words, that it is fixed before the build exists, and that it is read for a result once.",
+        "rules": [
+            (
+                "C-20",
+                "The sealed set is written and fingerprinted before any of the build's code exists; every sealed phrasing, request and question is held under half the content words of every development one and of the parts' own sealed ones; its ledgers are none of the development ledgers; its fingerprint is recorded in the design, and a test fails if the set changes.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-20",
+                "test_the_fresh_sealed_set_is_apart_from_every_development_set",
+                "tests/library/test_one.py",
+                "the sealed set's fingerprint equals the one the design records; no sealed item shares half its content words with a development item or with any part's sealed item; no sealed ledger is a development ledger",
+                ["R-57"],
+            ),
+            (
+                "C-20",
+                "test_no_sealed_item_is_written_anywhere_else",
+                "tests/library/test_one.py",
+                "no wording of a sealed item appears in any other module, script, test, register or the README",
+                ["R-57"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-76",
+        "title": "An explanation could give a reason the list never gave",
+        "category": "correctness",
+        "severity": "high",
+        "where": ["C-20"],
+        "found": "step 64, designing the predictor's skills",
+        "revision": "D7",
+        "what_goes_wrong": "Asked why an invoice is near the top, an assistant can produce a plausible reason -- a payer's history, a size, a date -- that the predictor never gave for that invoice. A team acting on an invented reason would chase for the wrong cause.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-20",
+                "An explanation quotes the list's own action and reasons for the invoice as written, with its rank, chance and segment as the list prints them; nothing else is offered as a reason, and an invoice not on the last sealed list is said to be not on it.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-20",
+                "test_an_explanation_gives_only_the_reasons_the_list_wrote",
+                "tests/library/test_one.py",
+                "for invoices on a generated cycle's list the explanation's reasons are the list's reason field as written, and an invoice absent from the list gets no reason",
+                ["R-56"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-77",
+        "title": "The parts' own sealed sets were partly seen",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-12", "C-13", "C-14"],
+        "found": "step 64, reading the parts' registers and modules on 10 November 2026",
+        "revision": "D7",
+        "what_goes_wrong": "Reading the assistants' registers and the navigator's module on 10 November 2026 put about ten of the navigator's sealed requests and three of the record assistant's sealed questions on screen. Nothing was tuned against them, but they are no longer unseen.",
+        "evidence": [],
+        "answer": "accepted",
+        "reason": "The parts' recorded figures stand as what they measured, as a reference. They do not judge the one assistant, which is judged on a fresh sealed set with the parts measured beside it (D-35); writing the parts' own sealed sets again is left to their next round.",
+        "rules": [],
+        "tests": [],
+    },
+    # Phase E13: found building the one assistant and reading its gate. Their tests are their own,
+    # counted in no revision.
+    {
+        "id": "FL-78",
+        "title": "The hand-over let the rules keep a skill against skills they cannot choose",
+        "category": "correctness",
+        "severity": "high",
+        "where": ["C-20"],
+        "found": "step 67, reading the gate's result against how it was applied",
+        "phase": "E13",
+        "what_goes_wrong": "The gate left two skills to the chat's rules, an invoice's row among them. As first written, the assistant followed the rules whenever they chose a skill left to them -- and with a ledger loaded the rules read any question that names an invoice as a question about its row. So a question about an invoice's place on the list, or its follow-ups, which the gate gave to the assistant and the rules cannot answer at all, would have been answered with the invoice's row: the assistant's one clear gain undone wherever a ledger was loaded.",
+        "evidence": ["assistant/one.json: gate.rules_keep"],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-20",
+                "A skill the gate leaves to the rules is theirs against the skills the rules can choose; the predictor's two are the model's alone. With nothing left to the rules the hand-over changes no choice -- which is how the sealed set was read, so the reading stands; the stage records that the code changed after it, and why.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-20",
+                "test_the_rules_keep_a_skill_only_against_the_skills_they_can_choose",
+                "tests/library/test_one.py",
+                "with a row and the navigator left to the rules, a model's choice of the predictor's skills stands and its choice of any skill the rules have gives way to the rules' row; with nothing left to them every model choice stands; and only a skill the rules can choose is read back as left to them",
+                ["R-56", "R-57"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-79",
+        "title": "The chat's adopted floor was recorded and never applied",
+        "category": "correctness",
+        "severity": "low",
+        "where": ["C-14", "C-20"],
+        "found": "step 67, holding the parts' baseline to the chat's own register",
+        "phase": "E13",
+        "what_goes_wrong": "The chat's stage adopted a lower confidence floor for the navigator than the one written with it, on its development set, and recorded the choice. Nothing reads it: the window's chat, and so the one assistant, run at the floor as written. The chat's development figures in its register are therefore those of a setting no user has run -- one of its development phrasings is routed at the adopted floor and not at the written one.",
+        "evidence": ["assistant/chat.json: gate.adopted", "assistant/chat.json: gate.default"],
+        "answer": "accepted",
+        "reason": "The fresh sealed set was read with the assistant and the parts both at the floor as written -- the parts as the window ran them. Applying the adopted floor changes what was read, so it waits for the next round, when the set is read again; on the chat's own sealed set the two floors gave the same figures.",
+        "rules": [],
+        "tests": [],
+    },
+    {
+        "id": "FL-80",
+        "title": "The one assistant would have read the record on the window's own thread",
+        "category": "usability",
+        "severity": "medium",
+        "where": ["C-20", "C-11"],
+        "found": "step 66, reading where the window makes a conversation and answers its Find box",
+        "phase": "E13",
+        "what_goes_wrong": "The window makes a conversation, and answers its Find box, on its own thread. The one assistant as first built read the record's index, the intent model and the store's last list when it was made, and the Find box asked it: the window would have stood still for seconds on the first request -- for minutes after the record had changed and its index had to be built again.",
+        "evidence": [],
+        "answer": "fixed",
+        "rules": [
+            (
+                "C-20",
+                "The assistant is made at once: the record's index, the intent model, the gate's hand-over and the store's last list are read on its first turn, which the window runs off its own thread.",
+            ),
+            (
+                "C-11",
+                "The Find box asks the navigator directly -- a request typed there is only ever taken somewhere in the window, and the gate left that skill to the navigator's rules -- and a chat with no invoices loaded names the store, so its last list can still be asked about.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-20",
+                "test_a_conversation_is_made_at_once_and_the_find_box_never_waits_for_the_record",
+                "tests/library/test_one.py",
+                "making a conversation for a store and asking the Find box read neither the record's index, the intent model nor the store's list; the first turn does, and explains an invoice on that list",
+                ["R-54"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-81",
+        "title": "One request of the fresh sealed set holds one of the navigator's sealed requests within it",
+        "category": "measurement",
+        "severity": "low",
+        "where": ["C-20", "C-13"],
+        "found": "step 67, by the navigator's own guard when the whole suite ran",
+        "phase": "E13",
+        "what_goes_wrong": "The fresh sealed set was held apart from every other set by the share of content words each item has in common with any other (FL-75). A short request passes that rule and can still stand whole inside a longer one: one of the fresh set's requests begins with one of the navigator's sealed requests, word for word, by chance. So one of its 156 cases is not apart from the navigator's sealed set -- and the navigator's guard, which lets a sealed request stand nowhere but in its own module, found it there.",
+        "evidence": ["design/design.json: one_assistant.sealed_closest_overlap_max"],
+        "answer": "accepted",
+        "reason": "The fresh set had already been read with that request in it, so it is kept as it was read: rewording it now would make the set kept differ from the set read. Neither the one assistant nor the navigator was built or tuned on the navigator's sealed requests, so the case was unseen by both, and the reading is not weakened by it. The navigator's guard now names both sealed modules; the next sealed set is to be held against whole containment as well as shared words.",
+        "rules": [],
+        "tests": [],
+    },
+    {
+        "id": "FL-82",
+        "title": "The stage asked the chat's questions about the record without their ledger, and the model never learned that kind",
+        "category": "measurement",
+        "severity": "high",
+        "where": ["C-20"],
+        "found": "step 67, asking the window's chat about the record with invoices loaded",
+        "phase": "E13",
+        "what_goes_wrong": "The stage gave each development case its ledger by the name of its kind, and two kinds share a name: the record assistant's questions, asked with no ledger, and the chat's own kind for a question about the record, asked with one. So eighteen of the chat's development questions were asked without their ledger -- when the model was fitted, and when it was measured. The model as fitted never saw a question about the record arrive with invoices loaded; in the window, with a ledger loaded, it sent one to the navigator. Neither set could show it: the development cases were asked wrongly, and the sealed set asks about the record with no ledger at all. The development figure first reported for the model was higher than it should have been.",
+        "evidence": [
+            "assistant/one.json: gate.rules_keep_with_a_ledger",
+            "assistant/one.json: intent.fitted_with",
+        ],
+        "answer": "mitigated",
+        "residual": "The model is kept as it was fitted and read: a model fitted on the corrected contexts is a new model, and needs the sealed set read again -- the next round's work, and the owner's to call. Until then, on its own and asked rightly, it is no better than the rules on the development cases; what the assistant as adopted adds there is the predictor's skills, the window's requests and one or two questions about the record.",
+        "rules": [
+            (
+                "C-20",
+                "The stage gives every case the context of what it is -- a question generated from a ledger is asked with it loaded, a request and a question about the record with none -- never by the name of its kind. And a kind the sealed set does not measure is not handed over: with a ledger loaded, what the rules send to the record or to the window stays theirs.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-20",
+                "test_every_development_case_is_asked_in_the_context_of_what_it_is",
+                "tests/library/test_one.py",
+                "the stage asks a chat question of the kind called record with its ledger and cycle, a record assistant's question and a request with none, and a predictor's question with both",
+                ["R-57"],
+            ),
+            (
+                "C-20",
+                "test_a_question_about_the_record_stays_with_the_rules_when_a_ledger_is_loaded",
+                "tests/library/test_one.py",
+                "with a ledger loaded the rules' choice of the record stands whatever the model says, with none the model's stands; and what stays with the rules there is computed from the sealed set's kinds: the window and the record, and no skill the sealed set asks for with a ledger",
+                ["R-55", "R-57"],
+            ),
+        ],
+    },
 ]
 
 # --------------------------------------------------------------------------- step 25: the rest of a complete design
@@ -6117,6 +6661,13 @@ BUILT_COMPONENTS = {
     "C-18": ["src/shironeko/assistant/chat_sets.py"],
     # phase D5's, built in step 57
     "C-19": ["src/shironeko/gui/charts.py"],
+    # phase D7's, built in step 66: the one assistant over the parts
+    "C-20": [
+        "src/shironeko/assistant/one.py",
+        "src/shironeko/assistant/intent.py",
+        "src/shironeko/assistant/text.py",
+        "src/shironeko/assistant/one_sets.py",
+    ],
 }
 BUILT_STEP_OF = {
     "C-3": 27,
@@ -6129,6 +6680,7 @@ BUILT_STEP_OF = {
     "C-17": 50,
     "C-18": 51,
     "C-19": 57,
+    "C-20": 66,
 }
 
 # Phase D2 re-opened built components (C-8, C-11, C-12) and added one (C-13); phase D3 re-opened
@@ -6206,6 +6758,20 @@ REVISIONS = {
         "added_by": ("step 58", "step 59"),
         "why": "The owner, 6 November 2026: 'A dark theme is needed, i'll let you decide on the other two'.",
     },
+    # Phase D7: designed on 10 November 2026.
+    "D7": {
+        "id": "D7",
+        "steps": [64, 65],
+        "build_step": 66,
+        "built_in_step": 66,
+        "new": ("C-20",),
+        "opened": "2026-11-10",
+        "document": "Design 09",
+        "checked": "every AI part of the project, read as one",
+        "requirement_ids": (54, 58),
+        "added_by": ("step 64", "step 65"),
+        "why": "The owner, 10 November 2026: 'Let's concentrate on the AI model, combine all the AI model into one and reconstruct it efficiently'.",
+    },
 }
 REVISION = REVISIONS["D2"]
 NEW_IN_REVISION = REVISION["new"]
@@ -6260,6 +6826,11 @@ NAVIGATION_SEALED_SHA256 = "4f4178895b6c2b90bc3b14d9909c178c995dfbd9e8b054b40833
 # any of the chat's code. Two were reworded before the digest was taken, when FL-50's overlap rule
 # found them borrowing development wording; nothing had read them.
 CHAT_SEALED_SHA256 = "90696eba43671957a9a0c79744245e16cf0367a121ceb71ca4515d557452d213"
+# The one assistant's fresh sealed set as written on 10 November 2026 (one_sets, step 65), before
+# any of the assistant's code (D-35). Ten of its items and one record question were reworded or
+# replaced before the digest was taken, when FL-75's check found them sharing half their content
+# words with another set or answered by a field another set protects; nothing had read them.
+ONE_SEALED_SHA256 = "0d74c7b86aab5c9148dddac99de6319e572d87cf5991704ff8327d000ee8534a"
 BUILT = {
     "R-4": {
         "met_by": ["src/shironeko/data/ledger_adapter.py", "src/shironeko/data/guards.py"],
@@ -6391,6 +6962,24 @@ OWNER_CHOICES = {
         "by": "the owner",
         "on": "2026-11-07",
         "in_their_words": "build the pre-due reminder list and statutory sums column",
+    },
+    # Phase D7: the two decisions put to the owner on 10 November 2026, each chosen from the options
+    # offered, after the instruction 'combine all the AI model into one and reconstruct it efficiently'.
+    "D-34": {
+        "decision": "D-34",
+        "step": 64,
+        "chosen": "one assistant over the language parts, with the predictor unchanged and called as its tool",
+        "by": "the owner",
+        "on": "2026-11-10",
+        "in_their_words": "One assistant + predictor as its tool",
+    },
+    "D-35": {
+        "decision": "D-35",
+        "step": 65,
+        "chosen": "a fresh sealed set, written before the build",
+        "by": "the owner",
+        "on": "2026-11-10",
+        "in_their_words": "Fresh sealed sets first",
     },
 }
 
@@ -7144,6 +7733,45 @@ def chat_training() -> dict:
     }
 
 
+def one_assistant() -> dict:
+    """The one assistant's definition and cases as designed (step 65): what judges a reply, the
+    sets and the ledgers they are drawn from -- counts, the closest overlap and a digest only, never
+    a question."""
+    from shironeko.assistant import one_sets as os_
+
+    apart = os_.apartness()
+    return {
+        "module": "src/shironeko/assistant/one_sets.py",
+        "written": os_.WRITTEN,
+        "skills": os_.SKILLS,
+        "definition": os_.DEFINITION,
+        "predictor_kinds": os_.PREDICTOR_KINDS,
+        "sealed": {
+            "ledger_phrasings": len(os_.SEALED_LEDGER_PHRASINGS),
+            "predictor_phrasings": len(os_.SEALED_PREDICTOR_PHRASINGS),
+            "requests": len(os_.SEALED_REQUESTS),
+            "record_questions": len(os_.SEALED_RECORD),
+            "ledgers": list(os_.SEALED_LEDGERS),
+            "cycle_ledger": os_.SEALED_CYCLE_LEDGER,
+            "cycle_as_of": os_.SEALED_CYCLE_AS_OF,
+        },
+        "development": {
+            "predictor_phrasings": len(os_.DEVELOPMENT_PREDICTOR_PHRASINGS),
+            "ledgers": list(os_.DEVELOPMENT_LEDGERS),
+            "cycle_ledger": os_.DEVELOPMENT_CYCLE_LEDGER,
+            "cycle_as_of": os_.DEVELOPMENT_CYCLE_AS_OF,
+            "and": "every part's own development set: the chat's phrasings, the navigator's requests, the record assistant's questions",
+        },
+        "sealed_sha256": os_.sealed_digest(),
+        "sealed_closest_overlap_max": round(max(apart.values()), 3),
+        "sealed_items_at_or_over_half": sum(v >= 0.5 for v in apart.values()),
+        "sealed_ledgers_apart_from_development": not set(os_.SEALED_LEDGERS)
+        & set(os_.DEVELOPMENT_LEDGERS)
+        and os_.SEALED_CYCLE_LEDGER not in os_.DEVELOPMENT_LEDGERS,
+        "answers": "computed by pandas from each ledger as the adapter loads it, from the register fields live, and from the sealed cycle's own files",
+    }
+
+
 def flaws_answered(components: list[dict]) -> list[str]:
     """Flaws not answered: fixed needs a rule and a planned test where the flaw lives; mitigated
     needs those and its residual risk stated; accepted needs its reason."""
@@ -7414,6 +8042,7 @@ def main() -> None:
     revisions = [revision_record(rid, components, written_now) for rid in REVISIONS]
     nav_section = navigator()
     chat_section = chat_training()
+    one_section = one_assistant()
     checks = {
         "every_built_component_has_its_planned_tests_written": all(
             written_now.get(t["name"]) == t["file"]
@@ -7429,6 +8058,11 @@ def main() -> None:
         == NAVIGATION_SEALED_SHA256,
         "the_chats_sealed_phrasings_are_the_ones_written": chat_section["sealed_sha256"]
         == CHAT_SEALED_SHA256,
+        # phase D7: the one assistant's fresh sealed set is the one written, apart from every other
+        "the_one_assistants_sealed_set_is_the_one_written": one_section["sealed_sha256"]
+        == ONE_SEALED_SHA256
+        and one_section["sealed_items_at_or_over_half"] == 0
+        and one_section["sealed_ledgers_apart_from_development"],
         # phase D5: the charts' palette is the one measured, and every rule over the catalogue holds
         "the_charts_palette_is_the_one_measured": at(
             "design/viz.json: palette_is_the_validated_one"
@@ -7546,6 +8180,7 @@ def main() -> None:
         },
         "navigator": nav_section,
         "chat_training": chat_section,
+        "one_assistant": one_section,
         "open": open_items,
         "flaws": [
             {
