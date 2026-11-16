@@ -364,6 +364,16 @@ def test_one_pass_scores_every_case_and_records_its_time():
     assert sealed["changed_since_reading"] == (sealed["fingerprint"] != sealed["fingerprint_now"])
     assert bool(sealed["since_reading"]) == sealed["changed_since_reading"]
     assert {"assistant", "parts", "adopted"} <= set(one["development"])
+    # every earlier round is kept beside the one in force, as it was read, with why it gave way
+    earlier = one.get("previous_rounds", [])
+    assert [r["round"] for r in earlier] == list(range(1, sealed["round"]))
+    for r in earlier:
+        assert r["assistant"]["cases"] == r["parts"]["cases"] == r["cases"] and r["read_on"]
+        assert r["gave_way_on"] and r["because"].get("in_the_owners_words"), (
+            "a later round is the owner's"
+        )
+    if sealed["round"] > 1:
+        assert sealed["read_because"].get("in_the_owners_words")
 
 
 def test_the_one_index_is_made_once_however_many_threads_ask_for_it(monkeypatch):
@@ -495,3 +505,50 @@ def test_no_sealed_item_is_written_anywhere_else():
         text = f.read_text(encoding="utf-8", errors="ignore").lower()
         found = [c for c in chunks if c in text]
         assert not found, f"{f.name} holds {len(found)} of the sealed set's wordings"
+
+
+def test_a_stages_replies_carry_no_time_of_day_for_the_definition_to_read():
+    """FL-83. A reply that ran a query or read a row ends with a note of when its file was loaded,
+    and the definition counts any figure a reply prints: so the hour or the minute of a run could
+    stand for a right answer, and a figure moved with the clock. A stage's ledgers are loaded at
+    no time of day: their note says so in words, and prints no figure."""
+    chat = _stage()._chat_stage()
+    q = CS.Question("how many?", "distinct_payers", "query", "number", 12, "generated", "made up")
+    said = "There are 40 customers.\nHow: counted the customers.\n"
+
+    def reply(loaded_at: str) -> C.Reply:
+        note = f"From generated, as loaded at {loaded_at}, not run as a cycle."
+        return C.Reply(said + note, "query", query="SELECT 1")
+
+    assert CS.judge(reply("12:23"), q)["correct"], "the fault: the hour read as the answer"
+    assert not CS.judge(reply(chat.LOADED_AT), q)["correct"]
+    _, source = chat.held("generated")
+    assert source.loaded_at == chat.LOADED_AT and not EV._figures(source.note())
+    answer = C.Conversation(source).say(f"How many {source.whos} are there?")
+    assert answer.part == "query" and not EV._figures(answer.text.splitlines()[-1])
+
+
+def test_what_is_known_of_a_reading_since_is_typed_beside_it_and_the_reading_kept():
+    """A fault found after a sealed reading does not rewrite it. The reading is kept as it was
+    read, and what is known of it since -- the case the clock passed in round two (FL-83) -- is
+    typed beside it, with its figures as they would be without that case worked out from its own
+    counts."""
+    if not ONE_JSON.exists():
+        pytest.skip("one.json has not been generated")
+    one = json.loads(ONE_JSON.read_text(encoding="utf-8"))
+    sealed = one["sealed"]
+    readings = [sealed, *one.get("previous_rounds", [])]
+    for reading in readings:
+        for k in reading["known_since"]:
+            assert k["on"] and k["found"] and k["what"] and k["rests_on"]
+            n = k["passed_by_the_clock"]
+            assert ("without_them" in k) == bool(n)
+            for who in ("assistant", "parts") if n else ():
+                m, w = reading[who], k["without_them"][who]
+                assert w["of"] == m["with_an_answer"]
+                assert w["correct"] == round(m["fully_correct"] * m["with_an_answer"]) - n
+                assert w["fully_correct"] < m["fully_correct"]
+    by_round = {r["round"]: r for r in readings}
+    if 2 in by_round:
+        assert sum(k["passed_by_the_clock"] for k in by_round[2]["known_since"]) == 1
+        assert sum(k["passed_by_the_clock"] for k in by_round[1]["known_since"]) == 0

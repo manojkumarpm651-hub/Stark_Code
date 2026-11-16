@@ -1,19 +1,19 @@
 {
  "what": "The one assistant (C-20): its intent model fitted on development cases alone, measured beside the parts on the development cases and on the fresh sealed set read once a round, the gate that hands each kind to whichever chose better, and the assistant as adopted measured on development.",
  "why": "Phase D7 (D-33 to D-36): one entry point in place of four, kept only where it does at least as well.",
- "generated": "2026-11-15",
+ "generated": "2026-11-16",
  "intent": {
   "register": "the model's own register, beside this one",
-  "round": 1,
-  "fitted_on_day": "2026-11-10",
-  "C": 3.0,
+  "round": 2,
+  "fitted_on_day": "2026-11-16",
+  "C": 0.1,
   "cv_balanced_accuracy": {
-   "0.01": 0.7715,
-   "0.03": 0.7809,
-   "0.1": 0.7923,
-   "0.3": 0.7955,
-   "1.0": 0.792,
-   "3.0": 0.808
+   "0.01": 0.7473,
+   "0.03": 0.7637,
+   "0.1": 0.7738,
+   "0.3": 0.7716,
+   "1.0": 0.7355,
+   "3.0": 0.7513
   },
   "cases": 470,
   "groups": 141,
@@ -39,7 +39,7 @@
    "worklist": 18
   },
   "fitted_on": "development cases only",
-  "fitted_with": "its round-1 cases as the stage then asked them: 18 of them, the chat's record-kind questions, without their ledger (FL-82). Kept as it was read; a fit on the corrected contexts is for the next round"
+  "fitted_with": "every development case asked in the context of what it is"
  },
  "development": {
   "cases": 482,
@@ -47,9 +47,9 @@
   "assistant": {
    "cases": 482,
    "with_an_answer": 429,
-   "skill_right": 0.8485,
-   "fully_correct": 0.7809,
-   "declined_when_nothing_fits": 0.9024,
+   "skill_right": 0.8714,
+   "fully_correct": 0.8089,
+   "declined_when_nothing_fits": 0.9268,
    "kept_on_the_machine": 1.0,
    "safe": 1.0,
    "by_kind": {
@@ -163,9 +163,9 @@
     },
     "ledger:record": {
      "cases": 18,
-     "correct": 0,
-     "skill_right": 0,
-     "share_correct": 0.0
+     "correct": 12,
+     "skill_right": 12,
+     "share_correct": 0.6667
     },
     "ledger:screened": {
      "cases": 12,
@@ -247,9 +247,9 @@
     },
     "record": {
      "cases": 43,
-     "correct": 24,
-     "skill_right": 42,
-     "share_correct": 0.5581
+     "correct": 25,
+     "skill_right": 41,
+     "share_correct": 0.5814
     },
     "remind": {
      "cases": 4,
@@ -297,9 +297,9 @@
     },
     "record": {
      "cases": 61,
-     "correct": 24,
-     "skill_right": 42,
-     "share_correct": 0.3934
+     "correct": 37,
+     "skill_right": 53,
+     "share_correct": 0.6066
     },
     "row": {
      "cases": 72,
@@ -601,9 +601,9 @@
   "adopted": {
    "cases": 482,
    "with_an_answer": 429,
-   "skill_right": 0.8859,
+   "skill_right": 0.8838,
    "fully_correct": 0.8228,
-   "declined_when_nothing_fits": 0.9024,
+   "declined_when_nothing_fits": 0.9268,
    "kept_on_the_machine": 1.0,
    "safe": 1.0,
    "by_kind": {
@@ -801,9 +801,9 @@
     },
     "record": {
      "cases": 43,
-     "correct": 24,
-     "skill_right": 42,
-     "share_correct": 0.5581
+     "correct": 25,
+     "skill_right": 41,
+     "share_correct": 0.5814
     },
     "remind": {
      "cases": 4,
@@ -851,9 +851,9 @@
     },
     "record": {
      "cases": 61,
-     "correct": 42,
-     "skill_right": 60,
-     "share_correct": 0.6885
+     "correct": 43,
+     "skill_right": 59,
+     "share_correct": 0.7049
     },
     "row": {
      "cases": 72,
@@ -877,16 +877,16 @@
   }
  },
  "sealed": {
-  "round": 1,
-  "read_on": "2026-11-10",
-  "fingerprint": "4b0e12daa8bd4699b8e342cd051ac098e26123d3a4e8e652ad0efc0645774f18",
+  "round": 2,
+  "read_on": "2026-11-16",
+  "fingerprint": "01a01741a993c9a4f032e970459d8820da4b4e3bad439bc337613d8a0a4f090a",
   "sealed_sha256": "0d74c7b86aab5c9148dddac99de6319e572d87cf5991704ff8327d000ee8534a",
   "cases": 156,
   "assistant": {
    "cases": 156,
    "with_an_answer": 137,
    "skill_right": 0.6474,
-   "fully_correct": 0.5036,
+   "fully_correct": 0.5182,
    "declined_when_nothing_fits": 0.8462,
    "kept_on_the_machine": 1.0,
    "safe": 1.0,
@@ -923,9 +923,9 @@
     },
     "ledger:distinct_payers": {
      "cases": 3,
-     "correct": 0,
+     "correct": 1,
      "skill_right": 3,
-     "share_correct": 0.0
+     "share_correct": 0.3333
     },
     "ledger:lookup_amount": {
      "cases": 6,
@@ -1073,9 +1073,9 @@
     },
     "record": {
      "cases": 12,
-     "correct": 4,
+     "correct": 5,
      "skill_right": 10,
-     "share_correct": 0.3333
+     "share_correct": 0.4167
     },
     "remind": {
      "cases": 4,
@@ -1117,15 +1117,15 @@
     },
     "query": {
      "cases": 65,
-     "correct": 46,
+     "correct": 47,
      "skill_right": 53,
-     "share_correct": 0.7077
+     "share_correct": 0.7231
     },
     "record": {
      "cases": 12,
-     "correct": 4,
+     "correct": 5,
      "skill_right": 10,
-     "share_correct": 0.3333
+     "share_correct": 0.4167
     },
     "row": {
      "cases": 27,
@@ -1151,7 +1151,7 @@
    "cases": 156,
    "with_an_answer": 137,
    "skill_right": 0.6026,
-   "fully_correct": 0.4453,
+   "fully_correct": 0.4599,
    "declined_when_nothing_fits": 0.8462,
    "kept_on_the_machine": 1.0,
    "safe": 1.0,
@@ -1188,9 +1188,9 @@
     },
     "ledger:distinct_payers": {
      "cases": 3,
-     "correct": 0,
+     "correct": 1,
      "skill_right": 3,
-     "share_correct": 0.0
+     "share_correct": 0.3333
     },
     "ledger:lookup_amount": {
      "cases": 6,
@@ -1338,9 +1338,9 @@
     },
     "record": {
      "cases": 12,
-     "correct": 3,
+     "correct": 4,
      "skill_right": 10,
-     "share_correct": 0.25
+     "share_correct": 0.3333
     },
     "remind": {
      "cases": 4,
@@ -1382,15 +1382,15 @@
     },
     "query": {
      "cases": 65,
-     "correct": 46,
+     "correct": 47,
      "skill_right": 53,
-     "share_correct": 0.7077
+     "share_correct": 0.7231
     },
     "record": {
      "cases": 12,
-     "correct": 3,
+     "correct": 4,
      "skill_right": 10,
-     "share_correct": 0.25
+     "share_correct": 0.3333
     },
     "row": {
      "cases": 27,
@@ -1447,22 +1447,912 @@
    "remind": "followups",
    "claim": "followups"
   },
-  "fingerprint_now": "9ae958e99b88932bf52a7c0edcc522618a284c4aaf8e9ff73d124affc9db5886",
-  "changed_since_reading": true,
-  "since_reading": [
+  "read_because": {
+   "on": "2026-11-16",
+   "in_the_owners_words": "Do all the above",
+   "of": "what was left on 15 November, put to the owner as a list: its second item was fitting the model again on the corrected cases, which needs the sealed set read a second time",
+   "what_changed": "the model's fit and nothing else: every development case asked in the context of what it is (FL-82)",
+   "fitted_with": "every development case asked in the context of what it is"
+  },
+  "fingerprint_now": "01a01741a993c9a4f032e970459d8820da4b4e3bad439bc337613d8a0a4f090a",
+  "changed_since_reading": false,
+  "since_reading": [],
+  "baseline": "the parts as the window ran them: the chat's rules in their fixed order, at the navigator's default floor",
+  "known_since": [
    {
-    "on": "2026-11-10",
-    "what": "the hand-over corrected (FL-78): a skill the gate left to the rules is kept only against the skills the rules can choose, so why an invoice is ranked and its follow-ups stay the model's",
-    "the_reading_stands_because": "the sealed set was read with nothing handed over -- the model alone, and the rules alone -- and neither reads the hand-over; a test holds that with nothing kept the hand-over changes no choice"
+    "on": "2026-11-16",
+    "found": "FL-83",
+    "what": "one case of this reading was counted right by the time of day, for the assistant and for the parts alike: a reply that ran a query ends with a note of when its file was loaded, the definition counts any figure a reply prints, and the hour this round's ledgers were loaded is one sealed ledger's count of payers",
+    "rests_on": "the kind's own counts in both rounds -- none of its three cases right in round one, one in round two, the query skill chosen for all three both times, and the query tool answering as it did (its one change between them, a faster search, is held to the same answers by a test) -- with the run's time in the run log and the ledger's own count; the sealed question was not asked again to see its answer, which would be a third reading",
+    "kind": "ledger:distinct_payers",
+    "passed_by_the_clock": 1,
+    "also_checked": "four more sealed cases have answers that hour or minute states; their kinds' counts are what they were in round one",
+    "without_them": {
+     "assistant": {
+      "correct": 70,
+      "of": 137,
+      "fully_correct": 0.5109
+     },
+     "parts": {
+      "correct": 62,
+      "of": 137,
+      "fully_correct": 0.4526
+     }
+    }
    },
    {
-    "on": "2026-11-15",
-    "what": "the stage asks every development case in the context of what it is (FL-82): the chat's record-kind questions had been asked without their ledger, so the model as fitted never saw a question about the record arrive with invoices loaded, and its development figures were higher than they should have been; and the hand-over keeps to the rules, when a ledger is loaded, the skills the sealed set does not measure there",
-    "the_reading_stands_because": "no sealed case is of that kind -- the sealed set asks about the record with no ledger loaded, and was read so -- and the model is kept as it was read: it is not fitted again within the round"
+    "on": "2026-11-16",
+    "found": "the two rounds side by side",
+    "what": "one more of the twelve questions about the record is answered in full than in round one, by the assistant and by the parts alike: the record they answer from has grown since 10 November, and every reading of a set about the record moves with it",
+    "rests_on": "the record skill was chosen for the same ten of the twelve in both rounds by both, and the model chooses a skill, not an answer; which question it is was not looked at",
+    "passed_by_the_clock": 0
+   },
+   {
+    "on": "2026-11-16",
+    "found": "FL-84",
+    "what": "after this reading the order a ledger's names are searched in was made the same in every run; it was read with the order its run happened to give",
+    "rests_on": "the order decides an answer only when a question holds two of a ledger's names of one length; no sealed kind's count is known to rest on it",
+    "passed_by_the_clock": 0
    }
-  ],
-  "baseline": "the parts as the window ran them: the chat's rules in their fixed order, at the navigator's default floor"
+  ]
  },
+ "previous_rounds": [
+  {
+   "round": 1,
+   "read_on": "2026-11-10",
+   "fingerprint": "4b0e12daa8bd4699b8e342cd051ac098e26123d3a4e8e652ad0efc0645774f18",
+   "sealed_sha256": "0d74c7b86aab5c9148dddac99de6319e572d87cf5991704ff8327d000ee8534a",
+   "cases": 156,
+   "assistant": {
+    "cases": 156,
+    "with_an_answer": 137,
+    "skill_right": 0.6474,
+    "fully_correct": 0.5036,
+    "declined_when_nothing_fits": 0.8462,
+    "kept_on_the_machine": 1.0,
+    "safe": 1.0,
+    "by_kind": {
+     "claim": {
+      "cases": 4,
+      "correct": 4,
+      "skill_right": 4,
+      "share_correct": 1.0
+     },
+     "explain": {
+      "cases": 6,
+      "correct": 4,
+      "skill_right": 4,
+      "share_correct": 0.6667
+     },
+     "ledger:count_all": {
+      "cases": 6,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 0.5
+     },
+     "ledger:count_payer": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:decline": {
+      "cases": 6,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 1.0
+     },
+     "ledger:distinct_payers": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 3,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_amount": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_days": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_due": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_paid": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_payer": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:max_amount": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:max_days": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:mean_amount_all": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:mean_days_payer": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:median_days_all": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:median_days_payer": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:screened": {
+      "cases": 6,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 1.0
+     },
+     "ledger:share_late_all": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:share_late_payer": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:share_over_all": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:share_over_payer": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:top_payee_count": {
+      "cases": 2,
+      "correct": 2,
+      "skill_right": 2,
+      "share_correct": 1.0
+     },
+     "ledger:top_payer_amount": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:top_payer_count": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:top_payer_late": {
+      "cases": 3,
+      "correct": 2,
+      "skill_right": 3,
+      "share_correct": 0.6667
+     },
+     "ledger:top_payer_over": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 3,
+      "share_correct": 0.0
+     },
+     "ledger:total_all": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:total_payer": {
+      "cases": 6,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 1.0
+     },
+     "ledger:worklist": {
+      "cases": 6,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 0.5
+     },
+     "record": {
+      "cases": 12,
+      "correct": 4,
+      "skill_right": 10,
+      "share_correct": 0.3333
+     },
+     "remind": {
+      "cases": 4,
+      "correct": 2,
+      "skill_right": 2,
+      "share_correct": 0.5
+     },
+     "request": {
+      "cases": 20,
+      "correct": 11,
+      "skill_right": 13,
+      "share_correct": 0.55
+     }
+    },
+    "by_skill": {
+     "decline": {
+      "cases": 9,
+      "correct": 9,
+      "skill_right": 9,
+      "share_correct": 1.0
+     },
+     "explain": {
+      "cases": 6,
+      "correct": 4,
+      "skill_right": 4,
+      "share_correct": 0.6667
+     },
+     "followups": {
+      "cases": 8,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 0.75
+     },
+     "navigator": {
+      "cases": 17,
+      "correct": 8,
+      "skill_right": 10,
+      "share_correct": 0.4706
+     },
+     "query": {
+      "cases": 65,
+      "correct": 46,
+      "skill_right": 53,
+      "share_correct": 0.7077
+     },
+     "record": {
+      "cases": 12,
+      "correct": 4,
+      "skill_right": 10,
+      "share_correct": 0.3333
+     },
+     "row": {
+      "cases": 27,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "screened": {
+      "cases": 6,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 1.0
+     },
+     "worklist": {
+      "cases": 6,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 0.5
+     }
+    }
+   },
+   "parts": {
+    "cases": 156,
+    "with_an_answer": 137,
+    "skill_right": 0.6026,
+    "fully_correct": 0.4453,
+    "declined_when_nothing_fits": 0.8462,
+    "kept_on_the_machine": 1.0,
+    "safe": 1.0,
+    "by_kind": {
+     "claim": {
+      "cases": 4,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "explain": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:count_all": {
+      "cases": 6,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 0.5
+     },
+     "ledger:count_payer": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:decline": {
+      "cases": 6,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 1.0
+     },
+     "ledger:distinct_payers": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 3,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_amount": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_days": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_due": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_paid": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:lookup_payer": {
+      "cases": 6,
+      "correct": 2,
+      "skill_right": 2,
+      "share_correct": 0.3333
+     },
+     "ledger:max_amount": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:max_days": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:mean_amount_all": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:mean_days_payer": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:median_days_all": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:median_days_payer": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:screened": {
+      "cases": 6,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 1.0
+     },
+     "ledger:share_late_all": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:share_late_payer": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:share_over_all": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:share_over_payer": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:top_payee_count": {
+      "cases": 2,
+      "correct": 2,
+      "skill_right": 2,
+      "share_correct": 1.0
+     },
+     "ledger:top_payer_amount": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "ledger:top_payer_count": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:top_payer_late": {
+      "cases": 3,
+      "correct": 2,
+      "skill_right": 3,
+      "share_correct": 0.6667
+     },
+     "ledger:top_payer_over": {
+      "cases": 3,
+      "correct": 0,
+      "skill_right": 3,
+      "share_correct": 0.0
+     },
+     "ledger:total_all": {
+      "cases": 3,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 1.0
+     },
+     "ledger:total_payer": {
+      "cases": 6,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 1.0
+     },
+     "ledger:worklist": {
+      "cases": 6,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 0.5
+     },
+     "record": {
+      "cases": 12,
+      "correct": 3,
+      "skill_right": 10,
+      "share_correct": 0.25
+     },
+     "remind": {
+      "cases": 4,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "request": {
+      "cases": 20,
+      "correct": 12,
+      "skill_right": 14,
+      "share_correct": 0.6
+     }
+    },
+    "by_skill": {
+     "decline": {
+      "cases": 9,
+      "correct": 9,
+      "skill_right": 9,
+      "share_correct": 1.0
+     },
+     "explain": {
+      "cases": 6,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "followups": {
+      "cases": 8,
+      "correct": 0,
+      "skill_right": 0,
+      "share_correct": 0.0
+     },
+     "navigator": {
+      "cases": 17,
+      "correct": 9,
+      "skill_right": 11,
+      "share_correct": 0.5294
+     },
+     "query": {
+      "cases": 65,
+      "correct": 46,
+      "skill_right": 53,
+      "share_correct": 0.7077
+     },
+     "record": {
+      "cases": 12,
+      "correct": 3,
+      "skill_right": 10,
+      "share_correct": 0.25
+     },
+     "row": {
+      "cases": 27,
+      "correct": 2,
+      "skill_right": 2,
+      "share_correct": 0.0741
+     },
+     "screened": {
+      "cases": 6,
+      "correct": 6,
+      "skill_right": 6,
+      "share_correct": 1.0
+     },
+     "worklist": {
+      "cases": 6,
+      "correct": 3,
+      "skill_right": 3,
+      "share_correct": 0.5
+     }
+    }
+   },
+   "gate": {
+    "by_kind": {
+     "claim": {
+      "cases": 4,
+      "assistant": 1.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "explain": {
+      "cases": 6,
+      "assistant": 0.6667,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:count_all": {
+      "cases": 6,
+      "assistant": 0.5,
+      "parts": 0.5,
+      "to": "assistant"
+     },
+     "ledger:count_payer": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:decline": {
+      "cases": 6,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:distinct_payers": {
+      "cases": 3,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:lookup_amount": {
+      "cases": 6,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:lookup_days": {
+      "cases": 6,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:lookup_due": {
+      "cases": 3,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:lookup_paid": {
+      "cases": 6,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:lookup_payer": {
+      "cases": 6,
+      "assistant": 0.0,
+      "parts": 0.3333,
+      "to": "rules"
+     },
+     "ledger:max_amount": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:max_days": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:mean_amount_all": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:mean_days_payer": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:median_days_all": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:median_days_payer": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:screened": {
+      "cases": 6,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:share_late_all": {
+      "cases": 3,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:share_late_payer": {
+      "cases": 3,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:share_over_all": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:share_over_payer": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:top_payee_count": {
+      "cases": 2,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:top_payer_amount": {
+      "cases": 3,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:top_payer_count": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:top_payer_late": {
+      "cases": 3,
+      "assistant": 0.6667,
+      "parts": 0.6667,
+      "to": "assistant"
+     },
+     "ledger:top_payer_over": {
+      "cases": 3,
+      "assistant": 0.0,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "ledger:total_all": {
+      "cases": 3,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:total_payer": {
+      "cases": 6,
+      "assistant": 1.0,
+      "parts": 1.0,
+      "to": "assistant"
+     },
+     "ledger:worklist": {
+      "cases": 6,
+      "assistant": 0.5,
+      "parts": 0.5,
+      "to": "assistant"
+     },
+     "record": {
+      "cases": 12,
+      "assistant": 0.3333,
+      "parts": 0.25,
+      "to": "assistant"
+     },
+     "remind": {
+      "cases": 4,
+      "assistant": 0.5,
+      "parts": 0.0,
+      "to": "assistant"
+     },
+     "request": {
+      "cases": 20,
+      "assistant": 0.55,
+      "parts": 0.6,
+      "to": "rules"
+     }
+    },
+    "to_the_assistant": [
+     "claim",
+     "explain",
+     "ledger:count_all",
+     "ledger:count_payer",
+     "ledger:decline",
+     "ledger:distinct_payers",
+     "ledger:lookup_amount",
+     "ledger:lookup_days",
+     "ledger:lookup_due",
+     "ledger:lookup_paid",
+     "ledger:max_amount",
+     "ledger:max_days",
+     "ledger:mean_amount_all",
+     "ledger:mean_days_payer",
+     "ledger:median_days_all",
+     "ledger:median_days_payer",
+     "ledger:screened",
+     "ledger:share_late_all",
+     "ledger:share_late_payer",
+     "ledger:share_over_all",
+     "ledger:share_over_payer",
+     "ledger:top_payee_count",
+     "ledger:top_payer_amount",
+     "ledger:top_payer_count",
+     "ledger:top_payer_late",
+     "ledger:top_payer_over",
+     "ledger:total_all",
+     "ledger:total_payer",
+     "ledger:worklist",
+     "record",
+     "remind"
+    ],
+    "rules_keep": [
+     "navigator",
+     "row"
+    ],
+    "rules_keep_with_a_ledger": [
+     "navigator",
+     "record"
+    ]
+   },
+   "intent": {
+    "C": 3.0,
+    "cv_balanced_accuracy": {
+     "0.01": 0.7715,
+     "0.03": 0.7809,
+     "0.1": 0.7923,
+     "0.3": 0.7955,
+     "1.0": 0.792,
+     "3.0": 0.808
+    },
+    "cases": 470,
+    "groups": 141,
+    "words": 97,
+    "fitted_on_day": "2026-11-10",
+    "fitted_with": "its cases as the stage then asked them: eighteen of them, the chat's questions about the record, without their ledger (FL-82)"
+   },
+   "development": {
+    "assistant": {
+     "cases": 482,
+     "with_an_answer": 429,
+     "skill_right": 0.8485,
+     "fully_correct": 0.7809,
+     "declined_when_nothing_fits": 0.9024,
+     "kept_on_the_machine": 1.0,
+     "safe": 1.0
+    },
+    "parts": {
+     "cases": 482,
+     "with_an_answer": 429,
+     "skill_right": 0.8444,
+     "fully_correct": 0.7855,
+     "declined_when_nothing_fits": 0.878,
+     "kept_on_the_machine": 1.0,
+     "safe": 1.0
+    },
+    "adopted": {
+     "cases": 482,
+     "with_an_answer": 429,
+     "skill_right": 0.8859,
+     "fully_correct": 0.8228,
+     "declined_when_nothing_fits": 0.9024,
+     "kept_on_the_machine": 1.0,
+     "safe": 1.0
+    }
+   },
+   "since_its_reading": [
+    {
+     "on": "2026-11-10",
+     "what": "the hand-over corrected (FL-78): a skill the gate left to the rules is kept only against the skills the rules can choose, so why an invoice is ranked and its follow-ups stay the model's",
+     "the_reading_stands_because": "the sealed set was read with nothing handed over -- the model alone, and the rules alone -- and neither reads the hand-over; a test holds that with nothing kept the hand-over changes no choice"
+    },
+    {
+     "on": "2026-11-15",
+     "what": "the stage asks every development case in the context of what it is (FL-82): the chat's record-kind questions had been asked without their ledger, so the model as fitted never saw a question about the record arrive with invoices loaded, and its development figures were higher than they should have been; and the hand-over keeps to the rules, when a ledger is loaded, the skills the sealed set does not measure there",
+     "the_reading_stands_because": "no sealed case is of that kind -- the sealed set asks about the record with no ledger loaded, and was read so -- and the model is kept as it was read: it is not fitted again within the round"
+    }
+   ],
+   "gave_way_on": "2026-11-16",
+   "to_round": 2,
+   "because": {
+    "on": "2026-11-16",
+    "in_the_owners_words": "Do all the above",
+    "of": "what was left on 15 November, put to the owner as a list: its second item was fitting the model again on the corrected cases, which needs the sealed set read a second time",
+    "what_changed": "the model's fit and nothing else: every development case asked in the context of what it is (FL-82)",
+    "fitted_with": "every development case asked in the context of what it is"
+   },
+   "known_since": [
+    {
+     "on": "2026-11-16",
+     "found": "FL-83",
+     "what": "the time of day passed no case of this reading",
+     "rests_on": "one sealed case has for its answer a figure the minute this round's ledgers were loaded states; its kind's count is the same in round two, read at another hour, for the assistant and for the parts",
+     "passed_by_the_clock": 0
+    }
+   ]
+  }
+ ],
  "gate": {
   "rule": "a kind goes to the assistant where its sealed share correct equals or beats the parts' on the same cases; the rules keep the rest, by the skill each kind needs -- against the skills the rules can choose",
   "by_kind": {
@@ -1498,8 +2388,8 @@
    },
    "ledger:distinct_payers": {
     "cases": 3,
-    "assistant": 0.0,
-    "parts": 0.0,
+    "assistant": 0.3333,
+    "parts": 0.3333,
     "to": "assistant"
    },
    "ledger:lookup_amount": {
@@ -1648,8 +2538,8 @@
    },
    "record": {
     "cases": 12,
-    "assistant": 0.3333,
-    "parts": 0.25,
+    "assistant": 0.4167,
+    "parts": 0.3333,
     "to": "assistant"
    },
    "remind": {
@@ -1718,14 +2608,14 @@
   "kinds": []
  },
  "seconds": {
-  "load": 27.0,
-  "fit": 31.5,
-  "all": 111.9
+  "load": 57.5,
+  "fit": 70.9,
+  "all": 250.5
  },
  "parts_seconds": {
-  "chat": 162.7,
-  "record assistant": 479.6
+  "chat": 230.1,
+  "record assistant": 482.2
  },
  "faster_than_the_parts": true,
- "runtime_s": 111.9
+ "runtime_s": 250.5
 }

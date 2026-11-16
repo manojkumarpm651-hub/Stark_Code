@@ -164,6 +164,7 @@ PHASE_OF_STEP = {
     # E13 builds what D7 designed, and reads its sealed set once.
     66: "E13",
     67: "E13",
+    68: "E14",
 }
 
 # Step 32's and 33's done_when, as the tests that hold the definition, the seal and the record.
@@ -323,6 +324,22 @@ ONE_TESTS = [
         "test_a_conversation_is_made_at_once_and_the_find_box_never_waits_for_the_record",
     ),
     ("tests/library/test_one.py", "test_no_sealed_item_is_written_anywhere_else"),
+]
+# Step 68's: what round two's reading found -- the clock out of a stage's replies, what is known
+# of a reading typed beside it, and a ledger's names searched in one order.
+ONE_ROUND_TWO_TESTS = [
+    (
+        "tests/library/test_one.py",
+        "test_a_stages_replies_carry_no_time_of_day_for_the_definition_to_read",
+    ),
+    (
+        "tests/library/test_one.py",
+        "test_what_is_known_of_a_reading_since_is_typed_beside_it_and_the_reading_kept",
+    ),
+    (
+        "tests/library/test_query.py",
+        "test_a_ledgers_names_are_searched_in_the_same_order_in_every_run",
+    ),
 ]
 ONE_GATE_TESTS = [
     ("tests/library/test_one.py", "test_the_assistant_replaces_a_part_only_where_it_beats_it"),
@@ -1616,6 +1633,22 @@ def clauses() -> dict[int, dict[str, bool]]:
             and bool(one.get("sealed", {}).get("since_reading"))
             == bool(one.get("sealed", {}).get("changed_since_reading")),
         },
+        68: {
+            "the model was fitted again on the corrected cases and the sealed set read a second time, on the owner's word, with round one kept beside it as it was read": one.get(
+                "intent", {}
+            ).get("round", 0)
+            >= 2
+            and one.get("sealed", {}).get("round", 0) >= 2
+            and bool(one.get("sealed", {}).get("read_because", {}).get("in_the_owners_words"))
+            and [r.get("round") for r in one.get("previous_rounds", [])][:1] == [1],
+            "what the two rounds side by side found is recorded and answered -- the case the clock counted right, typed beside the reading with its figures without it -- and no figure of a stage moves with the clock": all(
+                any(f.get("id") == i and f.get("answer") for f in design.get("flaws", []))
+                for i in ("FL-83", "FL-84", "FL-85")
+            )
+            and any(k.get("without_them") for k in one.get("sealed", {}).get("known_since", []))
+            and bool(chat.get("known_since"))
+            and written(ONE_ROUND_TWO_TESTS),
+        },
         63: {
             "beside each list the cycle writes its follow-ups -- the invoices to remind before they fall due, the likeliest to be paid late first, and the overdue ones with the statutory sums the Act gives -- each saying what it rests on, and sends nothing": (
                 SRC / "followups.py"
@@ -1839,8 +1872,13 @@ STAGES = [
         # found nothing: whether to close it was one of the two decisions the owner left to be made
         # for them that day, so it records whose decision it was and the words that delegated it.
         # Re-opened by the owner on 10 November 2026 for phase D7, one assistant over the AI parts,
-        # so it reads open, then done, until it is closed again.
-        "closed": "",
+        # so it read open, then done.
+        # Closed by the owner on 16 November 2026, with phase D7 designed, built and read: what was
+        # left on 15 November was put to them as a list, whose third item was closing the stage,
+        # and their answer was 'Do all the above'.
+        "closed": "2026-11-16, by the owner",
+        "closed_in_their_words": "Do all the above",
+        "closed_of": "what was left on 15 November, put to the owner as a list: its third item was closing the design stage",
         "reopened_for_d7": "2026-11-10, by the owner, for phase D7",
         "reopened_for_d7_in_their_words": "Let's concentrate on the AI model, combine all the AI model into one and reconstruct it efficiently",
         "third_closed": "2026-11-06, by Claude on the owner's word",
@@ -1877,6 +1915,7 @@ STAGES = [
             "E11",
             "E12",
             "E13",
+            "E14",
         ],
         "closed": "",
     },

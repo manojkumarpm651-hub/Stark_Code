@@ -1,9 +1,9 @@
 {
-  "generated": "2026-11-15",
+  "generated": "2026-11-16",
   "first_day": "2026-09-17",
-  "last_day": "2026-11-15",
-  "span_days": 60,
-  "active_days": 30,
+  "last_day": "2026-11-16",
+  "span_days": 61,
+  "active_days": 31,
   "events": [
     {
       "date": "2026-09-17",
@@ -908,14 +908,46 @@
       "what": "Asked in the window, with invoices loaded, what one of the project's gates is, the one assistant sent the question to the navigator. The cause was in the stage that fitted and measured it: it gave each development case its ledger by the name of its kind, and the chat's kind for a question about the record shares its name with the record assistant's -- so eighteen of the chat's questions were asked without their ledger, when the model was fitted and when it was measured (FL-82). The model never saw a question about the record arrive with invoices loaded, and neither set could show it: the sealed set asks about the record with no ledger at all.",
       "outcome": "Asked rightly, the model on its own is fully correct on 78 % of the development cases, against 79 % for the parts -- not the 82 % against 79 % reported on 10 November -- and on none of those eighteen, where the rules are right on all. The model is kept as it was fitted and read: a new fit needs the sealed set read again, which is the next round's and the owner's to call. What changed is the hand-over: a kind the sealed set does not measure is not handed over, so with a ledger loaded what the rules send to the record or to the window stays theirs. So adopted, the assistant is fully correct on 82 % of the development cases and behind the parts on no kind; its lead there is the predictor's three kinds, the window's requests and one question about the record. The sealed reading stands: no sealed case is of that kind.",
       "evidence": "assistant/one.json development, gate.rules_keep_with_a_ledger and sealed.since_reading; design.json flaws FL-82; tests/library/test_one.py"
+    },
+    {
+      "date": "2026-11-16",
+      "kind": "decision",
+      "title": "The owner called everything left: the commit, a second round of the assistant, the design stage closed",
+      "what": "What was left on 15 November was put to the owner as a list of four: commit and push; fit the model again on the corrected cases, which needs the sealed set read a second time; close the design stage; and the bar reused for Audit 04's F-16, to change if they preferred another. In the owner's words: 'Do all the above'.",
+      "outcome": "Phases D7 and E13 committed and pushed. A second round, step 68 in a new phase E14: the model fitted again and the sealed set read a second time, round one kept in the register as it was read. The design stage closed by the owner that day, with phase D7 designed, built and read. F-16's bar stays the one F-15 sets the record assistant: no other was named.",
+      "evidence": "git 38b79f1; assistant/one.json sealed.read_because and previous_rounds; plans/roadmap.json step 68; plans/plan.json phase E14; the design stage's closing in src/shironeko/progress.py; audits/audit4.json feasibility F-16"
+    },
+    {
+      "date": "2026-11-16",
+      "kind": "finding",
+      "title": "Round two: fitting the model again moved nothing on the sealed set",
+      "what": "The intent model fitted again with every development case asked in the context of what it is -- 470 cases, its regularisation chosen again under grouped cross-validation -- and the fresh sealed set read a second time: the assistant with the model choosing, the parts with the chat's rules choosing, as in round one. Nothing else was changed, so that whatever moved could be read as the fit's.",
+      "outcome": "As read, 52 % fully correct for the assistant against 46 % for the parts, where round one read 50 % and 45 %. Neither point is the model's: the assistant and the parts gained the same two cases, in kinds where both answer with the same skill. One was counted right by the time of day (FL-83, the next entry); the other is a question about the record, which has grown since 10 November. Without the clock's case round two is 51 % against 45 % -- 70 and 62 of 137 -- the assistant ahead by the same eight cases as in round one, the skill right on 65 % against 60 % as before, and the gate unchanged: the navigator and an invoice's row stay with the rules, the other 31 kinds go to the assistant. On the development cases the model on its own is now ahead of the rules, 81 % against 79 %, where round one's was level with them at 78 %; as adopted the assistant is fully correct on 82 %, as before, and behind the parts on no kind. So choosing the skill better is not what the sealed set is short of. What it gets wrong, both ways of choosing get wrong: one invoice looked up by its id in other words, the window's requests in unseen phrasing, the record's own answers.",
+      "evidence": "assistant/one.json sealed, sealed.known_since, previous_rounds, development and gate"
+    },
+    {
+      "date": "2026-11-16",
+      "kind": "correction",
+      "title": "The time of day a ledger was loaded could be counted as a right answer; in round two one sealed case was",
+      "what": "Round two read two cases more than round one for the assistant and for the parts alike, so not by the model's doing. One was traced without asking a sealed question again. A reply that ran a query or read a row ends with a note of when its file was loaded, to the minute; the chat's definition counts a value right when the reply prints it, anywhere; and the hour the stage loaded its ledgers on 16 November is one sealed ledger's count of payers. That kind's cases were all wrong in round one, read at another hour, with the same skill chosen and the same tool answering.",
+      "outcome": "The stages' ledgers are now loaded at no time of day -- their note says so in words -- so no figure of a stage moves with the clock; a test holds it, and holds the fault itself. Measured again without it, the development figures of the chat and of the one assistant are what they were in the run before, to the case: no development case was resting on the clock. A reading already taken is kept as it was read, with what is known of it typed beside it: round two's figures without that case are worked out from its own counts, round one's reading held no such case, and the chat's own sealed reading of 1 November is bounded -- five of its 127 questions at most have an answer the clock stated that day -- not corrected, since reading a sealed set again is the owner's to call. No decision rests on the fault: each gate compared two systems read in one run, with one time in their replies. Looking for the cause also found a ledger's names of one length searched in an order that differed from run to run (FL-84); the order is now the names' own.",
+      "evidence": "design.json flaws FL-83 and FL-84; assistant/one.json sealed.known_since; assistant/chat.json known_since; tests/library/test_one.py; tests/library/test_query.py"
+    },
+    {
+      "date": "2026-11-16",
+      "kind": "finding",
+      "title": "Asked as the window asks it, the assistant answers a listed invoice's facts with its follow-up, and loses a follow-up that names no invoice",
+      "what": "Round two's model was asked made-up questions the way the window's chat asks them -- a store with two cycles, the export loaded -- and round one's model the same questions beside it. The lesson of 15 November: a new model is checked where it is used, not only through its stage.",
+      "outcome": "The two models choose alike on every one of them, so the second round changed nothing a user of the window would see. Both answer as they should why an invoice is where it is, when to remind it, what to claim on it, a count, a payer's median and a question about the record. Both get two things wrong that neither set asks. A plain question about an invoice that is on the list -- its amount, its payer, when it is due -- is answered with its follow-up, not its row: the model reads an invoice on the list as a matter for the predictor's skills, and the hand-over lets those stand against the rules' row (FL-78). And a follow-up that names no invoice, after an answer about one, goes to the record or the window: the model does not see what the conversation was about, so the carrying-over built on 11 November is never reached. Recorded as FL-85 and left as found: a correction changes how the assistant chooses on the kinds where the sealed set found its whole lead, and needs cases written for it and a sealed reading -- a third round, the owner's to call.",
+      "evidence": "design.json flaws FL-85; src/shironeko/assistant/one.py choose, signals and held_to_rules"
     }
   ],
   "counts_by_kind": {
-    "decision": 30,
+    "decision": 31,
     "build": 27,
-    "finding": 30,
+    "finding": 32,
     "data": 7,
-    "correction": 19
+    "correction": 20
   },
   "commits_by_date": {
     "2026-09-17": [
@@ -1223,6 +1255,12 @@
         "commit": "a929109",
         "subject": "The original problem checked again after the follow-ups: still half solved"
       }
+    ],
+    "2026-11-16": [
+      {
+        "commit": "38b79f1",
+        "subject": "Phases D7 and E13, steps 64 to 67: one assistant over the AI parts; Audit 04's F-1 and F-16 corrected"
+      }
     ]
   },
   "acquisitions_by_date": {
@@ -1298,7 +1336,8 @@
     "2026-11-07": 301,
     "2026-11-10": 117,
     "2026-11-11": 296,
-    "2026-11-15": 71
+    "2026-11-15": 153,
+    "2026-11-16": 121
   },
   "event_dates_anchored_by_runs_alone": [
     "2026-10-22",

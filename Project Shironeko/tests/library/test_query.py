@@ -277,3 +277,37 @@ def test_finding_a_value_is_the_same_answer_sooner():
         assert Ledger.find(None, text, values, words) == want, (text, values, words)
         hits += want is not None
     assert 500 < hits < 2900, "the made-up cases find a value often, and often not"
+
+
+def test_a_ledgers_names_are_searched_in_the_same_order_in_every_run():
+    """FL-84. Names of one length were kept in the order a set gave them, which differs from one
+    run of Python to the next: so which of two names a question held was found first could differ
+    too, and the same question could get two answers. The order is the names' own -- the longest
+    first, then by the name -- whatever order the rows come in."""
+    import random
+
+    from shironeko.assistant.query import Ledger
+
+    names = ["Bolt", "Acme", "Zeta", "Echo", "Delta Co", "Alpha Co", "Io", "Ab", "ACME LTD"]
+    names.append("Acme Ltd")
+    want = ["ACME LTD", "Acme Ltd", "Alpha Co", "Delta Co", "Acme", "Bolt", "Echo", "Zeta"]
+    want += ["Ab", "Io"]
+    rng = random.Random(84)
+    for _ in range(12):
+        rows = names * 2
+        rng.shuffle(rows)
+        frame = pd.DataFrame(
+            {
+                "invoice_id": [f"I{i}" for i in range(len(rows))],
+                "customer_id": rows,
+                "amount": 1.0,
+                "inv_dt": pd.Timestamp("2025-01-01"),
+                "pay_dt": pd.Timestamp("2025-01-09"),
+                "due_dt": pd.Timestamp("2025-01-31"),
+            }
+        )
+        held = Ledger(frame)
+        assert held.payers == want
+        assert held.find("what did Zeta and Acme and Bolt pay?", held.payers) == "Acme"
+        # two spellings of one name: the same one every time, not whichever the run came to first
+        assert held.find("what did acme ltd pay?", held.payers) == "ACME LTD"

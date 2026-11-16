@@ -125,7 +125,13 @@ def build() -> None:
             ),
             (
                 "The design stage",
-                f"Re-opened {design_stage.get('reopened_for_d7', '')}. Today it reads '{stage['status']}'.",
+                f"Re-opened {design_stage.get('reopened_for_d7', '')}"
+                + (
+                    f"; closed {design_stage['closed']} -- '{design_stage.get('closed_in_their_words', '')}', of {design_stage.get('closed_of', 'what was left')}. "
+                    if design_stage["closed"]
+                    else ". Closing it is the owner's decision. "
+                )
+                + f"Today it reads '{stage['status']}'.",
             ),
             (
                 "Reproduce",
@@ -344,7 +350,7 @@ def build() -> None:
     if one_path.exists():
         one = json.loads(one_path.read_text(encoding="utf-8"))
         it, dev, sealed_m, gate = one["intent"], one["development"], one["sealed"], one["gate"]
-        doc.h1("8. What the build measured (steps 66 and 67)")
+        doc.h1("8. What the build measured (steps 66 to 68)")
         doc.p(
             f"The intent model was fitted on {it['cases']} development cases from {it['groups']} "
             f"phrasings, requests and questions, over {it['words']} words used by at least two of them; "
@@ -399,6 +405,87 @@ def build() -> None:
             + gate.get("adopted_on_the_sealed_set", "the gate chose it there.").split(": ", 1)[-1]
             + f" The comparison is against {sealed_m.get('baseline', 'the parts as the window ran them')}."
         )
+        known = sealed_m.get("known_since", [])
+        if known:
+            doc.h3("What is known of this reading since it was read")
+            doc.p(
+                "The reading above is kept as it was read. What has been found about it since is "
+                "typed beside it in the register, each with what it rests on:"
+            )
+            doc.bullets(
+                [
+                    f"{when(k['on'])} ({k['found']}): {k['what']}. It rests on {k['rests_on']}."
+                    + (
+                        f" Without it the assistant is fully correct on {k['without_them']['assistant']['correct']} "
+                        f"of {k['without_them']['assistant']['of']} ({_pct(k['without_them']['assistant']['fully_correct'])}) "
+                        f"and the parts on {k['without_them']['parts']['correct']} "
+                        f"({_pct(k['without_them']['parts']['fully_correct'])})."
+                        if k.get("without_them")
+                        else ""
+                    )
+                    for k in known
+                ]
+            )
+        earlier = one.get("previous_rounds", [])
+        if earlier:
+            doc.h3("The rounds, side by side")
+            why = sealed_m.get("read_because", {})
+            doc.p(
+                f"Round {sealed_m['round']} was read on the owner's word -- "
+                f"'{why.get('in_the_owners_words', '')}', of {why.get('of', 'what was left')}. "
+                f"What changed: {why.get('what_changed', 'the model')}. Every earlier round is kept "
+                "in the register as it was read."
+            )
+            both = [
+                *(
+                    (r, r["intent"], r["gate"], r["development"], r.get("known_since", []))
+                    for r in earlier
+                ),
+                (sealed_m, it, gate, dev, known),
+            ]
+
+            def less(notes, who):
+                for k in notes:
+                    if k.get("without_them"):
+                        return _pct(k["without_them"][who]["fully_correct"])
+                return "the same"
+
+            doc.table(
+                [
+                    "Round",
+                    "Read",
+                    "Model fitted with",
+                    "Sealed: assistant",
+                    "Sealed: parts",
+                    "Without the clock's case",
+                    "Development: model alone, parts, as adopted",
+                    "Rules keep",
+                ],
+                [
+                    [
+                        str(r["round"]),
+                        when(r["read_on"]),
+                        i.get("fitted_with") or "",
+                        _pct(r["assistant"]["fully_correct"]),
+                        _pct(r["parts"]["fully_correct"]),
+                        f"{less(n, 'assistant')}, {less(n, 'parts')}",
+                        ", ".join(
+                            _pct(d[w]["fully_correct"])
+                            for w in ("assistant", "parts", "adopted")
+                            if w in d
+                        ),
+                        ", ".join(g.get("rules_keep") or []) or "nothing",
+                    ]
+                    for r, i, g, d, n in both
+                ],
+                [1.0, 1.9, 4.4, 1.6, 1.4, 2.0, 2.6, 1.5],
+                font_pt=7.5,
+            )
+            doc.p(
+                "Round one's development figures are those measured on 15 November, once its stage "
+                "asked every case rightly (FL-82); the development cases are measured again on every "
+                "run, and since 16 November without the time of day in a reply (FL-83)."
+            )
         doc.h3("The gate, kind by kind, on the sealed cases")
         doc.table(
             ["Kind", "Cases", "Assistant", "Parts", "Goes to"],
@@ -423,7 +510,7 @@ def build() -> None:
         )
         if it.get("fitted_with"):
             doc.p(f"The model was fitted with {it['fitted_with']}.")
-        found = [f for f in D["flaws"] if f.get("phase") == "E13"]
+        found = [f for f in D["flaws"] if f.get("phase") in ("E13", "E14")]
         if found:
             doc.h3("What the build and the reading found")
             doc.table(

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-15",
+  "generated": "2026-11-16",
   "history": [
     {
       "commit": "00d2fae",
@@ -538,6 +538,14 @@
       "files_changed": 7,
       "insertions": 48,
       "deletions": 23
+    },
+    {
+      "commit": "38b79f1",
+      "date": "2026-11-16",
+      "subject": "Phases D7 and E13, steps 64 to 67: one assistant over the AI parts; Audit 04's F-1 and F-16 corrected",
+      "files_changed": 79,
+      "insertions": 9276,
+      "deletions": 506
     }
   ],
   "corrections": [
@@ -807,10 +815,10 @@
       "test_navigation.py": 10,
       "test_navigator.py": 12,
       "test_ok_series.py": 9,
-      "test_one.py": 19,
+      "test_one.py": 21,
       "test_paths.py": 4,
       "test_progress.py": 11,
-      "test_query.py": 10,
+      "test_query.py": 11,
       "test_readers.py": 15,
       "test_runs.py": 10,
       "test_schedule.py": 10,
@@ -837,8 +845,8 @@
       "test_viz.py": 7,
       "test_environment.py": 12
     },
-    "test_functions": 608,
-    "tests_collected": 741,
+    "test_functions": 611,
+    "tests_collected": 744,
     "figures": 35
   },
   "state": {
@@ -2683,6 +2691,28 @@
       },
       "unmet": [],
       "phase": "E13",
+      "blocked_because": "",
+      "retired_because": ""
+    },
+    {
+      "id": 68,
+      "title": "Fit the model again on the corrected cases, and read the sealed set a second time",
+      "why": "FL-82: the model of round one was fitted on development cases eighteen of which its stage had asked without their ledger. The owner's word of 16 November 2026 -- 'Do all the above', of the list of what was left -- called the second round: the fit changed and nothing else, so that whatever moved could be read as the fit's.",
+      "closes": [],
+      "unblocks": [],
+      "done_when": "The model was fitted again on the corrected cases and the sealed set read a second time, on the owner's word, with round one kept beside it as it was read; and what the two rounds side by side found is recorded and answered -- the case the clock counted right, typed beside the reading with its figures without it -- and no figure of a stage moves with the clock.",
+      "needs_data": "have",
+      "effort": "a day",
+      "risk_if_skipped": "a model known to be fitted on wrongly asked cases, kept because fitting it again was never called.",
+      "disposition": "active",
+      "status": "done",
+      "status_is": "measured from the repository by shironeko.progress",
+      "done_when_clauses": {
+        "the model was fitted again on the corrected cases and the sealed set read a second time, on the owner's word, with round one kept beside it as it was read": true,
+        "what the two rounds side by side found is recorded and answered -- the case the clock counted right, typed beside the reading with its figures without it -- and no figure of a stage moves with the clock": true
+      },
+      "unmet": [],
+      "phase": "E14",
       "blocked_because": "",
       "retired_because": ""
     }

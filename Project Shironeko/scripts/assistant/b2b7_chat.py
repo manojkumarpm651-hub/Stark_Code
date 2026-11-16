@@ -51,6 +51,24 @@ OUT = REPORTS / "b2b7" / "assistant" / "chat.json"
 RAW = PROJECT_ROOT / "data" / "raw" / "b2b7"
 FIXTURE = PROJECT_ROOT / "tests" / "fixtures" / "ok_fy2019_sample.parquet"
 ROUND = 1
+# A stage's ledgers are loaded at no time of day. The note under a reply that ran a query or read a
+# row says when its file was loaded, and the definition counts any figure a reply prints: so the
+# hour or the minute of a run could stand for a right answer, and a figure moved with the clock
+# (FL-83, found 16 November 2026). The note now says so in words, and prints no figure.
+LOADED_AT = "the stage's start"
+# What is known of the chat's sealed reading that its figures do not show -- typed, with what it
+# rests on. The reading is kept as it was read.
+KNOWN_OF_THE_READING = [
+    {
+        "on": "2026-11-16",
+        "found": "FL-83",
+        "what": "the sealed set was read with the time of day in every reply that ran a query or read a row, and the definition counts any figure a reply prints: a case whose answer the hour or the minute stated could be counted right whatever the reply said",
+        "at_most": "5 of the 127 sealed questions have such an answer at either of the two times the stage ran on the day the set was read; how many of them a reply got wrong on its own is not known without reading the set again",
+        "rests_on": "the questions' own answers against the run log's times, counted on 16 November 2026 without asking a question",
+        "the_gate_stands_because": "both settings were read in one run, with one time in their replies: the clock passes the same cases for both",
+        "since": "the stage's ledgers are loaded at no time of day, so no later figure moves with the clock",
+    }
+]
 # The settings tried: the navigator's confidence floor, for the chat's router and the navigator
 # itself. Its default, written with the navigator, is kept on a tie.
 CHAT_THRESHOLDS = (0.30, N.THRESHOLD, 0.40)
@@ -250,6 +268,7 @@ def held(key: str) -> tuple[cs.LedgerView, Any] | None:
         )
     view = cs.LedgerView(key, frame, who, payee, payee if payee else None)
     source = source_from_frame(frame, mapping, name=key, payee=payee)
+    source.loaded_at = LOADED_AT
     return view, source
 
 
@@ -475,6 +494,7 @@ def main() -> None:
         "development": development,
         "development_by_setting": {str(t): figures(m) for t, m in dev.items()},
         "sealed": sealed,
+        "known_since": KNOWN_OF_THE_READING,
         "gate": g,
         "feasibility_03": feasibility_03(loaded["oklahoma"][1], adopted, assistant)
         if "oklahoma" in loaded

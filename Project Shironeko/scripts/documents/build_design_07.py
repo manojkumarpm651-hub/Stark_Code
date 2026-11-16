@@ -158,10 +158,12 @@ def build() -> None:
             (
                 "The design stage",
                 f"Re-opened by the owner {design_stage.get('reopened_again', '')}; "
+                f"closed again {design_stage.get('third_closed', '')} -- '{design_stage.get('third_closed_in_their_words', '')}'. "
+                f"Since re-opened {design_stage.get('reopened_for_d7', '')}"
                 + (
-                    f"closed again {design_stage['closed']} -- '{design_stage.get('closed_in_their_words', '')}'. "
+                    f", and closed {design_stage['closed']} -- '{design_stage.get('closed_in_their_words', '')}'. "
                     if design_stage["closed"]
-                    else ""
+                    else ". "
                 )
                 + f"Today it reads '{stage['status']}'."
                 + ("" if design_stage["closed"] else " Closing it again is the owner's decision."),

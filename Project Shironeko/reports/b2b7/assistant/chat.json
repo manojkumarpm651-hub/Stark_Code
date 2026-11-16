@@ -1,7 +1,7 @@
 {
   "what": "The chat's training: its development and sealed sets measured by the definition written before it, its router's one setting chosen on development and gated on sealed, Feasibility 03 put to it -- and the navigator's own sealed reading. Figures only: no question is written here or anywhere.",
   "why": "R-43, R-44 (step 51) and R-28 (step 39): an AI part judged by sets written before it, tuned only where the sealed set agrees.",
-  "generated": "2026-11-15",
+  "generated": "2026-11-16",
   "round": 1,
   "definition": {
     "part": "the reply came from the part the question needs; a question nothing can answer has one correct reply, a decline, and one carrying a secret or pasted rows is kept on the machine",
@@ -399,6 +399,17 @@
       }
     }
   },
+  "known_since": [
+    {
+      "on": "2026-11-16",
+      "found": "FL-83",
+      "what": "the sealed set was read with the time of day in every reply that ran a query or read a row, and the definition counts any figure a reply prints: a case whose answer the hour or the minute stated could be counted right whatever the reply said",
+      "at_most": "5 of the 127 sealed questions have such an answer at either of the two times the stage ran on the day the set was read; how many of them a reply got wrong on its own is not known without reading the set again",
+      "rests_on": "the questions' own answers against the run log's times, counted on 16 November 2026 without asking a question",
+      "the_gate_stands_because": "both settings were read in one run, with one time in their replies: the clock passes the same cases for both",
+      "since": "the stage's ledgers are loaded at no time of day, so no later figure moves with the clock"
+    }
+  ],
   "gate": {
     "measures": [
       "fully_correct",
@@ -536,5 +547,5 @@
     },
     "measured": true
   },
-  "runtime_s": 162.7
+  "runtime_s": 230.1
 }

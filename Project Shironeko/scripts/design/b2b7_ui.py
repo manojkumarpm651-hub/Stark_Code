@@ -772,7 +772,7 @@ NOT_LOGIC = {
 NEW_FILES = {
     "src/shironeko/assistant/navigate.py": "step 39: the navigator (C-13)",
     "src/shironeko/assistant/chat.py": "step 46: the chat's router and conversation (C-14)",
-    "src/shironeko/assistant/query.py": "step 46: the read-only query tool (C-15); step 66: a value the question does not hold is passed over before a pattern is built for it -- the same answer, held by an equivalence test, in a fraction of the time",
+    "src/shironeko/assistant/query.py": "step 46: the read-only query tool (C-15); step 66: a value the question does not hold is passed over before a pattern is built for it -- the same answer, held by an equivalence test, in a fraction of the time; step 68: a ledger's names of one length are searched in the same order in every run (FL-84)",
     "src/shironeko/assistant/chat_sets.py": "step 48: the chat's definition of a correct reply and its development and sealed questions, written before the chat (C-18)",
     "src/shironeko/data/readers.py": "step 50: every supported file type read into a frame for the adapter (C-16)",
     "src/shironeko/gui/motion.py": "step 50: the window's motion -- shapes and colours over time, never a figure (R-45)",

@@ -6005,7 +6005,7 @@ FLAWS = [
         "what_goes_wrong": "The chat's stage adopted a lower confidence floor for the navigator than the one written with it, on its development set, and recorded the choice. Nothing reads it: the window's chat, and so the one assistant, run at the floor as written. The chat's development figures in its register are therefore those of a setting no user has run -- one of its development phrasings is routed at the adopted floor and not at the written one.",
         "evidence": ["assistant/chat.json: gate.adopted", "assistant/chat.json: gate.default"],
         "answer": "accepted",
-        "reason": "The fresh sealed set was read with the assistant and the parts both at the floor as written -- the parts as the window ran them. Applying the adopted floor changes what was read, so it waits for the next round, when the set is read again; on the chat's own sealed set the two floors gave the same figures.",
+        "reason": "The fresh sealed set was read, in both of its rounds, with the assistant and the parts at the floor as written -- the parts as the window ran them. Round two, on the owner's word, changed the model's fit and nothing else, so that whatever moved could be read as the fit's. Applying the adopted floor changes what is read, so it waits for a round called for it; on the chat's own sealed set the two floors gave the same figures.",
         "rules": [],
         "tests": [],
     },
@@ -6067,10 +6067,15 @@ FLAWS = [
         "evidence": [
             "assistant/one.json: gate.rules_keep_with_a_ledger",
             "assistant/one.json: intent.fitted_with",
+            "assistant/one.json: intent.round",
+            "assistant/one.json: sealed.read_because.in_the_owners_words",
         ],
-        "answer": "mitigated",
-        "residual": "The model is kept as it was fitted and read: a model fitted on the corrected contexts is a new model, and needs the sealed set read again -- the next round's work, and the owner's to call. Until then, on its own and asked rightly, it is no better than the rules on the development cases; what the assistant as adopted adds there is the predictor's skills, the window's requests and one or two questions about the record.",
+        "answer": "fixed",
         "rules": [
+            (
+                "C-20",
+                "The model was fitted again in round two, on the owner's word of 16 November 2026, with every development case asked in the context of what it is, and the sealed set read a second time; round one is kept in the register beside it, as it was read.",
+            ),
             (
                 "C-20",
                 "The stage gives every case the context of what it is -- a question generated from a ledger is asked with it loaded, a request and a question about the record with none -- never by the name of its kind. And a kind the sealed set does not measure is not handed over: with a ledger loaded, what the rules send to the record or to the window stays theirs.",
@@ -6092,6 +6097,94 @@ FLAWS = [
                 ["R-55", "R-57"],
             ),
         ],
+    },
+    # Phase E14: found reading round two beside round one. Their tests are their own, counted in no
+    # revision.
+    {
+        "id": "FL-83",
+        "title": "The time of day a ledger was loaded could be counted as a right answer",
+        "category": "measurement",
+        "severity": "medium",
+        "where": ["C-18", "C-20"],
+        "found": "step 68, asking why the assistant and the parts gained the same two sealed cases in round two",
+        "phase": "E14",
+        "what_goes_wrong": "A chat reply that ran a query or read a row ends with a note of where its figures came from, and for a file loaded outside a cycle the note gives the time of day it was loaded, to the minute. The chat's definition counts a value right when the reply prints it, anywhere. So a reply whose own figure was wrong was counted right whenever the answer happened to be the hour or the minute of the run -- in the chat's stage and in the one assistant's alike, on the development cases and on the sealed sets. In round two one sealed case was counted so, for the assistant and for the parts both. The chat's own sealed reading of 1 November may hold a few.",
+        "evidence": [
+            "assistant/one.json: sealed.known_since.0.without_them.assistant.fully_correct",
+            "assistant/one.json: sealed.known_since.0.without_them.parts.fully_correct",
+            "assistant/chat.json: known_since.0.at_most",
+        ],
+        "answer": "mitigated",
+        "residual": "A reading already taken is kept as it was read, with what is known of it typed beside it. Round two's figures without the clock's case are worked out from its own counts, not read again, and the chat's own sealed reading is bounded, not corrected: either would take another reading of a sealed set, which is the owner's to call. No decision rests on the fault -- each gate compared two systems read in one run, with one time in their replies. And the definition still counts any figure a reply prints: only the clock's are out of a stage's replies.",
+        "rules": [
+            (
+                "C-18",
+                "A stage's ledgers are loaded at no time of day: the note under its replies says so in words and prints no figure, so no figure of a stage moves with the clock.",
+            ),
+            (
+                "C-20",
+                "A fault found after a sealed reading does not rewrite it: the reading is kept as it was read, and what is known of it since is typed beside it, with its figures as they would be without the cases named worked out from its own counts.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-18",
+                "test_a_stages_replies_carry_no_time_of_day_for_the_definition_to_read",
+                "tests/library/test_one.py",
+                "a wrong reply whose note gives a time that states the answer is counted right -- the fault; the same reply from a stage's ledger is not, and a stage's note prints no figure",
+                ["R-43"],
+            ),
+            (
+                "C-20",
+                "test_what_is_known_of_a_reading_since_is_typed_beside_it_and_the_reading_kept",
+                "tests/library/test_one.py",
+                "every note beside a reading says when it was found, what and on what it rests; where the clock counted a case right the figures without it are the reading's own counts less that case; round two names one such case and round one none",
+                ["R-57"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-84",
+        "title": "A ledger's names of one length were searched in an order that differed from run to run",
+        "category": "correctness",
+        "severity": "low",
+        "where": ["C-15"],
+        "found": "step 68, looking for what the assistant and the parts share that could differ between two runs",
+        "phase": "E14",
+        "what_goes_wrong": "The query tool finds the payer or the payee a question names by trying the ledger's names longest first. Names of one length were tried in the order a set happened to hold them, which Python changes from one run to the next. So when a question held two of a ledger's names of one length -- or one name the ledger writes in two ways -- which of them was found, and so what was counted, could differ between two runs of the same question on the same ledger.",
+        "evidence": [],
+        "answer": "mitigated",
+        "residual": "The order is now the names' own, so the same question gets the same answer in every run. Which of two spellings of one name is meant is still not read from how the question writes it: the same one is chosen every time. It is not what moved the sealed reading between its rounds -- that was the clock (FL-83) and the record's growth.",
+        "rules": [
+            (
+                "C-15",
+                "A ledger's names are tried longest first and, among names of one length, in the order of the names themselves -- never in an order a run happens to give.",
+            ),
+        ],
+        "tests": [
+            (
+                "C-15",
+                "test_a_ledgers_names_are_searched_in_the_same_order_in_every_run",
+                "tests/library/test_query.py",
+                "whatever order the rows come in, a ledger's names are held longest first and then by name, and a question holding several is answered about the same one",
+                ["R-31"],
+            ),
+        ],
+    },
+    {
+        "id": "FL-85",
+        "title": "Asked for a fact about an invoice on the list, the assistant answers with its follow-up; and a follow-up that names no invoice is lost",
+        "category": "correctness",
+        "severity": "medium",
+        "where": ["C-20"],
+        "found": "step 68, asking round two's model made-up questions as the window's chat asks them -- invoices loaded, a cycle run -- with round one's model beside it",
+        "phase": "E14",
+        "what_goes_wrong": "With invoices loaded and a cycle run, a plain question about one invoice -- its amount, its payer, when it is due -- is the rules' to answer from its row, and they do when the invoice is not on the list. When it is on the list, the intent model chooses the follow-ups skill instead, unsure of it, and the hand-over lets a skill of the predictor's stand against the rules' row (FL-78): the reply is the invoice's reminder or claim, true and not what was asked. And a follow-up that names no invoice, after an answer about one, goes to the record or the window: the model does not see what the conversation was about, so the carrying-over of the last answer's invoice is never reached. Both rounds' models do both alike. Neither set could show either: their lookups are drawn from paid invoices, which are on no list, the predictor's cases ask only why, when to remind and what to claim, and every case is one turn of a new conversation.",
+        "evidence": [],
+        "answer": "accepted",
+        "reason": "Found after round two's reading, by a check outside both sets. A correction -- the rules' row kept against a skill the model is unsure of, or the model shown what the conversation was about -- changes how the assistant chooses on the predictor's kinds, where the sealed set found its whole lead, and nothing unseen measures the exchange. It needs cases written for it -- a listed invoice asked for its facts, a second turn that names nothing -- and a sealed reading: a third round, the owner's to call. Until then the list itself shows a listed invoice's payer and amount, and a question that names its invoice is answered.",
+        "rules": [],
+        "tests": [],
     },
 ]
 

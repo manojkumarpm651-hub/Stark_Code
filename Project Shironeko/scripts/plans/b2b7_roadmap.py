@@ -968,6 +968,18 @@ STEPS = [
         "risk_if_skipped": "a rebuild adopted on its development figures.",
         "disposition": "active",
     },
+    {
+        "id": 68,
+        "title": "Fit the model again on the corrected cases, and read the sealed set a second time",
+        "why": "FL-82: the model of round one was fitted on development cases eighteen of which its stage had asked without their ledger. The owner's word of 16 November 2026 -- 'Do all the above', of the list of what was left -- called the second round: the fit changed and nothing else, so that whatever moved could be read as the fit's.",
+        "closes": [],
+        "unblocks": [],
+        "done_when": "The model was fitted again on the corrected cases and the sealed set read a second time, on the owner's word, with round one kept beside it as it was read; and what the two rounds side by side found is recorded and answered -- the case the clock counted right, typed beside the reading with its figures without it -- and no figure of a stage moves with the clock.",
+        "needs_data": "have",
+        "effort": "a day",
+        "risk_if_skipped": "a model known to be fitted on wrongly asked cases, kept because fitting it again was never called.",
+        "disposition": "active",
+    },
 ]
 
 REMOVED = [

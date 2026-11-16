@@ -20,7 +20,8 @@
 
 The model is fitted once a round and kept: one of its signals reads the record, which grows with
 every document, so fitting it again on every run would make every run a new model -- and a new
-reading of the sealed set. A new round, declared by raising ROUND, fits and reads again.
+reading of the sealed set. A new round, declared by raising ROUND, fits and reads again, and the
+round it replaces is kept in the register beside it, as it was read (previous_rounds).
 
 Writes the model's register and reports/b2b7/assistant/one.json. No question is written to either.
 
@@ -50,23 +51,79 @@ from shironeko.runs import record as log_run
 
 OUT = REPORTS / "b2b7" / "assistant" / "one.json"
 INTENT_OUT = REPORTS / "b2b7" / "assistant" / "intent.json"
-ROUND = 1
-# What has changed in the assistant's code since this round's sealed reading, and why the reading
-# stands -- typed here, beside the fingerprints that show that something did.
-SINCE_READING = [
-    {
+ROUND = 2
+# Why each round was read, and with what the model of each was fitted: typed, with the owner's word
+# for every round after the first.
+ROUNDS = {
+    1: {
         "on": "2026-11-10",
-        "what": "the hand-over corrected (FL-78): a skill the gate left to the rules is kept only against the skills the rules can choose, so why an invoice is ranked and its follow-ups stay the model's",
-        "the_reading_stands_because": "the sealed set was read with nothing handed over -- the model alone, and the rules alone -- and neither reads the hand-over; a test holds that with nothing kept the hand-over changes no choice",
+        "fitted_with": "its cases as the stage then asked them: eighteen of them, the chat's questions about the record, without their ledger (FL-82)",
     },
-]
-SINCE_READING.append(
-    {
-        "on": "2026-11-15",
-        "what": "the stage asks every development case in the context of what it is (FL-82): the chat's record-kind questions had been asked without their ledger, so the model as fitted never saw a question about the record arrive with invoices loaded, and its development figures were higher than they should have been; and the hand-over keeps to the rules, when a ledger is loaded, the skills the sealed set does not measure there",
-        "the_reading_stands_because": "no sealed case is of that kind -- the sealed set asks about the record with no ledger loaded, and was read so -- and the model is kept as it was read: it is not fitted again within the round",
-    }
-)
+    2: {
+        "on": "2026-11-16",
+        "in_the_owners_words": "Do all the above",
+        "of": "what was left on 15 November, put to the owner as a list: its second item was fitting the model again on the corrected cases, which needs the sealed set read a second time",
+        "what_changed": "the model's fit and nothing else: every development case asked in the context of what it is (FL-82)",
+        "fitted_with": "every development case asked in the context of what it is",
+    },
+}
+# What has changed in the assistant's code since THIS round's sealed reading, and why the reading
+# stands -- typed here, beside the fingerprints that show that something did. Empty: nothing has.
+SINCE_READING: list[dict[str, str]] = []
+# What changed after each earlier round's reading, kept with that round's record.
+SINCE_EARLIER_READINGS = {
+    1: [
+        {
+            "on": "2026-11-10",
+            "what": "the hand-over corrected (FL-78): a skill the gate left to the rules is kept only against the skills the rules can choose, so why an invoice is ranked and its follow-ups stay the model's",
+            "the_reading_stands_because": "the sealed set was read with nothing handed over -- the model alone, and the rules alone -- and neither reads the hand-over; a test holds that with nothing kept the hand-over changes no choice",
+        },
+        {
+            "on": "2026-11-15",
+            "what": "the stage asks every development case in the context of what it is (FL-82): the chat's record-kind questions had been asked without their ledger, so the model as fitted never saw a question about the record arrive with invoices loaded, and its development figures were higher than they should have been; and the hand-over keeps to the rules, when a ledger is loaded, the skills the sealed set does not measure there",
+            "the_reading_stands_because": "no sealed case is of that kind -- the sealed set asks about the record with no ledger loaded, and was read so -- and the model is kept as it was read: it is not fitted again within the round",
+        },
+    ],
+}
+# What is known of a round's reading that its figures do not show -- typed, with what it rests
+# on. A reading is kept as it was read: what it would be without a fault found later is worked out
+# from its own counts and written beside it (without_them), never in its place.
+KNOWN_OF_READINGS: dict[int, list[dict[str, Any]]] = {
+    1: [
+        {
+            "on": "2026-11-16",
+            "found": "FL-83",
+            "what": "the time of day passed no case of this reading",
+            "rests_on": "one sealed case has for its answer a figure the minute this round's ledgers were loaded states; its kind's count is the same in round two, read at another hour, for the assistant and for the parts",
+            "passed_by_the_clock": 0,
+        },
+    ],
+    2: [
+        {
+            "on": "2026-11-16",
+            "found": "FL-83",
+            "what": "one case of this reading was counted right by the time of day, for the assistant and for the parts alike: a reply that ran a query ends with a note of when its file was loaded, the definition counts any figure a reply prints, and the hour this round's ledgers were loaded is one sealed ledger's count of payers",
+            "rests_on": "the kind's own counts in both rounds -- none of its three cases right in round one, one in round two, the query skill chosen for all three both times, and the query tool answering as it did (its one change between them, a faster search, is held to the same answers by a test) -- with the run's time in the run log and the ledger's own count; the sealed question was not asked again to see its answer, which would be a third reading",
+            "kind": "ledger:distinct_payers",
+            "passed_by_the_clock": 1,
+            "also_checked": "four more sealed cases have answers that hour or minute states; their kinds' counts are what they were in round one",
+        },
+        {
+            "on": "2026-11-16",
+            "found": "the two rounds side by side",
+            "what": "one more of the twelve questions about the record is answered in full than in round one, by the assistant and by the parts alike: the record they answer from has grown since 10 November, and every reading of a set about the record moves with it",
+            "rests_on": "the record skill was chosen for the same ten of the twelve in both rounds by both, and the model chooses a skill, not an answer; which question it is was not looked at",
+            "passed_by_the_clock": 0,
+        },
+        {
+            "on": "2026-11-16",
+            "found": "FL-84",
+            "what": "after this reading the order a ledger's names are searched in was made the same in every run; it was read with the order its run happened to give",
+            "rests_on": "the order decides an answer only when a question holds two of a ledger's names of one length; no sealed kind's count is known to rest on it",
+            "passed_by_the_clock": 0,
+        },
+    ],
+}
 BASELINE = "the parts as the window ran them: the chat's rules in their fixed order, at the navigator's default floor"
 CODE = [
     PROJECT_ROOT / "src" / "shironeko" / "assistant" / f
@@ -153,6 +210,80 @@ class Asker:
         return out
 
 
+def without(m: dict[str, Any], cases: int) -> dict[str, Any]:
+    """A measure's share fully correct with some of the cases it counted right taken out."""
+    n = m["with_an_answer"]
+    right = round(m["fully_correct"] * n) - cases
+    return {"correct": right, "of": n, "fully_correct": round(right / n, 4)}
+
+
+def known_of(reading: dict[str, Any]) -> list[dict[str, Any]]:
+    """What is known of a reading since it was read, each note with the reading's figures as they
+    would be without the cases it names -- for the assistant and for the parts."""
+    notes = []
+    for k in KNOWN_OF_READINGS.get(reading.get("round"), []):
+        k = dict(k)
+        if k.get("passed_by_the_clock"):
+            k["without_them"] = {
+                who: without(reading[who], k["passed_by_the_clock"])
+                for who in ("assistant", "parts")
+            }
+        notes.append(k)
+    return notes
+
+
+def figures(m: dict[str, Any]) -> dict[str, Any]:
+    """A measure's own figures, without its tables by kind and by skill."""
+    return {k: v for k, v in m.items() if not isinstance(v, dict)}
+
+
+def earlier(prior: dict[str, Any], today: str) -> list[dict[str, Any]]:
+    """Every earlier round's reading, kept as it was recorded: when a new round is read, the one
+    in force until then joins them -- its figures, its gate, its model's fit, and why it gave way."""
+    rounds = list(prior.get("previous_rounds", []))
+    ps = prior.get("sealed", {})
+    if ps.get("round") in (None, ROUND) or any(r.get("round") == ps["round"] for r in rounds):
+        return rounds
+    rounds.append(
+        {
+            "round": ps["round"],
+            "read_on": ps.get("read_on"),
+            "fingerprint": ps.get("fingerprint"),
+            "sealed_sha256": ps.get("sealed_sha256"),
+            "cases": ps.get("cases"),
+            "assistant": ps.get("assistant"),
+            "parts": ps.get("parts"),
+            "gate": {
+                k: prior.get("gate", {}).get(k)
+                for k in ("by_kind", "to_the_assistant", "rules_keep", "rules_keep_with_a_ledger")
+            },
+            "intent": {
+                **{
+                    k: prior.get("intent", {}).get(k)
+                    for k in (
+                        "C",
+                        "cv_balanced_accuracy",
+                        "cases",
+                        "groups",
+                        "words",
+                        "fitted_on_day",
+                    )
+                },
+                "fitted_with": ROUNDS.get(ps["round"], {}).get("fitted_with"),
+            },
+            "development": {
+                k: figures(prior.get("development", {}).get(k, {}))
+                for k in ("assistant", "parts", "adopted")
+            },
+            "since_its_reading": SINCE_EARLIER_READINGS.get(ps["round"], []),
+            "gave_way_on": today,
+            "to_round": ROUND,
+            "because": ROUNDS.get(ROUND, {}),
+        }
+    )
+    return rounds
+
+
 def gate(sealed: dict[str, Any]) -> dict[str, Any]:
     """Kind by kind, on the same sealed cases: the assistant takes a kind where its share correct
     equals or beats the parts', and the rules keep the rest -- by the skill each kind needs (D-36)."""
@@ -204,6 +335,7 @@ def main() -> None:
     asker = Asker(sources, cycles)
     OneIndex.shared()
     prior = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    previous_rounds = earlier(prior, today)
 
     # ------------------------------------------------------------ 2. fit, on development alone
     dev = OS.development_cases(
@@ -274,11 +406,15 @@ def main() -> None:
             "parts": OS.measure(asker.answer(cases, router="rules"), cases),
             "skill_of_kind": {**{c.kind: c.skill for c in cases}, "request": "navigator"},
         }
+    sealed["read_because"] = ROUNDS.get(ROUND, {})
     sealed["fingerprint_now"] = fingerprint(intent)
     changed = sealed["fingerprint_now"] != sealed["fingerprint"]
     sealed["changed_since_reading"] = changed
     sealed["since_reading"] = SINCE_READING if changed else []
     sealed["baseline"] = BASELINE
+    sealed["known_since"] = known_of(sealed)
+    for r in previous_rounds:
+        r["known_since"] = known_of(r)
 
     # ------------------------------------------------------------ 5. the gate, kind by kind
     gated = gate(sealed)
@@ -318,7 +454,7 @@ def main() -> None:
             "skills": intent.skills,
             "cases_by_skill": counts([c.skill for c in fit_on]),
             "fitted_on": "development cases only",
-            "fitted_with": "its round-1 cases as the stage then asked them: 18 of them, the chat's record-kind questions, without their ledger (FL-82). Kept as it was read; a fit on the corrected contexts is for the next round",
+            "fitted_with": ROUNDS.get(ROUND, {}).get("fitted_with", ""),
         },
         "development": {
             "cases": len(dev),
@@ -326,6 +462,7 @@ def main() -> None:
             **development,
         },
         "sealed": sealed,
+        "previous_rounds": previous_rounds,
         "gate": {
             "rule": "a kind goes to the assistant where its sealed share correct equals or beats the parts' on the same cases; the rules keep the rest, by the skill each kind needs -- against the skills the rules can choose",
             "by_kind": by_kind,
@@ -362,6 +499,16 @@ def main() -> None:
     print(
         f"gate: {len(out['gate']['to_the_assistant'])} of {len(by_kind)} kinds to the assistant; rules keep {rules_keep}, and with a ledger loaded {keep_loaded}"
     )
+    for k in sealed["known_since"]:
+        if "without_them" in k:
+            w = k["without_them"]
+            print(
+                f"known since ({k['found']}): {k['passed_by_the_clock']} case counted right by the clock; without it the assistant {w['assistant']['fully_correct']} ({w['assistant']['correct']} of {w['assistant']['of']}), the parts {w['parts']['fully_correct']} ({w['parts']['correct']} of {w['parts']['of']})"
+            )
+    for r in previous_rounds:
+        print(
+            f"round {r['round']}, read {r['read_on']}, kept beside it: assistant {r['assistant']['fully_correct']} fully correct, parts {r['parts']['fully_correct']}; rules kept {r['gate']['rules_keep']}"
+        )
     print(f"wrote {OUT} in {seconds:.0f}s (the parts' stages: {parts_seconds})")
 
 

@@ -155,6 +155,11 @@ def _authorizer(action: int, arg1: Any, arg2: Any, _db: Any, _source: Any) -> in
     return sqlite3.SQLITE_DENY
 
 
+def _longest_first(value: str) -> tuple[int, str]:
+    """The order a ledger's names are searched in: the longest first, then by the name itself."""
+    return (-len(value), value)
+
+
 class Ledger:
     """The ledger held for queries: an in-memory database made read-only, and what its columns are
     called -- the canonical names, and the words the team's own export used for them."""
@@ -202,14 +207,17 @@ class Ledger:
         con.execute("PRAGMA query_only = ON")
         con.set_authorizer(_authorizer)
         self.con = con
+        # Longest first, and names of one length in their own order (step 68, FL-83): sorted by
+        # length alone, they kept the order a set happened to give them, which differs from one
+        # run to the next -- so which of two names a question held was found first could too.
         self.payers = (
-            sorted({str(v) for v in out["customer_id"].dropna()}, key=len, reverse=True)
+            sorted({str(v) for v in out["customer_id"].dropna()}, key=_longest_first)
             if "customer_id" in out.columns
             else []
         )
         self.payee = next((k for k in self.extras if self.names.get(k)), None)
         self.payees = (
-            sorted({str(v) for v in out[self.payee].dropna()}, key=len, reverse=True)
+            sorted({str(v) for v in out[self.payee].dropna()}, key=_longest_first)
             if self.payee
             else []
         )

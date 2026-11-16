@@ -76,6 +76,8 @@ DAYS = {
     63: 1,
     # Phases D7 and E13: the one assistant designed and its sealed set written, then built and read.
     64: 1, 65: 1, 66: 2, 67: 1,
+    # Phase E14: the model fitted again and the sealed set read a second time, a day.
+    68: 1,
 }  # fmt: skip
 
 # Track A needs nothing the project does not already have. Track B is gated on one supplier.
@@ -385,6 +387,15 @@ PHASES = [
         "entry": "Phase D7's design and its fingerprinted sealed set.",
         "exit": "The assistant built and its tests written; the sealed set read once, the parts beside it; the window and the command line moved to it kind by kind, where it equals or beats them; no frozen module changed.",
         "why_first": "After D7, which fixed what it must meet and what judges it.",
+    },
+    {
+        "phase": "E14",
+        "track": "E",
+        "name": "Round two of the one assistant: the model fitted again, the sealed set read a second time",
+        "steps": [68],
+        "entry": "The owner's word of 16 November 2026 -- 'Do all the above', of the list of what was left on 15 November, whose second item was fitting the model again on the corrected cases (FL-82).",
+        "exit": "The model fitted again and the sealed set read a second time, round one kept beside it as it was read; what the two rounds side by side found recorded and answered (FL-83, FL-84); no frozen module changed.",
+        "why_first": "After E13, whose reading and its correction of 15 November left fitting the model again as the owner's to call.",
     },
 ]
 
